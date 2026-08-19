@@ -1,0 +1,51 @@
+<div class="free-production">
+  <textarea
+    class="field__textarea free-production__textarea"
+    lang="de"
+    rows="7"
+    [placeholder]="locale.t().exercises.freeTextPlaceholder"
+    [value]="text()"
+    [disabled]="done()"
+    (input)="onInput($event)"
+  ></textarea>
+
+  <p class="free-production__counter" aria-live="polite">
+    {{ locale.t().exercises.sentencesLabel }}{{ sentenceCount() }} / {{ exercise().minSentences }}
+  </p>
+
+  <div class="free-production__block">
+    <h4 class="free-production__subheading">{{ locale.t().exercises.checklistHeading }}</h4>
+    <ul class="free-production__checklist">
+      @for (point of exercise().checklist; track point) {
+        <li>{{ point }}</li>
+      }
+    </ul>
+  </div>
+
+  <div class="free-production__actions">
+    <button class="btn btn--ghost" type="button" (click)="toggleSamples()">
+      {{ samplesShown() ? locale.t().exercises.hideSamples : locale.t().exercises.showSamples }}
+    </button>
+
+    @if (done()) {
+      <span class="badge badge--success">{{ locale.t().exercises.done }}</span>
+    } @else {
+      <button
+        class="btn btn--primary"
+        type="button"
+        [disabled]="!enoughSentences()"
+        (click)="markDone()"
+      >
+        {{ locale.t().exercises.markDone }}
+      </button>
+    }
+  </div>
+
+  @if (samplesShown()) {
+    <ul class="free-production__samples" lang="de">
+      @for (sample of exercise().sampleAnswers; track sample) {
+        <li>{{ sample }}</li>
+      }
+    </ul>
+  }
+</div>

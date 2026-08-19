@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
@@ -21,16 +30,32 @@ export class WordsTrainer {
   protected readonly locale = inject(LocaleService);
   protected readonly words = toSignal(this.wordsService.getWords(), { initialValue: [] });
 
+  /** Restrict the pool to these word ids — used when embedded as a unit word-drill. */
+  readonly wordIds = input<string[] | null>(null);
+  /** Lock the trainer to one mode and hide the mode switcher. */
+  readonly fixedMode = input<TrainerMode | null>(null);
+
   protected readonly genders: WordGender[] = ['der', 'die', 'das'];
-  protected readonly mode = signal<TrainerMode>('translation');
+  private readonly selectedMode = signal<TrainerMode>('translation');
+  protected readonly mode = computed(() => this.fixedMode() ?? this.selectedMode());
   protected readonly currentWord = signal<Word | null>(null);
   protected readonly revealed = signal(false);
   protected readonly lastAnswerCorrect = signal<boolean | null>(null);
   protected readonly score = signal({ correct: 0, total: 0 });
 
+  private readonly wordPool = computed(() => {
+    const ids = this.wordIds();
+    if (ids === null) return this.words();
+
+    const allowed = new Set(ids);
+    return this.words().filter((word) => allowed.has(word.id));
+  });
+
   // Gender mode only makes sense for nouns — everything else has gender: null.
   private readonly wordsForMode = computed(() =>
-    this.mode() === 'gender' ? this.words().filter((word) => word.gender !== null) : this.words()
+    this.mode() === 'gender'
+      ? this.wordPool().filter((word) => word.gender !== null)
+      : this.wordPool()
   );
 
   protected readonly totalCount = computed(() => this.wordsForMode().length);
@@ -41,18 +66,18 @@ export class WordsTrainer {
   });
 
   constructor() {
-    // Re-pick whenever the word list loads or the mode switches. Marking a
-    // word known is a deliberate advance (next()/markSelf()), so it's
-    // intentionally not tracked here — only data/mode changes are.
+    // Re-pick whenever the word pool loads/narrows or the mode switches.
+    // Marking a word known is a deliberate advance (next()/markSelf()), so
+    // it's intentionally not tracked here — only data/mode changes are.
     effect(() => {
-      this.words();
+      this.wordPool();
       this.mode();
       untracked(() => this.pickNext());
     });
   }
 
   protected setMode(mode: TrainerMode): void {
-    this.mode.set(mode);
+    this.selectedMode.set(mode);
   }
 
   protected reveal(): void {

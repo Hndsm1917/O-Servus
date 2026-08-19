@@ -27,7 +27,32 @@ export const en: Translations = {
   },
   unitsPage: {
     title: 'Units',
-    text: 'Draft: thematic units will be added here by study day.'
+    text: 'Thematic units by study day.',
+    weekPrefix: 'Week',
+    dayPrefix: 'Day'
+  },
+  unitPage: {
+    backToUnits: 'Back to units',
+    theoryHeading: 'Grammar',
+    wordsHeading: 'Words of the day',
+    exercisesHeading: 'Exercises',
+    progressLabel: 'Completed: ',
+    completed: 'Completed',
+    notFound: 'Unit not found.'
+  },
+  exercises: {
+    check: 'Check',
+    allCorrect: 'All correct!',
+    incorrectHint: 'There are mistakes — fix the marked answers and check again.',
+    showSamples: 'Show samples',
+    hideSamples: 'Hide samples',
+    checklistHeading: 'Check yourself',
+    promptsHeading: 'Prompts',
+    markDone: 'Mark as done',
+    done: 'Done',
+    sentencesLabel: 'Sentences: ',
+    freeTextPlaceholder: 'One sentence per line',
+    answerPlaceholder: 'Your answer'
   },
   profilePage: {
     title: 'Profile',

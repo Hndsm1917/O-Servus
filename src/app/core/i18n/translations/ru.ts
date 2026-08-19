@@ -27,7 +27,32 @@ export const ru: Translations = {
   },
   unitsPage: {
     title: 'Юниты',
-    text: 'Заготовка: сюда будут добавляться тематические юниты по дням изучения.'
+    text: 'Тематические юниты по дням изучения.',
+    weekPrefix: 'Неделя',
+    dayPrefix: 'День'
+  },
+  unitPage: {
+    backToUnits: 'К списку юнитов',
+    theoryHeading: 'Грамматика',
+    wordsHeading: 'Слова дня',
+    exercisesHeading: 'Упражнения',
+    progressLabel: 'Пройдено: ',
+    completed: 'Пройдено',
+    notFound: 'Юнит не найден.'
+  },
+  exercises: {
+    check: 'Проверить',
+    allCorrect: 'Всё верно!',
+    incorrectHint: 'Есть ошибки — исправьте отмеченные ответы и проверьте снова.',
+    showSamples: 'Показать образцы',
+    hideSamples: 'Скрыть образцы',
+    checklistHeading: 'Проверьте себя',
+    promptsHeading: 'Шаблоны',
+    markDone: 'Отметить выполненным',
+    done: 'Выполнено',
+    sentencesLabel: 'Предложений: ',
+    freeTextPlaceholder: 'Каждое предложение — с новой строки',
+    answerPlaceholder: 'Ваш ответ'
   },
   profilePage: {
     title: 'Профиль',

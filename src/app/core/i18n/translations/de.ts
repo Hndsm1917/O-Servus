@@ -27,7 +27,32 @@ export const de: Translations = {
   },
   unitsPage: {
     title: 'Einheiten',
-    text: 'Entwurf: Hier werden thematische Einheiten nach Lerntagen hinzugefügt.'
+    text: 'Thematische Einheiten nach Lerntagen.',
+    weekPrefix: 'Woche',
+    dayPrefix: 'Tag'
+  },
+  unitPage: {
+    backToUnits: 'Zur Einheitenliste',
+    theoryHeading: 'Grammatik',
+    wordsHeading: 'Wörter des Tages',
+    exercisesHeading: 'Übungen',
+    progressLabel: 'Abgeschlossen: ',
+    completed: 'Abgeschlossen',
+    notFound: 'Einheit nicht gefunden.'
+  },
+  exercises: {
+    check: 'Prüfen',
+    allCorrect: 'Alles richtig!',
+    incorrectHint: 'Es gibt Fehler — korrigieren Sie die markierten Antworten und prüfen Sie erneut.',
+    showSamples: 'Beispiele anzeigen',
+    hideSamples: 'Beispiele ausblenden',
+    checklistHeading: 'Selbstkontrolle',
+    promptsHeading: 'Vorlagen',
+    markDone: 'Als erledigt markieren',
+    done: 'Erledigt',
+    sentencesLabel: 'Sätze: ',
+    freeTextPlaceholder: 'Ein Satz pro Zeile',
+    answerPlaceholder: 'Ihre Antwort'
   },
   profilePage: {
     title: 'Profil',

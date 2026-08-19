@@ -1,0 +1,89 @@
+<section class="unit-page">
+  <a class="unit-page__back" routerLink="/learning/units">← {{ locale.t().unitPage.backToUnits }}</a>
+
+  @if (unit(); as unit) {
+    <header class="unit-page__header">
+      <span class="unit-page__meta">
+        {{ locale.t().unitsPage.weekPrefix }} {{ unit.week }} ·
+        {{ locale.t().unitsPage.dayPrefix }} {{ unit.day }}
+      </span>
+      <h1 class="unit-page__title">{{ unit.title }}</h1>
+
+      @if (exercises().length > 0) {
+        <p class="unit-page__progress" aria-live="polite">
+          {{ locale.t().unitPage.progressLabel }}{{ completedCount() }} / {{ exercises().length }}
+        </p>
+      }
+    </header>
+
+    <section class="unit-page__section">
+      <h2 class="unit-page__heading">{{ locale.t().unitPage.theoryHeading }}</h2>
+
+      @for (block of unit.grammarSummary; track $index) {
+        @if (block.type === 'example') {
+          <p class="unit-page__example" lang="de">{{ block.text }}</p>
+        } @else {
+          <p class="unit-page__paragraph">{{ block.text }}</p>
+        }
+      }
+    </section>
+
+    @if (unitWords().length > 0) {
+      <section class="unit-page__section">
+        <h2 class="unit-page__heading">{{ locale.t().unitPage.wordsHeading }}</h2>
+
+        <ul class="unit-page__words">
+          @for (word of unitWords(); track word.id) {
+            <li>
+              <span class="badge badge--neutral" lang="de" [title]="word.translation">
+                @if (word.gender) {
+                  {{ word.gender }}
+                }
+                {{ word.term }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="unit-page__section">
+      <h2 class="unit-page__heading">{{ locale.t().unitPage.exercisesHeading }}</h2>
+
+      @for (exercise of exercises(); track exercise.id; let i = $index) {
+        <article class="card unit-page__exercise">
+          <header class="unit-page__exercise-header">
+            <h3 class="unit-page__exercise-title">{{ i + 1 }}. {{ exercise.instructions }}</h3>
+
+            @if (isCompleted(exercise.id)) {
+              <span class="badge badge--success">{{ locale.t().unitPage.completed }}</span>
+            }
+          </header>
+
+          @switch (exercise.type) {
+            @case ('speaking') {
+              <app-exercise-speaking [exercise]="$any(exercise)" (completed)="markCompleted(exercise.id)" />
+            }
+            @case ('free-production') {
+              <app-exercise-free-production [exercise]="$any(exercise)" (completed)="markCompleted(exercise.id)" />
+            }
+            @case ('word-drill') {
+              <app-words-trainer [wordIds]="$any(exercise).wordIds ?? null" [fixedMode]="$any(exercise).mode" />
+
+              @if (!isCompleted(exercise.id)) {
+                <button class="btn btn--secondary unit-page__drill-done" type="button" (click)="markCompleted(exercise.id)">
+                  {{ locale.t().exercises.markDone }}
+                </button>
+              }
+            }
+            @default {
+              <app-exercise-items [exercise]="$any(exercise)" (completed)="markCompleted(exercise.id)" />
+            }
+          }
+        </article>
+      }
+    </section>
+  } @else if (loaded()) {
+    <p class="unit-page__not-found">{{ locale.t().unitPage.notFound }}</p>
+  }
+</section>

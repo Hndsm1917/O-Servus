@@ -1,0 +1,42 @@
+<div class="speaking">
+  <div class="speaking__block">
+    <h4 class="speaking__subheading">{{ locale.t().exercises.promptsHeading }}</h4>
+    <ul class="speaking__prompts" lang="de">
+      @for (prompt of exercise().prompts; track prompt) {
+        <li>{{ prompt }}</li>
+      }
+    </ul>
+  </div>
+
+  <div class="speaking__block">
+    <h4 class="speaking__subheading">{{ locale.t().exercises.checklistHeading }}</h4>
+    <ul class="speaking__checklist">
+      @for (point of exercise().checklist; track point; let i = $index) {
+        <li>
+          <label class="speaking__check">
+            <input
+              type="checkbox"
+              [checked]="checks()[i]"
+              [disabled]="done()"
+              (change)="toggleCheck(i)"
+            />
+            <span>{{ point }}</span>
+          </label>
+        </li>
+      }
+    </ul>
+  </div>
+
+  @if (done()) {
+    <span class="badge badge--success speaking__badge">{{ locale.t().exercises.done }}</span>
+  } @else {
+    <button
+      class="btn btn--primary speaking__done-btn"
+      type="button"
+      [disabled]="!allChecked()"
+      (click)="markDone()"
+    >
+      {{ locale.t().exercises.markDone }}
+    </button>
+  }
+</div>

@@ -16,6 +16,10 @@ export const LEARNING_ROUTES: Routes = [
         loadComponent: () => import('./units/units-page/units-page').then((m) => m.UnitsPage)
       },
       {
+        path: 'units/:day',
+        loadComponent: () => import('./units/unit-page/unit-page').then((m) => m.UnitPage)
+      },
+      {
         path: 'profile',
         loadComponent: () =>
           import('./profile/profile-page/profile-page').then((m) => m.ProfilePage)

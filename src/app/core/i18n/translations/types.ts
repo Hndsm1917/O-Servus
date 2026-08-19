@@ -32,6 +32,31 @@ export interface Translations {
   unitsPage: {
     title: string;
     text: string;
+    weekPrefix: string;
+    dayPrefix: string;
+  };
+  unitPage: {
+    backToUnits: string;
+    theoryHeading: string;
+    wordsHeading: string;
+    exercisesHeading: string;
+    progressLabel: string;
+    completed: string;
+    notFound: string;
+  };
+  exercises: {
+    check: string;
+    allCorrect: string;
+    incorrectHint: string;
+    showSamples: string;
+    hideSamples: string;
+    checklistHeading: string;
+    promptsHeading: string;
+    markDone: string;
+    done: string;
+    sentencesLabel: string;
+    freeTextPlaceholder: string;
+    answerPlaceholder: string;
   };
   profilePage: {
     title: string;

@@ -1,4 +1,5 @@
 <div class="trainer">
+  @if (!fixedMode()) {
   <div class="trainer__mode">
     <button
       class="toggle"
@@ -20,6 +21,7 @@
       {{ locale.t().wordsTrainer.modeGender }}
     </button>
   </div>
+  }
 
   @if (words().length === 0) {
     <p class="trainer__empty">{{ locale.t().wordsShared.noWordsYet }}</p>
