@@ -60,7 +60,24 @@ export const de: Translations = {
   },
   roadmapPage: {
     title: 'Roadmap',
-    text: 'Entwurf: Der Lernplan erscheint hier später.'
+    text: 'Der Weg von A1 bis C1 nach ÖIF-Materialien. Klicken Sie ein Thema an, um Details zu sehen.'
+  },
+  roadmap: {
+    goalLabel: 'Ziel der Stufe',
+    topicsProgress: 'Abgeschlossene Themen: ',
+    examHeading: 'Prüfung der Stufe',
+    modulesHeading: 'Module',
+    statusDone: 'Abgeschlossen',
+    statusInProgress: 'In Arbeit',
+    statusAvailable: 'Verfügbar',
+    statusPlanned: 'Noch kein Material',
+    skillsHeading: 'Das können Sie danach',
+    daysHeading: 'Tage zum Thema',
+    noDays: 'Für dieses Thema sind noch keine Tage geplant.',
+    exercisesLabel: 'Übungen',
+    openDay: 'Öffnen',
+    close: 'Schließen',
+    detailHint: 'Wählen Sie ein Thema auf der Karte, um Details zu sehen.'
   },
   wordsPage: {
     title: 'Wörter',

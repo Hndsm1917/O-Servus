@@ -1,0 +1,122 @@
+:host {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: min(30em, 100%);
+  overflow-y: auto;
+  padding: var(--space-lg);
+  border-left: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.roadmap-detail {
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    align-items: flex-start;
+  }
+
+  &__level {
+    color: var(--text-accent);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h4);
+    font-weight: 600;
+  }
+
+  &__close {
+    align-self: flex-end;
+  }
+
+  &__summary {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  &__heading {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding-left: var(--space-md);
+    list-style: disc;
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+  }
+
+  &__note {
+    margin: 0;
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-sunken);
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__days {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+  }
+
+  &__day {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    align-items: center;
+    padding: var(--space-2xs) var(--space-xs);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  &__day-name {
+    flex: 1 1 100%;
+    font-weight: 600;
+  }
+
+  &__day-count {
+    flex: 1 1 auto;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__day-link {
+    padding: 0.375em 0.875em;
+    font-size: var(--fs-caption);
+  }
+}

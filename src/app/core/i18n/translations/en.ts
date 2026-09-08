@@ -60,7 +60,24 @@ export const en: Translations = {
   },
   roadmapPage: {
     title: 'Roadmap',
-    text: 'Draft: the study plan will appear here later.'
+    text: 'The path from A1 to C1 based on ÖIF materials. Click a topic to see details.'
+  },
+  roadmap: {
+    goalLabel: 'Level goal',
+    topicsProgress: 'Topics completed: ',
+    examHeading: 'Level exam',
+    modulesHeading: 'Modules',
+    statusDone: 'Completed',
+    statusInProgress: 'In progress',
+    statusAvailable: 'Available',
+    statusPlanned: 'No material yet',
+    skillsHeading: 'What you will be able to do',
+    daysHeading: 'Days for this topic',
+    noDays: 'Days for this topic have not been planned yet.',
+    exercisesLabel: 'exercises',
+    openDay: 'Open',
+    close: 'Close',
+    detailHint: 'Pick a topic on the map to see details.'
   },
   wordsPage: {
     title: 'Words',

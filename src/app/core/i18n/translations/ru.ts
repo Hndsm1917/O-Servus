@@ -60,7 +60,24 @@ export const ru: Translations = {
   },
   roadmapPage: {
     title: 'Дорожная карта',
-    text: 'Заготовка: план обучения появится здесь позже.'
+    text: 'Путь от A1 до C1 по материалам ÖIF. Нажмите на тему, чтобы посмотреть подробности.'
+  },
+  roadmap: {
+    goalLabel: 'Цель уровня',
+    topicsProgress: 'Тем пройдено: ',
+    examHeading: 'Экзамен уровня',
+    modulesHeading: 'Модули',
+    statusDone: 'Пройдено',
+    statusInProgress: 'В работе',
+    statusAvailable: 'Доступно',
+    statusPlanned: 'Нет материала',
+    skillsHeading: 'Что вы сможете',
+    daysHeading: 'Дни по теме',
+    noDays: 'Дни по этой теме ещё не расписаны.',
+    exercisesLabel: 'упражнений',
+    openDay: 'Открыть',
+    close: 'Закрыть',
+    detailHint: 'Выберите тему на карте, чтобы увидеть подробности.'
   },
   wordsPage: {
     title: 'Слова',

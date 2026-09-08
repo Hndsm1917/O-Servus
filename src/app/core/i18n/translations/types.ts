@@ -66,6 +66,23 @@ export interface Translations {
     title: string;
     text: string;
   };
+  roadmap: {
+    goalLabel: string;
+    topicsProgress: string;
+    examHeading: string;
+    modulesHeading: string;
+    statusDone: string;
+    statusInProgress: string;
+    statusAvailable: string;
+    statusPlanned: string;
+    skillsHeading: string;
+    daysHeading: string;
+    noDays: string;
+    exercisesLabel: string;
+    openDay: string;
+    close: string;
+    detailHint: string;
+  };
   wordsPage: {
     title: string;
     tabTable: string;
