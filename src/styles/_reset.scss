@@ -39,6 +39,12 @@ svg {
   max-width: 100%;
 }
 
+html {
+  // Плавная прокрутка к якорям лендинга. Блок prefers-reduced-motion ниже
+  // возвращает auto, поэтому отдельной проверки в коде не нужно.
+  scroll-behavior: smooth;
+}
+
 body {
   background: var(--color-surface);
   color: var(--color-text-primary);

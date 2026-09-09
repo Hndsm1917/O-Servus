@@ -1,3 +1,6 @@
+/** Plural categories a dictionary can supply; 'other' is the required fallback. */
+export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
+
 /**
  * Explicit `string` (not literal) leaf types so ru/en/de each get an
  * excess/missing-property check against the exact same key set — a typo or
@@ -10,6 +13,9 @@ export interface Translations {
   };
   footer: {
     languagesHeading: string;
+    tagline: string;
+    madeIn: string;
+    projectName: string;
   };
   aside: {
     navWords: string;
@@ -101,6 +107,12 @@ export interface Translations {
   wordsTrainer: {
     modeTranslation: string;
     modeGender: string;
+    modePlural: string;
+    modeGroup: string;
+    pluralPrompt: string;
+    umlautsLabel: string;
+    check: string;
+    incorrect: string;
     noWordsForMode: string;
     correct: string;
     incorrectPrefix: string;
@@ -112,6 +124,102 @@ export interface Translations {
     remainingLabel: string;
     allDone: string;
     resetProgress: string;
+  };
+  decks: {
+    groupPlaylists: string;
+    groupDays: string;
+    groupLessons: string;
+    groupFilters: string;
+    filterTitles: { all: string; nouns: string; austrian: string; hard: string };
+    filterSubtitles: { all: string; nouns: string; austrian: string; hard: string };
+    wordsLabel: PluralForms;
+    knownLabel: string;
+    nothingForMode: string;
+    noPlaylists: string;
+    createPlaylist: string;
+    createHint: string;
+    edit: string;
+    editAria: string;
+    changeDeck: string;
+  };
+  playlistEditor: {
+    title: string;
+    nameLabel: string;
+    newPlaylistName: string;
+    wordsHeading: string;
+    colArticle: string;
+    colTerm: string;
+    colPlural: string;
+    colTranslation: string;
+    termPlaceholder: string;
+    addRow: string;
+    addHint: string;
+    articleHint: string;
+    addExistingHeading: string;
+    searchLabel: string;
+    noWords: string;
+    removeAria: string;
+    deletePlaylist: string;
+  };
+  landing: {
+    ctaInterested: string;
+    ctaSecondary: string;
+    hero: {
+      eyebrow: string;
+      title: string;
+      lead: string;
+      note: string;
+    };
+    features: {
+      eyebrow: string;
+      heading: string;
+      lead: string;
+      items: { title: string; text: string }[];
+    };
+    austria: {
+      eyebrow: string;
+      heading: string;
+      lead: string;
+      pairs: { austrian: string; german: string; meaning: string }[];
+      note: string;
+    };
+    status: {
+      eyebrow: string;
+      heading: string;
+      lead: string;
+      body: string;
+      builtHeading: string;
+      built: string[];
+      nextHeading: string;
+      next: string[];
+    };
+    perks: {
+      eyebrow: string;
+      heading: string;
+      lead: string;
+      items: { title: string; text: string }[];
+    };
+    signup: {
+      eyebrow: string;
+      heading: string;
+      lead: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      messageLabel: string;
+      messageOptional: string;
+      messagePlaceholder: string;
+      submit: string;
+      privacy: string;
+      errorName: string;
+      errorEmail: string;
+      errorEmailFormat: string;
+      successBadge: string;
+      successHeading: string;
+      successText: string;
+      addAnother: string;
+    };
   };
   styleGuide: {
     lead: string;

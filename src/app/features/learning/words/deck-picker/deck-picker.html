@@ -1,0 +1,85 @@
+<div class="deck-picker">
+  <div class="deck-picker__modes" role="group" [attr.aria-label]="locale.t().wordsTrainer.modeGroup">
+    @for (item of modes; track item) {
+      <button
+        class="toggle"
+        type="button"
+        [class.toggle--active]="mode() === item"
+        [attr.aria-pressed]="mode() === item"
+        (click)="setMode(item)"
+      >
+        {{ modeLabel(item) }}
+      </button>
+    }
+  </div>
+
+  @for (group of groups(); track group.id) {
+    <section class="deck-picker__group">
+      <h2 class="deck-picker__group-title">{{ group.title }}</h2>
+
+      @if (group.decks.length === 0 && group.id === 'playlists') {
+        <p class="deck-picker__empty">{{ locale.t().decks.noPlaylists }}</p>
+      }
+
+      <ul class="deck-picker__list">
+        @for (deck of group.decks; track deck.ref.kind + deck.ref.id) {
+          <li class="deck-picker__item">
+            <button
+              class="deck"
+              type="button"
+              [class.deck--empty]="deck.total === 0"
+              [disabled]="deck.total === 0"
+              (click)="pick(deck.ref)"
+            >
+              <span class="deck__title">{{ deck.title }}</span>
+
+              @if (deck.subtitle) {
+                <span class="deck__subtitle">{{ deck.subtitle }}</span>
+              }
+
+              @if (deck.total === 0) {
+                <span class="deck__count">{{ locale.t().decks.nothingForMode }}</span>
+              } @else {
+                <span class="deck__count">
+                  {{ deck.total }} {{ locale.plural(deck.total, locale.t().decks.wordsLabel) }} ·
+                  {{ deck.known }} {{ locale.t().decks.knownLabel }}
+                </span>
+
+                <span
+                  class="deck__bar"
+                  role="progressbar"
+                  [attr.aria-valuenow]="deck.percent"
+                  aria-valuemin="0"
+                  aria-valuemax="100"
+                  [attr.aria-label]="deck.title"
+                >
+                  <span class="deck__bar-fill" [style.width.%]="deck.percent"></span>
+                </span>
+              }
+            </button>
+
+            @if (deck.editable) {
+              <button
+                class="btn btn--ghost deck-picker__edit"
+                type="button"
+                [attr.aria-label]="locale.t().decks.editAria + deck.title"
+                (click)="editPlaylist.emit(deck.ref.id)"
+              >
+                {{ locale.t().decks.edit }}
+              </button>
+            }
+          </li>
+        }
+
+        @if (group.id === 'playlists') {
+          <li class="deck-picker__item">
+            <button class="deck deck--create" type="button" (click)="createPlaylist.emit()">
+              <span class="deck__title">{{ locale.t().decks.createPlaylist }}</span>
+              <span class="deck__subtitle">{{ locale.t().decks.createHint }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

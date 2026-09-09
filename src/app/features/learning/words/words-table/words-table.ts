@@ -1,9 +1,8 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { WordsService } from '../words.service';
+import { WordIndexService } from '../word-index.service';
 
 @Component({
   selector: 'app-words-table',
@@ -13,8 +12,8 @@ import { WordsService } from '../words.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WordsTable {
-  private readonly wordsService = inject(WordsService);
+  private readonly index = inject(WordIndexService);
 
   protected readonly locale = inject(LocaleService);
-  protected readonly words = toSignal(this.wordsService.getWords(), { initialValue: [] });
+  protected readonly words = this.index.all;
 }

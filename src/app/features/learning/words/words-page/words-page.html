@@ -25,7 +25,41 @@
 
   @if (activeTab() === 'table') {
     <app-words-table />
+  } @else if (deck(); as current) {
+    <div class="words-page__deck-bar">
+      <span class="words-page__deck-name">{{ current.title }}</span>
+
+      <span class="words-page__deck-actions">
+        @if (current.editable) {
+          <button class="btn btn--ghost" type="button" (click)="editPlaylist(current.ref.id)">
+            {{ locale.t().decks.edit }}
+          </button>
+        }
+
+        <button class="btn btn--ghost" type="button" (click)="leaveSession()">
+          {{ locale.t().decks.changeDeck }}
+        </button>
+      </span>
+    </div>
+
+    <app-words-trainer [wordIds]="deckWordIds()" [initialMode]="sessionMode()" />
   } @else {
-    <app-words-trainer />
+    <app-deck-picker
+      [(mode)]="sessionMode"
+      (picked)="startSession($event)"
+      (createPlaylist)="createPlaylist()"
+      (editPlaylist)="editPlaylist($event)"
+    />
   }
 </section>
+
+@if (editingPlaylistId(); as playlistId) {
+  <button
+    class="words-page__scrim"
+    type="button"
+    [attr.aria-label]="locale.t().roadmap.close"
+    (click)="closeEditor()"
+  ></button>
+
+  <app-playlist-editor [playlistId]="playlistId" (closed)="closeEditor()" />
+}

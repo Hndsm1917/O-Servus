@@ -1,0 +1,161 @@
+:host {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: min(42em, 100%);
+  overflow-y: auto;
+  padding: var(--space-lg);
+  border-left: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.playlist-editor {
+  &__head {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h4);
+    font-weight: 600;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  &__section-head {
+    display: flex;
+    gap: var(--space-xs);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__heading {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__add {
+    padding: 0.125em 0.75em;
+    font-size: var(--fs-h5);
+    line-height: 1.2;
+  }
+
+  &__hint {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: 6em minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) auto;
+    gap: var(--space-3xs);
+    align-items: center;
+
+    &--head {
+      padding: 0 var(--space-3xs);
+      color: var(--color-text-secondary);
+      font-size: var(--fs-caption);
+      text-transform: uppercase;
+
+      // Labels must never bleed into the neighbouring column and misread as
+      // belonging to it.
+      > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  &__cell {
+    min-width: 0;
+    padding: 0.375em 0.5em;
+    font-size: var(--fs-caption);
+  }
+
+  &__static {
+    overflow: hidden;
+    padding: 0.375em 0.5em;
+    font-size: var(--fs-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__suggestion {
+    display: flex;
+    gap: var(--space-2xs);
+    width: 100%;
+    padding: var(--space-2xs) var(--space-xs);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-align: left;
+    background: var(--color-surface);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--border-accent);
+    }
+  }
+
+  &__suggestion-translation {
+    color: var(--color-text-secondary);
+  }
+
+  &__remove {
+    padding: 0.125em 0.5em;
+    font-size: var(--fs-body-lg);
+    line-height: 1;
+  }
+
+  &__delete {
+    align-self: flex-start;
+    color: var(--text-danger);
+  }
+}
+
+// The five-column grid needs room; on a narrow viewport the drawer fills the
+// screen and the row stacks into label-less pairs instead of squeezing.
+@media (width <= 40em) {
+  .playlist-editor__row {
+    grid-template-columns: 6em minmax(0, 1fr) auto;
+
+    &--head {
+      display: none;
+    }
+  }
+}

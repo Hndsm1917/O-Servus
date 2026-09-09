@@ -14,4 +14,34 @@
     display: flex;
     gap: var(--space-2xs);
   }
+
+  &__deck-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-md);
+    background: var(--bg-accent);
+  }
+
+  &__deck-name {
+    color: var(--text-accent);
+    font-weight: 600;
+  }
+
+  &__deck-actions {
+    display: flex;
+    gap: var(--space-3xs);
+  }
+
+  &__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    border: 0;
+    background: rgb(0 0 0 / 40%);
+    cursor: pointer;
+  }
 }
