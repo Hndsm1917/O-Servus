@@ -1,0 +1,84 @@
+@if (submitted()) {
+  <div class="signup-form__done" role="status">
+    <span class="signup-form__badge">{{ locale.t().landing.signup.successBadge }}</span>
+    <h3 class="signup-form__done-title">{{ locale.t().landing.signup.successHeading }}</h3>
+    <p class="signup-form__done-text">{{ locale.t().landing.signup.successText }}</p>
+
+    <button class="btn btn--secondary" type="button" (click)="reset()">
+      {{ locale.t().landing.signup.addAnother }}
+    </button>
+  </div>
+} @else {
+  <form class="signup-form" novalidate (submit)="$event.preventDefault(); submit()">
+    <div class="field">
+      <label class="field__label" for="signup-name">{{ locale.t().landing.signup.nameLabel }}</label>
+      <input
+        class="field__input"
+        id="signup-name"
+        type="text"
+        name="name"
+        autocomplete="name"
+        [value]="name()"
+        [attr.placeholder]="locale.t().landing.signup.namePlaceholder"
+        [attr.aria-invalid]="nameError() ? 'true' : null"
+        [attr.aria-describedby]="nameError() ? 'signup-name-error' : null"
+        (input)="setName($any($event.target).value)"
+      />
+
+      @if (nameError()) {
+        <p class="signup-form__error" id="signup-name-error">
+          {{ locale.t().landing.signup.errorName }}
+        </p>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="signup-email">{{ locale.t().landing.signup.emailLabel }}</label>
+      <input
+        class="field__input"
+        id="signup-email"
+        type="email"
+        name="email"
+        autocomplete="email"
+        inputmode="email"
+        [value]="email()"
+        [attr.placeholder]="locale.t().landing.signup.emailPlaceholder"
+        [attr.aria-invalid]="emailError() ? 'true' : null"
+        [attr.aria-describedby]="emailError() ? 'signup-email-error' : null"
+        (input)="setEmail($any($event.target).value)"
+      />
+
+      @if (emailError(); as error) {
+        <p class="signup-form__error" id="signup-email-error">
+          {{
+            error === 'email'
+              ? locale.t().landing.signup.errorEmail
+              : locale.t().landing.signup.errorEmailFormat
+          }}
+        </p>
+      }
+    </div>
+
+    <div class="field signup-form__message">
+      <label class="field__label" for="signup-message">
+        {{ locale.t().landing.signup.messageLabel }}
+        <span class="signup-form__optional">{{ locale.t().landing.signup.messageOptional }}</span>
+      </label>
+      <textarea
+        class="field__textarea"
+        id="signup-message"
+        name="message"
+        rows="4"
+        [value]="message()"
+        [attr.placeholder]="locale.t().landing.signup.messagePlaceholder"
+        (input)="message.set($any($event.target).value)"
+      ></textarea>
+    </div>
+
+    <button class="btn btn--primary signup-form__submit" type="submit" [disabled]="submitting()">
+      {{ locale.t().landing.signup.submit }}
+    </button>
+
+    <p class="signup-form__privacy">{{ locale.t().landing.signup.privacy }}</p>
+  </form>
+}

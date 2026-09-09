@@ -1,0 +1,107 @@
+:host {
+  position: relative;
+  display: block;
+  padding: var(--space-2xl) var(--space-lg);
+  background:
+    linear-gradient(rgb(0 0 0 / 30%), rgb(0 0 0 / 44%)),
+    linear-gradient(200deg, var(--color-red-700) 0%, var(--color-graphite-900) 58%);
+  color: var(--color-text-inverse);
+  isolation: isolate;
+
+  // Липкая шапка перекрыла бы заголовок секции, к которой мы проскроллили.
+  scroll-margin-top: 5em;
+
+  &:focus {
+    outline: none;
+  }
+
+// Хребты здесь — фон, а не сюжет: в полный голос мотив звучит только в
+// австрийской секции, иначе три тёмные полосы соперничают друг с другом.
+// Правило намеренно на верхнем уровне: вложенное в .hero оно давало
+// селектор с [_ngcontent], который до хоста дочернего компонента не достаёт.
+app-landing-ridges {
+  --ridge-far-opacity: 0.16;
+  --ridge-mid-opacity: 0.28;
+  --ridge-near-opacity: 0.44;
+  --ridge-height: 46%;
+}
+}
+
+.landing-signup {
+  &__inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+    max-width: 62em;
+    margin: 0 auto;
+  }
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  &__eyebrow {
+    margin: 0;
+    color: var(--glass-text-secondary);
+    font-size: var(--fs-body);
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h1);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  &__lead {
+    margin: 0;
+    color: var(--glass-text-secondary);
+    font-size: var(--fs-h6);
+    line-height: 1.6;
+  }
+
+  &__panel {
+    padding: var(--space-lg);
+    border: var(--glass-border-width) solid var(--glass-border);
+    border-radius: var(--radius-lg);
+    background: var(--glass-bg);
+    // stylelint-disable-next-line property-no-vendor-prefix -- Safari < 15.4 needs the prefix
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+}
+
+:host-context([data-contrast='high']) {
+  background: var(--color-surface-inverse);
+
+  .landing-signup__panel {
+    border-color: var(--color-text-inverse);
+    background: transparent;
+  }
+}
+
+@media (width < 64em) {
+  .landing-signup__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+  }
+}
+
+@media (width < 48em) {
+  :host {
+    padding: var(--space-2xl) var(--space-md);
+  }
+
+  .landing-signup__panel {
+    padding: var(--space-md);
+  }
+}

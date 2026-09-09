@@ -1,18 +1,27 @@
 <header class="header">
-  <span class="header__logo">Ö-Servus</span>
+  <div class="header__inner">
+    <a class="header__logo" routerLink="/">
+      <span class="header__logo-mark" aria-hidden="true">Ö</span>
+      <span class="header__logo-text">Servus</span>
+    </a>
 
-  <nav class="header__nav" [attr.aria-label]="locale.t().a11y.headerNavLabel">
-    @for (link of links(); track link.path) {
-      <a
-        class="header__link"
-        routerLinkActive="header__link--active"
-        #rla="routerLinkActive"
-        [attr.aria-current]="rla.isActive ? 'page' : null"
-        [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-        [routerLink]="link.path"
-      >
-        {{ link.label }}
+    <nav class="header__nav" [attr.aria-label]="locale.t().a11y.headerNavLabel">
+      @for (link of links(); track link.path) {
+        <a
+          class="header__link"
+          routerLinkActive="header__link--active"
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
+          [routerLink]="link.path"
+        >
+          {{ link.label }}
+        </a>
+      }
+
+      <a class="btn btn--primary header__cta" href="#signup" appScrollTo="signup">
+        {{ locale.t().landing.ctaInterested }}
       </a>
-    }
-  </nav>
+    </nav>
+  </div>
 </header>

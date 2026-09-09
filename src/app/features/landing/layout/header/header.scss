@@ -1,25 +1,57 @@
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
-  padding: var(--space-sm) var(--space-lg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
   border-bottom: var(--border-width) solid var(--color-border);
 
+  // Полупрозрачная подложка с блюром: шапка остаётся читаемой и над светлыми
+  // секциями, и над тёмными полосами, по которым она проезжает.
+  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  // stylelint-disable-next-line property-no-vendor-prefix -- Safari < 15.4 needs the prefix
+  -webkit-backdrop-filter: blur(0.75em);
+  backdrop-filter: blur(0.75em);
+
+  &__inner {
+    display: flex;
+    max-width: 76em;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin: 0 auto;
+    padding: var(--space-sm) var(--space-lg);
+  }
+
   &__logo {
-    color: var(--text-accent);
-    font-size: var(--fs-h6);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    color: var(--color-text-primary);
+    font-size: var(--fs-h5);
     font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  &__logo-mark {
+    display: inline-flex;
+    width: 1.6em;
+    height: 1.6em;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    color: var(--on-accent);
+    font-size: 0.8em;
+    background: var(--fill-accent);
   }
 
   &__nav {
     display: flex;
     gap: var(--space-md);
+    align-items: center;
   }
 
   &__link {
     color: var(--color-text-secondary);
-    font-size: var(--fs-body);
+    font-size: var(--fs-body-lg);
     font-weight: 600;
     transition: color 0.15s ease;
 
@@ -29,6 +61,46 @@
 
     &--active {
       color: var(--text-accent);
+    }
+  }
+
+  &__cta {
+    padding: 0.65em 1.6em;
+    font-size: var(--fs-body-lg);
+  }
+}
+
+// Именно :host-context: при эмулируемой инкапсуляции Angular дописывает
+// атрибут скоупа к первому селектору, и :root[_ngcontent-…] не совпадёт никогда.
+:host-context([data-contrast='high']) .header {
+  background: var(--color-surface);
+  // stylelint-disable-next-line property-no-vendor-prefix -- парный к backdrop-filter
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (width < 48em) {
+  .header {
+    &__inner {
+      padding: var(--space-2xs) var(--space-md);
+    }
+
+    &__logo {
+      font-size: var(--fs-h6);
+    }
+
+    &__nav {
+      gap: var(--space-2xs);
+    }
+
+    // На узком экране ссылка «Главная» дублирует логотип — уступает место CTA.
+    &__link {
+      display: none;
+    }
+
+    &__cta {
+      padding: 0.6em 1.2em;
+      font-size: var(--fs-body);
     }
   }
 }

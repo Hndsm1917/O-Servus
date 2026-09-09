@@ -1,0 +1,24 @@
+<app-landing-ridges />
+
+<div class="parallax__content">
+  <p class="parallax__eyebrow">{{ locale.t().landing.austria.eyebrow }}</p>
+
+  <h2 class="parallax__title">{{ locale.t().landing.austria.heading }}</h2>
+  <p class="parallax__lead">{{ locale.t().landing.austria.lead }}</p>
+
+  <ul class="parallax__pairs">
+    @for (pair of locale.t().landing.austria.pairs; track pair.austrian) {
+      <li class="parallax__pair">
+        <span class="parallax__austrian" lang="de">{{ pair.austrian }}</span>
+        <span class="parallax__german" lang="de">{{ pair.german }}</span>
+        <span class="parallax__meaning">{{ pair.meaning }}</span>
+      </li>
+    }
+  </ul>
+
+  <p class="parallax__note">{{ locale.t().landing.austria.note }}</p>
+
+  <a class="btn btn--primary parallax__cta" href="#signup" appScrollTo="signup">
+    {{ locale.t().landing.ctaInterested }}
+  </a>
+</div>

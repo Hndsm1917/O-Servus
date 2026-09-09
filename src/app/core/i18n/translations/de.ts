@@ -1,3 +1,4 @@
+import { en } from './en';
 import type { Translations } from './types';
 
 export const de: Translations = {
@@ -5,7 +6,10 @@ export const de: Translations = {
     navHome: 'Startseite'
   },
   footer: {
-    languagesHeading: 'Sprachen der Seite:'
+    languagesHeading: 'Sprachen der Seite:',
+    tagline: 'Ein Deutschtrainer für die ÖIF- und ÖSD-Prüfungen — mit österreichischem Sprachgebrauch.',
+    madeIn: 'Gemacht in Linz',
+    projectName: 'Ö-Servus'
   },
   aside: {
     navWords: 'Wörter',
@@ -97,6 +101,12 @@ export const de: Translations = {
   wordsTrainer: {
     modeTranslation: 'Übersetzung',
     modeGender: 'Genus',
+    modePlural: 'Plural',
+    modeGroup: 'Trainer-Modus',
+    pluralPrompt: 'Pluralform',
+    umlautsLabel: 'Umlaut einfügen',
+    check: 'Prüfen',
+    incorrect: 'Falsch',
     noWordsForMode: 'Für diesen Modus gibt es keine passenden Wörter.',
     correct: 'Richtig',
     incorrectPrefix: 'Falsch — ',
@@ -109,6 +119,54 @@ export const de: Translations = {
     allDone: 'Alle Wörter in diesem Modus wurden abgeschlossen.',
     resetProgress: 'Fortschritt zurücksetzen'
   },
+  decks: {
+    groupPlaylists: 'Meine Listen',
+    groupDays: 'Nach Kurstag',
+    groupLessons: 'Nach Lektion',
+    groupFilters: 'Besondere',
+    filterTitles: {
+      all: 'Alle Wörter',
+      nouns: 'Nomen',
+      austrian: 'Austriazismen',
+      hard: 'Schwierige'
+    },
+    filterSubtitles: {
+      all: 'der ganze Wortschatz',
+      nouns: 'alles mit Genus',
+      austrian: 'statt Standarddeutsch',
+      hard: 'wo Sie Fehler gemacht haben'
+    },
+    wordsLabel: { one: 'Wort', other: 'Wörter' },
+    knownLabel: 'gekonnt',
+    nothingForMode: 'Nichts für diesen Modus',
+    noPlaylists: 'Noch keine Listen — legen Sie die erste an.',
+    createPlaylist: 'Liste anlegen',
+    createHint: 'eigene Wörter und Übersetzungen',
+    edit: 'Bearbeiten',
+    editAria: 'Liste bearbeiten ',
+    changeDeck: 'Liste wechseln'
+  },
+  playlistEditor: {
+    title: 'Wortliste',
+    nameLabel: 'Name',
+    newPlaylistName: 'Neue Liste',
+    wordsHeading: 'Wörter',
+    colArticle: 'Artikel',
+    colTerm: 'Wort',
+    colPlural: 'Plural',
+    colTranslation: 'Übersetzung',
+    termPlaceholder: 'neues Wort',
+    addRow: 'Wort hinzufügen',
+    addHint: 'Neue Zeile: die Taste + oder der Knopf.',
+    articleHint: 'Artikel und Plural sind nötig, damit das Wort in diesen beiden Modi vorkommt.',
+    addExistingHeading: 'Aus dem Wortschatz wählen',
+    searchLabel: 'Nach Wort oder Übersetzung suchen',
+    noWords: 'Noch leer — fügen Sie das erste Wort hinzu.',
+    removeAria: 'Wort entfernen ',
+    deletePlaylist: 'Liste löschen'
+  },
+  // TODO: übersetzen — die Landingpage ist vorerst nur auf Englisch.
+  landing: en.landing,
   styleGuide: {
     lead: 'O-Servus-Komponentenreferenz: Farbe, Typografie und grundlegende UI-Elemente.',
     colorHeading: 'Farbe',

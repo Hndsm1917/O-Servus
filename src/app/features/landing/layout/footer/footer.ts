@@ -12,4 +12,5 @@ import { LocaleService } from '../../../../core/i18n/locale.service';
 })
 export class Footer {
   protected readonly locale = inject(LocaleService);
+  protected readonly year = new Date().getFullYear();
 }

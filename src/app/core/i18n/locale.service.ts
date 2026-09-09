@@ -3,9 +3,10 @@ import { computed, Injectable, signal } from '@angular/core';
 import { de } from './translations/de';
 import { en } from './translations/en';
 import { ru } from './translations/ru';
-import type { Translations } from './translations/types';
+import type { PluralForms, Translations } from './translations/types';
 
 export type Locale = 'ru' | 'en' | 'de';
+export type { PluralForms };
 
 const LOCALE_STORAGE_KEY = 'o-servus-locale';
 const DICTIONARIES: Record<Locale, Translations> = { ru, en, de };
@@ -15,6 +16,17 @@ const SUPPORTED_LOCALES: Locale[] = ['ru', 'en', 'de'];
 export class LocaleService {
   readonly locale = signal<Locale>(this.readStoredLocale());
   readonly t = computed(() => DICTIONARIES[this.locale()]);
+
+  private readonly pluralRules = computed(() => new Intl.PluralRules(this.locale()));
+
+  /**
+   * Picks the right form for a count: Russian needs three ("1 слово",
+   * "3 слова", "5 слов"), German and English two. Getting this wrong is
+   * especially glaring in an app about grammar.
+   */
+  plural(count: number, forms: PluralForms): string {
+    return forms[this.pluralRules().select(count)] ?? forms.other;
+  }
 
   constructor() {
     this.applyLocale(this.locale());

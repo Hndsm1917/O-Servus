@@ -1,3 +1,4 @@
+import { en } from './en';
 import type { Translations } from './types';
 
 export const ru: Translations = {
@@ -5,7 +6,10 @@ export const ru: Translations = {
     navHome: 'Главная'
   },
   footer: {
-    languagesHeading: 'Языки сайта:'
+    languagesHeading: 'Языки сайта:',
+    tagline: 'Тренажёр немецкого для экзаменов ÖIF и ÖSD — с австрийской лексикой, а не учебной.',
+    madeIn: 'Сделано в Линце',
+    projectName: 'Ö-Servus'
   },
   aside: {
     navWords: 'Слова',
@@ -97,6 +101,12 @@ export const ru: Translations = {
   wordsTrainer: {
     modeTranslation: 'Перевод',
     modeGender: 'Род',
+    modePlural: 'Множественное',
+    modeGroup: 'Режим тренажёра',
+    pluralPrompt: 'Множественное число',
+    umlautsLabel: 'Вставить умляут',
+    check: 'Проверить',
+    incorrect: 'Неверно',
     noWordsForMode: 'Для этого режима подходящих слов нет.',
     correct: 'Верно',
     incorrectPrefix: 'Неверно — ',
@@ -109,6 +119,54 @@ export const ru: Translations = {
     allDone: 'Все слова в этом режиме уже пройдены.',
     resetProgress: 'Сбросить прогресс'
   },
+  decks: {
+    groupPlaylists: 'Мои плейлисты',
+    groupDays: 'По дням курса',
+    groupLessons: 'По темам словаря',
+    groupFilters: 'Особые',
+    filterTitles: {
+      all: 'Все слова',
+      nouns: 'Существительные',
+      austrian: 'Австрицизмы',
+      hard: 'Трудные'
+    },
+    filterSubtitles: {
+      all: 'весь словарь целиком',
+      nouns: 'всё, у чего есть род',
+      austrian: 'вместо стандартного немецкого',
+      hard: 'те, где вы ошибались'
+    },
+    wordsLabel: { one: 'слово', few: 'слова', many: 'слов', other: 'слова' },
+    knownLabel: 'знаю',
+    nothingForMode: 'Нет слов для этого режима',
+    noPlaylists: 'Плейлистов пока нет — создайте первый.',
+    createPlaylist: 'Создать плейлист',
+    createHint: 'свои слова и переводы',
+    edit: 'Править',
+    editAria: 'Редактировать плейлист ',
+    changeDeck: 'Сменить набор'
+  },
+  playlistEditor: {
+    title: 'Плейлист',
+    nameLabel: 'Название',
+    newPlaylistName: 'Новый плейлист',
+    wordsHeading: 'Слова',
+    colArticle: 'Артикль',
+    colTerm: 'Слово',
+    colPlural: 'Мн. число',
+    colTranslation: 'Перевод',
+    termPlaceholder: 'neues Wort',
+    addRow: 'Добавить слово',
+    addHint: 'Новая строка — кнопкой + или клавишей «+».',
+    articleHint: 'Артикль и множественное нужны, чтобы слово попало в эти два режима тренажёра.',
+    addExistingHeading: 'Взять из словаря',
+    searchLabel: 'Поиск по слову или переводу',
+    noWords: 'Пока пусто — добавьте первое слово.',
+    removeAria: 'Убрать слово ',
+    deletePlaylist: 'Удалить плейлист'
+  },
+  // TODO: перевести — лендинг пока только на английском.
+  landing: en.landing,
   styleGuide: {
     lead: 'Референс компонентов O-Servus: цвет, типографика и базовые UI-элементы.',
     colorHeading: 'Цвет',
