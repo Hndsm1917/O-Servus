@@ -18,7 +18,9 @@ export interface Translations {
     projectName: string;
   };
   aside: {
-    navWords: string;
+    navLexicon: string;
+    navTrainer: string;
+    navPlaylists: string;
     navUnits: string;
     navProfile: string;
     navRoadmap: string;
@@ -67,6 +69,8 @@ export interface Translations {
   profilePage: {
     title: string;
     text: string;
+    levelHeading: string;
+    levelHint: string;
   };
   roadmapPage: {
     title: string;
@@ -89,20 +93,63 @@ export interface Translations {
     close: string;
     detailHint: string;
   };
-  wordsPage: {
+  trainerPage: {
     title: string;
-    tabTable: string;
-    tabTrainer: string;
+  };
+  playlistsPage: {
+    title: string;
+    lead: string;
+    empty: string;
+    train: string;
+  };
+  lexicon: {
+    title: string;
+    lead: string;
+    levelLabel: string;
+    allLevels: string;
+    lockedHint: string;
+    yourLevel: string;
+    kindLabel: string;
+    tabWords: string;
+    tabPhrases: string;
+    loading: string;
+    empty: string;
+    austrian: string;
+    close: string;
+    imagePlaceholder: string;
+    audioPlaceholder: string;
+    standardVariant: string;
+    formsHeading: string;
+    article: string;
+    plural: string;
+    noPlural: string;
+    genitive: string;
+    presentHeading: string;
+    praeteritum: string;
+    perfekt: string;
+    irregular: string;
+    separable: string;
+    degreesHeading: string;
+    comparative: string;
+    superlative: string;
+    examplesHeading: string;
+    noExamples: string;
+    partsOfSpeech: {
+      noun: string;
+      verb: string;
+      adjective: string;
+      adverb: string;
+      pronoun: string;
+      preposition: string;
+      conjunction: string;
+      numeral: string;
+      particle: string;
+      interjection: string;
+      expression: string;
+    };
   };
   wordsShared: {
     noWordsYet: string;
-  };
-  wordsTable: {
-    colTerm: string;
-    colGender: string;
-    colTranslation: string;
-    colPartOfSpeech: string;
-    colUnit: string;
   };
   wordsTrainer: {
     modeTranslation: string;
@@ -128,7 +175,7 @@ export interface Translations {
   decks: {
     groupPlaylists: string;
     groupDays: string;
-    groupLessons: string;
+    groupLevels: string;
     groupFilters: string;
     filterTitles: { all: string; nouns: string; austrian: string; hard: string };
     filterSubtitles: { all: string; nouns: string; austrian: string; hard: string };

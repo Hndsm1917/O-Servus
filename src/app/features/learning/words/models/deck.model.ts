@@ -1,7 +1,7 @@
 import type { Word } from './word.model';
 
 /** The four axes a set of words can come from. */
-export type DeckKind = 'playlist' | 'day' | 'lesson' | 'filter';
+export type DeckKind = 'playlist' | 'day' | 'level' | 'filter';
 
 export type TrainerMode = 'translation' | 'gender' | 'plural';
 
@@ -23,7 +23,7 @@ export interface DeckSummary {
 }
 
 export interface DeckGroup {
-  id: 'playlists' | 'days' | 'lessons' | 'filters';
+  id: 'playlists' | 'days' | 'levels' | 'filters';
   title: string;
   decks: DeckSummary[];
 }

@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, of, switchMap } from 'rxjs';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { WordsService } from '../../words/words.service';
+import { WordIndexService } from '../../words/word-index.service';
 import { WordsTrainer } from '../../words/words-trainer/words-trainer';
 import { ExerciseFreeProduction } from '../exercises/exercise-free-production/exercise-free-production';
 import { ExerciseItems } from '../exercises/exercise-items/exercise-items';
@@ -23,7 +23,7 @@ import { UnitsService } from '../units.service';
 export class UnitPage {
   private readonly route = inject(ActivatedRoute);
   private readonly unitsService = inject(UnitsService);
-  private readonly wordsService = inject(WordsService);
+  private readonly wordIndex = inject(WordIndexService);
 
   protected readonly locale = inject(LocaleService);
   protected readonly progress = inject(UnitsProgressService);
@@ -34,7 +34,7 @@ export class UnitPage {
   );
 
   private readonly units = toSignal(this.unitsService.getUnits(), { initialValue: [] });
-  private readonly words = toSignal(this.wordsService.getWords(), { initialValue: [] });
+  private readonly words = this.wordIndex.all;
 
   protected readonly loaded = computed(() => this.units().length > 0);
 

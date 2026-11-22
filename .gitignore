@@ -46,4 +46,9 @@ __screenshots__/
 
 # System files
 .DS_Store
-Thumbs.db
+Thumbbs.db
+
+# AI Agent local files
+CLAUDE.local.md
+.claude/agent-memory-local/
+drafts/.local/

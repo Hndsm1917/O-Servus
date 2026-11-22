@@ -1,0 +1,41 @@
+<section class="trainer-page">
+  <h1 class="trainer-page__title">{{ locale.t().trainerPage.title }}</h1>
+
+  @if (deck(); as current) {
+    <div class="trainer-page__deck-bar">
+      <span class="trainer-page__deck-name">{{ current.title }}</span>
+
+      <span class="trainer-page__deck-actions">
+        @if (current.editable) {
+          <button class="btn btn--ghost" type="button" (click)="editPlaylist(current.ref.id)">
+            {{ locale.t().decks.edit }}
+          </button>
+        }
+
+        <button class="btn btn--ghost" type="button" (click)="leaveSession()">
+          {{ locale.t().decks.changeDeck }}
+        </button>
+      </span>
+    </div>
+
+    <app-words-trainer [wordIds]="deckWordIds()" [initialMode]="sessionMode()" />
+  } @else {
+    <app-deck-picker
+      [(mode)]="sessionMode"
+      (picked)="startSession($event)"
+      (createPlaylist)="createPlaylist()"
+      (editPlaylist)="editPlaylist($event)"
+    />
+  }
+</section>
+
+@if (editingPlaylistId(); as playlistId) {
+  <button
+    class="trainer-page__scrim"
+    type="button"
+    [attr.aria-label]="locale.t().lexicon.close"
+    (click)="closeEditor()"
+  ></button>
+
+  <app-playlist-editor [playlistId]="playlistId" (closed)="closeEditor()" />
+}

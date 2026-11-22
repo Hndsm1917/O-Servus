@@ -12,7 +12,9 @@ export const de: Translations = {
     projectName: 'Ö-Servus'
   },
   aside: {
-    navWords: 'Wörter',
+    navLexicon: 'Lexikon',
+    navTrainer: 'Trainer',
+    navPlaylists: 'Wortlisten',
     navUnits: 'Einheiten',
     navProfile: 'Profil',
     navRoadmap: 'Roadmap'
@@ -60,7 +62,9 @@ export const de: Translations = {
   },
   profilePage: {
     title: 'Profil',
-    text: 'Entwurf: Ein Bereich über den Benutzer erscheint hier später.'
+    text: 'Entwurf: Ein Bereich über den Benutzer erscheint hier später.',
+    levelHeading: 'Ihr Niveau',
+    levelHint: 'Bestimmt, was das Lexikon zeigt: dieses Niveau und alles darunter. Später kommt es aus der Einstufung — vorerst wird es hier gesetzt.'
   },
   roadmapPage: {
     title: 'Roadmap',
@@ -83,20 +87,63 @@ export const de: Translations = {
     close: 'Schließen',
     detailHint: 'Wählen Sie ein Thema auf der Karte, um Details zu sehen.'
   },
-  wordsPage: {
-    title: 'Wörter',
-    tabTable: 'Tabelle',
-    tabTrainer: 'Trainer'
+  trainerPage: {
+    title: 'Trainer'
+  },
+  playlistsPage: {
+    title: 'Wortlisten',
+    lead: 'Eigene Listen — Wörter aus dem Lexikon und jede Wendung, die Ihnen begegnet ist.',
+    empty: 'Noch keine Listen. Legen Sie eine an und sammeln Sie, was Sie behalten wollen.',
+    train: 'Üben'
+  },
+  lexicon: {
+    title: 'Lexikon',
+    lead: 'Wörter und fertige Wendungen für Ihr Niveau. Tippen Sie einen Eintrag an für Formen und ein Beispiel.',
+    levelLabel: 'Niveau',
+    allLevels: 'Alle freigeschalteten',
+    lockedHint: 'Wird auf höherem Niveau freigeschaltet',
+    yourLevel: 'Ihr Niveau:',
+    kindLabel: 'Art des Eintrags',
+    tabWords: 'Wörter',
+    tabPhrases: 'Wendungen',
+    loading: 'Lexikon wird geladen…',
+    empty: 'Für dieses Niveau ist hier noch nichts.',
+    austrian: 'Österreichisch',
+    close: 'Schließen',
+    imagePlaceholder: 'Bild folgt später',
+    audioPlaceholder: 'Audio folgt später',
+    standardVariant: 'Standarddeutsch:',
+    formsHeading: 'Formen',
+    article: 'Artikel',
+    plural: 'Plural',
+    noPlural: 'kein Plural',
+    genitive: 'Genitiv',
+    presentHeading: 'Präsens',
+    praeteritum: 'Präteritum',
+    perfekt: 'Perfekt',
+    irregular: 'unregelmäßig',
+    separable: 'trennbar',
+    degreesHeading: 'Steigerung',
+    comparative: 'Komparativ',
+    superlative: 'Superlativ',
+    examplesHeading: 'Im Satz',
+    noExamples: 'Noch kein Beispielsatz.',
+    partsOfSpeech: {
+      noun: 'Nomen',
+      verb: 'Verb',
+      adjective: 'Adjektiv',
+      adverb: 'Adverb',
+      pronoun: 'Pronomen',
+      preposition: 'Präposition',
+      conjunction: 'Konjunktion',
+      numeral: 'Numerale',
+      particle: 'Partikel',
+      interjection: 'Interjektion',
+      expression: 'Wendung'
+    }
   },
   wordsShared: {
     noWordsYet: 'Noch keine Wörter — Notion-Synchronisierung ausführen.'
-  },
-  wordsTable: {
-    colTerm: 'Wort',
-    colGender: 'Genus',
-    colTranslation: 'Übersetzung',
-    colPartOfSpeech: 'Wortart',
-    colUnit: 'Lektion'
   },
   wordsTrainer: {
     modeTranslation: 'Übersetzung',
@@ -122,7 +169,7 @@ export const de: Translations = {
   decks: {
     groupPlaylists: 'Meine Listen',
     groupDays: 'Nach Kurstag',
-    groupLessons: 'Nach Lektion',
+    groupLevels: 'Nach Niveau',
     groupFilters: 'Besondere',
     filterTitles: {
       all: 'Alle Wörter',

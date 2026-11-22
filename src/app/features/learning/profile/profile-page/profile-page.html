@@ -2,4 +2,23 @@
   <h1 class="page-section__title">{{ locale.t().profilePage.title }}</h1>
 
   <p class="page-section__text">{{ locale.t().profilePage.text }}</p>
+
+  <div class="profile-level">
+    <h2 class="profile-level__title">{{ locale.t().profilePage.levelHeading }}</h2>
+    <p class="profile-level__hint">{{ locale.t().profilePage.levelHint }}</p>
+
+    <div class="profile-level__options" role="group" [attr.aria-label]="locale.t().profilePage.levelHeading">
+      @for (level of levels; track level) {
+        <button
+          class="toggle"
+          type="button"
+          [class.toggle--active]="userLevel.level() === level"
+          [attr.aria-pressed]="userLevel.level() === level"
+          (click)="setLevel(level)"
+        >
+          {{ level }}
+        </button>
+      }
+    </div>
+  </div>
 </section>

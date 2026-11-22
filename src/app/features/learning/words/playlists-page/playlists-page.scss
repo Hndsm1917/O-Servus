@@ -1,0 +1,77 @@
+.playlists-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h2);
+    font-weight: 600;
+  }
+
+  &__lead {
+    margin: var(--space-3xs) 0 0;
+    max-width: 44em;
+    color: var(--color-text-secondary);
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(18em, 100%), 1fr));
+    gap: var(--space-sm);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    border: 0;
+    background: rgb(0 0 0 / 40%);
+    cursor: pointer;
+  }
+}
+
+.playlist-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  justify-content: space-between;
+  padding: var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h6);
+    font-weight: 600;
+  }
+
+  &__count {
+    margin: var(--space-3xs) 0 0;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+  }
+}

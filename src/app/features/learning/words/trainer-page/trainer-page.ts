@@ -6,24 +6,20 @@ import { DecksService } from '../decks.service';
 import type { DeckRef, TrainerMode } from '../models/deck.model';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { PlaylistsService } from '../playlists.service';
-import { WordsTable } from '../words-table/words-table';
 import { WordsTrainer } from '../words-trainer/words-trainer';
 
-type WordsTab = 'table' | 'trainer';
-
 @Component({
-  selector: 'app-words-page',
-  imports: [WordsTable, WordsTrainer, DeckPicker, PlaylistEditor],
-  templateUrl: './words-page.html',
-  styleUrl: './words-page.scss',
+  selector: 'app-trainer-page',
+  imports: [WordsTrainer, DeckPicker, PlaylistEditor],
+  templateUrl: './trainer-page.html',
+  styleUrl: './trainer-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class WordsPage {
+export class TrainerPage {
   private readonly decks = inject(DecksService);
   private readonly playlists = inject(PlaylistsService);
 
   protected readonly locale = inject(LocaleService);
-  protected readonly activeTab = signal<WordsTab>('table');
 
   protected readonly deckRef = signal<DeckRef | null>(null);
   protected readonly sessionMode = signal<TrainerMode>('translation');
@@ -40,10 +36,6 @@ export class WordsPage {
   });
 
   protected readonly deckWordIds = computed(() => this.deck()?.words.map((word) => word.id) ?? null);
-
-  protected setTab(tab: WordsTab): void {
-    this.activeTab.set(tab);
-  }
 
   protected startSession(pick: DeckPick): void {
     this.sessionMode.set(pick.mode);

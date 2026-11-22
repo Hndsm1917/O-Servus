@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import type { Unit } from '../units/models/unit.model';
 import { UnitsService } from '../units/units.service';
+import { LEVELS, type LevelId } from '../lexicon/models/lexeme.model';
 import {
   type Deck,
   type DeckGroup,
@@ -25,9 +26,9 @@ export type FilterDeckId = 'all' | 'nouns' | 'austrian' | 'hard';
  * of the course, the Lektionen the vocabulary is grouped by, and a few
  * standing filters — into one uniform list of decks.
  *
- * Days and Lektionen deliberately coexist: they don't agree (day 1 pulls a
- * word from Lektion 6, days 7 and 14 are week reviews), and 26 words belong to
- * no day at all, so only the Lektion axis reaches the whole dictionary.
+ * Days and levels deliberately coexist: a day is the unit of work, a level is
+ * the unit of knowledge, and they do not line up — a day mixes levels, and
+ * plenty of lexemes belong to no day at all.
  */
 @Injectable({ providedIn: 'root' })
 export class DecksService {
@@ -39,15 +40,19 @@ export class DecksService {
 
   private readonly units = toSignal(this.unitsService.getUnits(), { initialValue: [] as Unit[] });
 
-  private readonly lessons = computed(() => {
-    const byLesson = new Map<string, string[]>();
+  // Lexemes carry a CEFR level rather than a Notion "Lektion", so this axis
+  // now groups by level — which is also the gradation the learner sees.
+  private readonly levels = computed(() => {
+    const byLevel = new Map<string, string[]>();
 
     for (const word of this.index.all()) {
       if (!word.unit) continue;
-      byLesson.set(word.unit, [...(byLesson.get(word.unit) ?? []), word.id]);
+      byLevel.set(word.unit, [...(byLevel.get(word.unit) ?? []), word.id]);
     }
 
-    return [...byLesson.entries()].sort(([a], [b]) => this.lessonOrder(a) - this.lessonOrder(b));
+    return [...byLevel.entries()].sort(
+      ([a], [b]) => LEVELS.indexOf(a as LevelId) - LEVELS.indexOf(b as LevelId)
+    );
   });
 
   /** Every deck the picker shows, with counts already narrowed to one mode. */
@@ -76,10 +81,10 @@ export class DecksService {
         )
       },
       {
-        id: 'lessons',
-        title: t.groupLessons,
-        decks: this.lessons().map(([lesson, wordIds]) =>
-          this.summarise({ kind: 'lesson', id: lesson }, lesson, null, wordIds, mode)
+        id: 'levels',
+        title: t.groupLevels,
+        decks: this.levels().map(([level, wordIds]) =>
+          this.summarise({ kind: 'level', id: level }, level, null, wordIds, mode)
         )
       },
       {
@@ -118,7 +123,7 @@ export class DecksService {
           editable: false
         };
       }
-      case 'lesson': {
+      case 'level': {
         const words = this.index.all().filter((word) => word.unit === ref.id);
         if (words.length === 0) return null;
         return { ref, title: ref.id, words, editable: false };
@@ -174,9 +179,4 @@ export class DecksService {
     };
   }
 
-  /** "Lektion 10" must sort after "Lektion 9", not between 1 and 2. */
-  private lessonOrder(lesson: string): number {
-    const match = /\d+/.exec(lesson);
-    return match ? Number(match[0]) : Number.MAX_SAFE_INTEGER;
-  }
 }

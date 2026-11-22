@@ -1,0 +1,169 @@
+{
+  "note": "Seed data standing in for GET /api/lexicon (see docs/lexicon-data-model.md). Three words plus three phrases, chosen to exercise every detail view: a noun with article and plural, an irregular verb with sein, and an Austrian adjective. Translations are already resolved to one locale, the way the backend will send them.",
+  "locale": "en",
+  "userLevel": "A2",
+  "lexemes": [
+    {
+      "id": "lex-0001",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Tag",
+      "partOfSpeech": "noun",
+      "translation": "day",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [1],
+      "noun": {
+        "article": "der",
+        "plural": "die Tage",
+        "genitive": "des Tages"
+      },
+      "examples": [
+        {
+          "id": "ex-0001-1",
+          "text": "Guten Tag! Wie geht es Ihnen?",
+          "translation": "Good day! How are you?",
+          "audioUrl": null
+        },
+        {
+          "id": "ex-0001-2",
+          "text": "Ich arbeite jeden Tag bis fünf.",
+          "translation": "I work until five every day.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "lex-0002",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gehen",
+      "partOfSpeech": "verb",
+      "translation": "to go, to walk",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [2],
+      "verb": {
+        "auxiliary": "sein",
+        "separable": false,
+        "irregular": true,
+        "present": {
+          "ich": "gehe",
+          "du": "gehst",
+          "er": "geht",
+          "wir": "gehen",
+          "ihr": "geht",
+          "sie": "gehen"
+        },
+        "praeteritum": "ging",
+        "partizip2": "gegangen"
+      },
+      "examples": [
+        {
+          "id": "ex-0002-1",
+          "text": "Ich gehe zu Fuß ins Büro.",
+          "translation": "I walk to the office.",
+          "audioUrl": null
+        },
+        {
+          "id": "ex-0002-2",
+          "text": "Gestern bin ich früh nach Hause gegangen.",
+          "translation": "Yesterday I went home early.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "lex-0003",
+      "kind": "word",
+      "level": "A2",
+      "headword": "gemütlich",
+      "partOfSpeech": "adjective",
+      "translation": "cosy, relaxed and unhurried",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "adjective": {
+        "comparative": "gemütlicher",
+        "superlative": "am gemütlichsten"
+      },
+      "examples": [
+        {
+          "id": "ex-0003-1",
+          "text": "Das Kaffeehaus ist sehr gemütlich.",
+          "translation": "The coffee house is very cosy.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "lex-0101",
+      "kind": "phrase",
+      "level": "A1",
+      "headword": "Grüß Gott!",
+      "partOfSpeech": "expression",
+      "translation": "Hello! (the standard greeting in Austria)",
+      "isAustrian": true,
+      "standardVariant": "Guten Tag!",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [1],
+      "examples": [
+        {
+          "id": "ex-0101-1",
+          "text": "Grüß Gott, ich hätte gern einen Termin.",
+          "translation": "Hello, I would like to make an appointment.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "lex-0102",
+      "kind": "phrase",
+      "level": "A1",
+      "headword": "Wie geht es Ihnen?",
+      "partOfSpeech": "expression",
+      "translation": "How are you? (formal)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [1],
+      "examples": [
+        {
+          "id": "ex-0102-1",
+          "text": "Guten Morgen, Frau Berger. Wie geht es Ihnen?",
+          "translation": "Good morning, Ms Berger. How are you?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "lex-0103",
+      "kind": "phrase",
+      "level": "A2",
+      "headword": "Ich hätte gern …",
+      "partOfSpeech": "expression",
+      "translation": "I would like … (polite request)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "ex-0103-1",
+          "text": "Ich hätte gern ein Achterl Weißwein, bitte.",
+          "translation": "I would like a small glass of white wine, please.",
+          "audioUrl": null
+        }
+      ]
+    }
+  ]
+}

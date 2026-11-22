@@ -6,10 +6,24 @@ export const LEARNING_ROUTES: Routes = [
     loadComponent: () =>
       import('./layout/learning-layout/learning-layout').then((m) => m.LearningLayout),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'words' },
+      { path: '', pathMatch: 'full', redirectTo: 'lexicon' },
+      // Старый адрес словаря остаётся рабочим: закладки и ссылки из юнитов
+      // никуда не делись.
+      { path: 'words', pathMatch: 'full', redirectTo: 'lexicon' },
       {
-        path: 'words',
-        loadComponent: () => import('./words/words-page/words-page').then((m) => m.WordsPage)
+        path: 'lexicon',
+        loadComponent: () =>
+          import('./lexicon/lexicon-page/lexicon-page').then((m) => m.LexiconPage)
+      },
+      {
+        path: 'trainer',
+        loadComponent: () =>
+          import('./words/trainer-page/trainer-page').then((m) => m.TrainerPage)
+      },
+      {
+        path: 'playlists',
+        loadComponent: () =>
+          import('./words/playlists-page/playlists-page').then((m) => m.PlaylistsPage)
       },
       {
         path: 'units',

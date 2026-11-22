@@ -13,7 +13,6 @@ export class LanguageSwitcher {
 
   // Each language's own name is always shown in that language, never translated.
   protected readonly locales: { code: Locale; label: string }[] = [
-    { code: 'ru', label: 'RU' },
     { code: 'en', label: 'EN' },
     { code: 'de', label: 'DE' }
   ];

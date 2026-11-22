@@ -11,7 +11,9 @@ export const en: Translations = {
     projectName: 'Ö-Servus'
   },
   aside: {
-    navWords: 'Words',
+    navLexicon: 'Lexicon',
+    navTrainer: 'Trainer',
+    navPlaylists: 'Playlists',
     navUnits: 'Units',
     navProfile: 'Profile',
     navRoadmap: 'Roadmap'
@@ -59,7 +61,9 @@ export const en: Translations = {
   },
   profilePage: {
     title: 'Profile',
-    text: 'Draft: a section about the user will appear here later.'
+    text: 'Draft: a section about the user will appear here later.',
+    levelHeading: 'Your level',
+    levelHint: 'Decides what the lexicon shows: this level and everything below it. The real level will come from placement once accounts exist — for now it is set here.'
   },
   roadmapPage: {
     title: 'Roadmap',
@@ -82,20 +86,63 @@ export const en: Translations = {
     close: 'Close',
     detailHint: 'Pick a topic on the map to see details.'
   },
-  wordsPage: {
-    title: 'Words',
-    tabTable: 'Table',
-    tabTrainer: 'Trainer'
+  trainerPage: {
+    title: 'Trainer'
+  },
+  playlistsPage: {
+    title: 'Playlists',
+    lead: 'Your own lists — words from the lexicon and any phrase you picked up along the way.',
+    empty: 'No playlists yet. Create one and add whatever you want to remember.',
+    train: 'Train'
+  },
+  lexicon: {
+    title: 'Lexicon',
+    lead: 'Words and ready-made phrases for your level. Pick any entry to see its forms and an example.',
+    levelLabel: 'Level',
+    allLevels: 'All unlocked',
+    lockedHint: 'Opens at a higher level',
+    yourLevel: 'Your level:',
+    kindLabel: 'Entry type',
+    tabWords: 'Words',
+    tabPhrases: 'Phrases',
+    loading: 'Loading the lexicon…',
+    empty: 'Nothing here for this level yet.',
+    austrian: 'Austrian',
+    close: 'Close',
+    imagePlaceholder: 'Image coming later',
+    audioPlaceholder: 'Audio coming later',
+    standardVariant: 'Standard German:',
+    formsHeading: 'Forms',
+    article: 'Article',
+    plural: 'Plural',
+    noPlural: 'no plural',
+    genitive: 'Genitive',
+    presentHeading: 'Present tense',
+    praeteritum: 'Präteritum',
+    perfekt: 'Perfekt',
+    irregular: 'irregular',
+    separable: 'separable',
+    degreesHeading: 'Comparison',
+    comparative: 'Comparative',
+    superlative: 'Superlative',
+    examplesHeading: 'In a sentence',
+    noExamples: 'No example sentence yet.',
+    partsOfSpeech: {
+      noun: 'noun',
+      verb: 'verb',
+      adjective: 'adjective',
+      adverb: 'adverb',
+      pronoun: 'pronoun',
+      preposition: 'preposition',
+      conjunction: 'conjunction',
+      numeral: 'numeral',
+      particle: 'particle',
+      interjection: 'interjection',
+      expression: 'expression'
+    }
   },
   wordsShared: {
     noWordsYet: 'No words yet — run the Notion sync.'
-  },
-  wordsTable: {
-    colTerm: 'Word',
-    colGender: 'Gender',
-    colTranslation: 'Translation',
-    colPartOfSpeech: 'Part of speech',
-    colUnit: 'Unit'
   },
   wordsTrainer: {
     modeTranslation: 'Translation',
@@ -121,7 +168,7 @@ export const en: Translations = {
   decks: {
     groupPlaylists: 'My playlists',
     groupDays: 'By course day',
-    groupLessons: 'By vocabulary topic',
+    groupLevels: 'By level',
     groupFilters: 'Special',
     filterTitles: {
       all: 'All words',

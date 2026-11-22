@@ -19,7 +19,9 @@ export class Aside {
   protected readonly links = computed(() => {
     const t = this.locale.t();
     return [
-      { path: '/learning/words', label: t.aside.navWords },
+      { path: '/learning/lexicon', label: t.aside.navLexicon },
+      { path: '/learning/trainer', label: t.aside.navTrainer },
+      { path: '/learning/playlists', label: t.aside.navPlaylists },
       { path: '/learning/units', label: t.aside.navUnits },
       { path: '/learning/profile', label: t.aside.navProfile },
       { path: '/learning/roadmap', label: t.aside.navRoadmap }

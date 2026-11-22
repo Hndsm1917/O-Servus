@@ -2,15 +2,14 @@ import { computed, Injectable, signal } from '@angular/core';
 
 import { de } from './translations/de';
 import { en } from './translations/en';
-import { ru } from './translations/ru';
 import type { PluralForms, Translations } from './translations/types';
 
-export type Locale = 'ru' | 'en' | 'de';
+export type Locale = 'en' | 'de';
 export type { PluralForms };
 
 const LOCALE_STORAGE_KEY = 'o-servus-locale';
-const DICTIONARIES: Record<Locale, Translations> = { ru, en, de };
-const SUPPORTED_LOCALES: Locale[] = ['ru', 'en', 'de'];
+const DICTIONARIES: Record<Locale, Translations> = { en, de };
+const SUPPORTED_LOCALES: Locale[] = ['en', 'de'];
 
 @Injectable({ providedIn: 'root' })
 export class LocaleService {
@@ -48,7 +47,7 @@ export class LocaleService {
 
     const browserLocale =
       typeof navigator === 'object' ? navigator.language.slice(0, 2) : null;
-    return this.isSupportedLocale(browserLocale) ? browserLocale : 'ru';
+    return this.isSupportedLocale(browserLocale) ? browserLocale : 'en';
   }
 
   private isSupportedLocale(value: string | null): value is Locale {

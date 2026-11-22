@@ -1,0 +1,72 @@
+---
+name: generate-exercises
+description: Генерирует JSON-упражнения для юнита (дня курса) через Anthropic API и валидирует результат
+---
+
+# Навык: Генерация упражнений
+
+## Когда использовать
+
+Когда нужно создать или обновить `public/data/exercises/day-N.json`.
+
+## Предусловия
+
+- `.env` содержит `ANTHROPIC_API_KEY`
+- `public/data/units.json` содержит нужный юнит
+- `public/data/words.json` содержит все `wordIds` юнита
+
+## Пайплайн
+
+### Шаг 1: Подготовь контекст
+
+Прочитай нужный юнит из `units.json`:
+- `grammarSummary` — теория дня
+- `wordIds` — список слов, найди их в `words.json`
+
+### Шаг 2: Запусти генерацию
+
+```bash
+node --env-file=.env scripts/generate-exercises.mjs --day=N
+```
+
+Если скрипта нет — создай по образцу `scripts/sync-notion-words.mjs`.
+
+Параметры генерации:
+- Модель: `claude-opus-4-8` (или claude-sonnet для черновика)
+- Structured outputs с JSON-схемой `Exercise[]` из `docs/exercises-architecture.md`
+- Для всех 28 дней сразу — Batch API (экономия 50%)
+
+### Шаг 3: Автоматическая валидация
+
+После генерации проверь:
+- [ ] Все `wordIds` существуют в `words.json`
+- [ ] Поля `answer` / `options` непустые
+- [ ] `type` — один из: `transform | gap-fill | multiple-choice | free-production | speaking | word-drill`
+- [ ] JSON валиден (`JSON.parse` без ошибок)
+
+### Шаг 4: Человеческое ревью
+
+```bash
+git diff public/data/exercises/
+```
+
+Проверь:
+- Корректные немецкие формы (Partizip II, артикли)
+- Соответствие теме дня
+- Адекватные образцы ответов в `free-production`
+
+### Шаг 5: Коммит
+
+```bash
+git add public/data/exercises/day-N.json
+git commit -m "feat(content): generate exercises for day N — <topic>"
+```
+
+### Шаг 6: Обнови progress.md
+
+Запиши: какой день, сколько упражнений каждого типа, дата генерации.
+
+## Оценка стоимости
+
+- Один юнит ≈ $0.08–0.10 на claude-opus-4-8
+- Весь курс (28 дней) ≈ $2–3, с Batch API ≈ $1–1.5

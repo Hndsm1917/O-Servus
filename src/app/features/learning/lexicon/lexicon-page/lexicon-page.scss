@@ -1,0 +1,142 @@
+.lexicon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h2);
+    font-weight: 600;
+  }
+
+  &__lead {
+    margin: 0;
+    max-width: 44em;
+    color: var(--color-text-secondary);
+  }
+
+  &__levels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+  }
+
+  &__levels-label,
+  &__current-level {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__levels-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+  }
+
+  &__level--locked {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  &__current-level {
+    margin-left: auto;
+  }
+
+  &__tabs {
+    display: flex;
+    gap: var(--space-2xs);
+  }
+
+  &__count {
+    margin-left: 0.5em;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__empty {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    padding: 0;
+    list-style: none;
+  }
+
+  &__scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    border: 0;
+    background: rgb(0 0 0 / 40%);
+    cursor: pointer;
+  }
+}
+
+.lexeme-row {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: inherit;
+  text-align: left;
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+
+  &:hover,
+  &--selected {
+    border-color: var(--border-accent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--border-accent);
+    box-shadow: 0 0 0 var(--focus-ring-width) var(--bg-accent);
+  }
+
+  &__main {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.15em;
+  }
+
+  &__term {
+    font-size: var(--fs-body-lg);
+    font-weight: 600;
+  }
+
+  &__translation {
+    color: var(--color-text-secondary);
+  }
+
+  &__meta {
+    display: flex;
+    gap: var(--space-2xs);
+    align-items: center;
+  }
+
+  &__level {
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+}
