@@ -28,7 +28,7 @@ const ARTICLE_PREFIX = /^(der|die|das)\s+/i;
 
 const OUTPUT_PATH = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  '../public/data/words.json'
+  '../apps/web/public/data/words.json'
 );
 
 if (!NOTION_TOKEN || !DATABASE_ID) {

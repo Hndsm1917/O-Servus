@@ -1,6 +1,6 @@
 ---
 description: Testing rules for O-Servus
-paths: ["src/**/*.spec.ts"]
+paths: ["apps/web/src/**/*.spec.ts", "packages/shared/**/*.spec.ts"]
 trigger: always_on
 ---
 

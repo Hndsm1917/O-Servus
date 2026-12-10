@@ -1,8 +1,8 @@
 # O-Servus — Agent Constitution
 
-**Проект:** O-Servus — персональное приложение для изучения немецкого языка (A1-A2, австрийский диалект).
-**Стек:** Angular 22 · TypeScript 6 · SCSS/BEM · pnpm · Vitest · ESLint · Stylelint.
-**Статус:** MVP на статике (JSON файлы + localStorage). Бэкенд не реализован.
+**Проект:** O-Servus — мультикластерная ИИ-платформа изучения немецкого языка и адаптации персонала (B2C + B2B). Полное ТЗ см. в [`docs/prd.md`](./docs/prd.md), индекс базы знаний — в [`docs/index.md`](./docs/index.md).
+**Стек:** Angular 22 · TypeScript 6 · SCSS/BEM · pnpm workspaces · Vitest · ESLint · Stylelint.
+**Статус:** MVP на статике (JSON файлы + localStorage). Подготовка структуры монорепозитория под бэкенд API (`apps/api`).
 
 ---
 
@@ -22,35 +22,19 @@ pnpm sync:words     # синк слов из Notion (требует .env с то
 
 ---
 
-## Архитектура проекта
-
-### Структура src/
+## Архитектура проекта (Монорепозиторий pnpm workspaces)
 
 ```
-src/app/
-├── core/               # Переиспользуемые сервисы и инфраструктура
-│   ├── i18n/           # Локализация (locale.service, переводы de/en)
-│   ├── layout/         # DevNav и другие layout-компоненты
-│   ├── notion/         # NotionService + notion-mapper (прокси-контракт)
-│   ├── resizer/        # Viewport-driven font-size (сигналы Angular)
-│   └── theme/          # ThemeService
-└── features/           # Функциональные модули
-    ├── landing/        # Лендинг (hero, parallax, ridges)
-    ├── learning/       # Основной модуль обучения
-    │   ├── exercises/  # Раннеры упражнений (transform, gap-fill, MC, speaking, free-prod)
-    │   ├── lexicon/    # Лексикон (карточки слов)
-    │   ├── roadmap/    # Карта прогресса
-    │   └── words/      # Тренажёр слов (WordsTrainer — уже реализован)
-    └── style-guide/    # Стайлгайд компонентов
-```
+apps/
+├── web/                # Фронтенд (Angular 22)
+│   ├── src/app/
+│   │   ├── core/       # i18n, layout, notion, resizer, theme
+│   │   └── features/   # landing, learning (words, lexicon, units, roadmap), style-guide
+│   └── public/data/    # words.json, units.json, lexicon.json, exercises/
+└── api/                # Будущий бэкенд (Hono / Fastify / NestJS)
 
-### Данные (public/data/)
-
-```
-words.json        — 208 слов из Notion (Word[])
-units.json        — юниты/дни курса (Unit[])
-lexicon.json      — расширенный лексикон (LexemeView[])
-exercises/        — JSON на каждый день (day-N.json, Exercise[])
+packages/
+└── shared/             # @o-servus/shared — общие TypeScript-модели (Word, Unit, Exercise, Lexeme)
 ```
 
 ### Ключевые соглашения

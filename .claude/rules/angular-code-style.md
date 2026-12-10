@@ -1,6 +1,6 @@
 ---
 description: Angular/TypeScript code style rules for O-Servus
-paths: ["src/**/*.ts", "src/**/*.html"]
+paths: ["apps/web/src/**/*.ts", "apps/web/src/**/*.html"]
 trigger: always_on
 ---
 

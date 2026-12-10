@@ -1,8 +1,8 @@
 # O-Servus — Project Instructions
 
-Персональное приложение для изучения немецкого языка (A1-A2, австрийский диалект).
-Стек: **Angular 22 · TypeScript 6 · SCSS/BEM · pnpm · Vitest**.
-MVP на статике: `public/data/*.json` + `localStorage`. Бэкенда нет.
+Мультикластерная ИИ-платформа изучения немецкого языка и адаптации персонала (B2C + B2B). Полное концептуальное ТЗ: [`docs/prd.md`](./docs/prd.md), индекс документов: [`docs/index.md`](./docs/index.md).
+Стек: **Angular 22 · TypeScript 6 · SCSS/BEM · pnpm workspaces · Vitest**.
+MVP на статике: `apps/web/public/data/*.json` + `localStorage`. Бэкенд в разработке (`apps/api`).
 
 ---
 
@@ -21,30 +21,19 @@ pnpm sync:words     # Notion → public/data/words.json (требует .env)
 
 ---
 
-## Архитектура
+## Архитектура (pnpm workspaces)
 
 ```
-src/app/
-├── core/
-│   ├── i18n/        # LocaleService + словари de/en (locale.service.ts)
-│   ├── layout/      # DevNav
-│   ├── notion/      # NotionService + notion-mapper (прокси /api/notion, бэкенда нет)
-│   ├── resizer/     # ResizerService — viewport → font-size в px на :root
-│   └── theme/       # ThemeService — data-theme/data-contrast на <html>
-└── features/
-    ├── landing/
-    ├── learning/
-    │   ├── exercises/   # раннеры упражнений (ещё не реализованы)
-    │   ├── lexicon/     # карточки лексикона
-    │   ├── roadmap/
-    │   └── words/       # WordsTrainer (реализован), плейлисты, прогресс
-    └── style-guide/
+apps/
+├── web/                 # Фронтенд (@o-servus/web)
+│   ├── src/app/
+│   │   ├── core/        # LocaleService, DevNav, Resizer, Theme
+│   │   └── features/    # landing, learning (words, lexicon, units, roadmap), style-guide
+│   └── public/data/     # words.json, units.json, lexicon.json, exercises/
+└── api/                 # Бэкенд (@o-servus/api, в разработке)
 
-public/data/
-├── words.json       # 208 слов (Word[]) — sync из Notion
-├── units.json       # юниты/дни (Unit[])
-├── lexicon.json     # LexemeView[]
-└── exercises/       # day-N.json (Exercise[]) — AI-генерация
+packages/
+└── shared/              # Общие модели (@o-servus/shared): Word, Unit, Exercise, Lexeme
 ```
 
 ---

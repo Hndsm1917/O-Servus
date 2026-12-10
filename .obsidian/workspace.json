@@ -11,14 +11,17 @@
             "id": "f05e67cf27a4db9e",
             "type": "leaf",
             "state": {
-              "type": "markdown",
+              "type": "canvas",
               "state": {
-                "file": "docs/lexicon-data-model.md",
-                "mode": "source",
-                "source": false
+                "file": "architecture.canvas",
+                "viewState": {
+                  "x": 1158.18860383586,
+                  "y": 889.171537623547,
+                  "zoom": -2.6503187449773167
+                }
               },
-              "icon": "lucide-file",
-              "title": "lexicon-data-model"
+              "icon": "lucide-layout-dashboard",
+              "title": "architecture"
             }
           }
         ]
@@ -83,7 +86,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 300
+    "width": 300,
+    "collapsed": true
   },
   "right": {
     "id": "b94f924b55d9bf12",
@@ -187,7 +191,16 @@
   },
   "active": "f05e67cf27a4db9e",
   "lastOpenFiles": [
-    "docs/exercises-architecture.md",
-    "docs/lexicon-data-model.md"
+    "architecture.canvas",
+    "docs/prd.md",
+    "Без названия.base",
+    "drafts/research/vocab-force-graph-spec.md",
+    "drafts/research/development-cost-and-llm-comparison.md",
+    "drafts/research/O-Servus-independent-assessment.md",
+    "drafts/research/O-Servus-independent-assessment (1).md",
+    "drafts/research/financial-profitability-report.md",
+    "drafts/research/mobile-tech-stack-analysis.md",
+    "docs/lexicon-data-model.md",
+    "docs/exercises-architecture.md"
   ]
 }

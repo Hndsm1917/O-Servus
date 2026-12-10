@@ -1,6 +1,6 @@
 ---
 description: Rules for working with data files and content generation in O-Servus
-paths: ["public/data/**", "scripts/**"]
+paths: ["apps/web/public/data/**", "scripts/**", "packages/shared/**"]
 trigger: always_on
 ---
 

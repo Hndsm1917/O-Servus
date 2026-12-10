@@ -1,8 +1,8 @@
 # O-Servus — Workflow Progress
 
-**Последнее обновление:** 2026-11-22  
-**Обновил:** Antigravity (инициализация системы)  
-**Текущая фаза:** 🟡 Phase 1 — Упражнения по юнитам
+**Последнее обновление:** 2026-12-01  
+**Обновил:** Antigravity (отчёт по стоимости разработки, серверов и сравнению LLM: Gemini vs Claude)  
+**Текущая фаза:** 🟡 Phase 2.1 — Переход на pnpm workspaces (монорепозиторий) + PRD v1.1 (B2B-first MVP)
 
 ---
 
@@ -10,15 +10,19 @@
 
 | Компонент | Статус | Заметки |
 |---|---|---|
+| **Концептуальное ТЗ (PRD v1.1)** | ✅ Обновлено | [`docs/prd.md`](./docs/prd.md) (FinOps-квоты, 0 live-голоса в Free, узкий B2B MVP, Этап 0) |
+| **Финансовый аудит и оценка** | ✅ Готово | [`financial-profitability-report.md`](./drafts/research/financial-profitability-report.md), [`O-Servus-independent-assessment.md`](./drafts/research/O-Servus-independent-assessment.md) и [`development-cost-and-llm-comparison.md`](./drafts/research/development-cost-and-llm-comparison.md) |
+| Карта базы знаний (MOC) | ✅ Готово | [`docs/index.md`](./docs/index.md) |
+| Монорепозиторий pnpm workspaces | ✅ Готово | `apps/web` + `packages/shared` |
 | Тренажёр слов (WordsTrainer) | ✅ Готово | Работает, есть тесты |
 | Лексикон | ✅ Готово | UI реализован |
-| Лендинг | ✅ Готово | — |
+| Лендинг | 🟡 В работе | Нужна B2B/B2C воронка и голосовой demo-виджет |
 | Роадмап | ✅ Готово | — |
 | **Раннеры упражнений** | 🔴 Не начато | Следующий приоритет |
 | Страница юнита `/learning/units/:day` | 🔴 Не начато | Зависит от раннеров |
 | Генерация exercises JSON | 🔴 Не начато | Нужен скрипт |
 | Синк юнитов из Notion | 🔴 Не начато | Нет `units.json` с реальными данными |
-| Бэкенд (NestJS + Postgres) | ⏳ Этап 2 | Критерии — см. AGENTS.md |
+| Бэкенд API (`apps/api`) | ⏳ Этап 2.2 | Выбор Hono / Fastify, схема из PRD §5 |
 
 ---
 
@@ -64,12 +68,19 @@
 
 ---
 
-### ⏳ Phase 2: Бэкенд (когда сработает критерий)
+### ✅ Phase 2.1: Монорепозиторий (pnpm workspaces) (выполнено 2026-11-24)
 
-Не начинать до наступления одного из критериев (см. AGENTS.md).
+- [x] Создан `pnpm-workspace.yaml` (`apps/*`, `packages/*`)
+- [x] Перенесено Angular-приложение в `apps/web/` (@o-servus/web)
+- [x] Создан пакет `@o-servus/shared` в `packages/shared/` с общими моделями (Word, Unit, Exercise, Lexeme)
+- [x] Настроен корневой `package.json` со сквозными скриптами через `--filter`
+- [x] Обновлена документация и правила агентов (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`)
+- [x] Проверены сборка, линтер и тесты (`pnpm lint`, `pnpm lint:styles`, `pnpm test`, `pnpm build` — всё 100% зелёное)
 
-- [ ] pnpm workspaces: `apps/web` + `apps/api` + `packages/shared`
-- [ ] NestJS + Kysely + Docker Postgres
+### ⏳ Phase 2.2: Бэкенд API (когда потребуется)
+
+- [ ] Выбор фреймворка API (Hono / Fastify / NestJS) в `apps/api/`
+- [ ] Postgres + Kysely / Drizzle в Docker
 - [ ] Auth (OAuth Google или magic link)
 - [ ] Перенос прогресса: localStorage → API (офлайн-кэш остаётся)
 - [ ] `POST /api/exercises/:id/check` — AI-проверка через Claude

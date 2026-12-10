@@ -1,6 +1,6 @@
 ---
 description: SCSS and BEM naming rules for O-Servus
-paths: ["src/**/*.scss"]
+paths: ["apps/web/src/**/*.scss"]
 trigger: always_on
 ---
 
