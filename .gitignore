@@ -1,17 +1,17 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
 # Compiled output
-/dist
+dist/
 /tmp
 /out-tsc
 /bazel-out
 
 # Node
-/node_modules
+node_modules/
 npm-debug.log
 yarn-error.log
-/package-lock.json
-/yarn.lock
+package-lock.json
+yarn.lock
 
 # Environment files
 /.env
@@ -35,7 +35,7 @@ yarn-error.log
 .history/*
 
 # Miscellaneous
-/.angular/cache
+.angular/
 .sass-cache/
 /connect.lock
 /coverage
@@ -47,3 +47,12 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Obsidian vault state (docs are browsable in Obsidian, the workspace is personal)
+.obsidian/
+*.base
+
+# AI Agent local files
+CLAUDE.local.md
+.claude/agent-memory-local/
+drafts/.local/

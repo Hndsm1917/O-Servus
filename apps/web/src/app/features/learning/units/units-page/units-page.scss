@@ -1,0 +1,59 @@
+.units-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h2);
+    font-weight: 600;
+  }
+
+  &__lead {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  &__week {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  &__week-title {
+    margin: 0;
+    font-size: var(--fs-h5);
+    font-weight: 600;
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--space-sm);
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    min-width: 16em;
+    height: 100%;
+    transition: border-color 0.15s ease;
+
+    &:hover {
+      border-color: var(--border-accent);
+    }
+  }
+
+  &__day {
+    color: var(--text-accent);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__unit-title {
+    font-weight: 600;
+  }
+}

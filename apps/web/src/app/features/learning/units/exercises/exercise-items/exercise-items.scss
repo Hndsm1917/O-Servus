@@ -1,0 +1,74 @@
+.exercise-items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    padding-left: var(--space-md);
+    list-style: decimal;
+  }
+
+  &__item {
+    padding: var(--space-2xs) var(--space-xs);
+    border-radius: var(--radius-md);
+
+    &--correct {
+      background: var(--bg-success);
+    }
+
+    &--incorrect {
+      background: var(--bg-danger);
+    }
+  }
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  &__stimulus {
+    min-width: 8em;
+    font-weight: 600;
+  }
+
+  &__options {
+    display: inline-flex;
+    gap: var(--space-2xs);
+    margin-left: var(--space-sm);
+  }
+
+  &__sentence {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  &__input {
+    width: 12em;
+    padding: 0.375em 0.75em;
+  }
+
+  &__hint {
+    margin-left: var(--space-2xs);
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xs);
+    align-items: flex-start;
+  }
+
+  &__hint-text {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+}

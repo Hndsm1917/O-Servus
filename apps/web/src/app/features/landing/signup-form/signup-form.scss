@@ -1,0 +1,141 @@
+// Форма живёт на тёмной стеклянной панели, поэтому базовые .field из UI-кита
+// (рассчитанные на светлую поверхность) здесь переопределяются целиком.
+:host {
+  display: block;
+  width: 100%;
+}
+
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  .field__label {
+    color: var(--color-text-on-dark);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .field__input,
+  .field__textarea {
+    padding: 0.9em 1.1em;
+    border-color: rgb(255 255 255 / 28%);
+    border-radius: var(--radius-md);
+    color: var(--color-text-on-dark);
+    font-size: var(--fs-body-lg);
+    background: rgb(255 255 255 / 10%);
+    transition:
+      border-color 0.15s ease,
+      background-color 0.15s ease;
+
+    &::placeholder {
+      color: rgb(255 255 255 / 45%);
+    }
+
+    &:hover {
+      border-color: rgb(255 255 255 / 45%);
+    }
+
+    &:focus-visible {
+      outline: none;
+      border-color: var(--color-red-300);
+      background: rgb(255 255 255 / 16%);
+      box-shadow: 0 0 0 var(--focus-ring-width) rgb(226 81 94 / 45%);
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--color-red-300);
+    }
+  }
+
+  &__message {
+    margin-top: var(--space-3xs);
+  }
+
+  &__optional {
+    margin-left: var(--space-3xs);
+    color: var(--color-text-on-dark-secondary);
+    font-weight: 400;
+    text-transform: lowercase;
+  }
+
+  &__error {
+    margin: 0;
+    color: var(--color-text-on-dark-error);
+    font-size: var(--fs-body);
+    font-weight: 600;
+  }
+
+  &__submit {
+    align-self: stretch;
+    margin-top: var(--space-2xs);
+    padding: 0.95em 2em;
+    font-size: var(--fs-h6);
+    text-align: center;
+  }
+
+  &__privacy {
+    margin: 0;
+    color: var(--color-text-on-dark-secondary);
+    font-size: var(--fs-body);
+    line-height: 1.5;
+  }
+
+  &__done {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    align-items: flex-start;
+
+    // btn--secondary из кита рисуется цветом основного текста — на тёмной
+    // панели в светлой теме он бы пропал.
+    .btn--secondary {
+      border-color: var(--color-border-on-dark);
+      color: var(--color-text-on-dark);
+
+      &:hover:not(:disabled) {
+        color: var(--color-text-on-dark);
+        background: rgb(255 255 255 / 16%);
+      }
+    }
+  }
+
+  &__badge {
+    padding: 0.4em 1.1em;
+    border-radius: var(--radius-pill);
+    color: var(--on-accent);
+    font-size: var(--fs-body);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--fill-accent);
+  }
+
+  &__done-title {
+    margin: 0;
+    font-size: var(--fs-h4);
+    font-weight: 700;
+  }
+
+  &__done-text {
+    margin: 0;
+    color: var(--color-text-on-dark-secondary);
+    font-size: var(--fs-body-lg);
+    line-height: 1.6;
+  }
+}
+
+:host-context([data-contrast='high']) {
+  .signup-form {
+    .field__input,
+    .field__textarea {
+      border-color: var(--color-text-on-dark);
+      background: transparent;
+
+      &::placeholder {
+        color: var(--color-text-on-dark-secondary);
+      }
+    }
+  }
+}

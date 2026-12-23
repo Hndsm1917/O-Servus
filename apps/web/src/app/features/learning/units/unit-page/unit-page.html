@@ -1,0 +1,120 @@
+<section class="unit-page">
+  <a class="unit-page__back" routerLink="/learning/units">← {{ locale.t().unitPage.backToUnits }}</a>
+
+  @if (unit(); as unit) {
+    <header class="unit-page__header">
+      <span class="unit-page__meta">
+        {{ locale.t().unitsPage.weekPrefix }} {{ unit.week }} ·
+        {{ locale.t().unitsPage.dayPrefix }} {{ unit.day }}
+      </span>
+      <h1 class="unit-page__title">{{ unit.title }}</h1>
+
+      @if (exercises().length > 0) {
+        <p class="unit-page__progress" aria-live="polite">
+          {{ locale.t().unitPage.progressLabel }}{{ completedCount() }} / {{ exercises().length }}
+        </p>
+      }
+    </header>
+
+    <section class="unit-page__section">
+      <h2 class="unit-page__heading">{{ locale.t().unitPage.theoryHeading }}</h2>
+
+      @for (block of unit.grammarSummary; track $index) {
+        @if (block.type === 'example') {
+          <p class="unit-page__example" lang="de">{{ block.text }}</p>
+        } @else {
+          <p class="unit-page__paragraph">{{ block.text }}</p>
+        }
+      }
+    </section>
+
+    @if (unitWords().length > 0) {
+      <section class="unit-page__section">
+        <h2 class="unit-page__heading">{{ locale.t().unitPage.wordsHeading }}</h2>
+
+        <ul class="unit-page__words">
+          @for (word of unitWords(); track word.id) {
+            <li>
+              <span class="badge badge--neutral" lang="de" [title]="word.translation">
+                @if (word.gender) {
+                  {{ word.gender }}
+                }
+                {{ word.term }}
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="unit-page__section">
+      <h2 #exercisesHeading class="unit-page__heading" tabindex="-1">{{ locale.t().unitPage.exercisesHeading }}</h2>
+
+      @for (exercise of exercises(); track exercise.id; let i = $index) {
+        <article class="card unit-page__exercise">
+          <header class="unit-page__exercise-header">
+            <h3 class="unit-page__exercise-title">{{ i + 1 }}. {{ exercise.instructions }}</h3>
+
+            @if (isCompleted(exercise.id)) {
+              <span class="badge badge--success">{{ locale.t().unitPage.completed }}</span>
+            }
+          </header>
+
+          @switch (exercise.type) {
+            @case ('speaking') {
+              <app-exercise-speaking [exercise]="exercise" [done]="isCompleted(exercise.id)" (completed)="markCompleted(exercise.id)" />
+            }
+            @case ('free-production') {
+              <app-exercise-free-production [exercise]="exercise" [done]="isCompleted(exercise.id)" (completed)="markCompleted(exercise.id)" />
+            }
+            @case ('word-drill') {
+              <app-words-trainer [wordIds]="exercise.wordIds ?? null" [fixedMode]="exercise.mode" />
+
+              @if (!isCompleted(exercise.id)) {
+                <button class="btn btn--secondary unit-page__drill-done" type="button" (click)="markCompleted(exercise.id)">
+                  {{ locale.t().exercises.markDone }}
+                </button>
+              }
+            }
+            @case ('transform') {
+              <app-exercise-items [exercise]="exercise" [done]="isCompleted(exercise.id)" (completed)="markCompleted(exercise.id)" />
+            }
+            @case ('gap-fill') {
+              <app-exercise-items [exercise]="exercise" [done]="isCompleted(exercise.id)" (completed)="markCompleted(exercise.id)" />
+            }
+            @case ('multiple-choice') {
+              <app-exercise-items [exercise]="exercise" [done]="isCompleted(exercise.id)" (completed)="markCompleted(exercise.id)" />
+            }
+            @default {
+              <p class="unit-page__unsupported">{{ locale.t().unitPage.unsupportedExercise }}</p>
+            }
+          }
+        </article>
+      }
+
+      @if (loadFailed()) {
+        <p class="unit-page__load-error" role="alert">{{ locale.t().unitPage.exercisesLoadError }}</p>
+      } @else if (exercisesReady() && exercises().length === 0) {
+        <p class="unit-page__coming-soon">{{ locale.t().unitPage.exercisesComingSoon }}</p>
+      }
+
+      @if (exercises().length > 0) {
+        <div class="unit-page__summary" aria-live="polite">
+          @if (allDone()) {
+            <p class="unit-page__summary-text unit-page__summary-text--done">
+              {{ locale.t().unitPage.allDone }}
+            </p>
+          }
+        </div>
+
+        @if (completedCount() > 0) {
+          <button class="btn btn--ghost unit-page__reset" type="button" (click)="resetDay()">
+            {{ locale.t().unitPage.resetDay }}
+          </button>
+        }
+      }
+    </section>
+  } @else if (loaded()) {
+    <p class="unit-page__not-found">{{ locale.t().unitPage.notFound }}</p>
+  }
+</section>

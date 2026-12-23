@@ -1,0 +1,183 @@
+import { computed, inject, Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  type Deck,
+  type DeckGroup,
+  type DeckRef,
+  type DeckSummary,
+  isEligible,
+  type LevelId,
+  LEVELS,
+  type TrainerMode,
+  type Unit,
+  type Word
+} from '@o-servus/shared';
+
+import { LocaleService } from '../../../core/i18n/locale.service';
+import { UnitsService } from '../units/units.service';
+import { PlaylistsService } from './playlists.service';
+import { WordIndexService } from './word-index.service';
+import { WordsProgressService } from './words-progress.service';
+
+/** Ids of the built-in filter decks. */
+export type FilterDeckId = 'all' | 'nouns' | 'austrian' | 'hard';
+
+/**
+ * Turns the four axes the user can pick from — their own playlists, the days
+ * of the course, the Lektionen the vocabulary is grouped by, and a few
+ * standing filters — into one uniform list of decks.
+ *
+ * Days and levels deliberately coexist: a day is the unit of work, a level is
+ * the unit of knowledge, and they do not line up — a day mixes levels, and
+ * plenty of lexemes belong to no day at all.
+ */
+@Injectable({ providedIn: 'root' })
+export class DecksService {
+  private readonly index = inject(WordIndexService);
+  private readonly playlistsStore = inject(PlaylistsService);
+  private readonly progress = inject(WordsProgressService);
+  private readonly locale = inject(LocaleService);
+  private readonly unitsService = inject(UnitsService);
+
+  private readonly units = toSignal(this.unitsService.getUnits(), { initialValue: [] as Unit[] });
+
+  // Lexemes carry a CEFR level rather than a Notion "Lektion", so this axis
+  // now groups by level — which is also the gradation the learner sees.
+  private readonly levels = computed(() => {
+    const byLevel = new Map<string, string[]>();
+
+    for (const word of this.index.all()) {
+      if (!word.unit) continue;
+      byLevel.set(word.unit, [...(byLevel.get(word.unit) ?? []), word.id]);
+    }
+
+    return [...byLevel.entries()].sort(
+      ([a], [b]) => LEVELS.indexOf(a as LevelId) - LEVELS.indexOf(b as LevelId)
+    );
+  });
+
+  /** Every deck the picker shows, with counts already narrowed to one mode. */
+  groups(mode: TrainerMode): DeckGroup[] {
+    const t = this.locale.t().decks;
+
+    return [
+      {
+        id: 'playlists',
+        title: t.groupPlaylists,
+        decks: this.playlistsStore.playlists().map((list) =>
+          this.summarise({ kind: 'playlist', id: list.id }, list.title, null, list.wordIds, mode, true)
+        )
+      },
+      {
+        id: 'days',
+        title: t.groupDays,
+        decks: this.units().map((unit) =>
+          this.summarise(
+            { kind: 'day', id: String(unit.day) },
+            `${this.locale.t().unitsPage.dayPrefix} ${unit.day}`,
+            unit.title,
+            unit.wordIds,
+            mode
+          )
+        )
+      },
+      {
+        id: 'levels',
+        title: t.groupLevels,
+        decks: this.levels().map(([level, wordIds]) =>
+          this.summarise({ kind: 'level', id: level }, level, null, wordIds, mode)
+        )
+      },
+      {
+        id: 'filters',
+        title: t.groupFilters,
+        decks: (['all', 'nouns', 'austrian', 'hard'] as FilterDeckId[]).map((id) =>
+          this.summarise(
+            { kind: 'filter', id },
+            t.filterTitles[id],
+            t.filterSubtitles[id],
+            this.filterWords(id, mode).map((word) => word.id),
+            mode
+          )
+        )
+      }
+    ];
+  }
+
+  /** Resolves a picked deck to its words. Null when it no longer exists. */
+  resolve(ref: DeckRef, mode: TrainerMode): Deck | null {
+    const t = this.locale.t().decks;
+
+    switch (ref.kind) {
+      case 'playlist': {
+        const list = this.playlistsStore.playlist(ref.id);
+        if (!list) return null;
+        return { ref, title: list.title, words: this.index.resolve(list.wordIds), editable: true };
+      }
+      case 'day': {
+        const unit = this.units().find((item) => String(item.day) === ref.id);
+        if (!unit) return null;
+        return {
+          ref,
+          title: `${this.locale.t().unitsPage.dayPrefix} ${unit.day} · ${unit.title}`,
+          words: this.index.resolve(unit.wordIds),
+          editable: false
+        };
+      }
+      case 'level': {
+        const words = this.index.all().filter((word) => word.unit === ref.id);
+        if (words.length === 0) return null;
+        return { ref, title: ref.id, words, editable: false };
+      }
+      case 'filter': {
+        const id = ref.id as FilterDeckId;
+        if (!t.filterTitles[id]) return null;
+        return { ref, title: t.filterTitles[id], words: this.filterWords(id, mode), editable: false };
+      }
+    }
+  }
+
+  private filterWords(id: FilterDeckId, mode: TrainerMode): Word[] {
+    const all = this.index.all();
+
+    switch (id) {
+      case 'all':
+        return all;
+      case 'nouns':
+        return all.filter((word) => word.gender !== null);
+      case 'austrian':
+        return all.filter((word) => word.isAustrian);
+      case 'hard': {
+        // Wrong at least once and not since learned — the list shrinks as the
+        // user gets them right, which is the point of drilling it.
+        const missed = this.progress.missed(mode)();
+        const known = this.progress.known(mode)();
+        return all.filter((word) => missed.has(word.id) && !known.has(word.id));
+      }
+    }
+  }
+
+  private summarise(
+    ref: DeckRef,
+    title: string,
+    subtitle: string | null,
+    wordIds: readonly string[],
+    mode: TrainerMode,
+    editable = false
+  ): DeckSummary {
+    const eligible = this.index.resolve(wordIds).filter((word) => isEligible(word, mode));
+    const known = this.progress.known(mode)();
+    const knownCount = eligible.filter((word) => known.has(word.id)).length;
+
+    return {
+      ref,
+      title,
+      subtitle,
+      total: eligible.length,
+      known: knownCount,
+      percent: eligible.length === 0 ? 0 : Math.round((knownCount / eligible.length) * 100),
+      editable
+    };
+  }
+
+}

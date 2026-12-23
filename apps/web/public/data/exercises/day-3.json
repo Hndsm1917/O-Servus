@@ -1,0 +1,164 @@
+[
+  {
+    "id": "day-3-endings",
+    "type": "multiple-choice",
+    "instructions": "Определите род по окончанию.",
+    "items": [
+      {
+        "prompt": "Wohnung",
+        "options": [
+          "der",
+          "die",
+          "das"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "prompt": "Mädchen",
+        "options": [
+          "der",
+          "die",
+          "das"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "prompt": "Lehrer",
+        "options": [
+          "der",
+          "die",
+          "das"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Nation",
+        "options": [
+          "der",
+          "die",
+          "das"
+        ],
+        "correctIndex": 1
+      },
+      {
+        "prompt": "Dokument",
+        "options": [
+          "der",
+          "die",
+          "das"
+        ],
+        "correctIndex": 2
+      },
+      {
+        "prompt": "Freiheit",
+        "options": [
+          "der",
+          "die",
+          "das"
+        ],
+        "correctIndex": 1
+      }
+    ]
+  },
+  {
+    "id": "day-3-articles",
+    "type": "gap-fill",
+    "instructions": "Вставьте ein / eine / kein / keine.",
+    "items": [
+      {
+        "textBefore": "Das ist",
+        "textAfter": "Tisch.",
+        "hint": "неопределённый артикль",
+        "answer": "ein"
+      },
+      {
+        "textBefore": "Das ist",
+        "textAfter": "Lampe.",
+        "hint": "неопределённый артикль",
+        "answer": "eine"
+      },
+      {
+        "textBefore": "Das ist",
+        "textAfter": "Buch.",
+        "hint": "отрицание",
+        "answer": "kein"
+      },
+      {
+        "textBefore": "Das ist",
+        "textAfter": "Tasche.",
+        "hint": "отрицание",
+        "answer": "keine"
+      }
+    ]
+  },
+  {
+    "id": "day-3-gender-drill",
+    "type": "word-drill",
+    "instructions": "Разложите слова дня по родам: der / die / das.",
+    "mode": "gender",
+    "wordIds": [
+      "3926e35e-9a5e-807d-bafc-e2ff7ed240dc",
+      "3926e35e-9a5e-80d4-84a0-f0e1c394d2a8",
+      "3926e35e-9a5e-807f-941d-eff961690cb7",
+      "3926e35e-9a5e-803b-9b8c-f62aae784589",
+      "3926e35e-9a5e-8036-b029-febbd033475f",
+      "3926e35e-9a5e-80cd-a9bf-dc7ef91259c6",
+      "3926e35e-9a5e-8006-b1b8-ea757b9d00f5",
+      "3926e35e-9a5e-80b9-bac1-df6bf08b6254",
+      "3926e35e-9a5e-8004-a064-fb694293f73e",
+      "3926e35e-9a5e-8003-9d6a-d6bc60cf7e3f",
+      "3926e35e-9a5e-8089-bc94-e6f65a2e62dd",
+      "3926e35e-9a5e-80f1-955c-f02e91a3b558",
+      "3926e35e-9a5e-80ff-8c67-ec1f9bff5fbd",
+      "3926e35e-9a5e-8093-80f4-cb7591107add",
+      "3926e35e-9a5e-8092-8067-d37614513914",
+      "3926e35e-9a5e-8061-8099-dd2b85ea771a",
+      "3926e35e-9a5e-8080-9a06-c7684c89ff33",
+      "3926e35e-9a5e-809d-8254-dfc757ca07d3",
+      "3926e35e-9a5e-809a-b2f9-c93cb4a4b0d0",
+      "3926e35e-9a5e-8072-83b8-e0b5b1fbdca2"
+    ]
+  },
+  {
+    "id": "day-3-speaking",
+    "type": "speaking",
+    "instructions": "Назовите 10 предметов вокруг вас с артиклем.",
+    "prompts": [
+      "Das ist der Tisch.",
+      "Das ist die Lampe.",
+      "Das ist das Fenster."
+    ],
+    "checklist": [
+      "Назвал(а) 10 предметов",
+      "Каждый — с артиклем der/die/das"
+    ]
+  },
+  {
+    "id": "day-3-words",
+    "type": "word-drill",
+    "instructions": "Слова дня: прогоните через тренажёр перевода.",
+    "mode": "translation",
+    "wordIds": [
+      "3926e35e-9a5e-807d-bafc-e2ff7ed240dc",
+      "3926e35e-9a5e-80d4-84a0-f0e1c394d2a8",
+      "3926e35e-9a5e-807f-941d-eff961690cb7",
+      "3926e35e-9a5e-803b-9b8c-f62aae784589",
+      "3926e35e-9a5e-8036-b029-febbd033475f",
+      "3926e35e-9a5e-80cd-a9bf-dc7ef91259c6",
+      "3926e35e-9a5e-8006-b1b8-ea757b9d00f5",
+      "3926e35e-9a5e-80b9-bac1-df6bf08b6254",
+      "3926e35e-9a5e-8004-a064-fb694293f73e",
+      "3926e35e-9a5e-8003-9d6a-d6bc60cf7e3f",
+      "3926e35e-9a5e-8089-bc94-e6f65a2e62dd",
+      "3926e35e-9a5e-80f1-955c-f02e91a3b558",
+      "3926e35e-9a5e-80ff-8c67-ec1f9bff5fbd",
+      "3926e35e-9a5e-8093-80f4-cb7591107add",
+      "3926e35e-9a5e-8092-8067-d37614513914",
+      "3926e35e-9a5e-8061-8099-dd2b85ea771a",
+      "3926e35e-9a5e-8080-9a06-c7684c89ff33",
+      "3926e35e-9a5e-809d-8254-dfc757ca07d3",
+      "3926e35e-9a5e-809a-b2f9-c93cb4a4b0d0",
+      "3926e35e-9a5e-8072-83b8-e0b5b1fbdca2"
+    ]
+  }
+]

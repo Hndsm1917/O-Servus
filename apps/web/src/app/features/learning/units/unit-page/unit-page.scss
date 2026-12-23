@@ -1,0 +1,126 @@
+.unit-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  max-width: 48em;
+  padding: var(--space-lg);
+
+  &__back {
+    align-self: flex-start;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+
+    &:hover {
+      color: var(--color-text-primary);
+    }
+  }
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+  }
+
+  &__meta {
+    color: var(--text-accent);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h2);
+    font-weight: 600;
+  }
+
+  &__progress {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: var(--fs-h4);
+    font-weight: 600;
+  }
+
+  &__paragraph {
+    margin: 0;
+  }
+
+  &__example {
+    margin: 0;
+    padding: var(--space-xs) var(--space-sm);
+    border-left: 0.25em solid var(--border-accent);
+    border-radius: 0;
+    background: var(--color-surface-sunken);
+  }
+
+  &__words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+
+  &__exercise {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  &__exercise-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__exercise-title {
+    margin: 0;
+    font-size: var(--fs-body-lg);
+    font-weight: 600;
+  }
+
+  &__drill-done {
+    align-self: flex-start;
+  }
+
+  &__summary-text {
+    margin: 0;
+    padding: var(--space-sm);
+    border-radius: var(--radius-md);
+    background: var(--bg-success);
+    color: var(--text-success);
+    font-weight: 600;
+  }
+
+  &__load-error {
+    margin: 0;
+    color: var(--text-danger);
+  }
+
+  &__coming-soon,
+  &__unsupported {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  &__reset {
+    align-self: flex-start;
+  }
+
+  &__not-found {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+}

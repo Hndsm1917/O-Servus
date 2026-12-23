@@ -1,0 +1,50 @@
+<section class="playlists-page">
+  <header class="playlists-page__head">
+    <div>
+      <h1 class="playlists-page__title">{{ locale.t().playlistsPage.title }}</h1>
+      <p class="playlists-page__lead">{{ locale.t().playlistsPage.lead }}</p>
+    </div>
+
+    <button class="btn btn--primary" type="button" (click)="create()">
+      {{ locale.t().decks.createPlaylist }}
+    </button>
+  </header>
+
+  @if (items().length === 0) {
+    <p class="playlists-page__empty">{{ locale.t().playlistsPage.empty }}</p>
+  } @else {
+    <ul class="playlists-page__list">
+      @for (list of items(); track list.id) {
+        <li class="playlist-card">
+          <div class="playlist-card__main">
+            <h2 class="playlist-card__title">{{ list.title }}</h2>
+            <p class="playlist-card__count">
+              {{ list.count }} {{ locale.plural(list.count, locale.t().decks.wordsLabel) }}
+            </p>
+          </div>
+
+          <div class="playlist-card__actions">
+            <a class="btn btn--secondary" routerLink="/learning/trainer">
+              {{ locale.t().playlistsPage.train }}
+            </a>
+
+            <button class="btn btn--ghost" type="button" (click)="edit(list.id)">
+              {{ locale.t().decks.edit }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (editingId(); as playlistId) {
+  <button
+    class="playlists-page__scrim"
+    type="button"
+    [attr.aria-label]="locale.t().lexicon.close"
+    (click)="closeEditor()"
+  ></button>
+
+  <app-playlist-editor [playlistId]="playlistId" (closed)="closeEditor()" />
+}

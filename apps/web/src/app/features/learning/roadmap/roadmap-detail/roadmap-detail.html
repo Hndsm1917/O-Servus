@@ -1,0 +1,65 @@
+<header class="roadmap-detail__head">
+  <span class="roadmap-detail__level">{{ selection().level.title }}</span>
+
+  <h2 class="roadmap-detail__title" id="roadmap-detail-title">
+    {{ selection().kind === 'topic' ? $any(selection()).topic.title : $any(selection()).exam.title }}
+  </h2>
+
+  <button class="btn btn--ghost roadmap-detail__close" type="button" (click)="closed.emit()">
+    {{ locale.t().roadmap.close }}
+  </button>
+</header>
+
+@if (selection(); as selection) {
+  @if (selection.kind === 'topic') {
+    <p class="roadmap-detail__summary">{{ selection.topic.summary }}</p>
+
+    <section class="roadmap-detail__section">
+      <h3 class="roadmap-detail__heading">{{ locale.t().roadmap.skillsHeading }}</h3>
+      <ul class="roadmap-detail__list">
+        @for (skill of selection.topic.skills; track skill) {
+          <li>{{ skill }}</li>
+        }
+      </ul>
+    </section>
+  } @else {
+    <p class="roadmap-detail__summary">{{ selection.exam.description }}</p>
+
+    <section class="roadmap-detail__section">
+      <h3 class="roadmap-detail__heading">{{ locale.t().roadmap.modulesHeading }}</h3>
+      <ul class="roadmap-detail__badges">
+        @for (module of selection.exam.modules; track module) {
+          <li><span class="badge badge--neutral" lang="de">{{ module }}</span></li>
+        }
+      </ul>
+    </section>
+
+    <p class="roadmap-detail__note">{{ selection.exam.note }}</p>
+  }
+}
+
+<section class="roadmap-detail__section">
+  <h3 class="roadmap-detail__heading">{{ locale.t().roadmap.daysHeading }}</h3>
+
+  @if (progress().days.length === 0) {
+    <p class="roadmap-detail__empty">{{ locale.t().roadmap.noDays }}</p>
+  } @else {
+    <ul class="roadmap-detail__days">
+      @for (day of progress().days; track day.day) {
+        <li class="roadmap-detail__day">
+          <span class="roadmap-detail__day-name">
+            {{ locale.t().unitsPage.dayPrefix }} {{ day.day }} · {{ day.title }}
+          </span>
+
+          <span class="roadmap-detail__day-count">
+            {{ day.completed }} / {{ day.total }} {{ locale.t().roadmap.exercisesLabel }}
+          </span>
+
+          <a class="btn btn--secondary roadmap-detail__day-link" [routerLink]="['/learning/units', day.day]">
+            {{ locale.t().roadmap.openDay }}
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

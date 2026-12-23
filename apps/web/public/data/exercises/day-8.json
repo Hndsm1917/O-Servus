@@ -1,0 +1,144 @@
+[
+  {
+    "id": "day-8-akkusativ",
+    "type": "transform",
+    "instructions": "Поставьте в Akkusativ (подсказка: меняется только мужской род).",
+    "items": [
+      {
+        "stimulus": "der Tisch",
+        "answer": "den Tisch"
+      },
+      {
+        "stimulus": "der Kaffee",
+        "answer": "den Kaffee"
+      },
+      {
+        "stimulus": "der Apfel",
+        "answer": "den Apfel"
+      },
+      {
+        "stimulus": "ein Saft",
+        "answer": "einen Saft"
+      },
+      {
+        "stimulus": "der Markt",
+        "answer": "den Markt"
+      },
+      {
+        "stimulus": "ein Käse",
+        "answer": "einen Käse"
+      },
+      {
+        "stimulus": "die Tasche",
+        "answer": "die Tasche"
+      },
+      {
+        "stimulus": "das Brot",
+        "answer": "das Brot"
+      }
+    ]
+  },
+  {
+    "id": "day-8-articles",
+    "type": "multiple-choice",
+    "instructions": "Выберите правильный артикль в Akkusativ.",
+    "items": [
+      {
+        "prompt": "Ich kaufe ___ Kaffee.",
+        "options": [
+          "den",
+          "dem",
+          "der"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Ich brauche ___ Tasche.",
+        "options": [
+          "eine",
+          "einen",
+          "einem"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Ich esse ___ Apfel.",
+        "options": [
+          "einen",
+          "ein",
+          "einem"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Ich sehe ___ Kind.",
+        "options": [
+          "das",
+          "den",
+          "dem"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "id": "day-8-free-production",
+    "type": "free-production",
+    "instructions": "Постройте 6 предложений: Ich brauche / kaufe / habe + Akkusativ. Каждое — с новой строки.",
+    "minSentences": 6,
+    "sampleAnswers": [
+      "Ich kaufe den Käse.",
+      "Ich brauche eine Flasche Wasser.",
+      "Ich habe einen Apfel.",
+      "Ich nehme eine Suppe.",
+      "Ich suche das Geschäft.",
+      "Ich esse ein Ei."
+    ],
+    "checklist": [
+      "Мужской род → den/einen",
+      "Женский, средний и мн. ч. — без изменений"
+    ]
+  },
+  {
+    "id": "day-8-speaking",
+    "type": "speaking",
+    "instructions": "Перечислите 5 вещей, которые вы сегодня купили или взяли, в Akkusativ.",
+    "prompts": [
+      "Ich nehme einen Kaffee und eine Semmel, bitte.",
+      "Heute kaufe ich einen Apfel.",
+      "Ich brauche eine Flasche Wasser."
+    ],
+    "checklist": [
+      "5 предложений вслух",
+      "Мужской род — einen/den, остальные без изменений"
+    ]
+  },
+  {
+    "id": "day-8-words",
+    "type": "word-drill",
+    "instructions": "Слова дня: прогоните через тренажёр перевода.",
+    "mode": "translation",
+    "wordIds": [
+      "3926e35e-9a5e-8006-9c5f-f36ea2616b67",
+      "3926e35e-9a5e-80f6-a584-e020a00bdecd",
+      "3926e35e-9a5e-809f-a1fd-ec5938fd6324",
+      "3926e35e-9a5e-8027-8d23-e9f3d754adba",
+      "3926e35e-9a5e-803e-8432-e760afb0ede9",
+      "3926e35e-9a5e-8049-a5be-c54463e88313",
+      "3926e35e-9a5e-80e6-81f1-c9e7b2cb41dd",
+      "3926e35e-9a5e-80d3-9193-ce969898262a",
+      "3926e35e-9a5e-800d-85f2-d67f0d2419c0",
+      "3926e35e-9a5e-8044-9f10-ff7a21697d52",
+      "3926e35e-9a5e-80c4-9243-cc2c267de548",
+      "3926e35e-9a5e-8076-86cf-e067a10587a4",
+      "3926e35e-9a5e-802d-8251-db8d687f4f3b",
+      "3926e35e-9a5e-8013-92cf-c5fac095c19c",
+      "3926e35e-9a5e-804f-9e6c-fc3a18f40be4",
+      "3926e35e-9a5e-809f-909d-c972ed44f647",
+      "3926e35e-9a5e-80e4-b6bc-ecdefae2272d",
+      "3926e35e-9a5e-80f9-8434-fcae9d01cd5b",
+      "3926e35e-9a5e-80b6-b705-ee916ef3c442",
+      "3926e35e-9a5e-805b-9e02-c1a8fbaddfb8"
+    ]
+  }
+]

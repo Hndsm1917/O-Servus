@@ -1,0 +1,136 @@
+[
+  {
+    "id": "day-2-conjugation",
+    "type": "transform",
+    "instructions": "Проспрягайте глаголы: образуйте форму для указанного лица.",
+    "items": [
+      {
+        "stimulus": "ich + wohnen",
+        "answer": "wohne"
+      },
+      {
+        "stimulus": "du + wohnen",
+        "answer": "wohnst"
+      },
+      {
+        "stimulus": "du + arbeiten",
+        "answer": "arbeitest"
+      },
+      {
+        "stimulus": "er + lernen",
+        "answer": "lernt"
+      },
+      {
+        "stimulus": "wir + machen",
+        "answer": "machen"
+      },
+      {
+        "stimulus": "ihr + kommen",
+        "answer": "kommt"
+      },
+      {
+        "stimulus": "sie (они) + sprechen",
+        "answer": "sprechen"
+      }
+    ]
+  },
+  {
+    "id": "day-2-v2",
+    "type": "multiple-choice",
+    "instructions": "V2: выберите правильный порядок слов.",
+    "items": [
+      {
+        "prompt": "Heute ___ Deutsch.",
+        "options": [
+          "lerne ich",
+          "ich lerne"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Morgen ___ in Wien.",
+        "options": [
+          "arbeite ich",
+          "ich arbeite"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Heute ___ Kaffee.",
+        "options": [
+          "trinken wir",
+          "wir trinken"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Jetzt ___ ein Buch.",
+        "options": [
+          "lese ich",
+          "ich lese"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "id": "day-2-free-production",
+    "type": "free-production",
+    "instructions": "Постройте 5 предложений о себе, затем перепишите каждое, поставив обстоятельство времени в начало. Каждое предложение — с новой строки.",
+    "minSentences": 5,
+    "sampleAnswers": [
+      "Ich lerne heute Deutsch. → Heute lerne ich Deutsch.",
+      "Ich arbeite morgen. → Morgen arbeite ich.",
+      "Ich trinke jetzt Kaffee. → Jetzt trinke ich Kaffee.",
+      "Ich wohne in Linz.",
+      "Ich spreche ein bisschen Deutsch."
+    ],
+    "checklist": [
+      "Глагол всегда на 2-м месте",
+      "При перестановке подлежащее уходит за глагол"
+    ]
+  },
+  {
+    "id": "day-2-speaking",
+    "type": "speaking",
+    "instructions": "Произнесите 5 предложений о своём дне.",
+    "prompts": [
+      "Ich wohne in … .",
+      "Ich arbeite als … .",
+      "Ich lerne Deutsch.",
+      "Heute trinke ich Kaffee.",
+      "Heuer lerne ich Deutsch."
+    ],
+    "checklist": [
+      "5 предложений произнесены вслух",
+      "Глагол на 2-м месте в каждом"
+    ]
+  },
+  {
+    "id": "day-2-words",
+    "type": "word-drill",
+    "instructions": "Слова дня: прогоните через тренажёр перевода.",
+    "mode": "translation",
+    "wordIds": [
+      "3926e35e-9a5e-8053-bb6c-f3bef8b9a7ae",
+      "3926e35e-9a5e-804c-9b56-e3b2261f574c",
+      "3926e35e-9a5e-8081-9bb0-e91a7b4187e0",
+      "3926e35e-9a5e-802a-abd3-e6a9229afb4a",
+      "3926e35e-9a5e-8052-9cba-c4934553a9bb",
+      "3926e35e-9a5e-804c-891d-df385a028386",
+      "3926e35e-9a5e-8021-9bda-dacc4181c1f0",
+      "3926e35e-9a5e-8078-8298-d54c00c95fc2",
+      "3926e35e-9a5e-8037-9e62-e96617090ca8",
+      "3926e35e-9a5e-8013-92cf-c5fac095c19c",
+      "3926e35e-9a5e-80c4-b6ac-e863f1819dab",
+      "3926e35e-9a5e-80ca-ab59-d9da7fc70336",
+      "3926e35e-9a5e-805e-9949-de94a0dcd96a",
+      "3926e35e-9a5e-808f-b24f-c5ccd1b6b9c6",
+      "3926e35e-9a5e-8055-9eab-d3701e4be148",
+      "3926e35e-9a5e-8041-a84b-cb65b5ae5757",
+      "3926e35e-9a5e-80b7-b3d6-db3af9c3bca1",
+      "3926e35e-9a5e-80cd-8c04-f7d6f961abfc",
+      "3926e35e-9a5e-8005-b4e8-e432afa99323"
+    ]
+  }
+]

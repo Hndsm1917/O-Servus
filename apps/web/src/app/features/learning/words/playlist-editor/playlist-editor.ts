@@ -1,0 +1,165 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChildren
+} from '@angular/core';
+import { isComplete, isOwnWord, type OwnWord, type Word, type WordGender } from '@o-servus/shared';
+
+import { LocaleService } from '../../../../core/i18n/locale.service';
+import { PlaylistsService } from '../playlists.service';
+import { WordIndexService } from '../word-index.service';
+
+const MAX_SUGGESTIONS = 8;
+
+/** A row is either a word the user owns and can edit, or a read-only one
+ * borrowed from the synced dictionary. */
+export type PlaylistRow =
+  | { kind: 'own'; id: string; word: OwnWord; complete: boolean }
+  | { kind: 'dictionary'; id: string; word: Word };
+
+/**
+ * Edits one playlist as a list of rows. "+" drops an empty row in and puts the
+ * cursor in it, so adding a word is one keystroke plus typing — the word you
+ * just heard goes in before you lose it.
+ */
+@Component({
+  selector: 'app-playlist-editor',
+  templateUrl: './playlist-editor.html',
+  styleUrl: './playlist-editor.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'playlist-editor',
+    role: 'dialog',
+    'aria-modal': 'true',
+    'aria-labelledby': 'playlist-editor-title',
+    tabindex: '-1',
+    '(keydown.escape)': 'closed.emit()',
+    '(keydown)': 'onKeydown($event)'
+  }
+})
+export class PlaylistEditor {
+  private readonly playlists = inject(PlaylistsService);
+  private readonly index = inject(WordIndexService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+
+  protected readonly locale = inject(LocaleService);
+
+  readonly playlistId = input.required<string>();
+  readonly closed = output<void>();
+
+  protected readonly genders: WordGender[] = ['der', 'die', 'das'];
+
+  protected readonly playlist = computed(() =>
+    this.playlists.playlists().find((list) => list.id === this.playlistId())
+  );
+
+  protected readonly rows = computed<PlaylistRow[]>(() => {
+    const list = this.playlist();
+    if (!list) return [];
+
+    const own = new Map(this.playlists.ownWords().map((word) => [word.id, word]));
+    const dictionary = this.index.byId();
+
+    return list.wordIds.flatMap<PlaylistRow>((id) => {
+      const mine = own.get(id);
+      if (mine) return [{ kind: 'own', id, word: mine, complete: isComplete(mine) }];
+
+      const word = dictionary.get(id);
+      return word ? [{ kind: 'dictionary', id, word }] : [];
+    });
+  });
+
+  protected readonly search = signal('');
+
+  /** Dictionary words matching the search box, minus the ones already added. */
+  protected readonly suggestions = computed(() => {
+    const query = this.search().trim().toLowerCase();
+    if (query.length < 2) return [];
+
+    const present = new Set(this.playlist()?.wordIds ?? []);
+
+    return this.index
+      .all()
+      .filter(
+        (word) =>
+          !present.has(word.id) &&
+          !isOwnWord(word.id) &&
+          (word.term.toLowerCase().includes(query) ||
+            word.translation.toLowerCase().includes(query))
+      )
+      .slice(0, MAX_SUGGESTIONS);
+  });
+
+  private readonly termInputs = viewChildren<ElementRef<HTMLInputElement>>('termInput');
+
+  constructor() {
+    afterNextRender(() => this.host.nativeElement.focus());
+  }
+
+  /** "+" anywhere in the drawer adds a row, unless you're typing in a field. */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key !== '+') return;
+
+    const target = event.target as HTMLElement | null;
+    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+
+    event.preventDefault();
+    this.addRow();
+  }
+
+  protected addRow(): void {
+    const id = this.playlists.addOwnWord(this.playlistId());
+
+    afterNextRender(
+      () => {
+        this.termInputs()
+          .find((input) => input.nativeElement.dataset['termFor'] === id)
+          ?.nativeElement.focus();
+      },
+      { injector: this.injector }
+    );
+  }
+
+  protected rename(title: string): void {
+    this.playlists.renamePlaylist(this.playlistId(), title);
+  }
+
+  protected setTerm(wordId: string, term: string): void {
+    this.playlists.updateOwnWord(wordId, { term });
+  }
+
+  protected setTranslation(wordId: string, translation: string): void {
+    this.playlists.updateOwnWord(wordId, { translation });
+  }
+
+  protected setPlural(wordId: string, plural: string): void {
+    this.playlists.updateOwnWord(wordId, { plural });
+  }
+
+  protected setArticle(wordId: string, value: string): void {
+    this.playlists.updateOwnWord(wordId, { article: value === '' ? null : (value as WordGender) });
+  }
+
+  protected addExisting(wordId: string): void {
+    this.playlists.addExistingWord(this.playlistId(), wordId);
+    this.search.set('');
+  }
+
+  protected remove(wordId: string): void {
+    this.playlists.removeWord(this.playlistId(), wordId);
+  }
+
+  protected deletePlaylist(): void {
+    this.playlists.deletePlaylist(this.playlistId());
+    this.closed.emit();
+  }
+}

@@ -1,0 +1,93 @@
+<div class="exercise-items">
+  @if (multipleChoice(); as mc) {
+    <ol class="exercise-items__list">
+      @for (item of mc.items; track $index; let i = $index) {
+        <li
+          class="exercise-items__item"
+          [class.exercise-items__item--correct]="results()[i] === 'correct'"
+          [class.exercise-items__item--incorrect]="results()[i] === 'incorrect'"
+        >
+          <span class="exercise-items__stimulus" lang="de">{{ item.prompt }}</span>
+
+          <span class="exercise-items__options" role="group" [attr.aria-label]="item.prompt">
+            @for (option of item.options; track $index; let j = $index) {
+              <button
+                class="toggle"
+                type="button"
+                lang="de"
+                [class.toggle--active]="selections()[i] === j"
+                [attr.aria-pressed]="selections()[i] === j"
+                (click)="select(i, j)"
+              >
+                {{ option }}
+              </button>
+            }
+          </span>
+        </li>
+      }
+    </ol>
+  } @else if (gapFill(); as gf) {
+    <ol class="exercise-items__list">
+      @for (item of gf.items; track $index; let i = $index) {
+        <li
+          class="exercise-items__item"
+          [class.exercise-items__item--correct]="results()[i] === 'correct'"
+          [class.exercise-items__item--incorrect]="results()[i] === 'incorrect'"
+        >
+          <span class="exercise-items__sentence" lang="de">
+            {{ item.textBefore }}
+            <input
+              class="field__input exercise-items__input"
+              type="text"
+              [placeholder]="locale.t().exercises.answerPlaceholder"
+              [value]="answers()[i]"
+              [disabled]="allCorrect()"
+              (input)="setAnswer(i, $event)"
+            />
+            {{ item.textAfter }}
+          </span>
+          <span class="exercise-items__hint">({{ item.hint }})</span>
+        </li>
+      }
+    </ol>
+  } @else if (transform(); as tr) {
+    <ol class="exercise-items__list">
+      @for (item of tr.items; track $index; let i = $index) {
+        <li
+          class="exercise-items__item"
+          [class.exercise-items__item--correct]="results()[i] === 'correct'"
+          [class.exercise-items__item--incorrect]="results()[i] === 'incorrect'"
+        >
+          <label class="exercise-items__row">
+            <span class="exercise-items__stimulus" lang="de">{{ item.stimulus }} →</span>
+            <input
+              class="field__input exercise-items__input"
+              type="text"
+              lang="de"
+              [placeholder]="locale.t().exercises.answerPlaceholder"
+              [value]="answers()[i]"
+              [disabled]="allCorrect()"
+              (input)="setAnswer(i, $event)"
+            />
+          </label>
+        </li>
+      }
+    </ol>
+  }
+
+  <div class="exercise-items__footer">
+    @if (allCorrect()) {
+      <span class="badge badge--success">{{ locale.t().exercises.allCorrect }}</span>
+    } @else {
+      <button class="btn btn--primary" type="button" (click)="check()">
+        {{ locale.t().exercises.check }}
+      </button>
+
+      @if (checkedOnce() && hasIncorrect()) {
+        <p class="exercise-items__hint-text" aria-live="polite">
+          {{ locale.t().exercises.incorrectHint }}
+        </p>
+      }
+    }
+  </div>
+</div>

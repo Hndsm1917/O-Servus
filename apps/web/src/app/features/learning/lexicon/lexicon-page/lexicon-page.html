@@ -1,0 +1,112 @@
+<section class="lexicon">
+  <header class="lexicon__head">
+    <h1 class="lexicon__title">{{ locale.t().lexicon.title }}</h1>
+    <p class="lexicon__lead">{{ locale.t().lexicon.lead }}</p>
+  </header>
+
+  <div class="lexicon__levels">
+    <span class="lexicon__levels-label" id="lexicon-levels-label">
+      {{ locale.t().lexicon.levelLabel }}
+    </span>
+
+    <div class="lexicon__levels-row" role="group" aria-labelledby="lexicon-levels-label">
+      <button
+        class="toggle"
+        type="button"
+        [class.toggle--active]="levelFilter() === 'all'"
+        [attr.aria-pressed]="levelFilter() === 'all'"
+        (click)="setLevelFilter('all')"
+      >
+        {{ locale.t().lexicon.allLevels }}
+      </button>
+
+      @for (level of levels; track level) {
+        <button
+          class="toggle lexicon__level"
+          type="button"
+          [class.toggle--active]="levelFilter() === level"
+          [class.lexicon__level--locked]="isLocked(level)"
+          [disabled]="isLocked(level)"
+          [attr.aria-pressed]="levelFilter() === level"
+          [attr.title]="isLocked(level) ? locale.t().lexicon.lockedHint : null"
+          (click)="setLevelFilter(level)"
+        >
+          {{ level }}
+          @if (isLocked(level)) {
+            <span class="lexicon__lock" aria-hidden="true">·</span>
+            <span class="sr-only">{{ locale.t().lexicon.lockedHint }}</span>
+          }
+        </button>
+      }
+    </div>
+
+    <p class="lexicon__current-level">
+      {{ locale.t().lexicon.yourLevel }} <strong>{{ userLevel.level() }}</strong>
+    </p>
+  </div>
+
+  <div class="lexicon__tabs" role="group" [attr.aria-label]="locale.t().lexicon.kindLabel">
+    @for (item of kinds; track item) {
+      <button
+        class="toggle"
+        type="button"
+        [class.toggle--active]="kind() === item"
+        [attr.aria-pressed]="kind() === item"
+        (click)="setKind(item)"
+      >
+        {{ item === 'word' ? locale.t().lexicon.tabWords : locale.t().lexicon.tabPhrases }}
+        <span class="lexicon__count">{{ item === 'word' ? countOf().word : countOf().phrase }}</span>
+      </button>
+    }
+  </div>
+
+  @if (!loaded()) {
+    <p class="lexicon__empty">{{ locale.t().lexicon.loading }}</p>
+  } @else if (visible().length === 0) {
+    <p class="lexicon__empty">{{ locale.t().lexicon.empty }}</p>
+  } @else {
+    <ul class="lexicon__list">
+      @for (lexeme of visible(); track lexeme.id) {
+        <li>
+          <button
+            #lexemeRow
+            class="lexeme-row"
+            type="button"
+            [attr.data-lexeme-id]="lexeme.id"
+            [attr.aria-expanded]="selected()?.id === lexeme.id"
+            [class.lexeme-row--selected]="selected()?.id === lexeme.id"
+            (click)="open(lexeme)"
+          >
+            <span class="lexeme-row__main">
+              <span class="lexeme-row__term" lang="de">{{ listedForm(lexeme) }}</span>
+              <span class="lexeme-row__translation">{{ lexeme.translation }}</span>
+            </span>
+
+            <span class="lexeme-row__meta">
+              @if (lexeme.partOfSpeech) {
+                <span class="badge badge--neutral">{{ partOfSpeechLabel(lexeme.partOfSpeech) }}</span>
+              }
+
+              @if (lexeme.isAustrian) {
+                <span class="badge">{{ locale.t().lexicon.austrian }}</span>
+              }
+
+              <span class="lexeme-row__level">{{ lexeme.level }}</span>
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (selected(); as lexeme) {
+  <button
+    class="lexicon__scrim"
+    type="button"
+    [attr.aria-label]="locale.t().lexicon.close"
+    (click)="closeDetail()"
+  ></button>
+
+  <app-lexeme-detail [lexeme]="lexeme" (closed)="closeDetail()" />
+}

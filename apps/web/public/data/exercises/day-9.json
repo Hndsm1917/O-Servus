@@ -1,0 +1,137 @@
+[
+  {
+    "id": "day-9-prep-akk",
+    "type": "multiple-choice",
+    "instructions": "Akkusativ после предлога: выберите форму.",
+    "items": [
+      {
+        "prompt": "Das Geschenk ist für ___ Bruder.",
+        "options": [
+          "meinen",
+          "meinem",
+          "mein"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Ich gehe ohne ___ Freund.",
+        "options": [
+          "meinen",
+          "meinem",
+          "mein"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Wir laufen durch ___ Park.",
+        "options": [
+          "den",
+          "dem",
+          "der"
+        ],
+        "correctIndex": 0
+      },
+      {
+        "prompt": "Ich bin gegen ___ Plan.",
+        "options": [
+          "den",
+          "dem",
+          "das"
+        ],
+        "correctIndex": 0
+      }
+    ]
+  },
+  {
+    "id": "day-9-prep-gap",
+    "type": "gap-fill",
+    "instructions": "Вставьте предлог: für / ohne / durch / gegen / um / bis.",
+    "items": [
+      {
+        "textBefore": "Das ist",
+        "textAfter": "meinen Freund.",
+        "hint": "для",
+        "answer": "für"
+      },
+      {
+        "textBefore": "Ich gehe",
+        "textAfter": "dich.",
+        "hint": "без",
+        "answer": "ohne"
+      },
+      {
+        "textBefore": "Wir laufen",
+        "textAfter": "den Park.",
+        "hint": "через",
+        "answer": "durch"
+      },
+      {
+        "textBefore": "Der Kurs geht",
+        "textAfter": "Freitag.",
+        "hint": "до",
+        "answer": "bis"
+      }
+    ]
+  },
+  {
+    "id": "day-9-free-production",
+    "type": "free-production",
+    "instructions": "Составьте по 2 предложения с предлогами für, ohne, durch, gegen (8 предложений). Каждое — с новой строки.",
+    "minSentences": 8,
+    "sampleAnswers": [
+      "Ich kaufe ein Geschenk für meine Mutter.",
+      "Das ist für meinen Bruder.",
+      "Ich gehe ohne meinen Kollegen.",
+      "Ohne dich gehe ich nicht.",
+      "Wir laufen durch den Park.",
+      "Der Zug fährt durch die Stadt.",
+      "Ich bin gegen den Plan.",
+      "Wir spielen gegen die Nachbarn."
+    ],
+    "checklist": [
+      "После für/ohne/durch/gegen — всегда Akkusativ",
+      "Мужской род → den/einen/meinen"
+    ]
+  },
+  {
+    "id": "day-9-speaking",
+    "type": "speaking",
+    "instructions": "Произнесите 5 предложений «что и для кого вы делаете» с предлогом für.",
+    "prompts": [
+      "Ich kaufe ein Geschenk für meine Mutter.",
+      "Ich koche für meinen Freund.",
+      "Ich hätte gern eine Jause für unterwegs."
+    ],
+    "checklist": [
+      "5 предложений вслух",
+      "für + Akkusativ в каждом"
+    ]
+  },
+  {
+    "id": "day-9-words",
+    "type": "word-drill",
+    "instructions": "Слова дня: прогоните через тренажёр перевода.",
+    "mode": "translation",
+    "wordIds": [
+      "3926e35e-9a5e-80ff-bc65-e4567c42bf8a",
+      "3926e35e-9a5e-8093-8a63-c280ba0cbca9",
+      "3926e35e-9a5e-80b9-b535-e68f410c6384",
+      "3926e35e-9a5e-806b-a8fd-ef3d71ceaac0",
+      "3926e35e-9a5e-80a0-8e4e-c32bd6fb2a94",
+      "3926e35e-9a5e-802e-939e-c15e87fbe3ca",
+      "3926e35e-9a5e-80c4-ae88-e70d601ffac6",
+      "3926e35e-9a5e-80fd-98f6-ef7591939516",
+      "3926e35e-9a5e-8074-94d1-d1b5d87483f9",
+      "3926e35e-9a5e-807f-8aea-f38e3cc8440b",
+      "3926e35e-9a5e-80e9-b4d9-c613d3866034",
+      "3926e35e-9a5e-8028-a15b-fcf09f5e77da",
+      "3926e35e-9a5e-80bd-8709-d76a048dad77",
+      "3926e35e-9a5e-8097-aabf-c6a379369eee",
+      "3926e35e-9a5e-805c-b734-ccea36b7d1ac",
+      "3926e35e-9a5e-801f-aff3-dd9d5841122d",
+      "3926e35e-9a5e-807b-97c8-c127a418bc3f",
+      "3926e35e-9a5e-8074-99c3-f85092a50324",
+      "3926e35e-9a5e-8050-955f-d05132a057fe"
+    ]
+  }
+]

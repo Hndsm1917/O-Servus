@@ -1,0 +1,158 @@
+@if (playlist(); as list) {
+  <header class="playlist-editor__head">
+    <h2 class="playlist-editor__title" id="playlist-editor-title">
+      {{ locale.t().playlistEditor.title }}
+    </h2>
+
+    <button class="btn btn--ghost" type="button" (click)="closed.emit()">
+      {{ locale.t().roadmap.close }}
+    </button>
+  </header>
+
+  <div class="field">
+    <label class="field__label" for="playlist-title">{{ locale.t().playlistEditor.nameLabel }}</label>
+    <input
+      class="field__input"
+      id="playlist-title"
+      type="text"
+      [value]="list.title"
+      (input)="rename($any($event.target).value)"
+    />
+  </div>
+
+  <section class="playlist-editor__section">
+    <div class="playlist-editor__section-head">
+      <h3 class="playlist-editor__heading">
+        {{ locale.t().playlistEditor.wordsHeading }} ({{ rows().length }})
+      </h3>
+
+      <button
+        class="btn btn--primary playlist-editor__add"
+        type="button"
+        [attr.aria-label]="locale.t().playlistEditor.addRow"
+        (click)="addRow()"
+      >
+        +
+      </button>
+    </div>
+
+    @if (rows().length === 0) {
+      <p class="playlist-editor__hint">{{ locale.t().playlistEditor.noWords }}</p>
+    } @else {
+      <ul class="playlist-editor__rows">
+        <li class="playlist-editor__row playlist-editor__row--head" aria-hidden="true">
+          <span>{{ locale.t().playlistEditor.colArticle }}</span>
+          <span>{{ locale.t().playlistEditor.colTerm }}</span>
+          <span>{{ locale.t().playlistEditor.colPlural }}</span>
+          <span>{{ locale.t().playlistEditor.colTranslation }}</span>
+          <span></span>
+        </li>
+
+        @for (row of rows(); track row.id) {
+          <li class="playlist-editor__row" [attr.data-row-id]="row.id">
+            @if (row.kind === 'own') {
+              <select
+                class="field__select playlist-editor__cell"
+                [value]="row.word.article ?? ''"
+                [attr.aria-label]="locale.t().playlistEditor.colArticle"
+                (change)="setArticle(row.id, $any($event.target).value)"
+              >
+                <option value="">—</option>
+                @for (gender of genders; track gender) {
+                  <option [value]="gender">{{ gender }}</option>
+                }
+              </select>
+
+              <input
+                #termInput
+                class="field__input playlist-editor__cell"
+                type="text"
+                lang="de"
+                autocomplete="off"
+                [attr.data-term-for]="row.id"
+                [value]="row.word.term"
+                [attr.placeholder]="locale.t().playlistEditor.termPlaceholder"
+                [attr.aria-label]="locale.t().playlistEditor.colTerm"
+                (input)="setTerm(row.id, $any($event.target).value)"
+              />
+
+              <input
+                class="field__input playlist-editor__cell"
+                type="text"
+                lang="de"
+                autocomplete="off"
+                [value]="row.word.plural ?? ''"
+                placeholder="—"
+                [attr.aria-label]="locale.t().playlistEditor.colPlural"
+                (input)="setPlural(row.id, $any($event.target).value)"
+              />
+
+              <input
+                class="field__input playlist-editor__cell"
+                type="text"
+                autocomplete="off"
+                [value]="row.word.translation"
+                placeholder="—"
+                [attr.aria-label]="locale.t().playlistEditor.colTranslation"
+                (input)="setTranslation(row.id, $any($event.target).value)"
+              />
+            } @else {
+              <span class="playlist-editor__static" lang="de">{{ row.word.gender ?? '—' }}</span>
+              <span class="playlist-editor__static" lang="de">{{ row.word.term }}</span>
+              <span class="playlist-editor__static" lang="de">{{ row.word.plural ?? '—' }}</span>
+              <span class="playlist-editor__static">{{ row.word.translation }}</span>
+            }
+
+            <button
+              class="btn btn--ghost playlist-editor__remove"
+              type="button"
+              [attr.aria-label]="locale.t().playlistEditor.removeAria + row.word.term"
+              (click)="remove(row.id)"
+            >
+              ×
+            </button>
+          </li>
+        }
+      </ul>
+
+      <p class="playlist-editor__hint">{{ locale.t().playlistEditor.addHint }}</p>
+
+      @if (rows().length > 0) {
+        <p class="playlist-editor__hint">{{ locale.t().playlistEditor.articleHint }}</p>
+      }
+    }
+  </section>
+
+  <section class="playlist-editor__section">
+    <h3 class="playlist-editor__heading">{{ locale.t().playlistEditor.addExistingHeading }}</h3>
+
+    <div class="field">
+      <label class="field__label" for="dict-search">{{ locale.t().playlistEditor.searchLabel }}</label>
+      <input
+        class="field__input"
+        id="dict-search"
+        type="search"
+        autocomplete="off"
+        [value]="search()"
+        (input)="search.set($any($event.target).value)"
+      />
+    </div>
+
+    @if (suggestions().length > 0) {
+      <ul class="playlist-editor__suggestions">
+        @for (word of suggestions(); track word.id) {
+          <li>
+            <button class="playlist-editor__suggestion" type="button" (click)="addExisting(word.id)">
+              <span lang="de">{{ word.gender ? word.gender + ' ' : '' }}{{ word.term }}</span>
+              <span class="playlist-editor__suggestion-translation">{{ word.translation }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <button class="btn btn--secondary playlist-editor__delete" type="button" (click)="deletePlaylist()">
+    {{ locale.t().playlistEditor.deletePlaylist }}
+  </button>
+}

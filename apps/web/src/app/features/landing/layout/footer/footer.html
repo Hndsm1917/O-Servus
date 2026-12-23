@@ -1,0 +1,22 @@
+<footer class="app-footer">
+  <div class="app-footer__inner">
+    <div class="app-footer__brand">
+      <span class="app-footer__logo">
+        <span class="app-footer__logo-mark" aria-hidden="true">Ö</span>
+        <span>Servus</span>
+      </span>
+
+      <p class="app-footer__tagline">{{ locale.t().footer.tagline }}</p>
+    </div>
+
+    <div class="app-footer__langs">
+      <h2 class="app-footer__heading">{{ locale.t().footer.languagesHeading }}</h2>
+
+      <app-language-switcher />
+    </div>
+  </div>
+
+  <p class="app-footer__legal">
+    {{ locale.t().footer.madeIn }} · © {{ year }} {{ locale.t().footer.projectName }}
+  </p>
+</footer>
