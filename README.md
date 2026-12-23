@@ -101,7 +101,7 @@ Checks (the same ones CI runs):
 ```bash
 pnpm lint             # ESLint (TypeScript + Angular templates)
 pnpm lint:styles      # Stylelint (SCSS / BEM)
-pnpm typecheck        # tsc for the app and shared package (templates are additionally checked by `ng build`)
+pnpm typecheck        # tsc for the web app, shared and api (templates are additionally checked by `ng build`)
 pnpm test             # Vitest (web, shared and api unit tests; no database needed)
 pnpm test:scripts     # node:test for the data scripts
 pnpm validate:data    # integrity of units, exercises, words and lexicon JSON
@@ -126,7 +126,7 @@ Local Postgres:
 
 ```bash
 createdb o_servus_dev                 # once
-cp .env.example .env                  # contains DATABASE_URL=postgres://localhost:5432/o_servus_dev
+cp -n .env.example .env               # or add DATABASE_URL=postgres://localhost:5432/o_servus_dev to your existing .env
 pnpm db:migrate                       # builds apps/api, applies migrations
 pnpm db:seed                          # idempotent: lexicon, units, exercises from apps/web/public/data
 pnpm api:start                        # API in watch mode, http://localhost:3000

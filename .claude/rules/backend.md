@@ -17,7 +17,7 @@ trigger: always_on
 
 ## SQL и база
 
-- SQL — **только в репозиториях** (и в `seed/seed.repository.ts`). Контроллеры валидируют вход пайпами и делегируют.
+- SQL — **только в репозиториях**, в `seed/seed.repository.ts`, `database/snapshot.ts` и миграциях. Контроллеры валидируют вход пайпами и делегируют.
 - Миграции Kysely: `src/database/migrations/NNNN_name.ts` с `up` **и рабочим `down`**, регистрируются в `migrations/index.ts`. Применяются только скриптами (`pnpm db:migrate`, `pnpm db:migrate:down`, `pnpm db:reset`), никогда при старте приложения и никогда руками через `psql`.
 - Типы строк — `src/database/db.generated.ts` (`pnpm --filter @o-servus/api db:codegen`), файл коммитится.
 - Сид идемпотентен (повторный запуск ничего не пишет) и выполняется в одной транзакции.
@@ -31,7 +31,7 @@ trigger: always_on
 ## Ошибки и HTTP
 
 - Каждый параметр запроса валидируется; неизвестный id → 404, битый ввод → 400, а не 500.
-- Недоступная БД или незагруженный контент → 503 (`common/unavailable.filter.ts`), не пустой 200 и не зависание.
+- Недоступная БД (SQLSTATE) → 503 через `common/unavailable.filter.ts`; «контент не загружен» → 503 по проверке `isContentLoaded` из `database/snapshot.ts` (бросается в `units.controller` / `lexicon.service`). Не пустой 200 и не зависание.
 - Ответы эндпоинтов описаны в OpenAPI (`/api/docs`); при изменении ответа обновляй схемы в `common/openapi-schemas.ts`.
 
 ## Тесты

@@ -92,10 +92,10 @@ Lesser findings (deploy not gated on CI, over-broad workflow permissions, no `@d
 ## Guard rails
 
 - **Instructions.** [`CLAUDE.md`](../CLAUDE.md) and [`.claude/rules/`](../.claude/rules) define the code style (standalone components, signals, `inject()`, BEM, design tokens, no `any`, no hard-coded UI strings). [`.claude/skills/`](../.claude/skills) hold repeatable procedures (sync Notion, generate exercises, add an exercise type, new component).
-- **Linters.** ESLint (TypeScript and Angular templates) and Stylelint with a BEM pattern check.
-- **Types.** `pnpm typecheck` runs `tsc` for the app (including specs) and for `@o-servus/shared`, and `ng build` additionally checks the templates; domain models exist once, in `@o-servus/shared`.
+- **Linters.** ESLint (recursive: `apps/web` with Angular templates, and `apps/api`) and Stylelint with a BEM pattern check.
+- **Types.** `pnpm typecheck` runs `tsc` for the app (including specs), for `@o-servus/shared` and for `apps/api`, and `ng build` additionally checks the templates; domain models exist once, in `@o-servus/shared`.
 - **Data validator.** `pnpm validate:data` checks units, exercises, words and lexicon (schema, unknown keys, `wordIds` that must exist). The generator refuses to write a file that fails validation.
-- **CI.** [`ci.yml`](../.github/workflows/ci.yml) runs lint, styles, typecheck, tests, data validation, script tests and build on pushes and pull requests. [`deploy.yml`](../.github/workflows/deploy.yml) reuses it as a required job before publishing to GitHub Pages ([`e9363d7`](https://github.com/Hndsm1917/O-Servus/commit/e9363d7)).
+- **CI.** [`ci.yml`](../.github/workflows/ci.yml) runs lint, styles, typecheck, tests, data validation, script tests and build on pushes and pull requests; a separate `api` job runs migrate, seed and e2e against Postgres 17, then builds the Docker image and smoke-tests it (the Pages deploy skips it via `skip_api`). [`deploy.yml`](../.github/workflows/deploy.yml) reuses it as a required job before publishing to GitHub Pages ([`e9363d7`](https://github.com/Hndsm1917/O-Servus/commit/e9363d7)).
 - **Review.** Independent reviewer per branch, with a write-restricted role.
 
 ## Wave 3: the backend
@@ -107,12 +107,12 @@ Wave 3 added `apps/api` (NestJS 12, Kysely, PostgreSQL) and four lanes. The sour
 | I: web reads content from the API | `quality` | `feat/web-api-source` | [`150d4a7`](https://github.com/Hndsm1917/O-Servus/commit/150d4a7) | warnings, fixed in [`c36a950`](https://github.com/Hndsm1917/O-Servus/commit/c36a950) |
 | H: `apps/api` | general-purpose agent following `api-dev.md` | `feat/api-content` | [`3c2b989`](https://github.com/Hndsm1917/O-Servus/commit/3c2b989) | warnings, then rejected on re-review (one blocker), then merged after the lockfile fix |
 | K: `api` job in CI | `platform` | `chore/ci-api` | [`c083c64`](https://github.com/Hndsm1917/O-Servus/commit/c083c64) | rejected, then approved |
-| L: documentation (this text) | `docs-writer` | `docs/backend` | not merged at the time of writing | pending review |
+| L: documentation (this text) | `docs-writer` | `docs/backend` | see `git log` | reviewed; see `drafts/checks.md`, Wave 3 |
 
 Two things to say plainly:
 
 - **Lane H did not run as `api-dev`.** The `api-dev` definition ([`a3cbecb`](https://github.com/Hndsm1917/O-Servus/commit/a3cbecb)) was added to `.claude/agents/` in the middle of the session, so lane H could not be launched as that agent. It ran as a general-purpose agent that was told to follow [`.claude/agents/api-dev.md`](../.claude/agents/api-dev.md). The write-area restriction was therefore a prompt instruction, not something an agent definition applied.
-- **Docker was never built on the development machine** (not installed there). The Dockerfile, `docker-compose.yml` and the smoke test were checked by simulating the image layout with `pnpm deploy` (in the lane H and K reviews) and then by CI on GitHub, in [run 51421608390](https://github.com/Hndsm1917/O-Servus/actions/runs/51421608390). The author of this document could not open that run from the sandbox, so its result is taken from the Orchestrator's hand-off, not verified here.
+- **Docker was never built on the development machine** (not installed there). The Dockerfile, `docker-compose.yml` and the smoke test were checked by simulating the image layout with `pnpm deploy` (in the lane H and K reviews) and then by CI on GitHub: [run 51421608390](https://github.com/Hndsm1917/O-Servus/actions/runs/51421608390) (push to `dev` at `71a19bb`) succeeded, including the "Build Docker image" and "Smoke test image" steps, as the reviewer confirmed through the GitHub API.
 
 What the reviewer caught before the merge ([`drafts/checks.md`](../drafts/checks.md), "Wave 3"):
 
@@ -124,7 +124,7 @@ What the reviewer caught before the merge ([`drafts/checks.md`](../drafts/checks
 
 Smaller findings in lane H (missing `.dockerignore`, SQLSTATE classes mapped to 500 instead of 503, no OpenAPI response schemas, no helmet, lexicon assembled from five queries without a snapshot) were fixed before the merge. One was left in the backlog: the unique `(headword, part_of_speech)` rule forbids homonyms such as two `die Bank`.
 
-One caveat about the evidence: the reviewer cited commits `706fae4`, `134a731` and `a8034f2`, which exist in the repository but are not reachable from `dev`. The lane H branch was rewritten into three commits before the merge; the Orchestrator checked by hand that the difference between the reviewed and the final version matched the review findings (this is recorded in the log), and re-ran the whole check suite on `dev` after the merge (web 124, api 44, shared 5 tests; e2e 58/58). I could not re-run that here against a database.
+One caveat about the evidence: the reviewer cited commits `706fae4`, `c1a1acb`, `07d4dca`, `9ac3e2c`, `134a731` and `a8034f2`, which exist in the repository but are not reachable from `dev`. The lane H branch was rewritten into three commits before the merge; the Orchestrator checked by hand that the difference between the reviewed and the final version matched the review findings (this is recorded in the log), and re-ran the whole check suite on `dev` after the merge (web 124, api 44, shared 5 tests; e2e 58/58). The reviewer re-ran web 124, api 44, shared 5 and e2e 58/58 on a fresh PostgreSQL 14.11 database.
 
 ## Human versus agents
 
@@ -133,7 +133,7 @@ The human sets the goals and priorities, decides the product direction and what 
 ## Limitations and lessons
 
 - Worktrees were created from a stale `main` instead of `dev` and had to be reset to `dev` before work started. This is evidenced only in the agents' own reports and in the instructions the Orchestrator now gives (`git switch -C <branch> dev`), not in git history. The orchestration should pin the base branch explicitly.
-- Pull requests were not used in Wave 1 or Wave 3 (Wave 3 reviews were logged in `drafts/checks.md` and the lanes merged locally too): the `gh` CLI was not available, so reviews happened on local branches, were logged in `drafts/checks.md`, and branches were merged locally. The "PR comments" part of the protocol in `AGENTS.md` is therefore aspirational so far.
+- Pull requests were not used in any wave so far: the `gh` CLI was not available, so reviews happened on local branches, were logged in `drafts/checks.md`, and branches were merged locally. The "PR comments" part of the protocol in `AGENTS.md` is therefore aspirational so far.
 - The generator and the Notion sync were verified against mock APIs only; no real Anthropic or Notion call has been made by the reviewer (stated in the review verdict).
 - Author tests missed five real bugs in Wave 1. Test count is not a quality measure; the reviewer's habit of removing a fix and watching whether tests fail (mutation check) was what found weak tests; the Orchestrator's mutation check on lane D is evidenced by [`166073e`](https://github.com/Hndsm1917/O-Servus/commit/166073e), not by a log entry.
 - Review verdicts are written in Russian, as is most internal documentation; the README and this file are in English.

@@ -146,7 +146,7 @@ SQL (`selectFrom('words').where('unit_id','=',id)`), типы выводятся
 
 ```sql
 users                 id, email, created_at
-                      -- auth через OAuth/magic link; пароли не храним
+                      -- в первой версии: OAuth/magic link, пароли не храним; заменено решением владельца (email + пароль, JWT)
 
 words                 id, notion_id UNIQUE, term, gender, translation,
                       plural, part_of_speech, example, example_translation,
