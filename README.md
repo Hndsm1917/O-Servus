@@ -42,7 +42,7 @@ Not built; described in [`docs/prd.md`](./docs/prd.md) as the product vision:
 - Audio / listening (Hören) exercises and a voice pipeline.
 - B2B: multi-tenant workspaces, company glossaries and onboarding simulations for staff.
 
-> **Content language.** The course content is currently written for Russian-speaking learners: unit theory in `units.json`, exercise instructions in `exercises/day-N.json`, and word translations (lexicon locale `ru`). The UI itself is available in English and German. Translating the content is on the to-do list.
+> **Content language.** The course content is currently written for Russian-speaking learners: unit theory in `units.json`, exercise instructions in `exercises/day-N.json`, word translations (lexicon locale `ru`) and the roadmap topics in `roadmap.json`. The UI itself is available in English and German. Translating the content is on the to-do list.
 
 ## Tech stack
 
@@ -114,7 +114,7 @@ apps/
     public/data/       words.json, units.json, lexicon.json, roadmap.json, exercises/day-N.json
 packages/
   shared/              @o-servus/shared: domain models
-scripts/               Notion sync, exercise generator, data validator (+ node:test suites)
+scripts/               Notion sync, lexicon builder (build-lexicon), exercise generator, data validator (+ node:test suites)
 docs/                  product and architecture docs, ai-workflow.md
 .claude/               agent definitions, rules and skills
 AGENTS.md, CLAUDE.md   agent constitution and code-style instructions
@@ -124,7 +124,7 @@ drafts/checks.md       review log written by the reviewer agent
 
 ## How this repo is built
 
-The app itself (landing, lexicon, trainer, roadmap, course units and exercise runners) was built by the author with AI assistance. From the hardening phase on, the work was done by orchestrated Claude agents with exclusive write areas, each in its own git worktree and branch, reviewed by an independent reviewer agent: the monorepo fix, CI and deploy, the content pipeline, the storage refactor and tests, runner fixes, the lexicon regression fix, the dark-theme fix and these docs. The reviewer rejected two of the four first branches. The roles, ownership table, review loop with real examples and the limitations are in [`docs/ai-workflow.md`](./docs/ai-workflow.md). Other documentation is indexed in [`docs/index.md`](./docs/index.md) (internal docs are mostly in Russian).
+The app itself (landing, lexicon, trainer, roadmap, course units and exercise runners) was built by the author with AI assistance. The foundation work before the parallel phase (the monorepo fix, moving models into `@o-servus/shared`, removing the unused runtime Notion client, and the `typecheck` script for `apps/web`) was done by the Orchestrator session directly on `dev`, without worktrees or review. In Waves 1 and 2 the work was split into lanes done by Claude agents with exclusive write areas, each in its own git worktree and branch, reviewed by an independent reviewer agent: CI and deploy, the content pipeline, the storage refactor and tests, runner fixes, the lexicon regression fix, the dark-theme fix and these docs. The reviewer rejected two of the four Wave 1 branches on the first pass. The roles, ownership table, review loop with real examples and the limitations are in [`docs/ai-workflow.md`](./docs/ai-workflow.md). Other documentation is indexed in [`docs/index.md`](./docs/index.md) (internal docs are mostly in Russian).
 
 ## License
 

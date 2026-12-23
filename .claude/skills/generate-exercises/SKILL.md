@@ -68,4 +68,3 @@ git commit -m "feat(content): generate exercises for day N — <topic>"
 
 ## Оценка стоимости
 
-- Весь курс (28 дней) ≈ $2–3, с Batch API ≈ $1–1.5

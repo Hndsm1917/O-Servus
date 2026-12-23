@@ -68,7 +68,7 @@ sequenceDiagram
 
 Wave 1 ran four lanes in parallel. In Wave 1 the reviewer wrote six entries in `drafts/checks.md`: first-pass reviews of all four lanes (A and B rejected, C and D approved with warnings) and two re-reviews that turned the rejections into approvals. Two of four branches were rejected on the first pass.
 
-Test counts grew from 24 to 109 web tests, plus 5 in `packages/shared` and 22 `node:test` tests for the scripts.
+Test counts grew from 24 to 109 web tests, plus 5 in `packages/shared` and 22 `node:test` tests for the scripts (32 after Wave 2 added the lexicon builder).
 
 Reviewer-found bugs in Wave 1 that the authors' own tests did not catch:
 
@@ -93,7 +93,7 @@ Lesser findings (deploy not gated on CI, over-broad workflow permissions, no `@d
 - **Instructions.** [`CLAUDE.md`](../CLAUDE.md) and [`.claude/rules/`](../.claude/rules) define the code style (standalone components, signals, `inject()`, BEM, design tokens, no `any`, no hard-coded UI strings). [`.claude/skills/`](../.claude/skills) hold repeatable procedures (sync Notion, generate exercises, add an exercise type, new component).
 - **Linters.** ESLint (TypeScript and Angular templates) and Stylelint with a BEM pattern check.
 - **Types.** `pnpm typecheck` runs `tsc` for the app (including specs) and for `@o-servus/shared`, and `ng build` additionally checks the templates; domain models exist once, in `@o-servus/shared`.
-- **Data validator.** `pnpm validate:data` checks units, words and exercises (schema, unknown keys, `wordIds` that must exist). The generator refuses to write a file that fails validation.
+- **Data validator.** `pnpm validate:data` checks units, exercises, words and lexicon (schema, unknown keys, `wordIds` that must exist). The generator refuses to write a file that fails validation.
 - **CI.** [`ci.yml`](../.github/workflows/ci.yml) runs lint, styles, typecheck, tests, data validation, script tests and build on pushes and pull requests. [`deploy.yml`](../.github/workflows/deploy.yml) reuses it as a required job before publishing to GitHub Pages ([`e9363d7`](https://github.com/Hndsm1917/O-Servus/commit/e9363d7)).
 - **Review.** Independent reviewer per branch, with a write-restricted role.
 

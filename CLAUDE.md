@@ -233,9 +233,10 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 ## Данные
 
 - `words.json` — только через `pnpm sync:words`, не редактировать вручную
+- `lexicon.json` — только через `pnpm build:lexicon` (из `words.json` и `scripts/lexicon-seeds.json`; запускай после `pnpm sync:words`)
 - `units.json` — через `pnpm sync:units`; `exercises/day-N.json` — только через `pnpm gen:exercises -- --day N` (`scripts/generate-exercises.mjs`)
 - `WordsService.getWords()` → `HttpClient.get('data/words.json')` — паттерн для новых сервисов данных
-- `wordIds` в упражнениях ссылаются на реальные `id` из `words.json` — проверять через `pnpm validate:data`
+- `wordIds` в упражнениях ссылаются на `id` из `words.json`, которые должны существовать и в `lexicon.json` — проверять через `pnpm validate:data`
 
 ---
 
