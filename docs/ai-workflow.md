@@ -66,7 +66,7 @@ sequenceDiagram
 
 ## The review loop in practice
 
-Wave 1 ran four lanes in parallel. The reviewer wrote six entries in `drafts/checks.md`: first-pass reviews of all four lanes (A and B rejected, C and D approved with warnings) and two re-reviews that turned the rejections into approvals. Two of four branches were rejected on the first pass.
+Wave 1 ran four lanes in parallel. In Wave 1 the reviewer wrote six entries in `drafts/checks.md`: first-pass reviews of all four lanes (A and B rejected, C and D approved with warnings) and two re-reviews that turned the rejections into approvals. Two of four branches were rejected on the first pass.
 
 Test counts grew from 24 to 109 web tests, plus 5 in `packages/shared` and 22 `node:test` tests for the scripts.
 
@@ -80,7 +80,11 @@ Reviewer-found bugs in Wave 1 that the authors' own tests did not catch:
 
 The Orchestrator's own mutation check on lane D (remove the fix, see whether the test fails) showed that the regression test for bug 4 hung instead of failing; it was changed to fail fast in [`166073e`](https://github.com/Hndsm1917/O-Servus/commit/166073e).
 
-In Wave 2, screenshots taken by the Orchestrator exposed two regressions that no test had caught: the lexicon rebuild left the trainer and word-drill exercises with an empty word pool (lane F) and the landing hero text was invisible in the dark theme (lane G). The reviewer then found a high-contrast parallax regression in the dark-theme fix. These were reported to me by the Orchestrator; their review entries may not be in `drafts/checks.md` yet.
+Wave 2 added an evidence source that is not a test: before writing the README, the Orchestrator took screenshots of the production build in headless Chrome and found two bugs that neither tests nor code review had caught (see the "Wave 2" section of `drafts/checks.md`):
+
+- **Lexicon regression** since `ddc849b`: the trainer, the day decks and every word-drill ran on a 6-lexeme prototype `lexicon.json`, so the day decks were empty. Lane F rebuilt it from `words.json` (`pnpm build:lexicon`) and made the validator require every `wordIds` entry to resolve in the lexicon. The reviewer's warnings (mixed Russian/English translations, seeds overwritten on the second run) were fixed before the merge ([`060c97d`](https://github.com/Hndsm1917/O-Servus/commit/060c97d)).
+- **Invisible hero text in the dark theme** (contrast 1.59:1). Lane G fixed it with theme-independent on-dark tokens and OnPush on the root component. The reviewer rejected the first version: it made card text in the high-contrast mode unreadable (1.00:1 and 1.17:1, measured from computed styles and screenshots). After the fix it was approved ([`dfdb8fd`](https://github.com/Hndsm1917/O-Servus/commit/dfdb8fd)).
+- The reviewer also rejected the first version of this documentation (lane E) for claims that did not match the code: day decks that were still empty at that moment, a typecheck claim, an overstated "built by agents" claim, and an inverted description of one bug. Those are the claims corrected in the current text.
 
 Lesser findings (deploy not gated on CI, over-broad workflow permissions, no `@default` in a template switch, test titles) were handled the same way: written to the log with file and line, fixed by the author, re-checked.
 
