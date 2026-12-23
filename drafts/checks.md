@@ -223,3 +223,75 @@
 | `units/units.service.ts` | Файл зоны `exercise-dev`, выдан линии I задачей. Нарушения нет | ⚪ Стиль | ✅ записано в AGENTS.md |
 
 **Вердикт:** Можно мержить. Production-сборка с `--base-href /O-Servus/` проверена по бандлу: `apiBaseUrl:""`, `/api` нет, URL статики прежние. `ng serve --configuration api` без API: прокси отдаёт 500, страницы units / unit / lexicon / roadmap рендерятся из статики, ровно одно `console.warn`. С фейковым API 404 на упражнения даёт «coming soon» без фолбэка. Lint / lint:styles / typecheck / test (web 121, shared 5) / build зелёные.
+
+### [2026-12-23] ⚠️ WARNINGS — Wave 3 lane H: `apps/api` NestJS + Kysely + PostgreSQL, API контента (`feat/api-content`: 706fae4, c1a1acb, 07d4dca, 9ac3e2c)
+
+**Проверяющий:** reviewer
+**Статус:** ⚠️ WARNINGS
+
+| Файл | Проблема | Серьёзность | Исправлено |
+|---|---|---|---|
+| `migrations/0002_lexicon.ts:141`, `seed.repository.ts` | FK `lexeme_units.day → units.day` без `ON UPDATE`: если сменить номер дня при том же id, сид падает навсегда (воспроизведено: day-15 → 16). `lexeme_units` дублирует `unit_words` (те же 395 пар) | 🟡 Важно (до мержа) | ✅ 134a731 / a8034f2 |
+| `units/units.repository.ts` | На несидированной БД `/api/units` отвечает `200 []`, а `/api/lexicon` отвечает 503: фронт показал бы пустой курс без фолбэка | 🟡 Важно (до мержа) | ✅ 134a731 / a8034f2 |
+| `apps/api/Dockerfile` | Нет `.dockerignore`: в образ попадают хостовые `node_modules` и `dist`, в контекст сборки — `.git` и `.env` | 🟡 Важно | ✅ 134a731 / a8034f2 |
+| `seed.repository.ts`, `0001`, `0002` | Сид падает, если две строки обмениваются уникальными значениями (headword, day). Данные не портятся: транзакция откатывается | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+| `0002_lexicon.ts:51` | Уникальность `(headword, part_of_speech)` запрещает омонимы (die Bank). Так задано в модели данных, вопрос к доке | ⚪ Стиль | ❌ бэклог |
+| `unavailable.filter.ts` | `3D000`, `28P01`, `57P03`, `53300` дают 500, а health в том же случае отвечает 503 | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+| контроллеры | В OpenAPI нет схем ответов, коды 503/400/404 не описаны | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+| `README.md`, `seed.repository.ts` | Ответы равны файлам как JSON-значения (`isDeepStrictEqual`, все 17), но не побайтно: jsonb переставляет ключи | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+| `lexicon.service.ts` | Лексикон собирается пятью запросами без общего снимка. Если сид идёт параллельно, ответ может смешать старые и новые данные | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+| `main.ts` | Нет helmet и rate limit | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+| `package.json` | `@swc/core` указан как `^1.16.0`, а README обещает закреплённую версию | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+| `Dockerfile:23-25` | Runtime-файлы принадлежат `node:node` | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+| `test/*.e2e.ts` | Нет тестов CORS с непустым списком, отката сида на битых данных, перенумерации дней | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+
+**Вердикт:** Мержить после двух пунктов «до мержа». Проверено на свежей `o_servus_review_test` (PG 14.11): migrate, сид (1516 строк), повторный сид (0 изменений), e2e 44/44. Ручные запросы к собранному серверу: локали, обход пути, SQL-строки, длинные id → 400/404/431; запросы параметризованы; ответы 500 обезличены; при недоступной БД ответ 503 приходит примерно за `DB_CONNECTION_TIMEOUT_MS`; SIGTERM закрывает пул. Каждый коммит собирается отдельно. Docker не собирался (не установлен), раскладка проверена через `pnpm deploy --prod --legacy`.
+
+### [2026-12-23] ❌ REJECTED — Wave 3 lane H, повторное ревью (`feat/api-content`: 134a731, a8034f2)
+
+**Проверяющий:** reviewer
+**Статус:** ❌ REJECTED (один блокер, по существу всё принято)
+
+| Файл | Проблема | Серьёзность | Исправлено |
+|---|---|---|---|
+| замечания первого ревью | Перенумерация дней (одна связь `unit_lexemes` по `units.id`), 503 на несидированной БД (`ContentLoadedGuard`), `.dockerignore`, сид с обменом уникальных значений (deferrable + временный headword), helmet, схемы OpenAPI (21 реальный ответ проходит проверку по схеме), снимок лексикона, файлы runtime-образа принадлежат root | 🟡/⚪ | ✅ 134a731 / a8034f2 |
+| `pnpm-lock.yaml:63-65` | В lockfile остался `^1.16.0`, а в манифесте `1.16.0`: `--frozen-lockfile` падает в CI, deploy и Docker | 🔴 Критично | ✅ 5866a02 / 6323603 / 4fa6f4e |
+| коммит 134a731 | Не проходит typecheck сам по себе: импортирует файл, который добавлен только в a8034f2 | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
+| `content-loaded.guard.ts` | Guard выполняется раньше пайпов: на несидированной БД некорректный ввод получает 503 вместо 400; лишний запрос к meta на каждый вызов | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
+| `unavailable.filter.ts` | SQLSTATE `28000` (несуществующая роль) даёт 500 | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
+| `.dockerignore:4` | `.env*` исключается только в корне | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
+| `units.repository.ts` | `/api/units` читает данные двумя запросами без снимка | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
+| `seed.repository.ts:125` | Временный headword `~vacated~<id>` может совпасть с реальным контентом. Сбой громкий, транзакция откатывается | ⚪ Стиль | ✅ описано в README |
+
+**Вердикт:** Мерж блокирует только lockfile. Свежая БД: migrate → seed (1121 строка) → повторный seed (0) → e2e 54/54. Ручные запросы и проверки отказа БД повторены. Swagger UI отрисовывается под CSP helmet (headless Chrome).
+
+> **Orchestrator, перед мержем:** разница между отревьюенной версией (a8034f2) и финальной (4fa6f4e) проверена вручную. Guard заменён проверкой внутри снимка `readSnapshot`, класс SQLSTATE `28` матчится по префиксу, `.dockerignore` исключает `**/.env*`, `/api/units` и упражнения читаются в одном снимке, добавлены e2e на 400 при несидированной БД. После мержа H и K на `dev`: `pnpm install --frozen-lockfile`, lint, lint:styles, typecheck, test (web 124, api 44, shared 5), build, build:api, validate:data, test:scripts 32/32, e2e 58/58 на свежей `o_servus_test` — всё зелёное.
+
+### [2026-12-23] ❌ REJECTED — Wave 3 lane K: job `api` в CI — Postgres 17, migrate → seed → e2e, сборка и smoke Docker-образа (`chore/ci-api`)
+
+**Проверяющий:** reviewer
+**Статус:** ❌ REJECTED
+
+| Файл | Проблема | Серьёзность | Исправлено |
+|---|---|---|---|
+| `ci.yml:91-92` | `CORS_ORIGINS`/`PORT` заданы в env всей job и попадают в e2e: тест CORS падает каждый раз (воспроизведено на merge с `feat/api-content`) | 🔴 Критично | ✅ f8ffbd8 |
+| `ci.yml:133-142` | Нет `setup-buildx-action`: драйвер `docker` не поддерживает `cache-to: type=gha` | 🔴 Критично | ✅ f8ffbd8 |
+| `deploy.yml:17-22` | После мержа `apps/api` деплой Pages ждёт Postgres и Docker-сборку, хотя API не деплоится | 🟡 Важно | ✅ f8ffbd8 |
+| `ci.yml:155-166` | Smoke ждёт полные 60 с, даже если контейнер упал на старте | ⚪ Стиль | ✅ f8ffbd8 |
+| `ci.yml:117-124` | Ставится весь workspace вместо `--filter @o-servus/api...` | ⚪ Стиль | ✅ f8ffbd8 |
+
+**Вердикт:** Не мержить до исправления двух 🔴. Хостовая часть прогнана на временном merge с отдельной БД: с env, как в CI, e2e 43/44, без `CORS_ORIGINS` — 44/44. Раскладка образа симулирована через `pnpm deploy`: CLI миграций и сида внутри образа работают, `/api/health` отвечает 200. Выражения `needs`/`if`/outputs, `--network host`, guard e2e и permissions в порядке.
+
+### [2026-12-23] ✅ APPROVED — Wave 3 lane K, повторное ревью: job `api` в CI (`chore/ci-api` @ f8ffbd8)
+
+**Проверяющий:** reviewer
+**Статус:** ✅ APPROVED (мерж после исправления lockfile в линии H)
+
+| Файл | Проблема | Серьёзность | Исправлено |
+|---|---|---|---|
+| `ci.yml`, `deploy.yml` | Все замечания первого ревью: утечка env в e2e, buildx, гейт Pages (`skip_api`), ранний выход smoke, filtered install | 🔴/🟡/⚪ | ✅ f8ffbd8 |
+| `pnpm-lock.yaml` / `apps/api/package.json:37` (линия H) | `@swc/core` закреплён как `"1.16.0"`, а в lockfile остался `^1.16.0`: `pnpm install --frozen-lockfile` падает в CI, в Docker-образе и в деплое Pages | 🔴 Критично (линия H) | ✅ линия H (lockfile) |
+| `ci.yml:118-121` | Job `verify` и `api` делят ключ кэша pnpm-store, кэш может остаться без Angular | ⚪ Стиль | ✅ d587e94 |
+| `ci.yml:151-152` | После e2e контент пуст, поэтому сид в smoke обязателен; комментарий неточен | ⚪ Стиль | ✅ d587e94 |
+
+**Вердикт:** Можно мержить после линии H с исправленным lockfile. На временном merge обеих веток со свежей БД: filtered install, как в job → build:api → db:migrate → db:seed → test:e2e (только `DATABASE_URL` и `CI=true`) — 54/54. Контекст сборки после `.dockerignore` содержит всё, что копирует Dockerfile (включая `apps/web/public/data`). Build-стадия повторена в чистом каталоге. Runtime-раскладка read-only: CLI миграций и сида работают, `/api/health` отвечает 200, CORS и helmet на месте. Реальный `docker build` проверит первый прогон CI.

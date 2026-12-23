@@ -94,9 +94,9 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 Решения владельца (2026-12-23): Kysely без ORM; первая волна — каркас и API контента; auth позже (email + пароль, JWT); деплой API пока не делаем (демо на Pages остаётся на статике).
 Контракт: `GET /api/lexicon?locale=`, `GET /api/units`, `GET /api/units/:unitId/exercises` отдают ровно то же, что `lexicon.json`, `units.json`, `exercises/<unitId>.json`.
 
-- [ ] H  `api-dev`: `apps/api` — NestJS, конфиг из env, Kysely, миграции схемы контента (`docs/lexicon-data-model.md` + units + exercises), идемпотентный сид из JSON, `/api/health`, три GET-эндпоинта, OpenAPI, unit + e2e тесты, Dockerfile, `docker-compose.yml`
+- [x] H  `api-dev`: `apps/api` — NestJS, конфиг из env, Kysely, миграции схемы контента (`docs/lexicon-data-model.md` + units + exercises), идемпотентный сид из JSON, `/api/health`, три GET-эндпоинта, OpenAPI, unit + e2e тесты, Dockerfile, `docker-compose.yml`. Смержено (три ревью)
 - [x] I  `quality`: фронт читает контент из API, если задан `apiBaseUrl` (dev-прокси `/api`), иначе статика; при сетевой ошибке, 5xx или таймауте — фолбэк на статику. Смержено (заодно исправлен пустой roadmap при юните без упражнений)
-- [ ] K  `platform`: job `api` в CI — Postgres 17 service, migrate → seed → e2e, проверка сборки Docker-образа
+- [x] K  `platform`: job `api` в CI — Postgres 17 service, migrate → seed → e2e, проверка сборки Docker-образа; Pages не ждёт job `api` (`skip_api`). Смержено
 - [ ] L  `docs-writer`: README, `CLAUDE.md`, `AGENTS.md`, `docs/backend-architecture.md` (Kysely вместо Prisma), `.claude/rules/backend.md`
 - [ ] R  `reviewer`: ревью каждой ветки
 
@@ -105,6 +105,7 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [ ] Оставшиеся `$any($event.target)` в signup-form, playlist-editor, words-trainer, roadmap-detail
 - [ ] ESLint для `scripts/`
 - [ ] Красная рамка невалидного поля в контрастном режиме (signup-form)
+- [ ] API: омонимы одной части речи (уникальность `(headword, part_of_speech)`), rate limit перед публичным деплоем
 - [ ] Синхронизировать `.prettierrc` со стилем кода (сейчас prettier добавляет запятые в конце строк)
 - [ ] Перевести лендинг на немецкий (`TODO` в `de.ts`)
 
