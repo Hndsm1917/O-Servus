@@ -6,13 +6,16 @@
 //   - number property "Day" (NOTION_UNITS_PROP_DAY), number property "Woche" (NOTION_UNITS_PROP_WEEK)
 //   - relation property "Words" (NOTION_UNITS_PROP_WORDS) pointing at the Words DB; the related
 //     page ids are exactly the ids in words.json (sync-notion-words uses page.id as Word.id)
-//   - the page BODY is the theory: paragraph / heading / list items -> {type:'paragraph'};
+//   - relation values in query results are capped at 25 refs; when `has_more` is set the full list is
+//     fetched via pages.properties.retrieve (paginated)
+//   - the page BODY is the theory (nested children of blocks are flattened, depth-limited): paragraph / heading / list items -> {type:'paragraph'};
 //     quote / callout / code -> {type:'example'}. Other block types are ignored.
 //   - unit id is "day-<Day>" to match exercises/day-N.json
 import { Client } from '@notionhq/client';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateUnit } from './validate-data.mjs';
 
 const PROPERTY_TITLE = process.env.NOTION_UNITS_PROP_TITLE ?? 'Titel';
 const PROPERTY_DAY = process.env.NOTION_UNITS_PROP_DAY ?? 'Day';
@@ -54,7 +57,7 @@ export function mapBlocksToTheory(blocks) {
   return blocks.map(mapBlockToTheory).filter(Boolean);
 }
 
-function readNumber(property) {
+export function readNumber(property) {
   if (property?.type === 'number') return property.number;
   const text = plainText(property?.rich_text ?? property?.title);
   const n = Number.parseInt(text, 10);
@@ -62,24 +65,87 @@ function readNumber(property) {
 }
 
 /** Maps a Unit DB page (+ its already-mapped body) to a Unit. */
-export function mapPageToUnit(page, grammarSummary) {
+export function mapPageToUnit(page, grammarSummary, wordIds) {
   const p = page.properties;
   const day = readNumber(p[PROPERTY_DAY]);
   if (!Number.isInteger(day) || day <= 0) {
     throw new Error(`Page ${page.id}: property "${PROPERTY_DAY}" must be a positive number`);
   }
-  const week = readNumber(p[PROPERTY_WEEK]) ?? Math.ceil(day / 5);
+  const week = readNumber(p[PROPERTY_WEEK]) ?? Math.ceil(day / 7);
   return {
     id: `day-${day}`,
     day,
     week,
     title: plainText(p[PROPERTY_TITLE]?.title).trim(),
     grammarSummary,
-    wordIds: (p[PROPERTY_WORDS]?.relation ?? []).map((r) => r.id)
+    wordIds: wordIds ?? (p[PROPERTY_WORDS]?.relation ?? []).map((r) => r.id)
   };
 }
 
 export const sortUnits = (units) => [...units].sort((a, b) => a.day - b.day);
+
+/** Returns readable errors for the built units (shape, unique id/day). */
+export function validateSyncedUnits(units) {
+  const errors = [];
+  const ids = new Set();
+  const days = new Set();
+  units.forEach((unit, i) => {
+    errors.push(...validateUnit(unit, `unit #${i + 1}`));
+    if (ids.has(unit.id)) errors.push(`duplicate unit id "${unit.id}"`);
+    if (days.has(unit.day)) errors.push(`duplicate day ${unit.day}`);
+    ids.add(unit.id);
+    days.add(unit.day);
+  });
+  return errors;
+}
+
+/** Collects every item of a cursor-paginated Notion list endpoint. */
+export async function paginate(fetchPage) {
+  const results = [];
+  let cursor;
+  do {
+    const response = await fetchPage(cursor);
+    results.push(...response.results);
+    cursor = response.has_more ? (response.next_cursor ?? undefined) : undefined;
+  } while (cursor);
+  return results;
+}
+
+/** Full relation ids; falls back to the paginated property endpoint when the inline list is truncated. */
+export async function fetchRelationIds(notion, page, propertyName = PROPERTY_WORDS) {
+  const property = page.properties[propertyName];
+  const inline = (property?.relation ?? []).map((r) => r.id);
+  if (!property?.has_more) return inline;
+  const items = await paginate((cursor) =>
+    notion.pages.properties.retrieve({ page_id: page.id, property_id: property.id, start_cursor: cursor })
+  );
+  return items.map((item) => item.relation.id);
+}
+
+const MAX_BLOCK_DEPTH = 4;
+
+/** Reads a page body, recursing into blocks with children (flattened in document order). */
+export async function fetchTheory(notion, blockId, depth = 0) {
+  const blocks = await paginate((cursor) => notion.blocks.children.list({ block_id: blockId, start_cursor: cursor }));
+  const theory = [];
+  for (const block of blocks) {
+    const mapped = mapBlockToTheory(block);
+    if (mapped) theory.push(mapped);
+    if (block.has_children && depth + 1 < MAX_BLOCK_DEPTH) {
+      theory.push(...(await fetchTheory(notion, block.id, depth + 1)));
+    }
+  }
+  return theory;
+}
+
+export async function buildUnits(notion, pages) {
+  const units = [];
+  for (const page of pages) {
+    const [theory, wordIds] = await Promise.all([fetchTheory(notion, page.id), fetchRelationIds(notion, page)]);
+    units.push(mapPageToUnit(page, theory, wordIds));
+  }
+  return sortUnits(units);
+}
 
 async function main() {
   const NOTION_TOKEN = process.env.NOTION_TOKEN;
@@ -97,33 +163,21 @@ async function main() {
   const dataSourceId = database.data_sources[0]?.id;
   if (!dataSourceId) throw new Error(`Database ${DATABASE_ID} has no data sources to query.`);
 
-  const paginate = async (fetchPage) => {
-    const results = [];
-    let cursor;
-    do {
-      const response = await fetchPage(cursor);
-      results.push(...response.results);
-      cursor = response.has_more ? (response.next_cursor ?? undefined) : undefined;
-    } while (cursor);
-    return results;
-  };
-
   const pages = await paginate((cursor) =>
     notion.dataSources.query({ data_source_id: dataSourceId, start_cursor: cursor })
   );
+  const units = await buildUnits(notion, pages);
 
-  const units = [];
-  for (const page of pages) {
-    const blocks = await paginate((cursor) =>
-      notion.blocks.children.list({ block_id: page.id, start_cursor: cursor })
-    );
-    units.push(mapPageToUnit(page, mapBlocksToTheory(blocks)));
+  const errors = validateSyncedUnits(units);
+  if (errors.length > 0) {
+    console.error(`Synced units are invalid (${errors.length}); units.json NOT written:`);
+    for (const e of errors) console.error(`  - ${e}`);
+    process.exit(1);
   }
 
-  const sorted = sortUnits(units);
   await mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-  await writeFile(OUTPUT_PATH, JSON.stringify(sorted, null, 2) + '\n');
-  console.log(`Synced ${sorted.length} units to ${path.relative(process.cwd(), OUTPUT_PATH)}`);
+  await writeFile(OUTPUT_PATH, JSON.stringify(units, null, 2) + '\n');
+  console.log(`Synced ${units.length} units to ${path.relative(process.cwd(), OUTPUT_PATH)}`);
   console.log('Run pnpm validate:data to check the result against words.json and exercises.');
 }
 
