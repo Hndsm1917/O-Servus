@@ -52,6 +52,8 @@ export interface Translations {
     completed: string;
     allDone: string;
     resetDay: string;
+    exercisesComingSoon: string;
+    unsupportedExercise: string;
     notFound: string;
   };
   exercises: {

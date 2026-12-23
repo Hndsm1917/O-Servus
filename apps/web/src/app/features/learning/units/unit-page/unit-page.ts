@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 import type { Exercise, Unit } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
@@ -42,18 +42,39 @@ export class UnitPage {
     () => this.units().find((unit) => unit.day === this.day()) ?? null
   );
 
-  protected readonly exercises = toSignal(
+  /** Exercises paired with the unit id they were loaded for, so a day switch never shows stale data. */
+  private readonly loadedExercises = toSignal(
     this.route.paramMap.pipe(
       map((params) => Number(params.get('day'))),
       switchMap((day) =>
         this.unitsService.getUnits().pipe(
           map((units) => units.find((unit) => unit.day === day) ?? null),
-          switchMap((unit) => (unit ? this.unitsService.getExercises(unit.id) : of([] as Exercise[])))
+          switchMap((unit) =>
+            unit
+              ? this.unitsService.getExercises(unit.id).pipe(
+                  // A missing exercises/<id>.json means "not generated yet".
+                  catchError(() => of([] as Exercise[])),
+                  map((list) => ({ unitId: unit.id, list }))
+                )
+              : of({ unitId: null, list: [] as Exercise[] })
+          )
         )
       )
     ),
-    { initialValue: [] as Exercise[] }
+    { initialValue: null }
   );
+
+  protected readonly exercisesReady = computed(() => {
+    const loaded = this.loadedExercises();
+    const unit = this.unit();
+    return !!loaded && !!unit && loaded.unitId === unit.id;
+  });
+
+  protected readonly exercises = computed<Exercise[]>(() =>
+    this.exercisesReady() ? (this.loadedExercises()?.list ?? []) : []
+  );
+
+  private readonly exercisesHeading = viewChild<ElementRef<HTMLElement>>('exercisesHeading');
 
   protected readonly unitWords = computed(() => {
     const unit = this.unit();
@@ -72,12 +93,10 @@ export class UnitPage {
     () => this.exercises().length > 0 && this.completedCount() === this.exercises().length
   );
 
-  /** Bumped on reset so the exercise runners are re-created with fresh state. */
-  protected readonly runKey = signal(0);
-
   protected resetDay(): void {
     this.progress.reset(this.exercises().map((exercise) => exercise.id));
-    this.runKey.update((key) => key + 1);
+    // The reset button disappears, so keep keyboard focus inside the section.
+    this.exercisesHeading()?.nativeElement.focus();
   }
 
   protected markCompleted(exerciseId: string): void {

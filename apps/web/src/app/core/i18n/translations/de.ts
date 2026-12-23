@@ -46,6 +46,8 @@ export const de: Translations = {
     completed: 'Abgeschlossen',
     allDone: 'Alle Übungen geschafft. Gut gemacht!',
     resetDay: 'Tagesfortschritt zurücksetzen',
+    exercisesComingSoon: 'Die Übungen für diesen Tag folgen in Kürze.',
+    unsupportedExercise: 'Dieser Übungstyp wird noch nicht unterstützt.',
     notFound: 'Einheit nicht gefunden.'
   },
   exercises: {
