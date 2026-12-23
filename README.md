@@ -99,7 +99,7 @@ pnpm start          # dev server at http://localhost:4200
 Checks (the same ones CI runs):
 
 ```bash
-pnpm lint             # ESLint (TypeScript + Angular templates)
+pnpm lint             # ESLint, recursive: web (TypeScript + Angular templates) and api
 pnpm lint:styles      # Stylelint (SCSS / BEM)
 pnpm typecheck        # tsc for the web app, shared and api (templates are additionally checked by `ng build`)
 pnpm test             # Vitest (web, shared and api unit tests; no database needed)
