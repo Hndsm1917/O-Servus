@@ -50,6 +50,8 @@ export interface Translations {
     exercisesHeading: string;
     progressLabel: string;
     completed: string;
+    allDone: string;
+    resetDay: string;
     notFound: string;
   };
   exercises: {

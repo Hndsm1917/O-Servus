@@ -50,7 +50,7 @@
     <section class="unit-page__section">
       <h2 class="unit-page__heading">{{ locale.t().unitPage.exercisesHeading }}</h2>
 
-      @for (exercise of exercises(); track exercise.id; let i = $index) {
+      @for (exercise of exercises(); track exercise.id + '-' + runKey(); let i = $index) {
         <article class="card unit-page__exercise">
           <header class="unit-page__exercise-header">
             <h3 class="unit-page__exercise-title">{{ i + 1 }}. {{ exercise.instructions }}</h3>
@@ -87,6 +87,22 @@
             }
           }
         </article>
+      }
+
+      @if (exercises().length > 0) {
+        <div class="unit-page__summary" aria-live="polite">
+          @if (allDone()) {
+            <p class="unit-page__summary-text unit-page__summary-text--done">
+              {{ locale.t().unitPage.allDone }}
+            </p>
+          }
+        </div>
+
+        @if (completedCount() > 0) {
+          <button class="btn btn--ghost unit-page__reset" type="button" (click)="resetDay()">
+            {{ locale.t().unitPage.resetDay }}
+          </button>
+        }
       }
     </section>
   } @else if (loaded()) {

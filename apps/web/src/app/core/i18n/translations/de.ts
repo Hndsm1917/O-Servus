@@ -44,6 +44,8 @@ export const de: Translations = {
     exercisesHeading: 'Übungen',
     progressLabel: 'Abgeschlossen: ',
     completed: 'Abgeschlossen',
+    allDone: 'Alle Übungen geschafft. Gut gemacht!',
+    resetDay: 'Tagesfortschritt zurücksetzen',
     notFound: 'Einheit nicht gefunden.'
   },
   exercises: {

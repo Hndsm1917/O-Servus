@@ -95,6 +95,19 @@
     align-self: flex-start;
   }
 
+  &__summary-text {
+    margin: 0;
+    padding: var(--space-sm);
+    border-radius: var(--radius-md);
+    background: var(--bg-success);
+    color: var(--text-success);
+    font-weight: 600;
+  }
+
+  &__reset {
+    align-self: flex-start;
+  }
+
   &__not-found {
     margin: 0;
     color: var(--color-text-secondary);

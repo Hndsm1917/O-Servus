@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, of, switchMap } from 'rxjs';
@@ -67,6 +67,18 @@ export class UnitPage {
     const completed = this.progress.completed();
     return this.exercises().filter((exercise) => completed.has(exercise.id)).length;
   });
+
+  protected readonly allDone = computed(
+    () => this.exercises().length > 0 && this.completedCount() === this.exercises().length
+  );
+
+  /** Bumped on reset so the exercise runners are re-created with fresh state. */
+  protected readonly runKey = signal(0);
+
+  protected resetDay(): void {
+    this.progress.reset(this.exercises().map((exercise) => exercise.id));
+    this.runKey.update((key) => key + 1);
+  }
 
   protected markCompleted(exerciseId: string): void {
     this.progress.markCompleted(exerciseId);

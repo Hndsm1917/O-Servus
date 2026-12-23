@@ -43,6 +43,8 @@ export const en: Translations = {
     exercisesHeading: 'Exercises',
     progressLabel: 'Completed: ',
     completed: 'Completed',
+    allDone: 'All exercises done. Well done!',
+    resetDay: 'Reset day progress',
     notFound: 'Unit not found.'
   },
   exercises: {
