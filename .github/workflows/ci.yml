@@ -5,6 +5,11 @@ on:
     branches: [main, dev]
   pull_request:
   workflow_call:
+    inputs:
+      skip_api:
+        description: Skip the api job (the Pages deploy does not need it)
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -82,14 +87,12 @@ jobs:
   # build the Docker image and smoke test it. Nothing is pushed or deployed.
   api:
     needs: detect-api
-    if: needs.detect-api.outputs.present == 'true'
+    if: ${{ !inputs.skip_api && needs.detect-api.outputs.present == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
       # CI-only throwaway credentials for the service container below.
       DATABASE_URL: postgres://osservus:osservus_ci@localhost:5432/o_servus_test
-      PORT: '3000'
-      CORS_ORIGINS: http://localhost:4200
     services:
       postgres:
         image: postgres:17-alpine
@@ -115,7 +118,7 @@ jobs:
           cache: pnpm
 
       - name: Install
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --filter @o-servus/api...
 
       - name: Build API
         run: pnpm build:api
@@ -130,6 +133,8 @@ jobs:
       - name: E2E tests
         run: pnpm test:e2e
 
+      - uses: docker/setup-buildx-action@v3
+
       - name: Build Docker image
         uses: docker/build-push-action@v6
         with:
@@ -143,9 +148,12 @@ jobs:
 
       # Host networking lets the container reach the service Postgres on
       # localhost:5432. Per apps/api/Dockerfile, migrations never run on start:
-      # they are one-off commands in the runtime image (node, no pnpm). The e2e
-      # run may have rolled the schema back, so migrate and seed again here.
+      # they are one-off commands in the runtime image (node, no pnpm). e2e leaves
+      # the schema migrated; re-running the in-image CLIs verifies them (idempotent).
       - name: Smoke test image
+        env:
+          PORT: '3000'
+          CORS_ORIGINS: http://localhost:4200
         run: |
           set -u
           docker run --rm --network host -e DATABASE_URL --entrypoint sh \
@@ -155,6 +163,11 @@ jobs:
           docker run -d --name api-smoke --network host \
             -e DATABASE_URL -e PORT -e CORS_ORIGINS o-servus-api:ci
           for i in $(seq 1 30); do
+            if [ "$(docker inspect -f '{{.State.Running}}' api-smoke)" != "true" ]; then
+              echo "API container exited early" >&2
+              docker logs api-smoke || true
+              exit 1
+            fi
             if curl -fsS "http://localhost:${PORT}/api/health"; then
               echo
               echo "API healthy after ${i} attempt(s)"
