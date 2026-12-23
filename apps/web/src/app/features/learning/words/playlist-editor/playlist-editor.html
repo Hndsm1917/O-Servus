@@ -64,10 +64,12 @@
               </select>
 
               <input
+                #termInput
                 class="field__input playlist-editor__cell"
                 type="text"
                 lang="de"
                 autocomplete="off"
+                [attr.data-term-for]="row.id"
                 [value]="row.word.term"
                 [attr.placeholder]="locale.t().playlistEditor.termPlaceholder"
                 [attr.aria-label]="locale.t().playlistEditor.colTerm"

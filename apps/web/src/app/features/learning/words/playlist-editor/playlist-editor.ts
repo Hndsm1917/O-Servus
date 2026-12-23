@@ -8,7 +8,8 @@ import {
   Injector,
   input,
   output,
-  signal
+  signal,
+  viewChildren
 } from '@angular/core';
 import { isComplete, isOwnWord, type OwnWord, type Word, type WordGender } from '@o-servus/shared';
 
@@ -98,6 +99,8 @@ export class PlaylistEditor {
       .slice(0, MAX_SUGGESTIONS);
   });
 
+  private readonly termInputs = viewChildren<ElementRef<HTMLInputElement>>('termInput');
+
   constructor() {
     afterNextRender(() => this.host.nativeElement.focus());
   }
@@ -118,9 +121,9 @@ export class PlaylistEditor {
 
     afterNextRender(
       () => {
-        this.host.nativeElement
-          .querySelector<HTMLInputElement>(`[data-row-id="${id}"] input`)
-          ?.focus();
+        this.termInputs()
+          .find((input) => input.nativeElement.dataset['termFor'] === id)
+          ?.nativeElement.focus();
       },
       { injector: this.injector }
     );
