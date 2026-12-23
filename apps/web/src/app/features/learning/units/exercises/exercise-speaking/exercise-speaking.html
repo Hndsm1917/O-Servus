@@ -17,7 +17,7 @@
             <input
               type="checkbox"
               [checked]="checks()[i]"
-              [disabled]="done()"
+              [disabled]="finished()"
               (change)="toggleCheck(i)"
             />
             <span>{{ point }}</span>
@@ -27,7 +27,7 @@
     </ul>
   </div>
 
-  @if (done()) {
+  @if (finished()) {
     <span class="badge badge--success speaking__badge">{{ locale.t().exercises.done }}</span>
   } @else {
     <button

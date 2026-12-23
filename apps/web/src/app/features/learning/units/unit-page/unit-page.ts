@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 import type { Exercise, Unit } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
@@ -42,18 +43,50 @@ export class UnitPage {
     () => this.units().find((unit) => unit.day === this.day()) ?? null
   );
 
-  protected readonly exercises = toSignal(
+  /** Exercises paired with the unit id they were loaded for, so a day switch never shows stale data. */
+  private readonly loadedExercises = toSignal(
     this.route.paramMap.pipe(
       map((params) => Number(params.get('day'))),
       switchMap((day) =>
         this.unitsService.getUnits().pipe(
           map((units) => units.find((unit) => unit.day === day) ?? null),
-          switchMap((unit) => (unit ? this.unitsService.getExercises(unit.id) : of([] as Exercise[])))
+          switchMap((unit) =>
+            unit
+              ? this.unitsService.getExercises(unit.id).pipe(
+                  map((list) => ({ unitId: unit.id, list, failed: false })),
+                  // A missing exercises/<id>.json means "not generated yet".
+                  // Anything else (500, offline, bad JSON) is a real failure.
+                  catchError((error: unknown) => {
+                    if (error instanceof HttpErrorResponse && error.status === 404) {
+                      return of({ unitId: unit.id, list: [] as Exercise[], failed: false });
+                    }
+                    console.error('Failed to load exercises', error);
+                    return of({ unitId: unit.id, list: [] as Exercise[], failed: true });
+                  })
+                )
+              : of({ unitId: null, list: [] as Exercise[], failed: false })
+          )
         )
       )
     ),
-    { initialValue: [] as Exercise[] }
+    { initialValue: null }
   );
+
+  protected readonly exercisesReady = computed(() => {
+    const loaded = this.loadedExercises();
+    const unit = this.unit();
+    return !!loaded && !!unit && loaded.unitId === unit.id;
+  });
+
+  protected readonly loadFailed = computed(
+    () => this.exercisesReady() && (this.loadedExercises()?.failed ?? false)
+  );
+
+  protected readonly exercises = computed<Exercise[]>(() =>
+    this.exercisesReady() ? (this.loadedExercises()?.list ?? []) : []
+  );
+
+  private readonly exercisesHeading = viewChild<ElementRef<HTMLElement>>('exercisesHeading');
 
   protected readonly unitWords = computed(() => {
     const unit = this.unit();
@@ -67,6 +100,16 @@ export class UnitPage {
     const completed = this.progress.completed();
     return this.exercises().filter((exercise) => completed.has(exercise.id)).length;
   });
+
+  protected readonly allDone = computed(
+    () => this.exercises().length > 0 && this.completedCount() === this.exercises().length
+  );
+
+  protected resetDay(): void {
+    this.progress.reset(this.exercises().map((exercise) => exercise.id));
+    // The reset button disappears, so keep keyboard focus inside the section.
+    this.exercisesHeading()?.nativeElement.focus();
+  }
 
   protected markCompleted(exerciseId: string): void {
     this.progress.markCompleted(exerciseId);

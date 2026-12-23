@@ -5,7 +5,7 @@
     rows="7"
     [placeholder]="locale.t().exercises.freeTextPlaceholder"
     [value]="text()"
-    [disabled]="done()"
+    [disabled]="finished()"
     (input)="onInput($event)"
   ></textarea>
 
@@ -27,7 +27,7 @@
       {{ samplesShown() ? locale.t().exercises.hideSamples : locale.t().exercises.showSamples }}
     </button>
 
-    @if (done()) {
+    @if (finished()) {
       <span class="badge badge--success">{{ locale.t().exercises.done }}</span>
     } @else {
       <button

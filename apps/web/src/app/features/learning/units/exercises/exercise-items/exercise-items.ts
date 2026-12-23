@@ -26,12 +26,29 @@ export class ExerciseItems {
 
   readonly exercise = input.required<ItemsExercise>();
   readonly completed = output<void>();
+  /** Persisted completion state; a true -> false flip (day reset) resets the runner. */
+  readonly done = input(false);
 
   protected readonly answers = signal<string[]>([]);
   protected readonly selections = signal<(number | null)[]>([]);
   protected readonly results = signal<ItemResult[]>([]);
   protected readonly allCorrect = signal(false);
   protected readonly checkedOnce = signal(false);
+
+  protected readonly multipleChoice = computed(() => {
+    const exercise = this.exercise();
+    return exercise.type === 'multiple-choice' ? exercise : null;
+  });
+
+  protected readonly gapFill = computed(() => {
+    const exercise = this.exercise();
+    return exercise.type === 'gap-fill' ? exercise : null;
+  });
+
+  protected readonly transform = computed(() => {
+    const exercise = this.exercise();
+    return exercise.type === 'transform' ? exercise : null;
+  });
 
   protected readonly hasIncorrect = computed(() =>
     this.results().some((result) => result === 'incorrect')
@@ -41,6 +58,15 @@ export class ExerciseItems {
     effect(() => {
       const exercise = this.exercise();
       untracked(() => this.resetState(exercise));
+    });
+
+    let wasDone = false;
+    effect(() => {
+      const done = this.done();
+      untracked(() => {
+        if (wasDone && !done) this.resetState(this.exercise());
+        wasDone = done;
+      });
     });
   }
 

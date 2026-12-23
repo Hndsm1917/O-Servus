@@ -43,6 +43,11 @@ export const en: Translations = {
     exercisesHeading: 'Exercises',
     progressLabel: 'Completed: ',
     completed: 'Completed',
+    allDone: 'All exercises done. Well done!',
+    resetDay: 'Reset day progress',
+    exercisesLoadError: 'Could not load the exercises. Please try again later.',
+    exercisesComingSoon: 'Exercises for this day are coming soon.',
+    unsupportedExercise: 'This exercise type is not supported yet.',
     notFound: 'Unit not found.'
   },
   exercises: {
