@@ -19,6 +19,13 @@ export const EXERCISE_TYPES = [
   'word-drill'
 ];
 export const WORD_DRILL_MODES = ['gender', 'translation'];
+// Keep in sync with packages/shared/src/models/lexeme.model.ts.
+export const LEXEME_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+export const LEXEME_KINDS = ['word', 'phrase'];
+export const PARTS_OF_SPEECH = [
+  'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition',
+  'conjunction', 'numeral', 'particle', 'interjection', 'expression'
+];
 export const THEORY_BLOCK_TYPES = ['paragraph', 'example'];
 
 const BASE_KEYS = ['id', 'type', 'instructions'];
@@ -223,6 +230,12 @@ export function validateDataset({ units, exercisesByFile, words, lexicon }) {
     if (lexemeIdSet.has(lexeme.id)) errors.push(`${where}: duplicate lexeme id "${lexeme.id}"`);
     lexemeIdSet.add(lexeme.id);
     if (!isNonEmptyString(lexeme.headword)) errors.push(`${where} "${lexeme.id}": "headword" must be a non-empty string`);
+    const at = `${where} "${lexeme.id}"`;
+    if (!LEXEME_LEVELS.includes(lexeme.level)) errors.push(`${at}: "level" must be one of ${LEXEME_LEVELS.join(' | ')}`);
+    if (!LEXEME_KINDS.includes(lexeme.kind)) errors.push(`${at}: "kind" must be one of ${LEXEME_KINDS.join(' | ')}`);
+    if (lexeme.partOfSpeech !== null && !PARTS_OF_SPEECH.includes(lexeme.partOfSpeech)) {
+      errors.push(`${at}: "partOfSpeech" must be null or one of ${PARTS_OF_SPEECH.join(' | ')}`);
+    }
     if (!isNonEmptyString(lexeme.translation)) errors.push(`${where} "${lexeme.id}": "translation" must be a non-empty string`);
   });
   for (const word of words.filter(isObject)) {

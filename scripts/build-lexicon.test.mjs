@@ -45,37 +45,56 @@ test('dayIdsByWord and headwordKey', () => {
   assert.equal(headwordKey('Grüß Gott!'), headwordKey('grüß  gott'));
 });
 
-const hand = {
-  id: 'lex-0001', kind: 'word', level: 'A2', headword: 'Amt', partOfSpeech: 'noun', translation: 'office',
-  isAustrian: false, standardVariant: null, imageUrl: null, audioUrl: null, dayIds: [9],
+const seed = {
+  id: 'lex-0001', kind: 'word', level: 'A2', headword: 'Amt', partOfSpeech: 'noun', translation: 'ведомство (seed)',
+  isAustrian: false, standardVariant: null, imageUrl: null, audioUrl: null, dayIds: [],
   examples: [{ id: 'ex-0001-1', text: 't', translation: 't', audioUrl: null }]
 };
-const existing = { note: 'n', locale: 'en', userLevel: 'A2', lexemes: [hand] };
+const seeds = { userLevel: 'A2', lexemes: [seed] };
 
-test('collision: hand-written fields win, word id and lower level taken, day ids unioned', () => {
-  const lex = buildLexicon({ words: [word()], units: [{ day: 3, wordIds: ['w1'] }], existing });
+test('collision: seed fields win, word id and lower level taken, generated dayIds used', () => {
+  const lex = buildLexicon({ words: [word()], units: [{ day: 3, wordIds: ['w1'] }], seeds });
   assert.equal(lex.lexemes.length, 1);
   const [l] = lex.lexemes;
   assert.equal(l.id, 'w1');
-  assert.equal(l.translation, 'office');
+  assert.equal(l.translation, 'ведомство (seed)');
   assert.equal(l.level, 'A1');
-  assert.deepEqual(l.dayIds, [3, 9]);
+  assert.deepEqual(l.dayIds, [3]);
 });
 
-test('hand-written without collision is kept; top-level fields preserved; sorted; idempotent', () => {
-  const other = { ...hand, id: 'lex-0002', headword: 'Zebra', level: 'A1', dayIds: [] };
-  const words = [word(), word({ id: 'w2', term: 'Auto', gender: 'das' })];
-  const first = buildLexicon({ words, units: [], existing: { ...existing, lexemes: [hand, other] } });
-  assert.equal(first.note, 'n');
-  assert.equal(first.userLevel, 'A2');
-  assert.deepEqual(first.lexemes.map((l) => l.headword), ['Amt', 'Auto', 'Zebra']);
-  assert.deepEqual(buildLexicon({ words, units: [], existing: first }), first);
+test('seed without examples still collides and survives a second run', () => {
+  const bare = { ...seed, examples: [], translation: 'bare' };
+  const input = { words: [word()], units: [], seeds: { lexemes: [bare] } };
+  const first = buildLexicon(input);
+  assert.equal(first.lexemes.length, 1);
+  assert.equal(first.lexemes[0].translation, 'bare');
+  assert.deepEqual(buildLexicon(input), first);
 });
 
-test('stale generated lexemes are dropped and regenerated', () => {
-  const lex = buildLexicon({
-    words: [word({ translation: 'neu' })],
-    existing: { ...existing, lexemes: [mapWordToLexeme(word({ translation: 'alt' }))] }
-  });
-  assert.equal(lex.lexemes[0].translation, 'neu');
+test('collision key includes partOfSpeech and is case-sensitive', () => {
+  const adv = word({ id: 'w2', term: 'morgen', gender: null, plural: null, partOfSpeech: 'Adverb' });
+  const noun = word({ id: 'w3', term: 'Morgen', partOfSpeech: 'Nomen' });
+  const s = { ...seed, headword: 'Morgen', partOfSpeech: 'noun' };
+  const lex = buildLexicon({ words: [adv, noun], seeds: { lexemes: [s] } });
+  assert.equal(lex.lexemes.length, 2);
+  assert.equal(lex.lexemes.find((l) => l.id === 'w3').translation, 'ведомство (seed)');
+  assert.equal(lex.lexemes.find((l) => l.id === 'w2').translation, 'ведомство');
+});
+
+test('dayIds follow units.json; non-colliding seeds get [] unless in a unit', () => {
+  const other = { ...seed, id: 'lex-0002', headword: 'Zebra', level: 'A1' };
+  const input = (day) => ({ words: [word()], units: [{ day, wordIds: ['w1'] }], seeds: { lexemes: [other] } });
+  assert.deepEqual(buildLexicon(input(3)).lexemes.find((l) => l.id === 'w1').dayIds, [3]);
+  assert.deepEqual(buildLexicon(input(4)).lexemes.find((l) => l.id === 'w1').dayIds, [4]);
+  assert.deepEqual(buildLexicon(input(4)).lexemes.find((l) => l.id === 'lex-0002').dayIds, []);
+});
+
+test('generated note, locale ru, sorted, deterministic', () => {
+  const words = [word(), word({ id: 'w2', term: 'Auto' })];
+  const other = { ...seed, id: 'lex-0002', headword: 'Zebra', level: 'A1' };
+  const lex = buildLexicon({ words, seeds: { userLevel: 'B1', lexemes: [other] } });
+  assert.equal(lex.locale, 'ru');
+  assert.equal(lex.userLevel, 'B1');
+  assert.match(lex.note, /pnpm build:lexicon/);
+  assert.deepEqual(lex.lexemes.map((l) => l.headword), ['Amt', 'Auto', 'Zebra']);
 });

@@ -28,7 +28,7 @@ test('invalid exercises are reported', () => {
 });
 
 const unit = (id, day, wordIds = ['w1']) => ({ id, day, week: 1, title: 't', grammarSummary: [{ type: 'paragraph', text: 'x' }], wordIds });
-const lexeme = (id, translation = 'x') => ({ id, headword: 'h', translation });
+const lexeme = (id, translation = 'x') => ({ id, headword: 'h', translation, level: 'A1', kind: 'word', partOfSpeech: 'noun' });
 const lexicon = { lexemes: [lexeme('w1'), lexeme('w2')] };
 const drill = (id, wordIds) => ({ id, instructions: 'x', type: 'word-drill', mode: 'gender', wordIds });
 
@@ -53,6 +53,12 @@ test('dataset cross-checks', () => {
   const dupLex = run([unit('day-1', 1)], {}, { lexemes: [lexeme('w1'), lexeme('w1'), lexeme('w2', '')] }).errors.join('\n');
   assert.match(dupLex, /duplicate lexeme id "w1"/);
   assert.match(dupLex, /"translation" must be a non-empty string/);
+  const badEnums = run([unit('day-1', 1)], {}, { lexemes: [
+    lexeme('w1'), { ...lexeme('w2'), level: 'Z9', kind: 'idiom', partOfSpeech: 'noun2' }
+  ] }).errors.join('\n');
+  assert.match(badEnums, /"level" must be one of/);
+  assert.match(badEnums, /"kind" must be one of/);
+  assert.match(badEnums, /"partOfSpeech" must be null or one of/);
   assert.match(validateDataset({ units: [], words, exercisesByFile: {} }).errors.join(), /lexicon\.json: must contain/);
   const dup = errs([unit('day-1', 1), unit('day-2', 2)], { 'day-1': [drill('d', ['w1'])], 'day-2': [drill('d', ['w1'])] });
   assert.match(dup, /duplicates/);
