@@ -1,0 +1,74 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import type { FreeProductionExercise } from '@o-servus/shared';
+
+import { ExerciseFreeProduction } from './exercise-free-production';
+
+const FREE: FreeProductionExercise = {
+  id: 'f1',
+  type: 'free-production',
+  instructions: 'Schreibe',
+  minSentences: 2,
+  sampleAnswers: ['Ich bin gestern ins Kino gegangen.'],
+  checklist: ['Perfekt']
+};
+
+describe('ExerciseFreeProduction', () => {
+  let fixture: ComponentFixture<ExerciseFreeProduction>;
+  let el: HTMLElement;
+  let completed: number;
+
+  const doneButton = () => el.querySelector<HTMLButtonElement>('.free-production__actions .btn--primary');
+
+  async function write(value: string) {
+    const area = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    area.value = value;
+    area.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+  }
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ imports: [ExerciseFreeProduction] });
+    fixture = TestBed.createComponent(ExerciseFreeProduction);
+    el = fixture.nativeElement as HTMLElement;
+    completed = 0;
+    fixture.componentInstance.completed.subscribe(() => completed++);
+    fixture.componentRef.setInput('exercise', FREE);
+    await fixture.whenStable();
+  });
+
+  it('counts only non-blank lines as sentences', async () => {
+    await write('Satz eins.\n\n   \nSatz zwei.');
+    expect(el.querySelector('.free-production__counter')?.textContent).toContain('2 / 2');
+  });
+
+  it('disables done below minSentences and enables it at the threshold', async () => {
+    await write('Nur ein Satz.');
+    expect(doneButton()?.disabled).toBe(true);
+    await write('Ein Satz.\nZwei Sätze.');
+    expect(doneButton()?.disabled).toBe(false);
+  });
+
+  it('emits completed exactly once and locks the textarea', async () => {
+    await write('Ein Satz.\nZwei Sätze.');
+    doneButton()?.click();
+    await fixture.whenStable();
+
+    expect(completed).toBe(1);
+    expect(doneButton()).toBeNull();
+    expect(el.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(true);
+  });
+
+  it('does not emit when below the threshold', async () => {
+    await write('Nur ein Satz.');
+    doneButton()?.click();
+    await fixture.whenStable();
+    expect(completed).toBe(0);
+  });
+
+  it('toggles sample answers', async () => {
+    expect(el.querySelector('.free-production__samples')).toBeNull();
+    el.querySelector<HTMLButtonElement>('.btn--ghost')?.click();
+    await fixture.whenStable();
+    expect(el.querySelector('.free-production__samples')).not.toBeNull();
+  });
+});
