@@ -8,6 +8,7 @@
   },
   "scripts": {
     "start": "pnpm --filter @o-servus/web start",
+    "start:api": "pnpm --filter @o-servus/web start:api",
     "build": "pnpm --filter @o-servus/web build",
     "test": "pnpm -r --if-present test",
     "lint": "pnpm --filter @o-servus/web lint",
