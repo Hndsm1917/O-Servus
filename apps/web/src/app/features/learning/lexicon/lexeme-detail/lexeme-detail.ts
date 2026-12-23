@@ -8,9 +8,9 @@ import {
   input,
   output
 } from '@angular/core';
+import { displayHeadword, type Lexeme, type PartOfSpeech } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { displayHeadword, type Lexeme, type PartOfSpeech } from '../models/lexeme.model';
 
 /** Present-tense rows, in the order a German textbook prints them. */
 const PRESENT_PERSONS = [

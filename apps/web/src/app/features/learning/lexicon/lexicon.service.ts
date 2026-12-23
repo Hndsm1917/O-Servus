@@ -2,9 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
+import { isUnlocked, type Lexeme, type LexiconResponse } from '@o-servus/shared';
 
 import { LocaleService } from '../../../core/i18n/locale.service';
-import { isUnlocked, type Lexeme, type LexiconResponse } from './models/lexeme.model';
 import { UserLevelService } from './user-level.service';
 
 /**

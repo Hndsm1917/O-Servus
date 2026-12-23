@@ -1,6 +1,5 @@
 import { Injectable, signal, type WritableSignal } from '@angular/core';
-
-import type { TrainerMode } from './models/deck.model';
+import type { TrainerMode } from '@o-servus/shared';
 
 export type { TrainerMode };
 

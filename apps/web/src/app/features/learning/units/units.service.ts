@@ -1,8 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-
-import type { Exercise, Unit } from './models/unit.model';
+import type { Exercise, Unit } from '@o-servus/shared';
 
 /**
  * Reads static snapshots from public/data (same offline-MVP pattern as

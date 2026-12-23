@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import type { SpeakingExercise } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../../core/i18n/locale.service';
-import type { SpeakingExercise } from '../../models/unit.model';
 
 /**
  * Speaking task: German sentence prompts to say out loud plus a self-check

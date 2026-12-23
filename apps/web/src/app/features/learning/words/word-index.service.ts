@@ -1,9 +1,7 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { isComplete, type Lexeme, ownWordToWord, type Word } from '@o-servus/shared';
 
-import type { Lexeme } from '../lexicon/models/lexeme.model';
 import { LexiconService } from '../lexicon/lexicon.service';
-import { isComplete, ownWordToWord } from './models/playlist.model';
-import type { Word } from './models/word.model';
 import { PlaylistsService } from './playlists.service';
 
 /**

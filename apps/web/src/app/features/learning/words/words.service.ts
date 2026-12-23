@@ -1,8 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-
-import type { Word } from './models/word.model';
+import type { Word } from '@o-servus/shared';
 
 /**
  * Reads the static snapshot produced by scripts/sync-notion-words.mjs

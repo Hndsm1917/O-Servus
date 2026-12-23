@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, model, output } from '@angular/core';
+import type { DeckRef, TrainerMode } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { DecksService } from '../decks.service';
-import type { DeckRef, TrainerMode } from '../models/deck.model';
 
 export interface DeckPick {
   ref: DeckRef;

@@ -1,3 +1,5 @@
+import type { LevelId } from './lexeme.model';
+
 /**
  * Карта уровней A1–C1 (public/data/roadmap.json).
  *
@@ -6,8 +8,6 @@
  * днями, а для уровней выше A1 дни ещё не расписаны, и список пуст.
  * Прогресс темы выводится из прогресса её дней — см. RoadmapService.
  */
-
-export type LevelId = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 
 /** Порядок вывода тем в UI: пройдено → в работе → доступно → материала нет. */
 export type NodeStatus = 'done' | 'in-progress' | 'available' | 'planned';

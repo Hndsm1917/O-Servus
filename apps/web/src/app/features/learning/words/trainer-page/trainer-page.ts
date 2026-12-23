@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import type { DeckRef, TrainerMode } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { DeckPicker, type DeckPick } from '../deck-picker/deck-picker';
 import { DecksService } from '../decks.service';
-import type { DeckRef, TrainerMode } from '../models/deck.model';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { PlaylistsService } from '../playlists.service';
 import { WordsTrainer } from '../words-trainer/words-trainer';

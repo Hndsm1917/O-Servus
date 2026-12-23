@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  isUnlocked,
+  type LevelId,
+  LEVELS,
+  type Lexeme,
+  type LexemeKind,
+  type PartOfSpeech
+} from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { LexemeDetail } from '../lexeme-detail/lexeme-detail';
 import { LexiconService } from '../lexicon.service';
-import {
-  isUnlocked,
-  LEVELS,
-  type Lexeme,
-  type LexemeKind,
-  type LevelId,
-  type PartOfSpeech
-} from '../models/lexeme.model';
 import { UserLevelService } from '../user-level.service';
 
 type LevelFilter = LevelId | 'all';

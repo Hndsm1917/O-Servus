@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import type { FreeProductionExercise } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../../core/i18n/locale.service';
-import type { FreeProductionExercise } from '../../models/unit.model';
 
 /**
  * Free written production (e.g. "build 6 Perfekt sentences about your day").

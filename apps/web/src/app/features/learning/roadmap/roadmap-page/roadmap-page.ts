@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-
-import { LocaleService } from '../../../../core/i18n/locale.service';
 import type {
   ExamNode,
   LevelView,
   NodeStatus,
   RoadmapSelection,
   TopicNode
-} from '../models/roadmap.model';
+} from '@o-servus/shared';
+
+import { LocaleService } from '../../../../core/i18n/locale.service';
 import { RoadmapDetail } from '../roadmap-detail/roadmap-detail';
 import { RoadmapService } from '../roadmap.service';
 

@@ -9,9 +9,9 @@ import {
   output
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { RoadmapSelection } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import type { RoadmapSelection } from '../models/roadmap.model';
 
 /**
  * Боковая панель с подробностями узла карты. Открывается по клику на тему

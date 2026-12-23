@@ -1,19 +1,20 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-
-import { LocaleService } from '../../../core/i18n/locale.service';
-import type { Unit } from '../units/models/unit.model';
-import { UnitsService } from '../units/units.service';
-import { LEVELS, type LevelId } from '../lexicon/models/lexeme.model';
 import {
   type Deck,
   type DeckGroup,
   type DeckRef,
   type DeckSummary,
   isEligible,
-  type TrainerMode
-} from './models/deck.model';
-import type { Word } from './models/word.model';
+  type LevelId,
+  LEVELS,
+  type TrainerMode,
+  type Unit,
+  type Word
+} from '@o-servus/shared';
+
+import { LocaleService } from '../../../core/i18n/locale.service';
+import { UnitsService } from '../units/units.service';
 import { PlaylistsService } from './playlists.service';
 import { WordIndexService } from './word-index.service';
 import { WordsProgressService } from './words-progress.service';

@@ -6,10 +6,11 @@
   "scripts": {
     "start": "pnpm --filter @o-servus/web start",
     "build": "pnpm --filter @o-servus/web build",
-    "test": "pnpm --filter @o-servus/web test",
+    "test": "pnpm -r --if-present test",
     "lint": "pnpm --filter @o-servus/web lint",
     "lint:styles": "pnpm --filter @o-servus/web lint:styles",
-    "sync:words": "node --env-file=.env scripts/sync-notion-words.mjs"
+    "sync:words": "node --env-file=.env scripts/sync-notion-words.mjs",
+    "typecheck": "pnpm -r --if-present typecheck"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.109.0",

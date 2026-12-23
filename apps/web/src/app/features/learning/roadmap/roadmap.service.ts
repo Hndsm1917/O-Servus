@@ -2,16 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { forkJoin, map, of, switchMap } from 'rxjs';
+import type { ExamNode, LevelView, NodeProgress, Roadmap, TopicNode } from '@o-servus/shared';
 
 import { UnitsProgressService } from '../units/units-progress.service';
 import { UnitsService } from '../units/units.service';
-import type {
-  ExamNode,
-  LevelView,
-  NodeProgress,
-  Roadmap,
-  TopicNode
-} from './models/roadmap.model';
 
 interface DayEntry {
   title: string;

@@ -8,10 +8,9 @@ import {
   signal,
   untracked
 } from '@angular/core';
+import { isEligible, type TrainerMode, type Word, type WordGender } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { isEligible, type TrainerMode } from '../models/deck.model';
-import type { Word, WordGender } from '../models/word.model';
 import { WordIndexService } from '../word-index.service';
 import { WordsProgressService } from '../words-progress.service';
 

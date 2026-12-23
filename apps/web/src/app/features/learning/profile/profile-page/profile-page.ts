@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { type LevelId, LEVELS } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { LEVELS, type LevelId } from '../../lexicon/models/lexeme.model';
 import { UserLevelService } from '../../lexicon/user-level.service';
 
 @Component({

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, of, switchMap } from 'rxjs';
+import type { Exercise, Unit } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { WordIndexService } from '../../words/word-index.service';
@@ -9,7 +10,6 @@ import { WordsTrainer } from '../../words/words-trainer/words-trainer';
 import { ExerciseFreeProduction } from '../exercises/exercise-free-production/exercise-free-production';
 import { ExerciseItems } from '../exercises/exercise-items/exercise-items';
 import { ExerciseSpeaking } from '../exercises/exercise-speaking/exercise-speaking';
-import type { Exercise, Unit } from '../models/unit.model';
 import { UnitsProgressService } from '../units-progress.service';
 import { UnitsService } from '../units.service';
 

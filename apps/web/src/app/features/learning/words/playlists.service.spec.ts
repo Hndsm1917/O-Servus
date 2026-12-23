@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { isComplete } from '@o-servus/shared';
 
-import { isComplete } from './models/playlist.model';
 import { PlaylistsService } from './playlists.service';
 
 describe('PlaylistsService', () => {

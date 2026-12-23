@@ -10,10 +10,9 @@ import {
   output,
   signal
 } from '@angular/core';
+import { isComplete, isOwnWord, type OwnWord, type Word, type WordGender } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { isComplete, isOwnWord, type OwnWord } from '../models/playlist.model';
-import type { Word, WordGender } from '../models/word.model';
 import { PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
 

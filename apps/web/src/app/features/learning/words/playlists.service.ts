@@ -1,14 +1,13 @@
 import { computed, Injectable, signal } from '@angular/core';
-
 import {
   emptyDocument,
   isOwnWord,
   OWN_WORD_PREFIX,
   type OwnWord,
   type Playlist,
-  type PlaylistsDocument
-} from './models/playlist.model';
-import type { WordGender } from './models/word.model';
+  type PlaylistsDocument,
+  type WordGender
+} from '@o-servus/shared';
 
 const STORAGE_KEY = 'o-servus-playlists';
 

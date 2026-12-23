@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
+import type { Unit } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import type { Unit } from '../models/unit.model';
 import { UnitsService } from '../units.service';
 
 interface WeekGroup {

@@ -1,6 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-
-import { LEVELS, type LevelId } from './models/lexeme.model';
+import { type LevelId, LEVELS } from '@o-servus/shared';
 
 const STORAGE_KEY = 'o-servus-user-level';
 
