@@ -295,3 +295,21 @@
 | `ci.yml:151-152` | После e2e контент пуст, поэтому сид в smoke обязателен; комментарий неточен | ⚪ Стиль | ✅ d587e94 |
 
 **Вердикт:** Можно мержить после линии H с исправленным lockfile. На временном merge обеих веток со свежей БД: filtered install, как в job → build:api → db:migrate → db:seed → test:e2e (только `DATABASE_URL` и `CI=true`) — 54/54. Контекст сборки после `.dockerignore` содержит всё, что копирует Dockerfile (включая `apps/web/public/data`). Build-стадия повторена в чистом каталоге. Runtime-раскладка read-only: CLI миграций и сида работают, `/api/health` отвечает 200, CORS и helmet на месте. Реальный `docker build` проверит первый прогон CI.
+
+### [2026-12-23] ⚠️ WARNINGS — Wave 3 lane L: документация бэкенда (`docs/backend`: 7c84fe2, ac02bbd, 715ed74, b6c23c5, 96489e3)
+
+**Проверяющий:** reviewer
+**Статус:** ⚠️ WARNINGS (один 🟡 до мержа, повторное ревью не нужно)
+
+| Файл | Проблема | Серьёзность | Исправлено |
+|---|---|---|---|
+| `docs/ai-workflow.md:110` | Строка линии L «pending review» станет неправдой после мержа | 🟡 Важно (до мержа) | ✅ 886a205 |
+| `docs/ai-workflow.md:115,127` | Оговорки «не проверено» устарели: CI-прогон 51421608390 подтверждён через GitHub API (сборка и smoke Docker-образа), тесты повторены на свежей БД. Список переписанных SHA линии H неполный | ⚪ Стиль | ✅ 886a205 |
+| `ai-workflow.md:96,98`, `README.md:102,104` | Не учтён `apps/api` в описании typecheck, lint и CI | ⚪ Стиль | ✅ 886a205 |
+| `ai-workflow.md:136` | «Не использовались в Wave 1 или Wave 3» — Wave 2 тоже без PR; фраза повторяется дважды | ⚪ Стиль | ✅ 886a205 |
+| `.claude/rules/backend.md:20,34` | Неверный источник 503 «content not loaded». Неполный список мест, где допустим SQL | ⚪ Стиль | ✅ 886a205 |
+| `docs/lexicon-data-model.md` | У `lexeme_examples` колонка `sort_order`, а не `position` | ⚪ Стиль | ✅ 886a205 |
+| `docs/backend-architecture.md:149` | «OAuth/magic link» противоречит решению владельца (email + пароль, JWT) | ⚪ Стиль | ✅ 886a205 |
+| `README.md:129` | `cp .env.example .env` перезапишет `.env` с токенами | ⚪ Стиль | ✅ 886a205 |
+
+**Вердикт:** Мерж после правки `ai-workflow.md:110`. «Backend (optional)» из README пройден буквально на свежей `o_servus_reviewl_test` (PG 14.11): migrate → seed → повторный seed (0) → `api:start` → все строки таблицы эндпоинтов подтверждены; ответы равны файлам как JSON-значения; `start:api` проксирует `/api`; e2e 58/58; guard отказывает БД без `test` в имени. Все SHA Wave 3 существуют, схема в доках совпадает с миграциями, `backend.md` согласован с кодом. Lint, lint:styles, typecheck, test (web 124, api 44, shared 5), test:scripts, validate:data, build, build:api зелёные.
