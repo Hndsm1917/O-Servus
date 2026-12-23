@@ -71,10 +71,10 @@ Developer-роль разделена на агентов с **непересе�
 
 | Агент | Роль | Пишет только в |
 |---|---|---|
-| `exercise-dev` | Developer | `features/learning/units/**` (кроме `*-progress.service.ts`), i18n-ключи `exercises`, `unitPage`, `unitsPage` |
+| `exercise-dev` | Developer | `features/learning/units/**` (кроме `*-progress.service.ts` и его spec), i18n-ключи `exercises`, `unitPage`, `unitsPage` |
 | `data-pipeline` | Developer | `scripts/**`, `scripts` в корневом `package.json`, `.env.example` |
 | `platform` | Developer | `.github/**`, deploy-опции в `apps/web/angular.json` |
-| `quality` | Developer | `core/storage/**`, `core/theme/**`, `locale.service.ts`, все `*.service.ts` в words / lexicon / landing и `*-progress.service.ts` |
+| `quality` | Developer | `core/storage/**`, `core/theme/**`, `locale.service.ts`, все `*.service.ts` в words / lexicon / landing и `*-progress.service.ts` (вместе со spec-файлами); для замены DOM-доступа — `playlist-editor/**`, `roadmap-page/**`, `lexicon-page/**` |
 | `docs-writer` | Developer (docs) | `README.md`, `docs/**`, `CLAUDE.md`, `AGENTS.md`, `.claude/rules/**`, `.claude/skills/**` |
 | `reviewer` | Reviewer | только `drafts/checks.md` (и комментарии к PR) |
 | `content-generator` | Generator | `apps/web/public/data/exercises/**`, только через `pnpm gen:exercises` |
