@@ -17,9 +17,10 @@ pnpm lint:styles    # Stylelint (SCSS/BEM)
 pnpm sync:words     # Notion → public/data/words.json (требует .env)
 pnpm sync:units     # Notion → public/data/units.json (требует .env)
 pnpm gen:exercises -- --day N [--dry-run]   # Claude → exercises/day-N.json
-pnpm typecheck      # tsc во всех пакетах
+pnpm typecheck      # tsc для app (вместе со spec) и shared; шаблоны дополнительно проверяет `ng build`
 pnpm test:scripts   # node:test для scripts/
-pnpm validate:data  # целостность units / words / exercises
+pnpm validate:data  # целостность units / exercises / words / lexicon (roadmap.json не проверяется)
+pnpm build:lexicon  # words.json + scripts/lexicon-seeds.json → lexicon.json (после sync:words)
 ```
 
 **Перед коммитом:** `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test` — все зелёные (CI дополнительно гоняет `validate:data`, `test:scripts` и `build`).
@@ -32,7 +33,7 @@ pnpm validate:data  # целостность units / words / exercises
 apps/
 ├── web/                 # Фронтенд (@o-servus/web)
 │   ├── src/app/
-│   │   ├── core/        # LocaleService, DevNav, Resizer, Theme
+│   │   ├── core/        # i18n (LocaleService), layout (DevNav), resizer, storage (persistedSignal), theme
 │   │   └── features/    # landing, learning (words, lexicon, units, roadmap), style-guide
 │   └── public/data/     # words.json, units.json, lexicon.json, exercises/
 └── api/                 # Бэкенд (@o-servus/api) — planned, директории пока нет
@@ -52,7 +53,7 @@ packages/
   selector: 'app-words-trainer',   // префикс app-
   templateUrl: './words-trainer.html',
   styleUrl: './words-trainer.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,  // всегда OnPush (исключение: корневой App)
+  changeDetection: ChangeDetectionStrategy.OnPush,  // всегда OnPush
   standalone: true,                // можно не писать в Angular 22, но явно лучше
   imports: [],
 })
@@ -149,20 +150,20 @@ constructor(private progress: WordsProgressService) {}
 export class WordsProgressService { ... }
 ```
 
-Паттерн localStorage (из `WordsProgressService`):
+Паттерн localStorage — только через `persistedSignal` из `core/storage` (единственное место, где разрешён доступ к `localStorage`; пример — `WordsProgressService`):
 - Ключи: `o-servus-<feature>-<detail>` (пример: `o-servus-words-known-translation`)
-- Всегда оборачивай в `try/catch` — `jsdom` и приватный режим могут выбросить
-- Signal-обёртка над хранилищем: читаем при инициализации, пишем синхронно
+- `persistedSignal(key, { fallback, parse, serialize })` читает значение при создании, пишет синхронно и сам ловит ошибки (`jsdom`, приватный режим, переполнение квоты)
+- Вызывай в инициализаторе поля сервиса; `try/catch` вокруг `localStorage` в сервисах не пиши
 
 ---
 
 ## Типизация
 
 ```typescript
-// ✅ Дискриминированный union — паттерн Exercise из проекта:
-type Exercise =
-  | { id: string; type: 'transform'; items: TransformItem[] }
-  | { id: string; type: 'gap-fill'; items: GapFillItem[] };
+// ✅ Формы объектов — interface, union — type (паттерн Exercise из проекта):
+interface TransformExercise { id: string; type: 'transform'; items: TransformItem[] }
+interface GapFillExercise { id: string; type: 'gap-fill'; items: GapFillItem[] }
+type Exercise = TransformExercise | GapFillExercise;
 
 // ✅ Строгая типизация из locale.service.ts:
 readonly t = computed(() => DICTIONARIES[this.locale()]);

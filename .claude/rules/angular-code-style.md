@@ -9,7 +9,7 @@ trigger: always_on
 ## Компоненты
 
 - Только standalone компоненты (`standalone: true`).
-- `changeDetection: ChangeDetectionStrategy.OnPush` во всех компонентах, кроме корневого `App` (`app.ts`), где он пока не задан.
+- `changeDetection: ChangeDetectionStrategy.OnPush` во всех компонентах, включая корневой `App`.
 - Не используй `NgModules` — проект полностью на standalone API.
 - Шаблон в отдельном файле `.html`, стили в `.scss`, не инлайн.
 - Декоратор `@Component` всегда содержит `selector`, `templateUrl`, `styleUrl`.
@@ -19,6 +19,7 @@ trigger: always_on
 - Используй `signal()`, `computed()`, `effect()` для локального состояния компонентов.
 - `BehaviorSubject` не используется ни в компонентах, ни в сервисах: состояние — `signal()`; для RxJS-интеропа — `toObservable()` / `toSignal()`.
 - Не используй `ChangeDetectorRef.detectChanges()` — переходи на signals.
+- Доступ к `localStorage` — только через `persistedSignal` / `readStorage` / `writeStorage` из `core/storage`.
 
 ## Типизация
 

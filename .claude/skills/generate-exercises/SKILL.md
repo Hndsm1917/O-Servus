@@ -38,8 +38,8 @@ pnpm gen:exercises -- --day N [--dry-run] [--force]
 
 ### Шаг 3: Автоматическая валидация
 
-После генерации проверь:
-- [ ] Все `wordIds` существуют в `words.json`
+Скрипт сам валидирует новый день перед записью. После генерации запусти `pnpm validate:data` и проверь:
+- [ ] Все `wordIds` существуют в `words.json` и `lexicon.json`
 - [ ] Поля `answer` / `options` непустые
 - [ ] `type` — один из: `transform | gap-fill | multiple-choice | free-production | speaking | word-drill`
 - [ ] JSON валиден (`JSON.parse` без ошибок)
@@ -68,5 +68,4 @@ git commit -m "feat(content): generate exercises for day N — <topic>"
 
 ## Оценка стоимости
 
-- Стоимость одного юнита — единицы центов; актуальные цены см. в прайсе Anthropic
 - Весь курс (28 дней) ≈ $2–3, с Batch API ≈ $1–1.5

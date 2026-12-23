@@ -15,6 +15,7 @@ pnpm test           # Vitest unit tests
 pnpm lint           # ESLint (TypeScript + Angular)
 pnpm lint:styles    # Stylelint (SCSS/BEM)
 pnpm sync:words     # синк слов из Notion (требует .env с токенами)
+pnpm build:lexicon  # words.json + scripts/lexicon-seeds.json → lexicon.json
 pnpm typecheck && pnpm validate:data && pnpm test:scripts   # типы, данные, тесты скриптов
 ```
 
@@ -29,7 +30,7 @@ pnpm typecheck && pnpm validate:data && pnpm test:scripts   # типы, данн
 apps/
 ├── web/                # Фронтенд (Angular 22)
 │   ├── src/app/
-│   │   ├── core/       # i18n, layout, resizer, theme
+│   │   ├── core/       # i18n, layout, resizer, storage, theme
 │   │   └── features/   # landing, learning (words, lexicon, units, roadmap), style-guide
 │   └── public/data/    # words.json, units.json, lexicon.json, exercises/
 └── api/                # Будущий бэкенд (Hono / Fastify / NestJS)
@@ -42,8 +43,8 @@ packages/
 
 - **Стиль:** SCSS + BEM (`block__element--modifier`). Stylelint обязателен.
 - **Компоненты:** standalone Angular components. Шаблон `.html`, стили `.scss`, логика `.ts`, тесты `.spec.ts`.
-- **Сигналы:** предпочитаем Angular Signals вместо `BehaviorSubject` для локального состояния.
-- **Прогресс:** localStorage. Ключ `o-servus-*`. Схема проектируется с прицелом на переезд на API.
+- **Сигналы:** состояние — Angular Signals; `BehaviorSubject` в проекте не используется.
+- **Прогресс:** localStorage только через `persistedSignal` (`core/storage`). Ключ `o-servus-*`. Схема проектируется с прицелом на переезд на API.
 - **i18n:** немецкий контент всегда `lang="de"` в шаблоне.
 - **Notion:** только офлайн-синк через `scripts/sync-notion-*.mjs` → `public/data/*.json`. Из браузера к Notion не обращаемся.
 
@@ -85,7 +86,7 @@ Developer-роль разделена на агентов с **непересе�
 ### Протокол параллельной работы
 
 1. Orchestrator стартует от зелёного `dev` и запускает агентов фоном, каждого в своём worktree (`isolation: worktree`). В промпт передаётся строка задачи из `progress.md` и её Definition of Done.
-2. Агент работает в ветке `<type>/<scope>`, делает Conventional Commits и прогоняет `pnpm lint && pnpm lint:styles && pnpm test && pnpm build`.
+2. Агент работает в ветке `<type>/<scope>`, делает Conventional Commits и прогоняет `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test && pnpm build`.
 3. Ветка пушится, PR открывается в `dev` (если `gh` недоступен — ревью идёт по локальной ветке, вердикт только в `drafts/checks.md`; так было в Wave 1). `reviewer` проверяет его и пишет вердикт в `drafts/checks.md` и в PR.
 4. ❌ / ⚠️ — правки делает автор-агент, не reviewer. ✅ — Orchestrator мержит в оговорённом порядке и отмечает задачу в `progress.md`.
 
