@@ -1,6 +1,6 @@
 # AI workflow: how O-Servus is built by agents
 
-This document describes how the repository is developed with Claude Code agents and what actually happened during the first parallel round ("Wave 1"). It only states things that can be checked in the git history, [`AGENTS.md`](../AGENTS.md), [`.claude/agents/`](../.claude/agents), [`progress.md`](../progress.md) and the review log [`drafts/checks.md`](../drafts/checks.md) (written in Russian).
+This document describes how the repository is developed with Claude Code agents and what actually happened during the first parallel round ("Wave 1"). It is based on the git history, [`AGENTS.md`](../AGENTS.md), [`.claude/agents/`](../.claude/agents), [`progress.md`](../progress.md) and the review log [`drafts/checks.md`](../drafts/checks.md) (written in Russian).
 
 ## Roles
 
@@ -70,13 +70,17 @@ Wave 1 ran four lanes in parallel. The reviewer wrote six entries in `drafts/che
 
 Test counts grew from 24 to 109 web tests, plus 5 in `packages/shared` and 22 `node:test` tests for the scripts.
 
-Three real bugs were found that the authors' own tests did not catch:
+Reviewer-found bugs in Wave 1 that the authors' own tests did not catch:
 
-1. **Reset did not remount the exercise runners** (lane A). The "reset day" button cleared progress, but the runners kept their completed state, so the day could not be replayed without a reload. The track-key trick the author used does not recreate components. The author's test only asserted on the progress set, so deleting the fix left all 44 tests green. The reviewer reproduced it, and the fix ([`3c643dd`](https://github.com/Hndsm1917/O-Servus/commit/3c643dd)) resets runners through a `done` input; the test now checks the runners through the UI ([`0ef1112`](https://github.com/Hndsm1917/O-Servus/commit/0ef1112)).
-2. **The generator dead-locked on ungenerated days** (lane B). It validated the whole dataset before writing, so after syncing days 16-20 from Notion, generating day 16 always failed on a missing `day-17.json`. Fixed in [`5c0dd8f`](https://github.com/Hndsm1917/O-Servus/commit/5c0dd8f) by validating only the new day and printing other days' problems as warnings; the validator itself got that warning mode in [`e96d900`](https://github.com/Hndsm1917/O-Servus/commit/e96d900).
-3. **Notion relations were silently capped at 25** (lane B). Day 7 has 105 word ids and day 14 has 83; both were truncated. Fixed in [`4023115`](https://github.com/Hndsm1917/O-Servus/commit/4023115) with paginated retrieval (and [`95f461b`](https://github.com/Hndsm1917/O-Servus/commit/95f461b) for the edge case of a full inline relation).
+1. **Reset did not remount the exercise runners** (lane A). The "reset day" button cleared progress, but the runners kept their completed state, so the day could not be replayed without a reload. The author's test only asserted on the progress set, so deleting the fix left all 44 tests green. The reviewer reproduced it. The fix ([`3c643dd`](https://github.com/Hndsm1917/O-Servus/commit/3c643dd)) resets runners through a `done` input, and the test now checks the runners through the UI ([`0ef1112`](https://github.com/Hndsm1917/O-Servus/commit/0ef1112)).
+2. **The generator would deadlock on ungenerated days** (lane B). It validated the whole dataset before writing, so after syncing days 16-20 from Notion, generating day 16 would always fail on a missing `day-17.json`. The reviewer reproduced this on a copy of the data (no Units database exists yet). Fixed in [`5c0dd8f`](https://github.com/Hndsm1917/O-Servus/commit/5c0dd8f) by validating only the new day and printing other days' problems as warnings; the validator got that warning mode in [`e96d900`](https://github.com/Hndsm1917/O-Servus/commit/e96d900).
+3. **The Notion units sync would have capped relations at 25** (lane B). No data was ever truncated, because the sync had not run against a real database; on its first run, day 7 (105 word ids) and day 14 (83) would have been cut to 25. Fixed in [`4023115`](https://github.com/Hndsm1917/O-Servus/commit/4023115) with paginated retrieval (and [`95f461b`](https://github.com/Hndsm1917/O-Servus/commit/95f461b) for a full inline relation).
+4. **`persistedSignal.update` made a tracked read** (lane D). It read the value with `state()` inside `update`, so calling it in an `effect` created a dependency on the signal it writes and could loop forever. Fixed by making the read `untracked` in [`3ff0169`](https://github.com/Hndsm1917/O-Servus/commit/3ff0169).
+5. **`catchError` swallowed server errors** (lane A). Any error on loading a day's exercises showed "coming soon"; now only a 404 does, and other errors show a load error ([`c14be92`](https://github.com/Hndsm1917/O-Servus/commit/c14be92)).
 
-A fourth finding came from the Orchestrator's own mutation check on lane D: a regression test for `persistedSignal.update` inside an `effect` would hang forever instead of failing when the fix was removed. It was changed to fail fast in [`166073e`](https://github.com/Hndsm1917/O-Servus/commit/166073e). The related real bug, an untracked read inside `update`, was found by the reviewer and fixed in [`3ff0169`](https://github.com/Hndsm1917/O-Servus/commit/3ff0169).
+The Orchestrator's own mutation check on lane D (remove the fix, see whether the test fails) showed that the regression test for bug 4 hung instead of failing; it was changed to fail fast in [`166073e`](https://github.com/Hndsm1917/O-Servus/commit/166073e).
+
+In Wave 2, screenshots taken by the Orchestrator exposed two regressions that no test had caught: the lexicon rebuild left the trainer and word-drill exercises with an empty word pool (lane F) and the landing hero text was invisible in the dark theme (lane G). The reviewer then found a high-contrast parallax regression in the dark-theme fix. These were reported to me by the Orchestrator; their review entries may not be in `drafts/checks.md` yet.
 
 Lesser findings (deploy not gated on CI, over-broad workflow permissions, no `@default` in a template switch, test titles) were handled the same way: written to the log with file and line, fixed by the author, re-checked.
 
@@ -84,7 +88,7 @@ Lesser findings (deploy not gated on CI, over-broad workflow permissions, no `@d
 
 - **Instructions.** [`CLAUDE.md`](../CLAUDE.md) and [`.claude/rules/`](../.claude/rules) define the code style (standalone components, signals, `inject()`, BEM, design tokens, no `any`, no hard-coded UI strings). [`.claude/skills/`](../.claude/skills) hold repeatable procedures (sync Notion, generate exercises, add an exercise type, new component).
 - **Linters.** ESLint (TypeScript and Angular templates) and Stylelint with a BEM pattern check.
-- **Types.** `pnpm typecheck` runs in every workspace package; domain models exist once, in `@o-servus/shared`.
+- **Types.** `pnpm typecheck` runs `tsc` for the app (including specs) and for `@o-servus/shared`, and `ng build` additionally checks the templates; domain models exist once, in `@o-servus/shared`.
 - **Data validator.** `pnpm validate:data` checks units, words and exercises (schema, unknown keys, `wordIds` that must exist). The generator refuses to write a file that fails validation.
 - **CI.** [`ci.yml`](../.github/workflows/ci.yml) runs lint, styles, typecheck, tests, data validation, script tests and build on pushes and pull requests. [`deploy.yml`](../.github/workflows/deploy.yml) reuses it as a required job before publishing to GitHub Pages ([`e9363d7`](https://github.com/Hndsm1917/O-Servus/commit/e9363d7)).
 - **Review.** Independent reviewer per branch, with a write-restricted role.
@@ -95,9 +99,9 @@ The human sets the goals and priorities, decides the product direction and what 
 
 ## Limitations and lessons
 
-- Worktrees were created from a stale `main` instead of `dev` and had to be reset to `dev` before work started. The orchestration should pin the base branch explicitly.
+- Worktrees were created from a stale `main` instead of `dev` and had to be reset to `dev` before work started. This is evidenced only in the agents' own reports and in the instructions the Orchestrator now gives (`git switch -C <branch> dev`), not in git history. The orchestration should pin the base branch explicitly.
 - Pull requests were not used for Wave 1: the `gh` CLI was not available, so reviews happened on local branches, were logged in `drafts/checks.md`, and branches were merged locally. The "PR comments" part of the protocol in `AGENTS.md` is therefore aspirational so far.
 - The generator and the Notion sync were verified against mock APIs only; no real Anthropic or Notion call has been made by the reviewer (stated in the review verdict).
-- Author tests missed three real bugs. Test count is not a quality measure; the reviewer's habit of removing a fix and watching whether tests fail (mutation check) was what found weak tests.
+- Author tests missed five real bugs in Wave 1. Test count is not a quality measure; the reviewer's habit of removing a fix and watching whether tests fail (mutation check) was what found weak tests; the Orchestrator's mutation check on lane D is evidenced by [`166073e`](https://github.com/Hndsm1917/O-Servus/commit/166073e), not by a log entry.
 - Review verdicts are written in Russian, as is most internal documentation; the README and this file are in English.
 - The reviewer is the same model family as the authors, so shared blind spots are possible. CI and the human remain the independent layers.

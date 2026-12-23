@@ -5,7 +5,7 @@
 
 O-Servus (Austrian German for a casual "hello / goodbye") is a study companion for the Austrian German exams (ÖIF / ÖSD). It teaches Austrian usage rather than only "textbook" German, and offers an A1 course organised day by day: theory, vocabulary, and six kinds of exercises per day, plus a vocabulary trainer, a CEFR-gated lexicon and an A1–C1 roadmap. The MVP is a static Angular app (JSON files and `localStorage`, no backend), and the repository doubles as a showcase of a multi-agent development workflow, described in [`docs/ai-workflow.md`](./docs/ai-workflow.md).
 
-**Live demo:** <https://hndsm1917.github.io/O-Servus/> (deployed from `main`; it goes live after the first merge to `main`).
+**Live demo:** <https://hndsm1917.github.io/O-Servus/> (deployed from `main`; it goes live after the first merge to `main` and once GitHub Pages is enabled in the repository settings).
 
 ## Screenshots
 
@@ -25,7 +25,7 @@ O-Servus (Austrian German for a casual "hello / goodbye") is a study companion f
 - **A1–C1 roadmap** with topics and exams per level.
 - **i18n** (English, German) via a typed dictionary; the landing page is currently English only.
 - **Accessibility:** skip link, `lang="de"` on German text, `aria-live` regions, `prefers-reduced-motion`, a high-contrast theme.
-- **Content pipeline:** Notion sync for words and units, a Claude structured-output exercise generator, and a data validator that guards every JSON file (see [Data pipeline](#data-pipeline)).
+- **Content pipeline:** Notion sync for words and units, a Claude structured-output exercise generator, a lexicon builder (`pnpm build:lexicon`: `words.json` plus hand-written seeds in `scripts/lexicon-seeds.json` become `lexicon.json`), and a data validator that checks units, exercises, words and lexicon (not `roadmap.json`); see [Data pipeline](#data-pipeline).
 - **CI** (lint, styles, typecheck, tests, data validation, build) gating a GitHub Pages deploy.
 
 ### In progress / planned
@@ -42,7 +42,7 @@ Not built; described in [`docs/prd.md`](./docs/prd.md) as the product vision:
 - Audio / listening (Hören) exercises and a voice pipeline.
 - B2B: multi-tenant workspaces, company glossaries and onboarding simulations for staff.
 
-> **Content language.** The course content (unit theory and instructions in `units.json`) is currently written for Russian-speaking learners, while the UI is available in English and German. Translating the content is on the to-do list.
+> **Content language.** The course content is currently written for Russian-speaking learners: unit theory in `units.json`, exercise instructions in `exercises/day-N.json`, and word translations (lexicon locale `ru`). The UI itself is available in English and German. Translating the content is on the to-do list.
 
 ## Tech stack
 
@@ -52,7 +52,7 @@ Notable design choices:
 
 - **Static data behind services.** The app reads `apps/web/public/data/*.json` and stores progress in `localStorage` through one helper, `core/storage/persistedSignal`. Services expose signals, so swapping the storage for an API later touches the services, not the components.
 - **Resizer** (`core/resizer`): scales the root `font-size` with the viewport, so component styles use `em` and stay fluid.
-- **Shared models** (`Word`, `Unit`, `Exercise` as a discriminated union, ...) live in `@o-servus/shared` and are used by both the app and the scripts' schemas.
+- **Shared models** (`Word`, `Unit`, `Exercise` as a discriminated union, ...) live in `@o-servus/shared` and are used by the app. The scripts (plain `.mjs`) do not import them; their JSON schemas mirror the shared models and have to be kept in sync by hand.
 
 ## Data pipeline
 
@@ -63,7 +63,10 @@ flowchart LR
   E --> V{{pnpm validate:data}}
   J --> V
   V --> J
+  J -->|pnpm build:lexicon| L[lexicon.json]
+  L --> V
   J -->|HttpClient| S[Angular services]
+  L -->|HttpClient| S
   S --> U[UI + localStorage progress]
 ```
 
@@ -84,10 +87,10 @@ Checks (the same ones CI runs):
 ```bash
 pnpm lint             # ESLint (TypeScript + Angular templates)
 pnpm lint:styles      # Stylelint (SCSS / BEM)
-pnpm typecheck        # tsc in every workspace package
+pnpm typecheck        # tsc for the app and shared package (templates are additionally checked by `ng build`)
 pnpm test             # Vitest (web + shared)
 pnpm test:scripts     # node:test for the data scripts
-pnpm validate:data    # integrity of units, words and exercises JSON
+pnpm validate:data    # integrity of units, exercises, words and lexicon JSON
 pnpm build            # production build of apps/web
 ```
 
@@ -95,6 +98,7 @@ Content scripts need a `.env` (copy [`.env.example`](./.env.example)); they are 
 
 ```bash
 pnpm sync:words                               # Notion -> words.json
+pnpm build:lexicon                            # words.json + scripts/lexicon-seeds.json -> lexicon.json (run after sync:words)
 pnpm sync:units                               # Notion -> units.json
 pnpm gen:exercises -- --day 15 --dry-run      # print prompt and schema, no API key needed
 pnpm gen:exercises -- --day 15                # call Claude (needs ANTHROPIC_API_KEY; ANTHROPIC_MODEL optional)
@@ -106,7 +110,7 @@ pnpm gen:exercises -- --day 15                # call Claude (needs ANTHROPIC_API
 apps/
   web/                 Angular app (@o-servus/web)
     src/app/core/      i18n, layout, resizer, storage, theme
-    src/app/features/  landing, learning (words, lexicon, units, roadmap, playlists, profile), style-guide
+    src/app/features/  landing, learning (words incl. playlists, lexicon, units, roadmap, profile), style-guide
     public/data/       words.json, units.json, lexicon.json, roadmap.json, exercises/day-N.json
 packages/
   shared/              @o-servus/shared: domain models
@@ -120,7 +124,7 @@ drafts/checks.md       review log written by the reviewer agent
 
 ## How this repo is built
 
-The code was developed by a team of Claude agents with exclusive write areas, working in parallel git worktrees under a human-led Orchestrator, with an independent reviewer who rejected two of the four first branches. The roles, ownership table, review loop with real examples and the limitations are in [`docs/ai-workflow.md`](./docs/ai-workflow.md). Other documentation is indexed in [`docs/index.md`](./docs/index.md) (internal docs are mostly in Russian).
+The app itself (landing, lexicon, trainer, roadmap, course units and exercise runners) was built by the author with AI assistance. From the hardening phase on, the work was done by orchestrated Claude agents with exclusive write areas, each in its own git worktree and branch, reviewed by an independent reviewer agent: the monorepo fix, CI and deploy, the content pipeline, the storage refactor and tests, runner fixes, the lexicon regression fix, the dark-theme fix and these docs. The reviewer rejected two of the four first branches. The roles, ownership table, review loop with real examples and the limitations are in [`docs/ai-workflow.md`](./docs/ai-workflow.md). Other documentation is indexed in [`docs/index.md`](./docs/index.md) (internal docs are mostly in Russian).
 
 ## License
 
