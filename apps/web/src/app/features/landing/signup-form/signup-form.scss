@@ -11,7 +11,7 @@
   gap: var(--space-sm);
 
   .field__label {
-    color: var(--color-text-inverse);
+    color: var(--color-text-on-dark);
     font-size: var(--fs-body);
     font-weight: 600;
     letter-spacing: 0.02em;
@@ -22,7 +22,7 @@
     padding: 0.9em 1.1em;
     border-color: rgb(255 255 255 / 28%);
     border-radius: var(--radius-md);
-    color: var(--color-text-inverse);
+    color: var(--color-text-on-dark);
     font-size: var(--fs-body-lg);
     background: rgb(255 255 255 / 10%);
     transition:
@@ -55,7 +55,7 @@
 
   &__optional {
     margin-left: var(--space-3xs);
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-weight: 400;
     text-transform: lowercase;
   }
@@ -77,7 +77,7 @@
 
   &__privacy {
     margin: 0;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-body);
     line-height: 1.5;
   }
@@ -92,10 +92,10 @@
     // панели в светлой теме он бы пропал.
     .btn--secondary {
       border-color: rgb(255 255 255 / 55%);
-      color: var(--color-text-inverse);
+      color: var(--color-text-on-dark);
 
       &:hover:not(:disabled) {
-        color: var(--color-text-inverse);
+        color: var(--color-text-on-dark);
         background: rgb(255 255 255 / 16%);
       }
     }
@@ -120,7 +120,7 @@
 
   &__done-text {
     margin: 0;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-body-lg);
     line-height: 1.6;
   }
@@ -130,11 +130,11 @@
   .signup-form {
     .field__input,
     .field__textarea {
-      border-color: var(--color-text-inverse);
+      border-color: var(--color-text-on-dark);
       background: transparent;
 
       &::placeholder {
-        color: var(--glass-text-secondary);
+        color: var(--color-text-on-dark-secondary);
       }
     }
   }
