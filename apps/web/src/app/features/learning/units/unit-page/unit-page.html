@@ -62,13 +62,13 @@
 
           @switch (exercise.type) {
             @case ('speaking') {
-              <app-exercise-speaking [exercise]="$any(exercise)" (completed)="markCompleted(exercise.id)" />
+              <app-exercise-speaking [exercise]="exercise" (completed)="markCompleted(exercise.id)" />
             }
             @case ('free-production') {
-              <app-exercise-free-production [exercise]="$any(exercise)" (completed)="markCompleted(exercise.id)" />
+              <app-exercise-free-production [exercise]="exercise" (completed)="markCompleted(exercise.id)" />
             }
             @case ('word-drill') {
-              <app-words-trainer [wordIds]="$any(exercise).wordIds ?? null" [fixedMode]="$any(exercise).mode" />
+              <app-words-trainer [wordIds]="exercise.wordIds ?? null" [fixedMode]="exercise.mode" />
 
               @if (!isCompleted(exercise.id)) {
                 <button class="btn btn--secondary unit-page__drill-done" type="button" (click)="markCompleted(exercise.id)">
@@ -76,8 +76,14 @@
                 </button>
               }
             }
-            @default {
-              <app-exercise-items [exercise]="$any(exercise)" (completed)="markCompleted(exercise.id)" />
+            @case ('transform') {
+              <app-exercise-items [exercise]="exercise" (completed)="markCompleted(exercise.id)" />
+            }
+            @case ('gap-fill') {
+              <app-exercise-items [exercise]="exercise" (completed)="markCompleted(exercise.id)" />
+            }
+            @case ('multiple-choice') {
+              <app-exercise-items [exercise]="exercise" (completed)="markCompleted(exercise.id)" />
             }
           }
         </article>

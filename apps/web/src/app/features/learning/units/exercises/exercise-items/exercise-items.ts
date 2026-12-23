@@ -33,6 +33,21 @@ export class ExerciseItems {
   protected readonly allCorrect = signal(false);
   protected readonly checkedOnce = signal(false);
 
+  protected readonly multipleChoice = computed(() => {
+    const exercise = this.exercise();
+    return exercise.type === 'multiple-choice' ? exercise : null;
+  });
+
+  protected readonly gapFill = computed(() => {
+    const exercise = this.exercise();
+    return exercise.type === 'gap-fill' ? exercise : null;
+  });
+
+  protected readonly transform = computed(() => {
+    const exercise = this.exercise();
+    return exercise.type === 'transform' ? exercise : null;
+  });
+
   protected readonly hasIncorrect = computed(() =>
     this.results().some((result) => result === 'incorrect')
   );
