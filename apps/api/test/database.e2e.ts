@@ -1,0 +1,159 @@
+import type { Kysely } from 'kysely';
+import { sql } from 'kysely';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { DB } from '../src/database/db.generated.js';
+import { migrateDownOne, migrateToLatest, migrateToZero } from '../src/database/migrate.js';
+import { SeedRepository } from '../src/seed/seed.repository.js';
+import { prepareDatabase, type TestContext } from './helpers.js';
+
+async function userTables(db: Kysely<DB>): Promise<string[]> {
+  const { rows } = await sql<{ table_name: string }>`
+    select table_name from information_schema.tables
+    where table_schema = 'public' and table_name not like 'kysely_%'
+    order by table_name`.execute(db);
+  return rows.map((r) => r.table_name);
+}
+
+async function versions(db: Kysely<DB>): Promise<string[]> {
+  const { rows } = await sql<{ id: string; v: string }>`
+    select id, xmin::text as v from lexemes
+    union all select id, xmin::text from units
+    union all select id, xmin::text from exercises
+    order by id`.execute(db);
+  return rows.map((r) => `${r.id}:${r.v}`);
+}
+
+describe('migrations and seed', () => {
+  let ctx: TestContext;
+  let repo: SeedRepository;
+
+  beforeAll(async () => {
+    ctx = await prepareDatabase();
+    repo = new SeedRepository(ctx.db);
+  });
+
+  afterAll(async () => {
+    await ctx.db.destroy();
+  });
+
+  it('seed is idempotent: a second run changes nothing', async () => {
+    const countsBefore = await repo.counts();
+    const versionsBefore = await versions(ctx.db);
+
+    const report = await repo.seed(ctx.source);
+
+    expect(await repo.counts()).toEqual(countsBefore);
+    expect(Object.values(report.written).every((n) => n === 0)).toBe(true);
+    expect(Object.values(report.deleted).every((n) => n === 0)).toBe(true);
+    // Not a single row version was rewritten.
+    expect(await versions(ctx.db)).toEqual(versionsBefore);
+  });
+
+  it('seeds the expected amount of content', async () => {
+    const counts = await repo.counts();
+    expect(counts['units']).toBe(15);
+    expect(counts['lexemes']).toBe(ctx.source.lexicon.lexemes.length);
+    expect(counts['exercises']).toBe(
+      [...ctx.source.exercises.values()].reduce((sum, list) => sum + list.length, 0),
+    );
+  });
+
+  it('removes rows that disappeared from the source, and restores them', async () => {
+    const before = await repo.counts();
+    const dropped = ctx.source.lexicon.lexemes[0]!;
+    const reduced = {
+      ...ctx.source,
+      lexicon: { ...ctx.source.lexicon, lexemes: ctx.source.lexicon.lexemes.slice(1) },
+      units: ctx.source.units.map((u) => ({ ...u, wordIds: u.wordIds.filter((w) => w !== dropped.id) })),
+      exercises: new Map([...ctx.source.exercises].filter(([unitId]) => unitId !== 'day-2')),
+    };
+    const report = await repo.seed(reduced);
+    const after = await repo.counts();
+
+    expect(after['lexemes']).toBe(before['lexemes']! - 1);
+    expect(report.deleted['lexemes']).toBe(1);
+    expect(after['exercises']).toBeLessThan(before['exercises']!);
+    expect(after['unit_lexemes']).toBeLessThan(before['unit_lexemes']!);
+
+    await repo.seed(ctx.source);
+    expect(await repo.counts()).toEqual(before);
+  });
+
+  it('renumbering a unit day (same id) re-seeds fine and moves dayIds', async () => {
+    const renumbered = {
+      ...ctx.source,
+      units: ctx.source.units.map((u) => (u.id === 'day-15' ? { ...u, day: 16 } : u)),
+    };
+    await repo.seed(renumbered);
+    const unit = await ctx.db.selectFrom('units').select('day').where('id', '=', 'day-15').executeTakeFirst();
+    expect(unit?.day).toBe(16);
+    await repo.seed(ctx.source);
+    const back = await ctx.db.selectFrom('units').select('day').where('id', '=', 'day-15').executeTakeFirst();
+    expect(back?.day).toBe(15);
+  });
+
+  it('swapping unique values between rows works (unit days, lexeme headwords)', async () => {
+    const [a, b] = ctx.source.lexicon.lexemes;
+    const swappedLexemes = ctx.source.lexicon.lexemes.map((l) =>
+      l.id === a!.id
+        ? { ...l, headword: b!.headword, partOfSpeech: b!.partOfSpeech }
+        : l.id === b!.id
+          ? { ...l, headword: a!.headword, partOfSpeech: a!.partOfSpeech }
+          : l,
+    );
+    const swapped = {
+      ...ctx.source,
+      lexicon: { ...ctx.source.lexicon, lexemes: swappedLexemes },
+      units: ctx.source.units.map((u) =>
+        u.id === 'day-1' ? { ...u, day: 2 } : u.id === 'day-2' ? { ...u, day: 1 } : u,
+      ),
+    };
+    await repo.seed(swapped);
+    const rows = await ctx.db
+      .selectFrom('lexemes')
+      .select(['id', 'headword'])
+      .where('id', 'in', [a!.id, b!.id])
+      .execute();
+    expect(rows.find((r) => r.id === a!.id)?.headword).toBe(b!.headword);
+    expect(rows.find((r) => r.id === b!.id)?.headword).toBe(a!.headword);
+    await repo.seed(ctx.source);
+    expect((await repo.counts())['lexemes']).toBe(ctx.source.lexicon.lexemes.length);
+  });
+
+  it('broken data rolls the whole seed back and leaves the old content', async () => {
+    const countsBefore = await repo.counts();
+    const versionsBefore = await versions(ctx.db);
+    const broken = {
+      ...ctx.source,
+      lexicon: {
+        ...ctx.source.lexicon,
+        lexemes: ctx.source.lexicon.lexemes.slice(1),
+      },
+      units: ctx.source.units.map((u, i) =>
+        i === 3 ? { ...u, wordIds: [...u.wordIds, 'no-such-lexeme'] } : u,
+      ),
+    };
+    await expect(repo.seed(broken)).rejects.toThrow();
+    expect(await repo.counts()).toEqual(countsBefore);
+    expect(await versions(ctx.db)).toEqual(versionsBefore);
+  });
+
+  it('migrates down one step and up again', async () => {
+    const full = await userTables(ctx.db);
+    await migrateDownOne(ctx.db);
+    const afterDown = await userTables(ctx.db);
+    expect(afterDown).not.toContain('lexemes');
+    expect(afterDown).toContain('units');
+    await migrateToLatest(ctx.db);
+    expect(await userTables(ctx.db)).toEqual(full);
+  });
+
+  it('migrates down to zero and back, then the seed works again', async () => {
+    await migrateToZero(ctx.db);
+    expect(await userTables(ctx.db)).toEqual([]);
+    await migrateToLatest(ctx.db);
+    expect(await userTables(ctx.db)).toContain('exercises');
+    await repo.seed(ctx.source);
+    expect((await repo.counts())['units']).toBe(15);
+  });
+});
