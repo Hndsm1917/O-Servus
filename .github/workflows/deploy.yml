@@ -11,11 +11,15 @@ concurrency:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 jobs:
+  verify:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
   build:
+    needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,11 +35,16 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
-      - uses: actions/configure-pages@v5
+      - id: pages
+        uses: actions/configure-pages@v5
 
       # Project page lives under /<repo>/, so the base href must match.
+      # base_path has no trailing slash and is empty on a custom domain,
+      # so appending "/" yields "/O-Servus/" or "/" (never "//").
       - name: Build
-        run: pnpm --filter @o-servus/web exec ng build --base-href "/${GITHUB_REPOSITORY#*/}/"
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: pnpm --filter @o-servus/web exec ng build --base-href "${BASE_PATH}/"
 
       - name: Prepare SPA fallback
         run: |
@@ -50,6 +59,9 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

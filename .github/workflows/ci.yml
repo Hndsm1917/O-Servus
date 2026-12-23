@@ -4,10 +4,11 @@ on:
   push:
     branches: [main, dev]
   pull_request:
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -46,6 +47,11 @@ jobs:
       - name: Validate data
         if: hashFiles('scripts/validate-data.mjs') != ''
         run: pnpm validate:data
+
+      # Runs the node:test suite for scripts once it is merged.
+      - name: Test scripts
+        if: hashFiles('scripts/validate-data.test.mjs') != ''
+        run: pnpm test:scripts
 
       - name: Build
         run: pnpm build
