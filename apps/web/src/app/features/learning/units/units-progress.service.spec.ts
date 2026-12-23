@@ -11,7 +11,10 @@ describe('UnitsProgressService', () => {
   };
 
   beforeEach(() => localStorage.clear());
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   it('starts empty', () => {
     const service = create();

@@ -11,7 +11,10 @@ describe('UserLevelService', () => {
   };
 
   beforeEach(() => localStorage.clear());
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   it('defaults to A2', () => {
     expect(create().level()).toBe('A2');

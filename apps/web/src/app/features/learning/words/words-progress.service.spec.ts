@@ -9,7 +9,10 @@ describe('WordsProgressService', () => {
   };
 
   beforeEach(() => localStorage.clear());
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localStorage.clear();
+  });
 
   it('tracks known words per mode', () => {
     const service = create();
