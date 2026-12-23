@@ -203,3 +203,23 @@
 | `SKILL.md:71`, `README.md:45,117`, `ai-workflow.md:71,96`, `AGENTS.md:77`, `CLAUDE.md` «Данные» | Строка Batch API, язык roadmap, сборщик лексикона, число тестов Wave 1, lexicon в валидаторе, зона `data-pipeline`, `build:lexicon` | ⚪ Стиль | ✅ b61511e |
 
 **Вердикт:** Мерж после правки README:127. Зелёные: install --frozen-lockfile, lint, lint:styles, typecheck (shared + web app/spec), test (web 109, shared 5), test:scripts 32/32, validate:data (15/71/208/210), build, `gen:exercises --dry-run` без ключа. Все SHA существуют, Wave 2 сверена с `checks.md`, скриншоты соответствуют подписям.
+
+---
+
+## Wave 3 (2026-12-23)
+
+### [2026-12-23] ⚠️ WARNINGS — Wave 3 lane I: фронт читает контент из API при `apiBaseUrl`, иначе статика, фолбэк на 0/5xx (`feat/web-api-source`)
+
+**Проверяющий:** reviewer
+**Статус:** ⚠️ WARNINGS
+
+| Файл | Проблема | Серьёзность | Исправлено |
+|---|---|---|---|
+| `roadmap/roadmap.service.ts:33-51` | `forkJoin` по упражнениям всех юнитов падает на одном 404, `/learning/roadmap` пустой с `ERROR`. Воспроизведено с фейковым API (`day-16` без упражнений); в статике случится с днями 16–28. Баг был до ветки | 🟡 Важно | ✅ c36a950 |
+| `core/api/content-source.ts:39-47` | Нет таймаута: зависший API (пул ждёт недоступный Postgres) — ни ошибки, ни фолбэка | ⚪ Стиль | ✅ c36a950 |
+| `content-source.spec.ts`, `units.service.spec.ts` | Тест 404 проверяет только `status`, а `unit-page` полагается на `instanceof HttpErrorResponse` | ⚪ Стиль | ✅ c36a950 |
+| `angular.json:56,90` | Build-конфигурация `development-api`, serve — `api`: `ng build --configuration api` падает | ⚪ Стиль | ✅ c36a950 |
+| `lexicon.service.spec.ts`, `units.service.spec.ts` | Второй top-level `describe`; шпион `console.warn` не восстанавливается | ⚪ Стиль | ✅ c36a950 |
+| `units/units.service.ts` | Файл зоны `exercise-dev`, выдан линии I задачей. Нарушения нет | ⚪ Стиль | ✅ записано в AGENTS.md |
+
+**Вердикт:** Можно мержить. Production-сборка с `--base-href /O-Servus/` проверена по бандлу: `apiBaseUrl:""`, `/api` нет, URL статики прежние. `ng serve --configuration api` без API: прокси отдаёт 500, страницы units / unit / lexicon / roadmap рендерятся из статики, ровно одно `console.warn`. С фейковым API 404 на упражнения даёт «coming soon» без фолбэка. Lint / lint:styles / typecheck / test (web 121, shared 5) / build зелёные.

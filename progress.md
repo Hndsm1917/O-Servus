@@ -95,7 +95,7 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 Контракт: `GET /api/lexicon?locale=`, `GET /api/units`, `GET /api/units/:unitId/exercises` отдают ровно то же, что `lexicon.json`, `units.json`, `exercises/<unitId>.json`.
 
 - [ ] H  `api-dev`: `apps/api` — NestJS, конфиг из env, Kysely, миграции схемы контента (`docs/lexicon-data-model.md` + units + exercises), идемпотентный сид из JSON, `/api/health`, три GET-эндпоинта, OpenAPI, unit + e2e тесты, Dockerfile, `docker-compose.yml`
-- [ ] I  `quality`: фронт читает контент из API, если задан `apiBaseUrl` (dev-прокси `/api`), иначе статика; при сетевой ошибке или 5xx — фолбэк на статику
+- [x] I  `quality`: фронт читает контент из API, если задан `apiBaseUrl` (dev-прокси `/api`), иначе статика; при сетевой ошибке, 5xx или таймауте — фолбэк на статику. Смержено (заодно исправлен пустой roadmap при юните без упражнений)
 - [ ] K  `platform`: job `api` в CI — Postgres 17 service, migrate → seed → e2e, проверка сборки Docker-образа
 - [ ] L  `docs-writer`: README, `CLAUDE.md`, `AGENTS.md`, `docs/backend-architecture.md` (Kysely вместо Prisma), `.claude/rules/backend.md`
 - [ ] R  `reviewer`: ревью каждой ветки
