@@ -2,7 +2,7 @@
 
 Мультикластерная ИИ-платформа изучения немецкого языка и адаптации персонала (B2C + B2B). Полное концептуальное ТЗ: [`docs/prd.md`](./docs/prd.md), индекс документов: [`docs/index.md`](./docs/index.md).
 Стек: **Angular 22 · TypeScript 6 · SCSS/BEM · pnpm workspaces · Vitest**.
-MVP на статике: `apps/web/public/data/*.json` + `localStorage`. Бэкенд запланирован (`apps/api` пока не создан).
+Фронтенд по умолчанию работает на статике: `apps/web/public/data/*.json` + `localStorage`. Бэкенд `apps/api` (NestJS 12 + Kysely + PostgreSQL) существует, пока это API контента (лексикон, юниты, упражнения); авторизации и серверного прогресса нет, API нигде не развёрнут, демо на GitHub Pages остаётся статическим.
 
 ---
 
@@ -36,7 +36,9 @@ apps/
 │   │   ├── core/        # i18n (LocaleService), layout (DevNav), resizer, storage (persistedSignal), theme
 │   │   └── features/    # landing, learning (words, lexicon, units, roadmap), style-guide
 │   └── public/data/     # words.json, units.json, lexicon.json, exercises/
-└── api/                 # Бэкенд (@o-servus/api) — planned, директории пока нет
+└── api/                 # Бэкенд (@o-servus/api): NestJS, Kysely, PostgreSQL
+    ├── src/             # config, database (миграции), seed, health, lexicon, units, common
+    └── test/            # e2e (нужна БД)
 
 packages/
 └── shared/              # Общие модели (@o-servus/shared): Word, Unit, Exercise, Lexeme
@@ -89,7 +91,8 @@ effect(() => {
 
 ## Инъекция зависимостей
 
-Только `inject()`. Никогда не используй конструктор для DI.
+В Angular-коде (`apps/web`) только `inject()`. Никогда не используй конструктор для DI.
+Исключение — `apps/api`: в NestJS DI идёт через конструктор с `private readonly` (см. [`.claude/rules/backend.md`](./.claude/rules/backend.md)).
 
 ```typescript
 // ✅
@@ -240,6 +243,15 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 
 ---
 
+## Бэкенд (`apps/api`)
+
+Подробно — [`.claude/rules/backend.md`](./.claude/rules/backend.md) и [`apps/api/README.md`](./apps/api/README.md). Главное:
+
+- SQL только в репозиториях; контроллеры тонкие.
+- Миграции Kysely только скриптами (`pnpm db:migrate`), у каждой есть рабочий `down`; при старте приложения миграции не выполняются.
+- `test:e2e` откатывает все миграции, поэтому не запускается на БД без `test` в имени (или без `CI=true`).
+- Env валидируется при старте (zod), секреты только из `.env`, в код и логи не попадают.
+
 ## Запрещено
 
 - `NgModules` — проект полностью на standalone
@@ -250,6 +262,7 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 - `!important` в SCSS
 - Хардкоженные строки в шаблонах — только через `locale.t()`
 - `ANTHROPIC_API_KEY` / `NOTION_TOKEN` в коде — только из `.env`
+- Секреты и реальные пароли БД в коде и логах (`DATABASE_URL` — только из окружения)
 - Обращения к Notion из браузера — только офлайн-синк через `scripts/` (токен не должен попасть в бандл)
 
 ---

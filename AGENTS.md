@@ -2,7 +2,7 @@
 
 **Проект:** O-Servus — мультикластерная ИИ-платформа изучения немецкого языка и адаптации персонала (B2C + B2B). Полное ТЗ см. в [`docs/prd.md`](./docs/prd.md), индекс базы знаний — в [`docs/index.md`](./docs/index.md).
 **Стек:** Angular 22 · TypeScript 6 · SCSS/BEM · pnpm workspaces · Vitest · ESLint · Stylelint.
-**Статус:** MVP на статике (JSON файлы + localStorage). Бэкенд API (`apps/api`) запланирован, директории пока нет.
+**Статус:** фронтенд по умолчанию на статике (JSON файлы + localStorage). Бэкенд `apps/api` (NestJS 12 + Kysely + PostgreSQL) есть, пока как API контента; auth, серверный прогресс и деплой API не сделаны.
 
 ---
 
@@ -17,6 +17,14 @@ pnpm lint:styles    # Stylelint (SCSS/BEM)
 pnpm sync:words     # синк слов из Notion (требует .env с токенами)
 pnpm build:lexicon  # words.json + scripts/lexicon-seeds.json → lexicon.json
 pnpm typecheck && pnpm validate:data && pnpm test:scripts   # типы, данные, тесты скриптов
+
+# Бэкенд (PostgreSQL + DATABASE_URL, подробности в apps/api/README.md)
+pnpm db:migrate     # собрать api и применить миграции
+pnpm db:seed        # сид контента из apps/web/public/data
+pnpm api:start      # API на :3000 (OpenAPI: /api/docs)
+pnpm start:api      # фронт на :4200, читает контент из API
+pnpm build:api      # сборка apps/api
+pnpm test:e2e       # e2e на БД с «test» в имени (откатывает миграции)
 ```
 
 > Перед работой всегда запускай `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test`.
@@ -33,7 +41,7 @@ apps/
 │   │   ├── core/       # i18n, layout, resizer, storage, theme
 │   │   └── features/   # landing, learning (words, lexicon, units, roadmap), style-guide
 │   └── public/data/    # words.json, units.json, lexicon.json, exercises/
-└── api/                # Будущий бэкенд (Hono / Fastify / NestJS)
+└── api/                # Бэкенд (NestJS 12 + Kysely + PostgreSQL): config, database/migrations, seed, health, lexicon, units
 
 packages/
 └── shared/             # @o-servus/shared — общие TypeScript-модели (Word, Unit, Exercise, Lexeme)
@@ -46,6 +54,7 @@ packages/
 - **Сигналы:** состояние — Angular Signals; `BehaviorSubject` в проекте не используется.
 - **Прогресс:** localStorage только через `persistedSignal` (`core/storage`). Ключ `o-servus-*`. Схема проектируется с прицелом на переезд на API.
 - **i18n:** немецкий контент всегда `lang="de"` в шаблоне.
+- **Бэкенд:** правила в [`.claude/rules/backend.md`](./.claude/rules/backend.md). DI через конструктор с `private readonly` (исключение из правила `inject()`, которое относится к Angular), SQL только в репозиториях, миграции Kysely только скриптами и с `down`, e2e-защита от запуска на не-тестовой БД, env через zod, секреты только из окружения.
 - **Notion:** только офлайн-синк через `scripts/sync-notion-*.mjs` → `public/data/*.json`. Из браузера к Notion не обращаемся.
 
 ---
@@ -107,4 +116,11 @@ Developer-роль разделена на агентов с **непересе�
 3. Аудио-упражнения Hören
 4. Живые данные из Notion без пересборки
 
-До тех пор — статика + localStorage.
+**Где мы сейчас.** По решению владельца в Wave 3 построен задел: `apps/api` отдаёт контент (`/api/lexicon`, `/api/units`, `/api/units/:unitId/exercises`) из PostgreSQL, равный как JSON-значения статическим файлам (порядок ключей может отличаться из-за jsonb). Это не закрывает ни один из четырёх критериев:
+
+- (1) auth (email + пароль, JWT) и серверный прогресс — **не сделаны**;
+- (2) AI-проверка в рантайме (`POST /api/exercises/:id/check`) — **не сделана**;
+- (3) аудио — **не сделано**;
+- (4) живой Notion — **не сделан**, синк остаётся офлайн-скриптом.
+
+API нигде не развёрнут; по умолчанию фронт и демо на Pages работают на статике + localStorage, API включается явно (`pnpm start:api`).
