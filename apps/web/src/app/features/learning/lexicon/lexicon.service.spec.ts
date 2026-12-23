@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import type { Lexeme, LexiconResponse } from '@o-servus/shared';
 
+import { API_BASE_URL } from '../../../core/api/content-source';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { LexiconService } from './lexicon.service';
 import { UserLevelService } from './user-level.service';
@@ -121,5 +122,43 @@ describe('LexiconService', () => {
     const req = http.expectOne((r) => r.url === 'data/lexicon.json');
     expect(req.request.params.get('locale')).toBe('de');
     req.flush(RESPONSE);
+  });
+});
+
+describe('LexiconService with an API configured', () => {
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: API_BASE_URL, useValue: '/api' }
+      ]
+    });
+    http = TestBed.inject(HttpTestingController);
+    TestBed.inject(LocaleService).setLocale('en');
+    TestBed.inject(LexiconService);
+    TestBed.tick();
+  });
+
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+    document.documentElement.removeAttribute('lang');
+  });
+
+  it('requests the API with the locale param', () => {
+    const req = http.expectOne((r) => r.url === '/api/lexicon');
+    expect(req.request.params.get('locale')).toBe('en');
+    req.flush(RESPONSE);
+  });
+
+  it('falls back to the static snapshot on a 5xx', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    http.expectOne((r) => r.url === '/api/lexicon').flush('', { status: 500, statusText: 'Err' });
+    http.expectOne((r) => r.url === 'data/lexicon.json').flush(RESPONSE);
+    expect(TestBed.inject(LexiconService).loaded()).toBe(true);
   });
 });
