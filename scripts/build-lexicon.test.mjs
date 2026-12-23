@@ -42,7 +42,8 @@ test('Ausdruck with whitespace is a phrase', () => {
 test('dayIdsByWord and headwordKey', () => {
   const m = dayIdsByWord([{ day: 2, wordIds: ['a', 'b'] }, { day: 1, wordIds: ['a'] }]);
   assert.deepEqual(m.get('a'), [1, 2]);
-  assert.equal(headwordKey('Grüß Gott!'), headwordKey('grüß  gott'));
+  assert.equal(headwordKey('Grüß Gott!'), headwordKey('Grüß  Gott'));
+  assert.notEqual(headwordKey('Morgen'), headwordKey('morgen'));
 });
 
 const seed = {
