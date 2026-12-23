@@ -1,0 +1,141 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import type { Lexeme, LexiconResponse, Unit } from '@o-servus/shared';
+
+import { LocaleService } from '../../../core/i18n/locale.service';
+import { DecksService } from './decks.service';
+import { PlaylistsService } from './playlists.service';
+import { WordsProgressService } from './words-progress.service';
+
+const BASE: Lexeme = {
+  id: '',
+  kind: 'word',
+  level: 'A1',
+  headword: '',
+  partOfSpeech: 'verb',
+  translation: '',
+  isAustrian: false,
+  standardVariant: null,
+  imageUrl: null,
+  audioUrl: null,
+  dayIds: [],
+  examples: []
+};
+const TAG: Lexeme = {
+  ...BASE,
+  id: 'tag',
+  headword: 'Tag',
+  translation: 'day',
+  partOfSpeech: 'noun',
+  noun: { article: 'der', plural: 'die Tage', genitive: null }
+};
+const MILCH: Lexeme = {
+  ...BASE,
+  id: 'milch',
+  headword: 'Milch',
+  translation: 'milk',
+  partOfSpeech: 'noun',
+  isAustrian: true,
+  noun: { article: 'die', plural: null, genitive: null }
+};
+const GEHEN: Lexeme = { ...BASE, id: 'gehen', headword: 'gehen', translation: 'to go', level: 'A2' };
+
+const LEXICON: LexiconResponse = { locale: 'en', userLevel: 'A2', lexemes: [TAG, MILCH, GEHEN] };
+const UNITS: Unit[] = [
+  { id: 'day-1', day: 1, week: 1, title: 'Greetings', grammarSummary: [], wordIds: ['tag', 'gehen'] }
+];
+
+describe('DecksService', () => {
+  let service: DecksService;
+
+  beforeEach(() => {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()]
+    });
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(LocaleService).setLocale('en');
+    service = TestBed.inject(DecksService);
+    TestBed.tick();
+    http.expectOne((req) => req.url === 'data/lexicon.json').flush(LEXICON);
+    http.expectOne('data/units.json').flush(UNITS);
+  });
+
+  const group = (id: string, mode: 'translation' | 'gender' | 'plural' = 'translation') =>
+    service.groups(mode).find((g) => g.id === id)!;
+
+  it('offers playlists, days, levels and filters', () => {
+    expect(service.groups('translation').map((g) => g.id)).toEqual([
+      'playlists',
+      'days',
+      'levels',
+      'filters'
+    ]);
+  });
+
+  it('summarises a day deck with progress for the mode', () => {
+    TestBed.inject(WordsProgressService).markKnown('translation', 'tag');
+
+    const [day] = group('days').decks;
+
+    expect(day.ref).toEqual({ kind: 'day', id: '1' });
+    expect(day.total).toBe(2);
+    expect(day.known).toBe(1);
+    expect(day.percent).toBe(50);
+  });
+
+  it('narrows counts to words eligible for the mode', () => {
+    const plural = group('levels', 'plural').decks.find((d) => d.ref.id === 'A1');
+    const gender = group('levels', 'gender').decks.find((d) => d.ref.id === 'A1');
+
+    expect(plural?.total).toBe(1);
+    expect(gender?.total).toBe(2);
+  });
+
+  it('sorts level decks from lowest to highest', () => {
+    expect(group('levels').decks.map((d) => d.ref.id)).toEqual(['A1', 'A2']);
+  });
+
+  it('lists a created playlist as an editable deck', () => {
+    const playlists = TestBed.inject(PlaylistsService);
+    const id = playlists.createPlaylist('Mine');
+    playlists.addExistingWord(id, 'tag');
+
+    const [deck] = group('playlists').decks;
+
+    expect(deck).toMatchObject({ title: 'Mine', total: 1, editable: true });
+  });
+
+  it('builds the hard deck from missed words that are not yet known', () => {
+    const progress = TestBed.inject(WordsProgressService);
+    progress.markMissed('translation', 'tag');
+    progress.markMissed('translation', 'gehen');
+    progress.markKnown('translation', 'gehen');
+
+    const hard = service.resolve({ kind: 'filter', id: 'hard' }, 'translation');
+
+    expect(hard?.words.map((w) => w.id)).toEqual(['tag']);
+  });
+
+  it('resolves the nouns and austrian filters', () => {
+    expect(service.resolve({ kind: 'filter', id: 'nouns' }, 'translation')?.words.length).toBe(2);
+    expect(
+      service.resolve({ kind: 'filter', id: 'austrian' }, 'translation')?.words.map((w) => w.id)
+    ).toEqual(['milch']);
+  });
+
+  it('resolves day, level and playlist decks and returns null for missing ones', () => {
+    const playlists = TestBed.inject(PlaylistsService);
+    const listId = playlists.createPlaylist('Mine');
+
+    expect(service.resolve({ kind: 'day', id: '1' }, 'translation')?.words.length).toBe(2);
+    expect(service.resolve({ kind: 'level', id: 'A2' }, 'translation')?.words[0].id).toBe('gehen');
+    expect(service.resolve({ kind: 'playlist', id: listId }, 'translation')?.editable).toBe(true);
+
+    expect(service.resolve({ kind: 'day', id: '99' }, 'translation')).toBeNull();
+    expect(service.resolve({ kind: 'level', id: 'C1' }, 'translation')).toBeNull();
+    expect(service.resolve({ kind: 'playlist', id: 'nope' }, 'translation')).toBeNull();
+    expect(service.resolve({ kind: 'filter', id: 'nope' }, 'translation')).toBeNull();
+  });
+});
