@@ -87,7 +87,9 @@ describe('persistedSignal', () => {
     TestBed.runInInjectionContext(() =>
       effect(() => {
         runs++;
-        state.update((current) => new Set([...current, 'a']));
+        // Past a small cap the updater returns the same value, so a tracking
+        // regression fails the assertion below instead of looping forever.
+        state.update((current) => (runs > 3 ? current : new Set([...current, 'a'])));
       })
     );
     TestBed.tick();
