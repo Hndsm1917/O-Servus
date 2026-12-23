@@ -43,6 +43,14 @@
   --color-text-secondary: var(--color-graphite-600);
   --color-text-muted: var(--color-graphite-400);
   --color-text-inverse: var(--color-white);
+
+  // Text for surfaces that stay dark in every theme (landing hero/signup/
+  // parallax gradients). --color-text-inverse flips with the theme, so it
+  // must not be used there: it is graphite-900 in dark theme.
+  --color-text-on-dark: var(--color-white);
+  --color-text-on-dark-secondary: rgb(255 255 255 / 80%);
+  --color-text-on-dark-error: var(--color-red-200);
+  --color-border-on-dark: rgb(255 255 255 / 55%);
   --color-border: var(--color-graphite-200);
   --border-width: 0.0625em;
 
@@ -167,6 +175,12 @@
   --glass-bg: var(--color-surface);
   --glass-border: var(--color-text-primary);
   --glass-blur: none;
+
+  // Dark-section surface flattens to --color-surface-inverse here, so its
+  // text must pair with that (flips per theme) instead of staying white.
+  --color-text-on-dark: var(--color-text-inverse);
+  --color-text-on-dark-secondary: var(--color-text-inverse);
+  --color-border-on-dark: var(--color-text-inverse);
   --glass-border-width: var(--border-width);
   --glass-text: var(--color-text-primary);
   --glass-text-secondary: var(--color-text-secondary);
@@ -184,4 +198,7 @@
   --on-accent: var(--color-black);
   --text-accent: var(--color-red-200);
   --border-accent: var(--color-red-200);
+
+  // Dark sections flatten to a white surface here, so error text needs a dark red.
+  --color-text-on-dark-error: var(--color-red-700);
 }

@@ -10,7 +10,7 @@
   background:
     linear-gradient(rgb(0 0 0 / 42%), rgb(0 0 0 / 26%)),
     linear-gradient(160deg, var(--color-red-700) 0%, var(--color-graphite-900) 62%);
-  color: var(--color-text-inverse);
+  color: var(--color-text-on-dark);
   isolation: isolate;
 }
 
@@ -73,7 +73,7 @@ app-landing-ridges {
   &__lead {
     margin: 0;
     max-width: 34em;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-h6);
     line-height: 1.6;
   }
@@ -93,7 +93,7 @@ app-landing-ridges {
     // светлую поверхность и здесь теряется.
     &--ghost {
       border: var(--glass-border-width) solid var(--glass-border);
-      color: var(--color-text-inverse);
+      color: var(--color-text-on-dark);
       background: var(--glass-bg);
 
       &:hover {
@@ -104,7 +104,7 @@ app-landing-ridges {
 
   &__note {
     margin: 0;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-body);
   }
 }
@@ -115,12 +115,12 @@ app-landing-ridges {
   background: var(--color-surface-inverse);
 
   .hero__cta--ghost {
-    border-color: var(--color-text-inverse);
+    border-color: var(--color-text-on-dark);
     background: transparent;
   }
 
   .hero__eyebrow {
-    border-color: var(--color-text-inverse);
+    border-color: var(--color-text-on-dark);
     background: transparent;
   }
 }
