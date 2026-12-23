@@ -115,7 +115,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-          cache: pnpm
+          # No pnpm cache here: the filtered install would share verify's cache
+          # key and could save a store without the web dependencies.
 
       - name: Install
         run: pnpm install --frozen-lockfile --filter @o-servus/api...
@@ -149,7 +150,8 @@ jobs:
       # Host networking lets the container reach the service Postgres on
       # localhost:5432. Per apps/api/Dockerfile, migrations never run on start:
       # they are one-off commands in the runtime image (node, no pnpm). e2e leaves
-      # the schema migrated; re-running the in-image CLIs verifies them (idempotent).
+      # the schema migrated but the content tables empty (unseeded.e2e.ts), so the
+      # in-image seed is required for the content endpoints; migrate is idempotent.
       - name: Smoke test image
         env:
           PORT: '3000'
