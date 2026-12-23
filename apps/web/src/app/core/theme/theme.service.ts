@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
+
+import { persistedSignal, storageCodecs } from '../storage';
 
 export type ThemeMode = 'light' | 'dark';
 export type ContrastMode = 'normal' | 'high';
@@ -8,8 +10,14 @@ const CONTRAST_STORAGE_KEY = 'o-servus-contrast';
 
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
-  readonly theme = signal<ThemeMode>(this.readStoredTheme());
-  readonly contrast = signal<ContrastMode>(this.readStoredContrast());
+  readonly theme = persistedSignal<ThemeMode>(THEME_STORAGE_KEY, {
+    fallback: this.matchesMedia('(prefers-color-scheme: dark)') ? 'dark' : 'light',
+    ...storageCodecs.oneOf<ThemeMode>(['light', 'dark'])
+  });
+  readonly contrast = persistedSignal<ContrastMode>(CONTRAST_STORAGE_KEY, {
+    fallback: this.matchesMedia('(prefers-contrast: more)') ? 'high' : 'normal',
+    ...storageCodecs.oneOf<ContrastMode>(['normal', 'high'])
+  });
 
   constructor() {
     this.applyTheme(this.theme());
@@ -22,7 +30,6 @@ export class ThemeService {
 
   setTheme(mode: ThemeMode): void {
     this.theme.set(mode);
-    localStorage.setItem(THEME_STORAGE_KEY, mode);
     this.applyTheme(mode);
   }
 
@@ -32,7 +39,6 @@ export class ThemeService {
 
   setContrast(mode: ContrastMode): void {
     this.contrast.set(mode);
-    localStorage.setItem(CONTRAST_STORAGE_KEY, mode);
     this.applyContrast(mode);
   }
 
@@ -46,20 +52,6 @@ export class ThemeService {
     } else {
       document.documentElement.removeAttribute('data-contrast');
     }
-  }
-
-  private readStoredTheme(): ThemeMode {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === 'light' || stored === 'dark') return stored;
-
-    return this.matchesMedia('(prefers-color-scheme: dark)') ? 'dark' : 'light';
-  }
-
-  private readStoredContrast(): ContrastMode {
-    const stored = localStorage.getItem(CONTRAST_STORAGE_KEY);
-    if (stored === 'normal' || stored === 'high') return stored;
-
-    return this.matchesMedia('(prefers-contrast: more)') ? 'high' : 'normal';
   }
 
   // jsdom (unit tests) doesn't implement matchMedia — fall back to the default.

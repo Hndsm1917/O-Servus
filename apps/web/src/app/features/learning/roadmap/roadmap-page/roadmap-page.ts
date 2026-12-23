@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  type ElementRef,
+  inject,
+  signal,
+  viewChildren
+} from '@angular/core';
 import type {
   ExamNode,
   LevelView,
@@ -28,6 +35,8 @@ export class RoadmapPage {
 
   protected readonly selected = signal<RoadmapSelection | null>(null);
 
+  private readonly nodeButtons = viewChildren<ElementRef<HTMLElement>>('nodeButton');
+
   /** Узел, с которого открыли панель — чтобы вернуть на него фокус при закрытии. */
   private lastTriggerId: string | null = null;
 
@@ -49,7 +58,9 @@ export class RoadmapPage {
     this.lastTriggerId = null;
 
     if (triggerId) {
-      document.querySelector<HTMLElement>(`[data-node-id="${triggerId}"]`)?.focus();
+      this.nodeButtons()
+        .find((button) => button.nativeElement.dataset['nodeId'] === triggerId)
+        ?.nativeElement.focus();
     }
   }
 

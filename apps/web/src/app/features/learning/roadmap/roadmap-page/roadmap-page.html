@@ -40,6 +40,7 @@
         @for (topic of level.topics; track topic.id; let i = $index) {
           <li class="roadmap__row" [class.roadmap__row--right]="i % 2 === 1">
             <button
+              #nodeButton
               class="roadmap-node"
               type="button"
               [attr.data-node-id]="topic.id"
@@ -67,6 +68,7 @@
         <span class="roadmap__arrow" aria-hidden="true"></span>
 
         <button
+          #nodeButton
           class="roadmap-exam"
           type="button"
           [attr.data-node-id]="level.exam.id"

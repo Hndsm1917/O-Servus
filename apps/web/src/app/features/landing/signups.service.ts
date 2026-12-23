@@ -1,8 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
+import { persistedSignal } from '../../core/storage';
 import {
   emptySignupsDocument,
   type Signup,
@@ -26,7 +27,19 @@ export type SubmitResult = 'stored-locally' | 'sent' | 'failed';
 @Injectable({ providedIn: 'root' })
 export class SignupsService {
   private readonly http = inject(HttpClient);
-  private readonly doc = signal<SignupsDocument>(this.read());
+  private readonly doc = persistedSignal<SignupsDocument>(STORAGE_KEY, {
+    fallback: emptySignupsDocument(),
+    parse: (raw) => {
+      const parsed: unknown = JSON.parse(raw);
+      return typeof parsed === 'object' &&
+        parsed !== null &&
+        (parsed as SignupsDocument).version === 1 &&
+        Array.isArray((parsed as SignupsDocument).signups)
+        ? (parsed as SignupsDocument)
+        : undefined;
+    },
+    serialize: (doc) => JSON.stringify(doc)
+  });
 
   readonly signups = computed(() => this.doc().signups);
   readonly hasRemoteEndpoint = environment.signupsEndpoint.length > 0;
@@ -43,7 +56,8 @@ export class SignupsService {
 
     // Store first either way: a failed request must never lose what someone
     // just typed, and a local copy is the only record while there's no API.
-    this.persist({ ...this.doc(), signups: [...this.doc().signups, signup] });
+    // A failed write is swallowed by the storage helper: the in-memory copy stays.
+    this.doc.set({ ...this.doc(), signups: [...this.doc().signups, signup] });
 
     if (!this.hasRemoteEndpoint) return 'stored-locally';
 
@@ -60,35 +74,4 @@ export class SignupsService {
     return JSON.stringify(this.doc(), null, 2);
   }
 
-  private persist(doc: SignupsDocument): void {
-    this.doc.set(doc);
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
-    } catch {
-      // Private mode or a full quota — keep it in memory for this session
-      // rather than dropping the submission on the floor.
-    }
-  }
-
-  private read(): SignupsDocument {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return emptySignupsDocument();
-
-      const parsed: unknown = JSON.parse(raw);
-      if (
-        typeof parsed === 'object' &&
-        parsed !== null &&
-        (parsed as SignupsDocument).version === 1 &&
-        Array.isArray((parsed as SignupsDocument).signups)
-      ) {
-        return parsed as SignupsDocument;
-      }
-
-      return emptySignupsDocument();
-    } catch {
-      return emptySignupsDocument();
-    }
-  }
 }

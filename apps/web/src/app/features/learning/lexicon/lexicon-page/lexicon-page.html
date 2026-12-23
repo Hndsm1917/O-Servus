@@ -69,6 +69,7 @@
       @for (lexeme of visible(); track lexeme.id) {
         <li>
           <button
+            #lexemeRow
             class="lexeme-row"
             type="button"
             [attr.data-lexeme-id]="lexeme.id"

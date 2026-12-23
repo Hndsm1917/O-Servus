@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  signal,
+  viewChildren
+} from '@angular/core';
 import {
   isUnlocked,
   type LevelId,
@@ -75,6 +83,8 @@ export class LexiconPage {
     this.kind.set(kind);
   }
 
+  private readonly rows = viewChildren<ElementRef<HTMLElement>>('lexemeRow');
+
   protected open(lexeme: Lexeme): void {
     this.lastTriggerId = lexeme.id;
     this.selected.set(lexeme);
@@ -88,7 +98,9 @@ export class LexiconPage {
     this.lastTriggerId = null;
 
     if (triggerId) {
-      document.querySelector<HTMLElement>(`[data-lexeme-id="${triggerId}"]`)?.focus();
+      this.rows()
+        .find((row) => row.nativeElement.dataset['lexemeId'] === triggerId)
+        ?.nativeElement.focus();
     }
   }
 
