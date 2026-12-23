@@ -1,7 +1,7 @@
 # O-Servus — Workflow Progress
 
 **Последнее обновление:** 2026-12-23
-**Обновил:** Orchestrator (Claude Code). Wave 1 смержена в `dev` (линии A–D, 7 записей ревью в `drafts/checks.md`).
+**Обновил:** Orchestrator (Claude Code). Wave 1 смержена в `dev`; Wave 2 в работе (F смержена, G и E на повторном ревью).
 **Текущая фаза:** 🟡 Phase 3: доведение MVP до витринного состояния (параллельная работа агентов)
 
 ---
@@ -55,7 +55,7 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 
 ### ✅ Wave 1: параллельные линии (смержено 2026-12-23)
 
-Итог: тестов в web стало 109 (было 24), в shared 5, у скриптов 22. Ревьюер нашёл 3 реальных бага, которые тесты авторов не ловили: сброс дня не возвращал раннеры в исходное состояние, генератор попадал в замкнутый круг на неготовых днях, relation из Notion обрезался до 25. Все исправлены авторами до мержа.
+Итог: тестов в web стало 109 (было 24), в shared 5, у скриптов 22. Ревьюер нашёл 3 реальных бага, которые тесты авторов не ловили: сброс дня не возвращал раннеры в исходное состояние, генератор попадал в замкнутый круг на неготовых днях, relation из Notion обрезался до 25. Все исправлены авторами до мержа. Записей ревью Wave 1: 6.
 
 #### A · `exercise-dev`, ветка `feat/exercise-runners-hardening`
 - [x] A1 Убрать `$any()` из `unit-page.html` и `exercise-items.html`: типизированные инпуты раннеров, сужение union в TS
@@ -77,7 +77,10 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [x] D2 Тесты `UnitsProgressService`, `WordsProgressService`, `WordIndexService`, `DecksService`, `LexiconService`, `UserLevelService`
 - [x] D3 Заменить `document.querySelector` (playlist-editor, roadmap-page, lexicon-page) на template refs
 
-### ⏳ Wave 2: ревью, мерж, документация
+### 🟡 Wave 2: исправления по скриншотам, документация, релиз
+- [x] F  `data-pipeline`: `lexicon.json` собирается из `words.json` и `units.json` + `scripts/lexicon-seeds.json` (`pnpm build:lexicon`), регрессия `ddc849b` исправлена. Смержено
+- [ ] G  `quality`: on-dark токены (лендинг в тёмной и контрастной теме), OnPush в корневом `App`
+- [x] `typecheck` для `apps/web` (01a879c)
 - [x] R  `reviewer` проверил каждую ветку Wave 1 (A и B — дважды), записи в `drafts/checks.md`
 - [ ] E1 `docs-writer`: README на английском (демо, бейдж CI, Implemented / In progress / Vision)
 - [ ] E2 `docs-writer`: `docs/ai-workflow.md` со ссылками на реальные PR и ревью
