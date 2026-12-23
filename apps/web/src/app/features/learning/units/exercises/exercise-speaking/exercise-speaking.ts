@@ -20,9 +20,11 @@ export class ExerciseSpeaking {
 
   readonly exercise = input.required<SpeakingExercise>();
   readonly completed = output<void>();
+  /** Persisted completion state; a true -> false flip (day reset) resets the runner. */
+  readonly done = input(false);
 
   protected readonly checks = signal<boolean[]>([]);
-  protected readonly done = signal(false);
+  protected readonly finished = signal(false);
 
   protected readonly allChecked = computed(
     () => this.checks().length > 0 && this.checks().every(Boolean)
@@ -33,20 +35,32 @@ export class ExerciseSpeaking {
       const exercise = this.exercise();
       untracked(() => {
         this.checks.set(exercise.checklist.map(() => false));
-        this.done.set(false);
+        this.finished.set(false);
+      });
+    });
+
+    let wasDone = false;
+    effect(() => {
+      const done = this.done();
+      untracked(() => {
+        if (wasDone && !done) {
+          this.checks.set(this.exercise().checklist.map(() => false));
+          this.finished.set(false);
+        }
+        wasDone = done;
       });
     });
   }
 
   protected toggleCheck(index: number): void {
-    if (this.done()) return;
+    if (this.finished()) return;
     this.checks.update((checks) => checks.map((c, i) => (i === index ? !c : c)));
   }
 
   protected markDone(): void {
-    if (!this.allChecked() || this.done()) return;
+    if (!this.allChecked() || this.finished()) return;
 
-    this.done.set(true);
+    this.finished.set(true);
     this.completed.emit();
   }
 }
