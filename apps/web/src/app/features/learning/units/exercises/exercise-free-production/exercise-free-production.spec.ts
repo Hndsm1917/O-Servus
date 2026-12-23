@@ -41,14 +41,14 @@ describe('ExerciseFreeProduction', () => {
     expect(el.querySelector('.free-production__counter')?.textContent).toContain('2 / 2');
   });
 
-  it('should disable done below minSentences and enables it at the threshold', async () => {
+  it('should enable done only once minSentences is reached', async () => {
     await write('Nur ein Satz.');
     expect(doneButton()?.disabled).toBe(true);
     await write('Ein Satz.\nZwei Sätze.');
     expect(doneButton()?.disabled).toBe(false);
   });
 
-  it('should emit completed exactly once and locks the textarea', async () => {
+  it('should emit completed exactly once and lock the textarea', async () => {
     await write('Ein Satz.\nZwei Sätze.');
     doneButton()?.click();
     await fixture.whenStable();
@@ -58,11 +58,29 @@ describe('ExerciseFreeProduction', () => {
     expect(el.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(true);
   });
 
-  it('should do not emit when below the threshold', async () => {
+  it('should not emit when below the threshold', async () => {
     await write('Nur ein Satz.');
     doneButton()?.click();
     await fixture.whenStable();
     expect(completed).toBe(0);
+  });
+
+  it('should reset text and unlock when the done input flips back to false', async () => {
+    fixture.componentRef.setInput('done', false);
+    await write('Ein Satz.\nZwei Sätze.');
+    fixture.componentRef.setInput('done', true);
+    await fixture.whenStable();
+    doneButton()?.click();
+    await fixture.whenStable();
+    expect(el.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(true);
+
+    fixture.componentRef.setInput('done', false);
+    await fixture.whenStable();
+
+    const area = el.querySelector<HTMLTextAreaElement>('textarea')!;
+    expect(area.disabled).toBe(false);
+    expect(area.value).toBe('');
+    expect(doneButton()?.disabled).toBe(true);
   });
 
   it('should toggle sample answers', async () => {

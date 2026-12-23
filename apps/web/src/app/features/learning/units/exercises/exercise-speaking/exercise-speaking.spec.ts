@@ -50,7 +50,7 @@ describe('ExerciseSpeaking', () => {
     expect(doneButton()?.disabled).toBe(true);
   });
 
-  it('should emit completed exactly once and locks the checklist', async () => {
+  it('should emit completed exactly once and lock the checklist', async () => {
     await tick(0);
     await tick(1);
     doneButton()?.click();

@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, map, of, Subject, throwError } from 'rxjs';
 import type { Exercise, Unit } from '@o-servus/shared';
 
@@ -118,13 +119,26 @@ describe('UnitPage', () => {
   });
 
   it('should show a coming-soon note when the exercises file is missing', async () => {
-    getExercises = () => throwError(() => new Error('404'));
+    getExercises = () => throwError(() => new HttpErrorResponse({ status: 404 }));
     const fixture = await setup();
     const el = fixture.nativeElement as HTMLElement;
 
     expect(el.querySelector('.unit-page__coming-soon')).not.toBeNull();
+    expect(el.querySelector('.unit-page__load-error')).toBeNull();
     expect(el.querySelector('.unit-page__summary-text')).toBeNull();
     expect(el.querySelector('.unit-page__progress')).toBeNull();
+  });
+
+  it('should show a load error, not coming-soon, for a 500', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    getExercises = () => throwError(() => new HttpErrorResponse({ status: 500 }));
+    const fixture = await setup();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.unit-page__load-error')).not.toBeNull();
+    expect(el.querySelector('.unit-page__coming-soon')).toBeNull();
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 
   it('should not show the previous day while the next day is loading', async () => {

@@ -92,7 +92,7 @@ describe('ExerciseItems', () => {
       expect(completed).toBe(1);
     });
 
-    it('should mark wrong items, does not complete, and allows retry', async () => {
+    it('should mark wrong items, not complete, and allow a retry', async () => {
       await setup(TRANSFORM);
       await type(0, 'ich bin gegangen');
       await type(1, 'er hat gegesst');
@@ -142,7 +142,7 @@ describe('ExerciseItems', () => {
   });
 
   describe('completion', () => {
-    it('should emit completed exactly once and locks further checks', async () => {
+    it('should emit completed exactly once and lock further checks', async () => {
       await setup(GAP_FILL);
       await type(0, 'habe');
       await check();
