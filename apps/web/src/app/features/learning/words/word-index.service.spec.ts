@@ -50,6 +50,11 @@ describe('WordIndexService', () => {
     http.expectOne((req) => req.url === 'data/lexicon.json').flush(RESPONSE);
   });
 
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('lang');
+  });
+
   it('flattens unlocked lexemes into trainer words and hides locked levels', () => {
     expect(service.all().map((w) => w.id)).toEqual(['lx-tag', 'lx-gehen']);
     expect(service.loaded()).toBe(true);

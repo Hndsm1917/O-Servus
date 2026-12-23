@@ -50,7 +50,11 @@ describe('LexiconService', () => {
     TestBed.tick();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    localStorage.clear();
+    document.documentElement.removeAttribute('lang');
+  });
 
   const flush = (): void => {
     http.expectOne((req) => req.url === 'data/lexicon.json').flush(RESPONSE);

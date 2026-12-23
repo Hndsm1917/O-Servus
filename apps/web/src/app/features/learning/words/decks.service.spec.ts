@@ -62,6 +62,12 @@ describe('DecksService', () => {
     http.expectOne('data/units.json').flush(UNITS);
   });
 
+
+  afterEach(() => {
+    localStorage.clear();
+    document.documentElement.removeAttribute('lang');
+  });
+
   const group = (id: string, mode: 'translation' | 'gender' | 'plural' = 'translation') =>
     service.groups(mode).find((g) => g.id === id)!;
 
