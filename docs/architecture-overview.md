@@ -58,7 +58,7 @@ flowchart TB
         end
 
         %% --- Бэкенд ---
-        subgraph ApiApp["apps/api (@o-servus/api — Hono / Fastify)"]
+        subgraph ApiApp["apps/api (@o-servus/api — NestJS + Kysely + PostgreSQL; реализован только API контента, остальное — план)"]
             direction TB
             Auth["🔐 Auth & Multi-Tenancy\n• Изоляция по tenant_id (Row-Level Security)\n• RBAC: superadmin, hr_admin, trainee, b2c"]
             VoiceEngine["🎙️ Core Voice Engine\n• WebSockets / WebRTC потоковый пайплайн\n• STT → LLM (Claude) → TTS (Австрийские голоса)\n• Целевая задержка < 1.5 сек"]
@@ -110,7 +110,7 @@ flowchart TB
 ---
 
 ### 2.3. `apps/api` (`@o-servus/api`)
-Бэкенд-сервер платформы (минималистичный **Hono** или **Fastify** + **PostgreSQL**).
+Бэкенд-сервер платформы: **NestJS 12 + Kysely + PostgreSQL**. Сейчас реализован API контента (лексикон, юниты, упражнения; см. [`apps/api/README.md`](../apps/api/README.md)); перечисленные ниже возможности — план, их в коде нет.
 
 * **Multi-Tenancy & RLS:** изоляция данных корпоративных клиентов на уровне СУБД по `tenant_id`.
 * **Voice Streaming Engine:** потоковый аудио-пайплайн поверх WebSockets (Speech-to-Text → LLM-генерация реплики → Text-to-Speech с австрийским выговором).
