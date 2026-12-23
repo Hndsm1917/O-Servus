@@ -1,7 +1,7 @@
 # O-Servus — Workflow Progress
 
 **Последнее обновление:** 2026-12-23
-**Обновил:** Orchestrator (Claude Code). Wave 1 смержена в `dev`; Wave 2 в работе (F и G смержены, E на повторном ревью).
+**Обновил:** Orchestrator (Claude Code). Wave 1 смержена в `dev`; Wave 2 смержена в `dev` (линии E, F, G; README со скриншотами, `docs/ai-workflow.md`), `prd.md` без коммерческих цифр.
 **Текущая фаза:** 🟡 Phase 3: доведение MVP до витринного состояния (параллельная работа агентов)
 
 ---
@@ -18,11 +18,11 @@
 | Юниты `/learning/units`, `/learning/units/:day` | ✅ | Прогресс в localStorage (`o-servus-exercise-progress`) |
 | Данные курса | 🟡 | `units.json` (15 дней), `exercises/day-1…15.json` (71 упражнение). Дни 16–28 нет |
 | Лендинг | 🟡 | DE-перевод лендинга не сделан (`TODO` в `de.ts`) |
-| Валидатор данных / генератор / sync юнитов | ✅ | `pnpm validate:data`, `gen:exercises`, `sync:units`, 22 теста `node:test` |
+| Валидатор данных / генератор / sync юнитов | ✅ | `pnpm validate:data`, `gen:exercises`, `sync:units`, `build:lexicon`, 32 теста `node:test` |
 | Типобезопасность раннеров и тесты | ✅ | В units нет `$any`; спеки раннеров и страницы юнита; сброс дня, 404 → «скоро» |
 | localStorage-хелпер и тесты сервисов | ✅ | `core/storage/persistedSignal`, 7 сервисов, нет `document.querySelector` |
 | CI и демо-деплой | 🟡 | CI зелёный на GitHub; деплой Pages ждёт включения Pages и мержа в `main` |
-| README (EN), `docs/ai-workflow.md` | 🔴 | E1–E3 |
+| README (EN), `docs/ai-workflow.md` | ✅ | Скриншоты в `docs/assets/screenshots/`, ревью E — дважды |
 | Бэкенд `apps/api` | ⏳ planned | Критерии запуска в `AGENTS.md` |
 
 ---
@@ -82,10 +82,11 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [x] G  `quality`: on-dark токены (лендинг в тёмной и контрастной теме), OnPush в корневом `App`. Смержено
 - [x] `typecheck` для `apps/web` (01a879c)
 - [x] R  `reviewer` проверил каждую ветку Wave 1 (A и B — дважды), записи в `drafts/checks.md`
-- [ ] E1 `docs-writer`: README на английском (демо, бейдж CI, Implemented / In progress / Vision)
-- [ ] E2 `docs-writer`: `docs/ai-workflow.md` со ссылками на реальные PR и ревью
-- [ ] E3 `docs-writer`: сверить docs с кодом, убрать противоречия между `CLAUDE.md`, `AGENTS.md` и `.claude/rules`
-- [ ] G  (опц., нужен `ANTHROPIC_API_KEY`) `content-generator`: дни 16–28
+- [x] E1 `docs-writer`: README на английском (демо, бейдж CI, Implemented / In progress / Vision)
+- [x] E2 `docs-writer`: `docs/ai-workflow.md` со ссылками на реальные PR и ревью
+- [x] E3 `docs-writer`: сверить docs с кодом, убрать противоречия между `CLAUDE.md`, `AGENTS.md` и `.claude/rules`
+- [x] `docs/prd.md`: коммерческие цифры убраны по решению владельца (e71c2fe)
+- [ ] (опц., нужен `ANTHROPIC_API_KEY`) `content-generator`: дни 16–28
 - [ ] M  Мерж `dev` → `main`, тег `v0.1.0`
 
 ### 📋 Бэклог (из ревью Wave 1)
