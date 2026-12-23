@@ -1,4 +1,4 @@
-import { signal, type WritableSignal } from '@angular/core';
+import { signal, untracked, type WritableSignal } from '@angular/core';
 
 export interface PersistedSignalOptions<T> {
   /** Used when nothing is stored, the stored value is invalid, or storage throws. */
@@ -47,7 +47,7 @@ export function persistedSignal<T>(
     set(value);
     writeStorage(key, options.serialize(value));
   };
-  state.update = (updater: (value: T) => T): void => state.set(updater(state()));
+  state.update = (updater: (value: T) => T): void => state.set(updater(untracked(state)));
 
   return state;
 }

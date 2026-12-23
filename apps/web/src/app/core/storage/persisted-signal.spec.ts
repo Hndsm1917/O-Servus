@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { WritableSignal } from '@angular/core';
+import { effect, type WritableSignal } from '@angular/core';
 
 import { persistedSignal, storageCodecs } from './persisted-signal';
 
@@ -78,5 +78,22 @@ describe('persistedSignal', () => {
       persistedSignal<'light' | 'dark'>(KEY, { fallback: 'light', ...codec })
     );
     expect(state()).toBe('light');
+  });
+
+  it('does not track the signal when update runs inside an effect', () => {
+    const state = create();
+    let runs = 0;
+
+    TestBed.runInInjectionContext(() =>
+      effect(() => {
+        runs++;
+        state.update((current) => new Set([...current, 'a']));
+      })
+    );
+    TestBed.tick();
+    TestBed.tick();
+
+    expect(runs).toBe(1);
+    expect([...state()]).toEqual(['a']);
   });
 });
