@@ -62,7 +62,7 @@
 
   &__error {
     margin: 0;
-    color: var(--color-red-200);
+    color: var(--color-text-on-dark-error);
     font-size: var(--fs-body);
     font-weight: 600;
   }
@@ -91,7 +91,7 @@
     // btn--secondary из кита рисуется цветом основного текста — на тёмной
     // панели в светлой теме он бы пропал.
     .btn--secondary {
-      border-color: rgb(255 255 255 / 55%);
+      border-color: var(--color-border-on-dark);
       color: var(--color-text-on-dark);
 
       &:hover:not(:disabled) {
