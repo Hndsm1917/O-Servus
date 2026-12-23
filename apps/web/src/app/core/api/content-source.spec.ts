@@ -1,8 +1,8 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
-import { API_BASE_URL, ContentSource, type ContentResource } from './content-source';
+import { API_BASE_URL, API_TIMEOUT_MS, ContentSource, type ContentResource } from './content-source';
 
 const RESOURCE: ContentResource = {
   apiPath: 'units/day-1/exercises',
@@ -37,7 +37,8 @@ describe('ContentSource', () => {
 
   afterEach(() => {
     http.verify();
-    warn.mockRestore();
+    vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   it('reads the static file when no API is configured', () => {
@@ -81,10 +82,11 @@ describe('ContentSource', () => {
 
   it('passes 404 through without falling back', () => {
     const source = setup('/api');
-    let status: number | undefined;
-    source.get(RESOURCE).subscribe({ error: (e: { status: number }) => (status = e.status) });
+    let error: unknown;
+    source.get(RESOURCE).subscribe({ error: (e: unknown) => (error = e) });
     http.expectOne('/api/units/day-1/exercises').flush('', { status: 404, statusText: 'Not Found' });
-    expect(status).toBe(404);
+    expect(error).toBeInstanceOf(HttpErrorResponse);
+    expect((error as HttpErrorResponse).status).toBe(404);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -95,5 +97,17 @@ describe('ContentSource', () => {
     http.expectOne('/api/units/day-1/exercises').flush('', { status: 500, statusText: 'Err' });
     http.expectOne('data/exercises/day-1.json').flush('', { status: 500, statusText: 'Err' });
     expect(status).toBe(500);
+  });
+
+  it('falls back to the static file when the API times out', () => {
+    vi.useFakeTimers();
+    const source = setup('/api');
+    let result: unknown;
+    source.get(RESOURCE).subscribe((r) => (result = r));
+    http.expectOne('/api/units/day-1/exercises');
+    vi.advanceTimersByTime(API_TIMEOUT_MS + 1);
+    http.expectOne('data/exercises/day-1.json').flush(BODY);
+    expect(result).toEqual(BODY);
+    expect(warn).toHaveBeenCalledTimes(1);
   });
 });

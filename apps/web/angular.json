@@ -53,7 +53,7 @@
               ],
               "outputHashing": "all"
             },
-            "development-api": {
+            "api": {
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true,
@@ -88,7 +88,7 @@
               "buildTarget": "o-servus:build:development"
             },
             "api": {
-              "buildTarget": "o-servus:build:development-api",
+              "buildTarget": "o-servus:build:api",
               "proxyConfig": "proxy.conf.json"
             }
           },

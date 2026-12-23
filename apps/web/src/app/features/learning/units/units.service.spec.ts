@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
@@ -20,7 +20,10 @@ describe('UnitsService', () => {
     return TestBed.inject(UnitsService);
   }
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
 
   it('reads static files without an API', () => {
     const service = setup('');
@@ -50,9 +53,10 @@ describe('UnitsService', () => {
 
   it('surfaces 404 for a unit without exercises', () => {
     const service = setup('/api');
-    let status: number | undefined;
-    service.getExercises('day-99').subscribe({ error: (e: { status: number }) => (status = e.status) });
+    let error: unknown;
+    service.getExercises('day-99').subscribe({ error: (e: unknown) => (error = e) });
     http.expectOne('/api/units/day-99/exercises').flush('', { status: 404, statusText: 'NF' });
-    expect(status).toBe(404);
+    expect(error).toBeInstanceOf(HttpErrorResponse);
+    expect((error as HttpErrorResponse).status).toBe(404);
   });
 });

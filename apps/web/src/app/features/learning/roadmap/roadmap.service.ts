@@ -1,7 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { forkJoin, map, of, switchMap } from 'rxjs';
+import { catchError, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 import type { ExamNode, LevelView, NodeProgress, Roadmap, TopicNode } from '@o-servus/shared';
 
 import { UnitsProgressService } from '../units/units-progress.service';
@@ -41,6 +41,12 @@ export class RoadmapService {
 
         const perUnit = units.map((unit) =>
           this.unitsService.getExercises(unit.id).pipe(
+            // A unit without exercises (404) is "coming soon", not a failure.
+            catchError((error: unknown) =>
+              error instanceof HttpErrorResponse && error.status === 404
+                ? of([])
+                : throwError(() => error)
+            ),
             map(
               (exercises) =>
                 [

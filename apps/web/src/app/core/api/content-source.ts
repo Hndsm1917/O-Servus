@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, InjectionToken } from '@angular/core';
-import { catchError, type Observable, throwError } from 'rxjs';
+import { catchError, type Observable, throwError, timeout, TimeoutError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 
@@ -9,6 +9,9 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   providedIn: 'root',
   factory: () => environment.apiBaseUrl
 });
+
+/** How long an API request may take before the static snapshot is used instead. */
+export const API_TIMEOUT_MS = 8000;
 
 /** One content resource: where it lives on the API and as a static snapshot. */
 export interface ContentResource {
@@ -22,7 +25,7 @@ export interface ContentResource {
 /**
  * Reads content from the API when `apiBaseUrl` is configured and from the
  * static files in public/data otherwise. If the API is unreachable (status 0)
- * or answers 5xx, it falls back once to the static snapshot; 4xx errors,
+ * answers 5xx or times out, it falls back once to the static snapshot; 4xx errors,
  * including 404, pass through unchanged.
  */
 @Injectable({ providedIn: 'root' })
@@ -37,6 +40,7 @@ export class ContentSource {
       return this.http.get<T>(staticPath, { params });
     }
     return this.http.get<T>(`${this.baseUrl}/${apiPath}`, { params }).pipe(
+      timeout(API_TIMEOUT_MS),
       catchError((error: unknown) => {
         if (!shouldFallBack(error)) {
           return throwError(() => error);
@@ -55,5 +59,6 @@ export class ContentSource {
 }
 
 function shouldFallBack(error: unknown): boolean {
+  if (error instanceof TimeoutError) return true;
   return error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 500);
 }
