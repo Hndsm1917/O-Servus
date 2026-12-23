@@ -66,9 +66,9 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [ ] B3 `scripts/sync-notion-units.mjs` → `pnpm sync:units`
 
 #### C · `platform`, ветка `chore/ci-and-deploy`
-- [ ] C1 GitHub Actions CI: lint, lint:styles, typecheck, test, build (+ validate:data после B1)
-- [ ] C2 Деплой демо на GitHub Pages (SPA-fallback `404.html`)
-- [ ] C3 (опц.) Playwright smoke: лендинг, `/learning/units/15`, одно упражнение
+- [x] C1 GitHub Actions CI: lint, lint:styles, typecheck, test, build (+ validate:data и test:scripts после B1). Смержено 2026-12-23
+- [x] C2 Деплой демо на GitHub Pages (SPA-fallback `404.html`), запускается только после зелёного CI. Смержено 2026-12-23
+- [ ] C3 (опц., нужна новая зависимость, отложено) Playwright smoke: лендинг, `/learning/units/15`, одно упражнение
 
 #### D · `quality`, ветка `refactor/storage-and-tests`
 - [ ] D1 `core/storage`: `persistedSignal` с `try/catch`, на него переведены все сервисы с localStorage
