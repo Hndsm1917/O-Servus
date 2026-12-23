@@ -111,11 +111,14 @@ export async function paginate(fetchPage) {
   return results;
 }
 
+const RELATION_INLINE_LIMIT = 25;
+
 /** Full relation ids; falls back to the paginated property endpoint when the inline list is truncated. */
 export async function fetchRelationIds(notion, page, propertyName = PROPERTY_WORDS) {
   const property = page.properties[propertyName];
   const inline = (property?.relation ?? []).map((r) => r.id);
-  if (!property?.has_more) return inline;
+  // has_more is not in the SDK types; inline lists are capped at 25, so a full list is treated as truncated too.
+  if (!property?.has_more && inline.length < RELATION_INLINE_LIMIT) return inline;
   const items = await paginate((cursor) =>
     notion.pages.properties.retrieve({ page_id: page.id, property_id: property.id, start_cursor: cursor })
   );

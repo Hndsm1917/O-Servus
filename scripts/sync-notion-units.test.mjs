@@ -67,6 +67,10 @@ test('relation is fetched with pagination when truncated', async () => {
   const complete = { id: 'p', properties: { Words: { id: 'x', relation: [{ id: 'z' }], has_more: false } } };
   assert.deepEqual(await fetchRelationIds(notion, complete), ['z']);
   assert.equal(calls.length, 2);
+  // exactly 25 inline refs and no has_more flag: still treated as truncated
+  const capped = { id: 'p', properties: { Words: { id: 'wp', relation: Array.from({ length: 25 }, (_, i) => ({ id: `i${i}` })) } } };
+  assert.deepEqual(await fetchRelationIds(notion, capped), ['a', 'b', 'c']);
+  assert.equal(calls.length, 4);
 });
 
 test('nested children are flattened and block lists paginated', async () => {

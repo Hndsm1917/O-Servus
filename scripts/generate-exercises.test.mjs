@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { buildExerciseSchema, buildPrompt, normalizeExercises, parseArgs } from './generate-exercises.mjs';
 
 test('parseArgs', () => {
@@ -25,7 +25,7 @@ test('prompt mentions unit id and words; ids get prefixed', () => {
 });
 
 // --- main flow with a mocked client and a temp data dir ---
-import { mkdtemp, mkdir, writeFile, readFile, access } from 'node:fs/promises';
+import { mkdtemp, mkdir, rm, writeFile, readFile, access } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { generate } from './generate-exercises.mjs';
@@ -35,8 +35,12 @@ const unitOf = (day, wordIds = ['w1']) => ({
 });
 const goodDrill = (id) => ({ id, type: 'word-drill', instructions: 'x', mode: 'gender', wordIds: ['w1'] });
 
+const tempDirs = [];
+after(() => Promise.all(tempDirs.map((d) => rm(d, { recursive: true, force: true }))));
+
 async function fixture({ withDay2File = false } = {}) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'gen-'));
+  tempDirs.push(dir);
   await mkdir(path.join(dir, 'exercises'));
   await writeFile(path.join(dir, 'units.json'), JSON.stringify([unitOf(1), unitOf(2), unitOf(3)]));
   await writeFile(path.join(dir, 'words.json'), JSON.stringify([{ id: 'w1', term: 'Haus', gender: 'das', translation: 'дом' }]));
