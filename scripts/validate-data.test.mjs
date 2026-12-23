@@ -28,11 +28,13 @@ test('invalid exercises are reported', () => {
 });
 
 const unit = (id, day, wordIds = ['w1']) => ({ id, day, week: 1, title: 't', grammarSummary: [{ type: 'paragraph', text: 'x' }], wordIds });
+const lexeme = (id, translation = 'x') => ({ id, headword: 'h', translation });
+const lexicon = { lexemes: [lexeme('w1'), lexeme('w2')] };
 const drill = (id, wordIds) => ({ id, instructions: 'x', type: 'word-drill', mode: 'gender', wordIds });
 
 test('dataset cross-checks', () => {
-  const words = [{ id: 'w1' }];
-  const run = (units, exercisesByFile) => validateDataset({ units, words, exercisesByFile });
+  const words = [{ id: 'w1' }, { id: 'w2' }];
+  const run = (units, exercisesByFile, lex = lexicon) => validateDataset({ units, words, lexicon: lex, exercisesByFile });
   const errs = (units, files) => run(units, files).errors.join('\n');
 
   assert.deepEqual(run([unit('day-1', 1)], { 'day-1': [drill('d1', ['w1'])] }), { errors: [], warnings: [] });
@@ -42,6 +44,16 @@ test('dataset cross-checks', () => {
   assert.match(errs([unit('day-1', 1)], { 'day-1': [], 'day-2': [] }), /no unit "day-2"/);
   assert.match(errs([unit('day-1', 1, ['zz'])], { 'day-1': [] }), /wordId zz/);
   assert.match(errs([unit('day-1', 1)], { 'day-1': [drill('d1', ['zz'])] }), /wordId zz/);
+  // in words.json but missing from the lexicon -> actionable error
+  const onlyW1 = { lexemes: [lexeme('w1')] };
+  const stale = run([unit('day-1', 1, ['w2'])], { 'day-1': [drill('d1', ['w2'])] }, onlyW1).errors.join('\n');
+  assert.match(stale, /units\.json\[0\] "day-1": wordId w2 not found in lexicon\.json/);
+  assert.match(stale, /day-1\.json\[0\]: wordId w2 not found in lexicon\.json/);
+  assert.match(stale, /word w2 .* has no lexeme in lexicon\.json/);
+  const dupLex = run([unit('day-1', 1)], {}, { lexemes: [lexeme('w1'), lexeme('w1'), lexeme('w2', '')] }).errors.join('\n');
+  assert.match(dupLex, /duplicate lexeme id "w1"/);
+  assert.match(dupLex, /"translation" must be a non-empty string/);
+  assert.match(validateDataset({ units: [], words, exercisesByFile: {} }).errors.join(), /lexicon\.json: must contain/);
   const dup = errs([unit('day-1', 1), unit('day-2', 2)], { 'day-1': [drill('d', ['w1'])], 'day-2': [drill('d', ['w1'])] });
   assert.match(dup, /duplicates/);
   assert.equal(dup.split('\n').filter((l) => /duplicates/.test(l)).length, 1);
@@ -50,7 +62,7 @@ test('dataset cross-checks', () => {
 
 test('malformed structures give readable errors instead of throwing', () => {
   const words = [{ id: 'w1' }];
-  const e = (units, files) => validateDataset({ units, words, exercisesByFile: files }).errors.join('\n');
+  const e = (units, files) => validateDataset({ units, words, lexicon, exercisesByFile: files }).errors.join('\n');
   assert.match(e([null, unit('day-1', 1)], { 'day-1': {} }), /units\.json\[0\][\s\S]*day-1\.json: must contain an array/);
   assert.match(e([unit('day-1', 1)], { 'day-1': [null] }), /day-1\.json\[0\]: must be an object/);
   assert.match(e({}, {}), /units\.json: must contain an array/);

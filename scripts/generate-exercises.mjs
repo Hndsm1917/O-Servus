@@ -165,6 +165,7 @@ export function parseModelOutput(unitId, text) {
 export async function generate({ day, dryRun = false, force = false, dataDir = DATA_DIR, client, model, log = console.log }) {
   const units = await readJson(path.join(dataDir, 'units.json'));
   const words = await readJson(path.join(dataDir, 'words.json'));
+  const lexicon = await readJson(path.join(dataDir, 'lexicon.json'));
   const unit = units.find((u) => u.day === day);
   if (!unit) throw new Error(`No unit with day ${day} in units.json`);
 
@@ -217,7 +218,11 @@ export async function generate({ day, dryRun = false, force = false, dataDir = D
   for (const [file, list] of Object.entries(others)) {
     if (Array.isArray(list)) for (const e of list) if (e && typeof e.id === 'string') seenIds.set(e.id, file);
   }
-  const errors = validateExerciseFile(unit.id, exercises, { wordIdSet: new Set(words.map((w) => w.id)), seenIds });
+  const errors = validateExerciseFile(unit.id, exercises, {
+    wordIdSet: new Set(words.map((w) => w.id)),
+    lexemeIdSet: new Set(lexicon.lexemes.map((l) => l.id)),
+    seenIds
+  });
   if (errors.length > 0) {
     throw new Error(
       `Generated exercises are invalid (${errors.length}); nothing written:\n` + errors.map((e) => `  - ${e}`).join('\n')
@@ -225,7 +230,7 @@ export async function generate({ day, dryRun = false, force = false, dataDir = D
   }
 
   // Problems elsewhere are not this run's fault: report as warnings only.
-  const rest = validateDataset({ units, words, exercisesByFile: others });
+  const rest = validateDataset({ units, words, lexicon, exercisesByFile: others });
   const warnings = rest.errors.map((e) => `(other data) ${e}`);
 
   await writeFile(outPath, JSON.stringify(exercises, null, 2) + '\n');
