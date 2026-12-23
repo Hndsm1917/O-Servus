@@ -1,7 +1,7 @@
 # O-Servus — Workflow Progress
 
 **Последнее обновление:** 2026-12-23
-**Обновил:** Orchestrator (Claude Code). Wave 1 смержена в `dev`; Wave 2 в работе (F смержена, G и E на повторном ревью).
+**Обновил:** Orchestrator (Claude Code). Wave 1 смержена в `dev`; Wave 2 в работе (F и G смержены, E на повторном ревью).
 **Текущая фаза:** 🟡 Phase 3: доведение MVP до витринного состояния (параллельная работа агентов)
 
 ---
@@ -79,7 +79,7 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 
 ### 🟡 Wave 2: исправления по скриншотам, документация, релиз
 - [x] F  `data-pipeline`: `lexicon.json` собирается из `words.json` и `units.json` + `scripts/lexicon-seeds.json` (`pnpm build:lexicon`), регрессия `ddc849b` исправлена. Смержено
-- [ ] G  `quality`: on-dark токены (лендинг в тёмной и контрастной теме), OnPush в корневом `App`
+- [x] G  `quality`: on-dark токены (лендинг в тёмной и контрастной теме), OnPush в корневом `App`. Смержено
 - [x] `typecheck` для `apps/web` (01a879c)
 - [x] R  `reviewer` проверил каждую ветку Wave 1 (A и B — дважды), записи в `drafts/checks.md`
 - [ ] E1 `docs-writer`: README на английском (демо, бейдж CI, Implemented / In progress / Vision)
@@ -92,6 +92,7 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [ ] Восстанавливать состояние «завершено» в раннерах для упражнений, пройденных в прошлых сессиях
 - [ ] Оставшиеся `$any($event.target)` в signup-form, playlist-editor, words-trainer, roadmap-detail
 - [ ] ESLint для `scripts/`
+- [ ] Красная рамка невалидного поля в контрастном режиме (signup-form)
 - [ ] Синхронизировать `.prettierrc` со стилем кода (сейчас prettier добавляет запятые в конце строк)
 - [ ] Перевести лендинг на немецкий (`TODO` в `de.ts`)
 
