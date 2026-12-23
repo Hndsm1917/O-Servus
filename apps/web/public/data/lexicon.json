@@ -4,7 +4,291 @@
   "userLevel": "A2",
   "lexemes": [
     {
-      "id": "lex-0001",
+      "id": "3926e35e-9a5e-8075-834c-c3793df1c5d8",
+      "kind": "word",
+      "level": "A1",
+      "headword": "bitte",
+      "partOfSpeech": "expression",
+      "translation": "пожалуйста",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8056-81cc-d37cbac44e02",
+      "kind": "word",
+      "level": "A1",
+      "headword": "danke",
+      "partOfSpeech": "expression",
+      "translation": "спасибо",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80a3-b9f3-f9f4706a368b",
+      "kind": "word",
+      "level": "A1",
+      "headword": "du",
+      "partOfSpeech": "pronoun",
+      "translation": "ты",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80ce-ae1c-cce01fa02eff",
+      "kind": "word",
+      "level": "A1",
+      "headword": "er",
+      "partOfSpeech": "pronoun",
+      "translation": "он",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8038-bf46-d527b6cb1ce8",
+      "kind": "phrase",
+      "level": "A1",
+      "headword": "Grüß Gott!",
+      "partOfSpeech": "expression",
+      "translation": "Hello! (the standard greeting in Austria)",
+      "isAustrian": true,
+      "standardVariant": "Guten Tag!",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1
+      ],
+      "examples": [
+        {
+          "id": "ex-0101-1",
+          "text": "Grüß Gott, ich hätte gern einen Termin.",
+          "translation": "Hello, I would like to make an appointment.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-809b-8dbb-c1b0a11d4f16",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gut",
+      "partOfSpeech": "adjective",
+      "translation": "хороший / хорошо",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-809b-8dbb-c1b0a11d4f16",
+          "text": "Das ist gut.",
+          "translation": "Это хорошо.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-802a-af6b-cf06e740600e",
+      "kind": "word",
+      "level": "A1",
+      "headword": "hallo",
+      "partOfSpeech": "expression",
+      "translation": "привет",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8036-8b20-c6ad8f5a598a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "ich",
+      "partOfSpeech": "pronoun",
+      "translation": "я",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-806f-a91b-ec2895e7cdb4",
+      "kind": "word",
+      "level": "A1",
+      "headword": "ja",
+      "partOfSpeech": "particle",
+      "translation": "да",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80f3-a230-e1840528c272",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Land",
+      "partOfSpeech": "noun",
+      "translation": "страна",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Länder",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-804f-bace-e9b27a622e64",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Name",
+      "partOfSpeech": "noun",
+      "translation": "имя",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Namen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-803d-9738-ea23dbc2797b",
+      "kind": "word",
+      "level": "A1",
+      "headword": "nein",
+      "partOfSpeech": "particle",
+      "translation": "нет",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-803d-975a-d7087901d740",
+      "kind": "word",
+      "level": "A1",
+      "headword": "sehr",
+      "partOfSpeech": "adverb",
+      "translation": "очень",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8032-aaac-e00de56abf0d",
+      "kind": "word",
+      "level": "A1",
+      "headword": "sie",
+      "partOfSpeech": "pronoun",
+      "translation": "она",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-805b-b2f8-e3958a5009d1",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Stadt",
+      "partOfSpeech": "noun",
+      "translation": "город",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Städte",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-803f-bc70-d010145c705a",
       "kind": "word",
       "level": "A1",
       "headword": "Tag",
@@ -14,7 +298,11 @@
       "standardVariant": null,
       "imageUrl": null,
       "audioUrl": null,
-      "dayIds": [1],
+      "dayIds": [
+        1,
+        5,
+        7
+      ],
       "noun": {
         "article": "der",
         "plural": "die Tage",
@@ -36,7 +324,166 @@
       ]
     },
     {
-      "id": "lex-0002",
+      "id": "3926e35e-9a5e-80ed-98e4-f174c442565a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "tschüss",
+      "partOfSpeech": "expression",
+      "translation": "пока",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-808b-b0c1-d353c465abf3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "und",
+      "partOfSpeech": "particle",
+      "translation": "и",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "lex-0102",
+      "kind": "phrase",
+      "level": "A1",
+      "headword": "Wie geht es Ihnen?",
+      "partOfSpeech": "expression",
+      "translation": "How are you? (formal)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1
+      ],
+      "examples": [
+        {
+          "id": "ex-0102-1",
+          "text": "Guten Morgen, Frau Berger. Wie geht es Ihnen?",
+          "translation": "Good morning, Ms Berger. How are you?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-807f-a673-fbc71209a6c3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "willkommen",
+      "partOfSpeech": "expression",
+      "translation": "добро пожаловать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8002-9a58-c7698f7dd653",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wir",
+      "partOfSpeech": "pronoun",
+      "translation": "мы",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80fd-979a-ede99f9e3e4b",
+      "kind": "word",
+      "level": "A1",
+      "headword": "woher",
+      "partOfSpeech": "adverb",
+      "translation": "откуда",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        4,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80fd-979a-ede99f9e3e4b",
+          "text": "Woher kommst du?",
+          "translation": "Откуда ты?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8013-92cf-c5fac095c19c",
+      "kind": "word",
+      "level": "A1",
+      "headword": "brauchen",
+      "partOfSpeech": "verb",
+      "translation": "нуждаться (неформ.)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7,
+        8,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8013-92cf-c5fac095c19c",
+          "text": "Wir brauchen Hilfe.",
+          "translation": "Нам нужна помощь.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-805e-9949-de94a0dcd96a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "essen",
+      "partOfSpeech": "verb",
+      "translation": "есть / кушать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8052-9cba-c4934553a9bb",
       "kind": "word",
       "level": "A1",
       "headword": "gehen",
@@ -46,7 +493,10 @@
       "standardVariant": null,
       "imageUrl": null,
       "audioUrl": null,
-      "dayIds": [2],
+      "dayIds": [
+        2,
+        7
+      ],
       "verb": {
         "auxiliary": "sein",
         "separable": false,
@@ -78,9 +528,2641 @@
       ]
     },
     {
-      "id": "lex-0003",
+      "id": "3926e35e-9a5e-804c-891d-df385a028386",
       "kind": "word",
-      "level": "A2",
+      "level": "A1",
+      "headword": "haben",
+      "partOfSpeech": "verb",
+      "translation": "иметь",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8021-9bda-dacc4181c1f0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "heißen",
+      "partOfSpeech": "verb",
+      "translation": "называться",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8005-b4e8-e432afa99323",
+      "kind": "word",
+      "level": "A1",
+      "headword": "heuer",
+      "partOfSpeech": "adverb",
+      "translation": "в этом году",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8005-b4e8-e432afa99323",
+          "text": "Heuer lerne ich Deutsch.",
+          "translation": "В этом году я учу немецкий.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80cd-8c04-f7d6f961abfc",
+      "kind": "word",
+      "level": "A1",
+      "headword": "hören",
+      "partOfSpeech": "verb",
+      "translation": "слушать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-804c-9b56-e3b2261f574c",
+      "kind": "word",
+      "level": "A1",
+      "headword": "kommen",
+      "partOfSpeech": "verb",
+      "translation": "приходить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-802a-abd3-e6a9229afb4a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "lernen",
+      "partOfSpeech": "verb",
+      "translation": "учить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8041-a84b-cb65b5ae5757",
+      "kind": "word",
+      "level": "A1",
+      "headword": "lesen",
+      "partOfSpeech": "verb",
+      "translation": "читать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8081-9bb0-e91a7b4187e0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "machen",
+      "partOfSpeech": "verb",
+      "translation": "делать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80c4-b6ac-e863f1819dab",
+      "kind": "word",
+      "level": "A1",
+      "headword": "möchten",
+      "partOfSpeech": "verb",
+      "translation": "хотел бы",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7,
+        12,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80c4-b6ac-e863f1819dab",
+          "text": "Ich möchte einen Kaffee trinken.",
+          "translation": "Я хотел бы выпить кофе.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80b7-b3d6-db3af9c3bca1",
+      "kind": "word",
+      "level": "A1",
+      "headword": "schreiben",
+      "partOfSpeech": "verb",
+      "translation": "писать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8055-9eab-d3701e4be148",
+      "kind": "word",
+      "level": "A1",
+      "headword": "sehen",
+      "partOfSpeech": "verb",
+      "translation": "видеть",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80ca-ab59-d9da7fc70336",
+      "kind": "word",
+      "level": "A1",
+      "headword": "spielen",
+      "partOfSpeech": "verb",
+      "translation": "играть",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8078-8298-d54c00c95fc2",
+      "kind": "word",
+      "level": "A1",
+      "headword": "sprechen",
+      "partOfSpeech": "verb",
+      "translation": "говорить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-808f-b24f-c5ccd1b6b9c6",
+      "kind": "word",
+      "level": "A1",
+      "headword": "trinken",
+      "partOfSpeech": "verb",
+      "translation": "пить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8037-9e62-e96617090ca8",
+      "kind": "word",
+      "level": "A1",
+      "headword": "verstehen",
+      "partOfSpeech": "verb",
+      "translation": "понимать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8053-bb6c-f3bef8b9a7ae",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wohnen",
+      "partOfSpeech": "verb",
+      "translation": "жить / проживать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8053-bb6c-f3bef8b9a7ae",
+          "text": "Ich wohne in Wien.",
+          "translation": "Я живу в Вене.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8003-9d6a-d6bc60cf7e3f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Auto",
+      "partOfSpeech": "noun",
+      "translation": "машина / авто",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7,
+        11,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Autos",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-809d-8254-dfc757ca07d3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Brot",
+      "partOfSpeech": "noun",
+      "translation": "хлеб",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Brote",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-803b-9b8c-f62aae784589",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Buch",
+      "partOfSpeech": "noun",
+      "translation": "книга",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Bücher",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80f1-955c-f02e91a3b558",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Computer",
+      "partOfSpeech": "noun",
+      "translation": "компьютер",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Computer",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-807f-941d-eff961690cb7",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Fenster",
+      "partOfSpeech": "noun",
+      "translation": "окно",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Fenster",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80ff-8c67-ec1f9bff5fbd",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Handy",
+      "partOfSpeech": "noun",
+      "translation": "телефон",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Handys",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8006-b1b8-ea757b9d00f5",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Haus",
+      "partOfSpeech": "noun",
+      "translation": "дом",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Häuser",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-809a-b2f9-c93cb4a4b0d0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Kaffee",
+      "partOfSpeech": "noun",
+      "translation": "кофе",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Kaffees",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80cd-a9bf-dc7ef91259c6",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Lampe",
+      "partOfSpeech": "noun",
+      "translation": "лампа",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Lampen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8080-9a06-c7684c89ff33",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Milch",
+      "partOfSpeech": "noun",
+      "translation": "молоко",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": null,
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8004-a064-fb694293f73e",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Schlüssel",
+      "partOfSpeech": "noun",
+      "translation": "ключ",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Schlüssel",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8036-b029-febbd033475f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Stuhl",
+      "partOfSpeech": "noun",
+      "translation": "стул",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Stühle",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8089-bc94-e6f65a2e62dd",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Tasche",
+      "partOfSpeech": "noun",
+      "translation": "сумка",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Taschen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8092-8067-d37614513914",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Tee",
+      "partOfSpeech": "noun",
+      "translation": "чай",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Tees",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-807d-bafc-e2ff7ed240dc",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Tisch",
+      "partOfSpeech": "noun",
+      "translation": "стол",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7,
+        10,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Tische",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80d4-84a0-f0e1c394d2a8",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Tür",
+      "partOfSpeech": "noun",
+      "translation": "дверь",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Türen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8093-80f4-cb7591107add",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Uhr",
+      "partOfSpeech": "noun",
+      "translation": "часы",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        5,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Uhren",
+        "genitive": null
+      },
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8093-80f4-cb7591107add",
+          "text": "Es ist drei Uhr.",
+          "translation": "Сейчас три часа.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8061-8099-dd2b85ea771a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Wasser",
+      "partOfSpeech": "noun",
+      "translation": "вода",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "das",
+        "plural": null,
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80b9-bac1-df6bf08b6254",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Wohnung",
+      "partOfSpeech": "noun",
+      "translation": "квартира",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Wohnungen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8072-83b8-e0b5b1fbdca2",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Zeitung",
+      "partOfSpeech": "noun",
+      "translation": "газета",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Zeitungen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-802d-8251-db8d687f4f3b",
+      "kind": "word",
+      "level": "A1",
+      "headword": "kaufen",
+      "partOfSpeech": "verb",
+      "translation": "покупать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7,
+        8,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80e4-b6bc-ecdefae2272d",
+      "kind": "word",
+      "level": "A1",
+      "headword": "kosten",
+      "partOfSpeech": "verb",
+      "translation": "стоить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7,
+        8,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80af-99db-e403b9f54b4c",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wann",
+      "partOfSpeech": "adverb",
+      "translation": "когда",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80cd-892b-f84546703390",
+      "kind": "word",
+      "level": "A1",
+      "headword": "warum",
+      "partOfSpeech": "adverb",
+      "translation": "почему",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80aa-a645-c1d3d4eaf68e",
+      "kind": "word",
+      "level": "A1",
+      "headword": "was",
+      "partOfSpeech": "pronoun",
+      "translation": "что",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-807b-bc99-c05e30696126",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wer",
+      "partOfSpeech": "pronoun",
+      "translation": "кто",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8034-949b-f3746e43aed7",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wie",
+      "partOfSpeech": "adverb",
+      "translation": "как",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80c8-ae49-fee53737e6e9",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wo",
+      "partOfSpeech": "adverb",
+      "translation": "где",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8072-afc4-d42fa05d1c5c",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wohin",
+      "partOfSpeech": "adverb",
+      "translation": "куда",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        4,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8040-81b3-e03875d53d1d",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Dienstag",
+      "partOfSpeech": "noun",
+      "translation": "вторник",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Dienstage",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-806b-90db-e634df72d97a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Donnerstag",
+      "partOfSpeech": "noun",
+      "translation": "четверг",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Donnerstage",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8008-be95-ef84d0bf7bd0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Freitag",
+      "partOfSpeech": "noun",
+      "translation": "пятница",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Freitage",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8033-9950-ff9665d1ec0b",
+      "kind": "word",
+      "level": "A1",
+      "headword": "früh",
+      "partOfSpeech": "adjective",
+      "translation": "рано / ранний",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7,
+        13,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8033-9950-ff9665d1ec0b",
+          "text": "Ich stehe früh auf.",
+          "translation": "Я рано встаю.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80bc-9bf8-e28008688e9f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gestern",
+      "partOfSpeech": "adverb",
+      "translation": "вчера",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8011-8234-e67fb330eb39",
+      "kind": "word",
+      "level": "A1",
+      "headword": "heute",
+      "partOfSpeech": "adverb",
+      "translation": "сегодня",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8040-ab41-d6b4bf0276b3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Jahr",
+      "partOfSpeech": "noun",
+      "translation": "год",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Jahre",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80d3-bd97-da3263c30076",
+      "kind": "word",
+      "level": "A1",
+      "headword": "jetzt",
+      "partOfSpeech": "adverb",
+      "translation": "сейчас, теперь",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-801c-b383-f3611424a8e7",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Minute",
+      "partOfSpeech": "noun",
+      "translation": "минута",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Minuten",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80e6-8a56-d2f6d8e67033",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Mittwoch",
+      "partOfSpeech": "noun",
+      "translation": "среда",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Mittwoche",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8032-84a4-c1ef95a65fc4",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Monat",
+      "partOfSpeech": "noun",
+      "translation": "месяц",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Monate",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8072-b0df-e15a5a2020c4",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Montag",
+      "partOfSpeech": "noun",
+      "translation": "понедельник",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Montage",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8014-8832-c405d99735b2",
+      "kind": "word",
+      "level": "A1",
+      "headword": "morgen",
+      "partOfSpeech": "adverb",
+      "translation": "завтра",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8014-8832-c405d99735b2",
+          "text": "Ich komme morgen.",
+          "translation": "Я приду завтра.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-806a-be49-c03d60faef6f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Samstag",
+      "partOfSpeech": "noun",
+      "translation": "суббота",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Samstage",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80f8-8268-c0beed24ea88",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Sonntag",
+      "partOfSpeech": "noun",
+      "translation": "воскресенье",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Sonntage",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8044-871c-f87d87395273",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Stunde",
+      "partOfSpeech": "noun",
+      "translation": "час (60 минут)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7,
+        15
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Stunden",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80ad-b370-c486e391f740",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Woche",
+      "partOfSpeech": "noun",
+      "translation": "неделя",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Wochen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8041-bbe4-f5132f5efb71",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Zeit",
+      "partOfSpeech": "noun",
+      "translation": "время",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        5,
+        7
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Zeiten",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-807f-8381-fcb407ed93a4",
+      "kind": "word",
+      "level": "A1",
+      "headword": "alt",
+      "partOfSpeech": "adjective",
+      "translation": "старый",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-807f-8381-fcb407ed93a4",
+          "text": "Das Haus ist alt.",
+          "translation": "Дом старый.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80b6-b705-ee916ef3c442",
+      "kind": "word",
+      "level": "A1",
+      "headword": "billig",
+      "partOfSpeech": "adjective",
+      "translation": "дешёвый",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7,
+        8,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80b6-b705-ee916ef3c442",
+          "text": "Der Kaffee ist billig.",
+          "translation": "Кофе дешёвый.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8064-b8f1-f10b59c24dac",
+      "kind": "word",
+      "level": "A1",
+      "headword": "einfach",
+      "partOfSpeech": "adjective",
+      "translation": "простой / легко",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7,
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8064-b8f1-f10b59c24dac",
+          "text": "Die Frage ist einfach.",
+          "translation": "Вопрос простой.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80ff-bd7d-dcca1b192e7e",
+      "kind": "word",
+      "level": "A1",
+      "headword": "glücklich",
+      "partOfSpeech": "adjective",
+      "translation": "счастливый",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80ff-bd7d-dcca1b192e7e",
+          "text": "Ich bin glücklich.",
+          "translation": "Я счастлив.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8045-9c7f-e75df85a4e95",
+      "kind": "word",
+      "level": "A1",
+      "headword": "groß",
+      "partOfSpeech": "adjective",
+      "translation": "большой",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8045-9c7f-e75df85a4e95",
+          "text": "Die Wohnung ist groß.",
+          "translation": "Квартира большая.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8016-86c4-dde53a1a2358",
+      "kind": "word",
+      "level": "A1",
+      "headword": "interessant",
+      "partOfSpeech": "adjective",
+      "translation": "интересный",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8016-86c4-dde53a1a2358",
+          "text": "Das Buch ist interessant.",
+          "translation": "Книга интересная.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-809c-ab33-f09813cfe0f2",
+      "kind": "word",
+      "level": "A1",
+      "headword": "kalt",
+      "partOfSpeech": "adjective",
+      "translation": "холодный",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-809c-ab33-f09813cfe0f2",
+          "text": "Das Wasser ist kalt.",
+          "translation": "Вода холодная.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8044-93d5-ce85b605ea66",
+      "kind": "word",
+      "level": "A1",
+      "headword": "klein",
+      "partOfSpeech": "adjective",
+      "translation": "маленький",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8044-93d5-ce85b605ea66",
+          "text": "Das Zimmer ist klein.",
+          "translation": "Комната маленькая.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-802c-b0af-c4fd8ee4d18e",
+      "kind": "word",
+      "level": "A1",
+      "headword": "langsam",
+      "partOfSpeech": "adjective",
+      "translation": "медленный / медленно",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7,
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-802c-b0af-c4fd8ee4d18e",
+          "text": "Der Bus ist langsam.",
+          "translation": "Автобус медленный.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8074-909f-f1819e54beea",
+      "kind": "word",
+      "level": "A1",
+      "headword": "leicht",
+      "partOfSpeech": "adjective",
+      "translation": "лёгкий / простой",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8074-909f-f1819e54beea",
+          "text": "Die Aufgabe ist leicht.",
+          "translation": "Задание лёгкое.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-808f-a6ea-e7958ccd26d4",
+      "kind": "word",
+      "level": "A1",
+      "headword": "müde",
+      "partOfSpeech": "adjective",
+      "translation": "уставший",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-808f-a6ea-e7958ccd26d4",
+          "text": "Ich bin müde.",
+          "translation": "Я устал.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80cc-b5a7-d3660ad3779f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "neu",
+      "partOfSpeech": "adjective",
+      "translation": "новый",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80cc-b5a7-d3660ad3779f",
+          "text": "Mein Handy ist neu.",
+          "translation": "Мой телефон новый.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-806f-a87f-d520fa3a8c11",
+      "kind": "word",
+      "level": "A1",
+      "headword": "schlecht",
+      "partOfSpeech": "adjective",
+      "translation": "плохой / плохо",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-806f-a87f-d520fa3a8c11",
+          "text": "Das Essen ist schlecht.",
+          "translation": "Еда плохая.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8049-a738-d0580fdc8513",
+      "kind": "word",
+      "level": "A1",
+      "headword": "schnell",
+      "partOfSpeech": "adjective",
+      "translation": "быстрый / быстро",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8049-a738-d0580fdc8513",
+          "text": "Der Zug ist schnell.",
+          "translation": "Поезд быстрый.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80e9-a7ab-ea2d8a98a042",
+      "kind": "word",
+      "level": "A1",
+      "headword": "schön",
+      "partOfSpeech": "adjective",
+      "translation": "красивый / прекрасный",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80e9-a7ab-ea2d8a98a042",
+          "text": "Wien ist schön.",
+          "translation": "Вена красивая.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-802a-8802-f5061a33417f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "schwer",
+      "partOfSpeech": "adjective",
+      "translation": "тяжёлый / сложный",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7,
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-802a-8802-f5061a33417f",
+          "text": "Deutsch ist schwer.",
+          "translation": "Немецкий сложный.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-805b-9e02-c1a8fbaddfb8",
+      "kind": "word",
+      "level": "A1",
+      "headword": "teuer",
+      "partOfSpeech": "adjective",
+      "translation": "дорогой",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7,
+        8,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-805b-9e02-c1a8fbaddfb8",
+          "text": "Das Auto ist teuer.",
+          "translation": "Машина дорогая.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80ff-95f9-d0817a822fbf",
+      "kind": "word",
+      "level": "A1",
+      "headword": "warm",
+      "partOfSpeech": "adjective",
+      "translation": "тёплый",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80ff-95f9-d0817a822fbf",
+          "text": "Der Tee ist warm.",
+          "translation": "Чай тёплый.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-804f-a12d-c3c5dc8a9780",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wichtig",
+      "partOfSpeech": "adjective",
+      "translation": "важный",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        6,
+        7,
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-804f-a12d-c3c5dc8a9780",
+          "text": "Das ist wichtig.",
+          "translation": "Это важно.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8006-9c5f-f36ea2616b67",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Apfel",
+      "partOfSpeech": "noun",
+      "translation": "яблоко",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Äpfel",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80f6-a584-e020a00bdecd",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Banane",
+      "partOfSpeech": "noun",
+      "translation": "банан",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Bananen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-800d-85f2-d67f0d2419c0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Ei",
+      "partOfSpeech": "noun",
+      "translation": "яйцо",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Eier",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80c4-9243-cc2c267de548",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Flasche",
+      "partOfSpeech": "noun",
+      "translation": "бутылка",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Flaschen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8049-a5be-c54463e88313",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Fleisch",
+      "partOfSpeech": "noun",
+      "translation": "мясо",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": null,
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80f9-8434-fcae9d01cd5b",
+      "kind": "word",
+      "level": "A1",
+      "headword": "frisch",
+      "partOfSpeech": "adjective",
+      "translation": "свежий",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-809f-a1fd-ec5938fd6324",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Gemüse",
+      "partOfSpeech": "noun",
+      "translation": "овощи",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": null,
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8076-86cf-e067a10587a4",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Geschäft",
+      "partOfSpeech": "noun",
+      "translation": "магазин / дело",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Geschäfte",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8027-8d23-e9f3d754adba",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Käse",
+      "partOfSpeech": "noun",
+      "translation": "сыр",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Käse",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8044-9f10-ff7a21697d52",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Markt",
+      "partOfSpeech": "noun",
+      "translation": "рынок",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Märkte",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-804f-9e6c-fc3a18f40be4",
+      "kind": "word",
+      "level": "A1",
+      "headword": "nehmen",
+      "partOfSpeech": "verb",
+      "translation": "брать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14,
+        15
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80e6-81f1-c9e7b2cb41dd",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Saft",
+      "partOfSpeech": "noun",
+      "translation": "сок",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Säfte",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-809f-909d-c972ed44f647",
+      "kind": "word",
+      "level": "A1",
+      "headword": "suchen",
+      "partOfSpeech": "verb",
+      "translation": "искать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14,
+        15
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80d3-9193-ce969898262a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Suppe",
+      "partOfSpeech": "noun",
+      "translation": "суп",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Suppen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-803e-8432-e760afb0ede9",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Wurst",
+      "partOfSpeech": "noun",
+      "translation": "колбаса / сосиска",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        8,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Würste",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-801f-aff3-dd9d5841122d",
+      "kind": "word",
+      "level": "A1",
+      "headword": "allein",
+      "partOfSpeech": "adverb",
+      "translation": "один, в одиночку",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8097-aabf-c6a379369eee",
+      "kind": "word",
+      "level": "A1",
+      "headword": "bis",
+      "partOfSpeech": "preposition",
+      "translation": "до",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8097-aabf-c6a379369eee",
+          "text": "bis Freitag",
+          "translation": "до пятницы",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8028-a15b-fcf09f5e77da",
+      "kind": "word",
+      "level": "A1",
+      "headword": "durch",
+      "partOfSpeech": "preposition",
+      "translation": "через, сквозь",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80a0-8e4e-c32bd6fb2a94",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Familie",
+      "partOfSpeech": "noun",
+      "translation": "семья",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Familien",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80ff-bc65-e4567c42bf8a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Freund",
+      "partOfSpeech": "noun",
+      "translation": "друг",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Freunde",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8093-8a63-c280ba0cbca9",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Freundin",
+      "partOfSpeech": "noun",
+      "translation": "подруга",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Freundinnen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8050-955f-d05132a057fe",
+      "kind": "word",
+      "level": "A1",
+      "headword": "freundlich",
+      "partOfSpeech": "adjective",
+      "translation": "дружелюбный, вежливый",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-807f-8aea-f38e3cc8440b",
+      "kind": "word",
+      "level": "A1",
+      "headword": "für",
+      "partOfSpeech": "preposition",
+      "translation": "для",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-807f-8aea-f38e3cc8440b",
+          "text": "für meinen Freund",
+          "translation": "для моего друга",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80fd-98f6-ef7591939516",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Gast",
+      "partOfSpeech": "noun",
+      "translation": "гость",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Gäste",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80e9-b4d9-c613d3866034",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gegen",
+      "partOfSpeech": "preposition",
+      "translation": "против",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80e9-b4d9-c613d3866034",
+          "text": "gegen den Plan",
+          "translation": "против плана",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-807b-97c8-c127a418bc3f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gemeinsam",
+      "partOfSpeech": "adverb",
+      "translation": "совместно, вместе",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80b9-b535-e68f410c6384",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Kind",
+      "partOfSpeech": "noun",
+      "translation": "ребёнок",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Kinder",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-806b-a8fd-ef3d71ceaac0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Kollege",
+      "partOfSpeech": "noun",
+      "translation": "коллега",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Kollegen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-802e-939e-c15e87fbe3ca",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Nachbar",
+      "partOfSpeech": "noun",
+      "translation": "сосед",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Nachbarn",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8074-99c3-f85092a50324",
+      "kind": "word",
+      "level": "A1",
+      "headword": "nett",
+      "partOfSpeech": "adjective",
+      "translation": "милый, приятный",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8074-94d1-d1b5d87483f9",
+      "kind": "word",
+      "level": "A1",
+      "headword": "ohne",
+      "partOfSpeech": "preposition",
+      "translation": "без",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80c4-ae88-e70d601ffac6",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Paar",
+      "partOfSpeech": "noun",
+      "translation": "пара",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Paare",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80bd-8709-d76a048dad77",
+      "kind": "word",
+      "level": "A1",
+      "headword": "um",
+      "partOfSpeech": "preposition",
+      "translation": "вокруг / в (о времени)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-805c-b734-ccea36b7d1ac",
+      "kind": "word",
+      "level": "A1",
+      "headword": "zusammen",
+      "partOfSpeech": "adverb",
+      "translation": "вместе",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        9,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80a9-8ab2-e6963e86fd86",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Bett",
+      "partOfSpeech": "noun",
+      "translation": "кровать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Betten",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80f9-b6b3-f7cda2b1287d",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Boden",
+      "partOfSpeech": "noun",
+      "translation": "пол / земля",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Böden",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-805e-9a33-e5739e777f20",
+      "kind": "word",
+      "level": "A1",
+      "headword": "bringen",
+      "partOfSpeech": "verb",
+      "translation": "приносить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-803f-91b1-ed8840e93c55",
+      "kind": "word",
+      "level": "A1",
+      "headword": "danken",
+      "partOfSpeech": "verb",
+      "translation": "благодарить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-803f-91b1-ed8840e93c55",
+          "text": "Ich danke dir.",
+          "translation": "Я благодарю тебя.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80b2-a2ee-ebcc140b7434",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Garten",
+      "partOfSpeech": "noun",
+      "translation": "сад",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Gärten",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80b5-bb76-ef73de52697d",
+      "kind": "word",
+      "level": "A1",
+      "headword": "geben",
+      "partOfSpeech": "verb",
+      "translation": "давать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14,
+        15
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80d2-90d0-c8347c2cb2da",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gefallen",
+      "partOfSpeech": "verb",
+      "translation": "нравиться",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14,
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80d2-90d0-c8347c2cb2da",
+          "text": "Das gefällt mir.",
+          "translation": "Мне это нравится.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80e3-8afe-dda4aecf3671",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gehören",
+      "partOfSpeech": "verb",
+      "translation": "принадлежать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14,
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80e3-8afe-dda4aecf3671",
+          "text": "Das Buch gehört dem Kind.",
+          "translation": "Книга принадлежит ребёнку.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-801c-8771-c749245d31e0",
+      "kind": "word",
+      "level": "A1",
       "headword": "gemütlich",
       "partOfSpeech": "adjective",
       "translation": "cosy, relaxed and unhurried",
@@ -88,7 +3170,10 @@
       "standardVariant": null,
       "imageUrl": null,
       "audioUrl": null,
-      "dayIds": [],
+      "dayIds": [
+        10,
+        14
+      ],
       "adjective": {
         "comparative": "gemütlicher",
         "superlative": "am gemütlichsten"
@@ -103,46 +3188,1223 @@
       ]
     },
     {
-      "id": "lex-0101",
-      "kind": "phrase",
+      "id": "3926e35e-9a5e-8095-b4d7-c78c4c6c57e7",
+      "kind": "word",
       "level": "A1",
-      "headword": "Grüß Gott!",
-      "partOfSpeech": "expression",
-      "translation": "Hello! (the standard greeting in Austria)",
-      "isAustrian": true,
-      "standardVariant": "Guten Tag!",
+      "headword": "helfen",
+      "partOfSpeech": "verb",
+      "translation": "помогать",
+      "isAustrian": false,
+      "standardVariant": null,
       "imageUrl": null,
       "audioUrl": null,
-      "dayIds": [1],
+      "dayIds": [
+        10,
+        14
+      ],
       "examples": [
         {
-          "id": "ex-0101-1",
-          "text": "Grüß Gott, ich hätte gern einen Termin.",
-          "translation": "Hello, I would like to make an appointment.",
+          "id": "ex-3926e35e-9a5e-8095-b4d7-c78c4c6c57e7",
+          "text": "Ich helfe dem Mann.",
+          "translation": "Я помогаю мужчине.",
           "audioUrl": null
         }
       ]
     },
     {
-      "id": "lex-0102",
-      "kind": "phrase",
+      "id": "3926e35e-9a5e-8092-ba1a-f63fc97aff05",
+      "kind": "word",
       "level": "A1",
-      "headword": "Wie geht es Ihnen?",
-      "partOfSpeech": "expression",
-      "translation": "How are you? (formal)",
+      "headword": "Küche",
+      "partOfSpeech": "noun",
+      "translation": "кухня",
       "isAustrian": false,
       "standardVariant": null,
       "imageUrl": null,
       "audioUrl": null,
-      "dayIds": [1],
+      "dayIds": [
+        10,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Küchen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8022-8d11-e4cc59dfe070",
+      "kind": "word",
+      "level": "A1",
+      "headword": "ordentlich",
+      "partOfSpeech": "adjective",
+      "translation": "аккуратный, опрятный",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8077-82cb-e81c7ac14250",
+      "kind": "word",
+      "level": "A1",
+      "headword": "sauber",
+      "partOfSpeech": "adjective",
+      "translation": "чистый",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80f5-b519-fc5d96c75af9",
+      "kind": "word",
+      "level": "A1",
+      "headword": "schmecken",
+      "partOfSpeech": "verb",
+      "translation": "быть вкусным",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14,
+        15
+      ],
       "examples": [
         {
-          "id": "ex-0102-1",
-          "text": "Guten Morgen, Frau Berger. Wie geht es Ihnen?",
-          "translation": "Good morning, Ms Berger. How are you?",
+          "id": "ex-3926e35e-9a5e-80f5-b519-fc5d96c75af9",
+          "text": "Der Kaffee schmeckt mir.",
+          "translation": "Кофе мне нравится (на вкус).",
           "audioUrl": null
         }
       ]
+    },
+    {
+      "id": "3926e35e-9a5e-80d5-82b2-d98f8b0ff84e",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Wand",
+      "partOfSpeech": "noun",
+      "translation": "стена",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Wände",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80ad-a3e2-ed83de9e87d3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "zeigen",
+      "partOfSpeech": "verb",
+      "translation": "показывать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14,
+        15
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8084-a19e-ec2f841df3ea",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Zimmer",
+      "partOfSpeech": "noun",
+      "translation": "комната",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        10,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Zimmer",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8007-911d-f440a6258cf3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Amt",
+      "partOfSpeech": "noun",
+      "translation": "ведомство",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Ämter",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80cc-9cc9-ddc9e7955599",
+      "kind": "word",
+      "level": "A1",
+      "headword": "ankommen",
+      "partOfSpeech": "verb",
+      "translation": "прибывать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        13,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80cc-9cc9-ddc9e7955599",
+          "text": "Ich komme beim Arzt an.",
+          "translation": "Я прихожу к врачу.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8076-8d08-dcfa227e8b62",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Arzt",
+      "partOfSpeech": "noun",
+      "translation": "врач",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Ärzte",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8066-be75-d3076b28bdfa",
+      "kind": "word",
+      "level": "A1",
+      "headword": "aus",
+      "partOfSpeech": "preposition",
+      "translation": "из",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-802d-9afb-ff206578ec3f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Bahn",
+      "partOfSpeech": "noun",
+      "translation": "железная дорога / электричка",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Bahnen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80fd-b6e1-c41f2b969607",
+      "kind": "word",
+      "level": "A1",
+      "headword": "bei",
+      "partOfSpeech": "preposition",
+      "translation": "у, при",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-809c-a8cd-f261291f401e",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Bus",
+      "partOfSpeech": "noun",
+      "translation": "автобус",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Busse",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8059-9f32-f64b7e3017bc",
+      "kind": "word",
+      "level": "A1",
+      "headword": "fahren",
+      "partOfSpeech": "verb",
+      "translation": "ехать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8059-9f32-f64b7e3017bc",
+          "text": "Heute fahre ich zum Arzt.",
+          "translation": "Сегодня я еду к врачу.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80fd-8eb9-d16b7dac12e0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Fahrrad",
+      "partOfSpeech": "noun",
+      "translation": "велосипед",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Fahrräder",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80eb-98a5-cf90a401df99",
+      "kind": "word",
+      "level": "A1",
+      "headword": "mit",
+      "partOfSpeech": "preposition",
+      "translation": "с",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8038-97de-c61e451ccedb",
+      "kind": "word",
+      "level": "A1",
+      "headword": "nach",
+      "partOfSpeech": "preposition",
+      "translation": "после / в (город)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8038-97de-c61e451ccedb",
+          "text": "nach Wien",
+          "translation": "в Вену",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80b8-910c-e8e123b8a075",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Post",
+      "partOfSpeech": "noun",
+      "translation": "почта",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": null,
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8027-b26a-c4fa2b3317ea",
+      "kind": "word",
+      "level": "A1",
+      "headword": "seit",
+      "partOfSpeech": "preposition",
+      "translation": "с (какого времени)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8027-b26a-c4fa2b3317ea",
+          "text": "Seit einer Woche.",
+          "translation": "Уже неделю.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8086-88cc-cb64c876cf06",
+      "kind": "word",
+      "level": "A1",
+      "headword": "steigen",
+      "partOfSpeech": "verb",
+      "translation": "садиться / входить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80a5-966e-d511c8075f03",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Straße",
+      "partOfSpeech": "noun",
+      "translation": "улица",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Straßen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80cd-8ba0-f5875cbcfb5a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "von",
+      "partOfSpeech": "preposition",
+      "translation": "от",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8018-aca0-f1418914b9c3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "zu",
+      "partOfSpeech": "preposition",
+      "translation": "к",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8008-8dcb-c38642021038",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Zug",
+      "partOfSpeech": "noun",
+      "translation": "поезд",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        11,
+        14
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Züge",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-801e-9d2b-f886a89fcce3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "dürfen",
+      "partOfSpeech": "verb",
+      "translation": "иметь право / разрешение",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        12,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-801e-9d2b-f886a89fcce3",
+          "text": "Darf ich hier sitzen?",
+          "translation": "Можно мне здесь сесть?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80b6-9823-e946ef894525",
+      "kind": "word",
+      "level": "A1",
+      "headword": "können",
+      "partOfSpeech": "verb",
+      "translation": "мочь / уметь",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        12,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80b6-9823-e946ef894525",
+          "text": "Ich kann Deutsch sprechen.",
+          "translation": "Я могу говорить по-немецки.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80cf-94d3-db140b74cad8",
+      "kind": "word",
+      "level": "A1",
+      "headword": "müssen",
+      "partOfSpeech": "verb",
+      "translation": "быть должным / нужно",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        12,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80cf-94d3-db140b74cad8",
+          "text": "Ich muss heute arbeiten.",
+          "translation": "Я должен сегодня работать.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8038-be33-d74a0756fd6a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "sollen",
+      "partOfSpeech": "verb",
+      "translation": "следует / должен (по совету)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        12,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8038-be33-d74a0756fd6a",
+          "text": "Ich soll zum Arzt gehen.",
+          "translation": "Мне следует пойти к врачу.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80fd-b0fa-ca4f0a29c579",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wollen",
+      "partOfSpeech": "verb",
+      "translation": "хотеть",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        12,
+        14
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80fd-b0fa-ca4f0a29c579",
+          "text": "Ich will nach Hause gehen.",
+          "translation": "Я хочу пойти домой.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8005-bb2a-c9773cc165d0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "antworten",
+      "partOfSpeech": "verb",
+      "translation": "отвечать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8005-bb2a-c9773cc165d0",
+          "text": "Ich antworte der Frau.",
+          "translation": "Я отвечаю женщине.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-802f-a5c8-f6bd44e654a9",
+      "kind": "word",
+      "level": "A1",
+      "headword": "glauben",
+      "partOfSpeech": "verb",
+      "translation": "верить кому-то",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-802f-a5c8-f6bd44e654a9",
+          "text": "Ich glaube dir.",
+          "translation": "Я тебе верю.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80dd-ac51-e5bbc1888334",
+      "kind": "word",
+      "level": "A1",
+      "headword": "passen",
+      "partOfSpeech": "verb",
+      "translation": "подходить / устраивать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        15
+      ],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80dd-ac51-e5bbc1888334",
+          "text": "Die Jacke passt mir.",
+          "translation": "Куртка мне подходит.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8058-b12e-f3eb73f4bd2c",
+      "kind": "word",
+      "level": "A1",
+      "headword": "auch",
+      "partOfSpeech": "adverb",
+      "translation": "тоже",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80b0-9cf4-e46b79c5af56",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Ausgang",
+      "partOfSpeech": "noun",
+      "translation": "выход",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Ausgänge",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-801e-adde-e8e943f0028d",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Baba",
+      "partOfSpeech": "expression",
+      "translation": "пока",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80c5-b64f-f7c543e49906",
+      "kind": "word",
+      "level": "A1",
+      "headword": "benötigen",
+      "partOfSpeech": "verb",
+      "translation": "нуждаться (формально)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80c5-b64f-f7c543e49906",
+          "text": "Wir benötigen Ihre Unterstützung.",
+          "translation": "Нам нужна ваша поддержка.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80db-8f23-cc3a7d7aa40a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Erdapfel",
+      "partOfSpeech": "noun",
+      "translation": "картофель",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Erdäpfel",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8022-a173-e52b6ace44d3",
+      "kind": "word",
+      "level": "A1",
+      "headword": "finden",
+      "partOfSpeech": "verb",
+      "translation": "находить",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8094-b296-e53d93a4f3d0",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Frühling",
+      "partOfSpeech": "noun",
+      "translation": "весна",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Frühlinge",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80c2-a80e-ef053202f125",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Herbst",
+      "partOfSpeech": "noun",
+      "translation": "осень",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Herbste",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8031-b9e3-d4dc59159931",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Jause",
+      "partOfSpeech": "noun",
+      "translation": "перекус",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "die",
+        "plural": "die Jausen",
+        "genitive": null
+      },
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8031-b9e3-d4dc59159931",
+          "text": "Ich mache gerade Jause.",
+          "translation": "Я сейчас перекусываю.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80aa-87b7-f0420712a738",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Kassa",
+      "partOfSpeech": "noun",
+      "translation": "касса",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "die",
+        "plural": "die Kassen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80c4-a1aa-eb65a918bb6c",
+      "kind": "word",
+      "level": "A1",
+      "headword": "kein / keine",
+      "partOfSpeech": "pronoun",
+      "translation": "не / никакой",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80c4-a1aa-eb65a918bb6c",
+          "text": "Ich habe keine Lust.",
+          "translation": "У меня нет желания.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8020-850a-c27bc6e3b228",
+      "kind": "word",
+      "level": "A1",
+      "headword": "leben",
+      "partOfSpeech": "verb",
+      "translation": "жить / существовать",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8020-850a-c27bc6e3b228",
+          "text": "Ich lebe mein Leben.",
+          "translation": "Я живу своей жизнью.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80ff-9637-d49a79c4cbc1",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Morgen",
+      "partOfSpeech": "noun",
+      "translation": "утро",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Morgen",
+        "genitive": null
+      },
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-80ff-9637-d49a79c4cbc1",
+          "text": "Am Morgen trinke ich Kaffee.",
+          "translation": "Утром я пью кофе.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80d9-ab45-e899a0df31fa",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Nachname",
+      "partOfSpeech": "noun",
+      "translation": "фамилия",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Nachnamen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8042-a751-d8ef16fc5cc2",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Paradeiser",
+      "partOfSpeech": "noun",
+      "translation": "помидор",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Paradeiser",
+        "genitive": null
+      },
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8042-a751-d8ef16fc5cc2",
+          "text": "Ich nehme einen Paradeiser.",
+          "translation": "Я беру помидор.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8027-aa19-ff837a463f36",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Sackerl",
+      "partOfSpeech": "noun",
+      "translation": "пакет / пакетик",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "das",
+        "plural": "die Sackerl",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8037-8d43-d52633525bfa",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Semmel",
+      "partOfSpeech": "noun",
+      "translation": "булочка",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "die",
+        "plural": "die Semmeln",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-806f-a059-c81f11c058a6",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Servus",
+      "partOfSpeech": "expression",
+      "translation": "привет / пока",
+      "isAustrian": true,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80b7-a087-e19434239136",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Sommer",
+      "partOfSpeech": "noun",
+      "translation": "лето",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Sommer",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-80cf-bdad-d336212b5161",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Überraschung",
+      "partOfSpeech": "noun",
+      "translation": "сюрприз, неожиданность",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "die",
+        "plural": "die Überraschungen",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-808e-89d4-fb02b8743479",
+      "kind": "phrase",
+      "level": "A1",
+      "headword": "Und dir",
+      "partOfSpeech": "expression",
+      "translation": "а у тебя",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-808e-89d4-fb02b8743479",
+          "text": "Wie geht es dir?",
+          "translation": "Как у тебя дела?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-809b-a41f-e1a9558a1140",
+      "kind": "phrase",
+      "level": "A1",
+      "headword": "Und Ihnen",
+      "partOfSpeech": "expression",
+      "translation": "а у вас",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-809b-a41f-e1a9558a1140",
+          "text": "Wie geht es Ihnen?",
+          "translation": "Как у вас дела?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-80d5-aac0-d90d9d967f56",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Winter",
+      "partOfSpeech": "noun",
+      "translation": "зима",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "der",
+        "plural": "die Winter",
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "3926e35e-9a5e-8091-89d0-c5f825f6f609",
+      "kind": "word",
+      "level": "A1",
+      "headword": "wird",
+      "partOfSpeech": "verb",
+      "translation": "становится (от werden)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "ex-3926e35e-9a5e-8091-89d0-c5f825f6f609",
+          "text": "Es wird kalt.",
+          "translation": "Становится холодно.",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "3926e35e-9a5e-8059-9a78-e91e90553a41",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Zahl",
+      "partOfSpeech": "noun",
+      "translation": "число",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "noun": {
+        "article": "die",
+        "plural": "die Zahlen",
+        "genitive": null
+      },
+      "examples": []
     },
     {
       "id": "lex-0103",
