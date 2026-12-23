@@ -2,7 +2,7 @@
 
 Мультикластерная ИИ-платформа изучения немецкого языка и адаптации персонала (B2C + B2B). Полное концептуальное ТЗ: [`docs/prd.md`](./docs/prd.md), индекс документов: [`docs/index.md`](./docs/index.md).
 Стек: **Angular 22 · TypeScript 6 · SCSS/BEM · pnpm workspaces · Vitest**.
-MVP на статике: `apps/web/public/data/*.json` + `localStorage`. Бэкенд в разработке (`apps/api`).
+MVP на статике: `apps/web/public/data/*.json` + `localStorage`. Бэкенд запланирован (`apps/api` пока не создан).
 
 ---
 
@@ -30,7 +30,7 @@ apps/
 │   │   ├── core/        # LocaleService, DevNav, Resizer, Theme
 │   │   └── features/    # landing, learning (words, lexicon, units, roadmap), style-guide
 │   └── public/data/     # words.json, units.json, lexicon.json, exercises/
-└── api/                 # Бэкенд (@o-servus/api, в разработке)
+└── api/                 # Бэкенд (@o-servus/api) — planned, директории пока нет
 
 packages/
 └── shared/              # Общие модели (@o-servus/shared): Word, Unit, Exercise, Lexeme
@@ -251,4 +251,4 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 
 Читай `progress.md` при старте — там текущее состояние задач.
 Обновляй `progress.md` при завершении каждого шага.
-Детальные правила по ролям — в `AGENTS.md`.
+Детальные правила по ролям и таблица владения файлами — в `AGENTS.md`, определения агентов — в `.claude/agents/`.

@@ -2,7 +2,7 @@
 
 **Проект:** O-Servus — мультикластерная ИИ-платформа изучения немецкого языка и адаптации персонала (B2C + B2B). Полное ТЗ см. в [`docs/prd.md`](./docs/prd.md), индекс базы знаний — в [`docs/index.md`](./docs/index.md).
 **Стек:** Angular 22 · TypeScript 6 · SCSS/BEM · pnpm workspaces · Vitest · ESLint · Stylelint.
-**Статус:** MVP на статике (JSON файлы + localStorage). Подготовка структуры монорепозитория под бэкенд API (`apps/api`).
+**Статус:** MVP на статике (JSON файлы + localStorage). Бэкенд API (`apps/api`) запланирован, директории пока нет.
 
 ---
 
@@ -64,6 +64,29 @@ packages/
 - Generator **не** коммитит без прохода через валидатор.
 - Все агенты **читают** `progress.md` при старте и **обновляют** при завершении шага.
 - Агенты **не пишут** в `src/` без обновления `progress.md`.
+
+### Агенты-исполнители (`.claude/agents/`)
+
+Developer-роль разделена на агентов с **непересекающимися зонами записи**, поэтому они работают параллельно без конфликтов при мерже.
+
+| Агент | Роль | Пишет только в |
+|---|---|---|
+| `exercise-dev` | Developer | `features/learning/units/**` (кроме `*-progress.service.ts`), i18n-ключи `exercises`, `unitPage`, `unitsPage` |
+| `data-pipeline` | Developer | `scripts/**`, `scripts` в корневом `package.json`, `.env.example` |
+| `platform` | Developer | `.github/**`, deploy-опции в `apps/web/angular.json` |
+| `quality` | Developer | `core/storage/**`, `core/theme/**`, `locale.service.ts`, все `*.service.ts` в words / lexicon / landing и `*-progress.service.ts` |
+| `docs-writer` | Developer (docs) | `README.md`, `docs/**`, `CLAUDE.md`, `AGENTS.md`, `.claude/rules/**`, `.claude/skills/**` |
+| `reviewer` | Reviewer | только `drafts/checks.md` (и комментарии к PR) |
+| `content-generator` | Generator | `apps/web/public/data/exercises/**`, только через `pnpm gen:exercises` |
+
+Общие файлы (`progress.md`, i18n вне своих ключей, `pnpm-lock.yaml`) правит Orchestrator при мерже.
+
+### Протокол параллельной работы
+
+1. Orchestrator стартует от зелёного `dev` и запускает агентов фоном, каждого в своём worktree (`isolation: worktree`). В промпт передаётся строка задачи из `progress.md` и её Definition of Done.
+2. Агент работает в ветке `<type>/<scope>`, делает Conventional Commits и прогоняет `pnpm lint && pnpm lint:styles && pnpm test && pnpm build`.
+3. Ветка пушится, PR открывается в `dev`. `reviewer` проверяет его и пишет вердикт в `drafts/checks.md` и в PR.
+4. ❌ / ⚠️ — правки делает автор-агент, не reviewer. ✅ — Orchestrator мержит в оговорённом порядке и отмечает задачу в `progress.md`.
 
 ---
 

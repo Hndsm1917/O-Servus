@@ -1,89 +1,92 @@
 # O-Servus — Workflow Progress
 
-**Последнее обновление:** 2026-12-01  
-**Обновил:** Antigravity (отчёт по стоимости разработки, серверов и сравнению LLM: Gemini vs Claude)  
-**Текущая фаза:** 🟡 Phase 2.1 — Переход на pnpm workspaces (монорепозиторий) + PRD v1.1 (B2B-first MVP)
+**Последнее обновление:** 2026-12-23
+**Обновил:** Orchestrator (Claude Code). Wave 0 завершена, состояние сверено с кодом.
+**Текущая фаза:** 🟡 Phase 3: доведение MVP до витринного состояния (параллельная работа агентов)
 
 ---
 
-## 📊 Общий статус
+## 📊 Общий статус (сверено с кодом 2026-12-23)
 
 | Компонент | Статус | Заметки |
 |---|---|---|
-| **Концептуальное ТЗ (PRD v1.1)** | ✅ Обновлено | [`docs/prd.md`](./docs/prd.md) (FinOps-квоты, 0 live-голоса в Free, узкий B2B MVP, Этап 0) |
-| **Финансовый аудит и оценка** | ✅ Готово | [`financial-profitability-report.md`](./drafts/research/financial-profitability-report.md), [`O-Servus-independent-assessment.md`](./drafts/research/O-Servus-independent-assessment.md) и [`development-cost-and-llm-comparison.md`](./drafts/research/development-cost-and-llm-comparison.md) |
-| Карта базы знаний (MOC) | ✅ Готово | [`docs/index.md`](./docs/index.md) |
-| Монорепозиторий pnpm workspaces | ✅ Готово | `apps/web` + `packages/shared` |
-| Тренажёр слов (WordsTrainer) | ✅ Готово | Работает, есть тесты |
-| Лексикон | ✅ Готово | UI реализован |
-| Лендинг | 🟡 В работе | Нужна B2B/B2C воронка и голосовой demo-виджет |
-| Роадмап | ✅ Готово | — |
-| **Раннеры упражнений** | 🔴 Не начато | Следующий приоритет |
-| Страница юнита `/learning/units/:day` | 🔴 Не начато | Зависит от раннеров |
-| Генерация exercises JSON | 🔴 Не начато | Нужен скрипт |
-| Синк юнитов из Notion | 🔴 Не начато | Нет `units.json` с реальными данными |
-| Бэкенд API (`apps/api`) | ⏳ Этап 2.2 | Выбор Hono / Fastify, схема из PRD §5 |
+| Монорепо (pnpm workspaces) | ✅ | `apps/web` + `packages/shared`. Модели только в `@o-servus/shared`, у пакета свои typecheck и тесты |
+| Тренажёр слов, плейлисты, деки | ✅ | `features/learning/words` |
+| Лексикон, уровни CEFR | ✅ | `features/learning/lexicon` |
+| Роадмап A1–C1 | ✅ | `features/learning/roadmap` |
+| Раннеры упражнений (6 типов) | ✅ | `ExerciseItems` (transform / gap-fill / multiple-choice), `ExerciseSpeaking`, `ExerciseFreeProduction`, word-drill через `WordsTrainer` |
+| Юниты `/learning/units`, `/learning/units/:day` | ✅ | Прогресс в localStorage (`o-servus-exercise-progress`) |
+| Данные курса | 🟡 | `units.json` (15 дней), `exercises/day-1…15.json` (71 упражнение). Дни 16–28 нет |
+| Лендинг | 🟡 | DE-перевод лендинга не сделан (`TODO` в `de.ts`) |
+| Валидатор данных / генератор / sync юнитов | 🔴 | Задачи B1–B3 |
+| Типобезопасность раннеров (`$any`) и тесты | 🔴 | A1–A2 |
+| localStorage-хелпер и тесты сервисов | 🔴 | D1–D3 |
+| CI и демо-деплой | 🔴 | C1–C3 |
+| README (EN), `docs/ai-workflow.md` | 🔴 | E1–E3 |
+| Бэкенд `apps/api` | ⏳ planned | Критерии запуска в `AGENTS.md` |
+
+---
+
+## 🧭 Как идёт работа
+
+Orchestrator — основная сессия. Developer-агенты (`.claude/agents/*.md`) работают **параллельно**, каждый в своём git worktree и ветке и **только в своих файлах** (таблица владения — в `AGENTS.md`). Каждая ветка до мержа в `dev` проходит через агента `reviewer`, вердикт записывается в `drafts/checks.md`. Порядок мержа: **C → D → A → B**, затем **E**.
 
 ---
 
 ## 🗂️ Фазы
 
-### ✅ Phase 0: Инфраструктура агентов (выполнено 2026-11-22)
+### ✅ Phase 0: Инфраструктура агентов (2026-11-22)
+`AGENTS.md`, `.claude/rules/` (4 правила), `.claude/skills/` (4 навыка), `progress.md`, `drafts/checks.md`.
 
-- [x] Создан `AGENTS.md` — конституция проекта
-- [x] Созданы `.claude/rules/` — 4 правила (angular, scss, data, testing)
-- [x] Созданы `.claude/skills/` — 4 навыка (new-component, generate-exercises, sync-notion, add-exercise-type)
-- [x] Создан `progress.md` — этот файл
-- [x] Создана структура `drafts/`
+### ✅ Phase 1: Юниты и раннеры упражнений (до 2026-12-10)
+- [x] Модель `Unit` / `Exercise` (discriminated union)
+- [x] Раннеры transform / gap-fill / multiple-choice / speaking / free-production / word-drill
+- [x] Страницы `/learning/units` и `/learning/units/:day`, прогресс юнита
+- [x] Данные дней 1–15
 
----
+### ✅ Phase 2.1: Монорепозиторий (2026-11-24)
 
-### 🟡 Phase 1: Раннеры упражнений (в работе)
+### ✅ Wave 0: фундамент перед параллельной работой (2026-12-23, Orchestrator)
+- [x] Закоммичены `pnpm-workspace.yaml`, `apps/web/package.json`, `packages/shared`: чистый клон снова устанавливается и собирается
+- [x] `apps/web` переведён на `@o-servus/shared`, дубли моделей удалены; у shared есть `typecheck` и Vitest
+- [x] Удалён неиспользуемый `core/notion` (Notion только через офлайн-синк в `scripts/`)
+- [x] Бизнес-ресерч вынесен из репозитория (`drafts/.local/`, в `.gitignore`), `.obsidian/` больше не отслеживается
+- [x] Определения агентов в `.claude/agents/`, таблица владения файлами в `AGENTS.md`
 
-**Цель:** Реализовать компоненты-раннеры для 5 типов упражнений + страницу юнита.
+### 🟡 Wave 1: параллельные линии
 
-**Порядок реализации** (из `docs/exercises-architecture.md` §7):
+#### A · `exercise-dev`, ветка `feat/exercise-runners-hardening`
+- [ ] A1 Убрать `$any()` из `unit-page.html` и `exercise-items.html`: типизированные инпуты раннеров, сужение union в TS
+- [ ] A2 Тесты раннеров: нормализация, `accepted[]`, multiple-choice, одно событие `completed`
+- [ ] A3 Итог дня и кнопка «сбросить день» на странице юнита
 
-#### 1.1 Данные юнитов
-- [ ] Создать/проверить `public/data/units.json` — формат из `exercises-architecture.md`
-- [ ] Создать `scripts/sync-notion-units.mjs` по образцу `sync-notion-words.mjs`
+#### B · `data-pipeline`, ветка `feat/content-pipeline`
+- [ ] B1 `scripts/validate-data.mjs` → `pnpm validate:data`
+- [ ] B2 `scripts/generate-exercises.mjs` → `pnpm gen:exercises -- --day N [--dry-run]`
+- [ ] B3 `scripts/sync-notion-units.mjs` → `pnpm sync:units`
 
-#### 1.2 Раннеры (по сложности)
-- [ ] `transform` раннер — `src/app/features/learning/exercises/transform-runner/`
-- [ ] `gap-fill` раннер
-- [ ] `multiple-choice` раннер
-- [ ] `speaking` раннер (самооценка по чек-листу + таймер)
-- [ ] `free-production` раннер (самооценка + образцы)
-- [ ] `ExerciseRunnerComponent` — диспетчер по `exercise.type`
+#### C · `platform`, ветка `chore/ci-and-deploy`
+- [ ] C1 GitHub Actions CI: lint, lint:styles, typecheck, test, build (+ validate:data после B1)
+- [ ] C2 Деплой демо на GitHub Pages (SPA-fallback `404.html`)
+- [ ] C3 (опц.) Playwright smoke: лендинг, `/learning/units/15`, одно упражнение
 
-#### 1.3 Страница юнита
-- [ ] Роут `/learning/units` — список недель/дней
-- [ ] Роут `/learning/units/:day` — страница дня (теория → упражнения)
-- [ ] Прогресс юнита в localStorage (`o-servus-exercise-progress`)
+#### D · `quality`, ветка `refactor/storage-and-tests`
+- [ ] D1 `core/storage`: `persistedSignal` с `try/catch`, на него переведены все сервисы с localStorage
+- [ ] D2 Тесты `UnitsProgressService`, `WordsProgressService`, `WordIndexService`, `DecksService`, `LexiconService`, `UserLevelService`
+- [ ] D3 Заменить `document.querySelector` (playlist-editor, roadmap-page) на template refs
 
-#### 1.4 Генерация данных
-- [ ] `scripts/generate-exercises.mjs` — генератор через Anthropic API
-- [ ] Генерация `day-15.json` как эталонный пример
-- [ ] Валидатор `wordIds` и схемы
+### ⏳ Wave 2: ревью, мерж, документация
+- [ ] R  `reviewer` проверяет каждую ветку Wave 1, записи в `drafts/checks.md`
+- [ ] E1 `docs-writer`: README на английском (демо, бейдж CI, Implemented / In progress / Vision)
+- [ ] E2 `docs-writer`: `docs/ai-workflow.md` со ссылками на реальные PR и ревью
+- [ ] E3 `docs-writer`: сверить docs с кодом, убрать противоречия между `CLAUDE.md`, `AGENTS.md` и `.claude/rules`
+- [ ] G  (опц., нужен `ANTHROPIC_API_KEY`) `content-generator`: дни 16–28
+- [ ] M  Мерж `dev` → `main`, тег `v0.1.0`
 
----
-
-### ✅ Phase 2.1: Монорепозиторий (pnpm workspaces) (выполнено 2026-11-24)
-
-- [x] Создан `pnpm-workspace.yaml` (`apps/*`, `packages/*`)
-- [x] Перенесено Angular-приложение в `apps/web/` (@o-servus/web)
-- [x] Создан пакет `@o-servus/shared` в `packages/shared/` с общими моделями (Word, Unit, Exercise, Lexeme)
-- [x] Настроен корневой `package.json` со сквозными скриптами через `--filter`
-- [x] Обновлена документация и правила агентов (`AGENTS.md`, `CLAUDE.md`, `.claude/rules/`)
-- [x] Проверены сборка, линтер и тесты (`pnpm lint`, `pnpm lint:styles`, `pnpm test`, `pnpm build` — всё 100% зелёное)
-
-### ⏳ Phase 2.2: Бэкенд API (когда потребуется)
-
-- [ ] Выбор фреймворка API (Hono / Fastify / NestJS) в `apps/api/`
-- [ ] Postgres + Kysely / Drizzle в Docker
-- [ ] Auth (OAuth Google или magic link)
-- [ ] Перенос прогресса: localStorage → API (офлайн-кэш остаётся)
-- [ ] `POST /api/exercises/:id/check` — AI-проверка через Claude
+### ⏳ Phase 2.2: Бэкенд API (по критериям из `AGENTS.md`)
+- [ ] Выбор фреймворка (Hono / Fastify) в `apps/api/`, Postgres + Kysely / Drizzle
+- [ ] Auth, перенос прогресса localStorage → API
+- [ ] `POST /api/exercises/:id/check`: AI-проверка свободных ответов
 
 ---
 
@@ -91,8 +94,9 @@
 
 | Блокер | Влияет на | Решение |
 |---|---|---|
-| Нет скрипта `sync-notion-units.mjs` | Phase 1.1 | Создать по образцу sync-notion-words |
-| Нет `generate-exercises.mjs` | Phase 1.4 | Создать, нужен ANTHROPIC_API_KEY в .env |
+| Нет `ANTHROPIC_API_KEY` в CI/локально | G (генерация дней 16–28) | Генератор поддерживает `--dry-run`; реальная генерация выполняется вручную владельцем |
+| Нет Notion-базы Units | B3 (реальный прогон) | Скрипт пишется по контракту из `docs/exercises-architecture.md` §4 |
+| GitHub Pages включается в настройках репозитория | C2 | Владелец: Settings → Pages → Source: GitHub Actions |
 
 ---
 
@@ -100,14 +104,6 @@
 
 | Файл | Назначение |
 |---|---|
-| `drafts/research/` | Черновики анализа и исследований |
-| `drafts/checks.md` | Лог ревью кода от Reviewer-агента |
-| `drafts/exercise-spec.md` | Спецификация раннеров (если нужна детальная) |
-
----
-
-## 📌 Следующее действие
-
-**Начни с Phase 1.2** — создай раннер `transform`, это самый простой тип.
-
-Используй skill `add-exercise-type` и `new-component`.
+| `.claude/agents/` | Определения агентов (роли, владение, DoD) |
+| `drafts/checks.md` | Лог ревью от агента `reviewer` |
+| `drafts/.local/` | Локальные черновики и ресерч (не в git) |
