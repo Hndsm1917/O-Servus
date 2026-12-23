@@ -1,4 +1,6 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
+
+import { persistedSignal, storageCodecs } from '../../../core/storage';
 
 const STORAGE_KEY = 'o-servus-exercise-progress';
 
@@ -9,7 +11,10 @@ const STORAGE_KEY = 'o-servus-exercise-progress';
  */
 @Injectable({ providedIn: 'root' })
 export class UnitsProgressService {
-  readonly completed = signal<ReadonlySet<string>>(this.readStored());
+  readonly completed = persistedSignal<ReadonlySet<string>>(STORAGE_KEY, {
+    fallback: new Set<string>(),
+    ...storageCodecs.stringSet
+  });
 
   isCompleted(exerciseId: string): boolean {
     return this.completed().has(exerciseId);
@@ -22,26 +27,11 @@ export class UnitsProgressService {
     const next = new Set(current);
     next.add(exerciseId);
     this.completed.set(next);
-    this.persist(next);
   }
 
   reset(exerciseIds: string[]): void {
     const next = new Set(this.completed());
     for (const id of exerciseIds) next.delete(id);
     this.completed.set(next);
-    this.persist(next);
-  }
-
-  private readStored(): ReadonlySet<string> {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? new Set(JSON.parse(raw)) : new Set();
-    } catch {
-      return new Set();
-    }
-  }
-
-  private persist(ids: ReadonlySet<string>): void {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(ids)));
   }
 }

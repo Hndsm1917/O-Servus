@@ -1,5 +1,6 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 
+import { persistedSignal, storageCodecs } from '../storage';
 import { de } from './translations/de';
 import { en } from './translations/en';
 import type { PluralForms, Translations } from './translations/types';
@@ -13,7 +14,10 @@ const SUPPORTED_LOCALES: Locale[] = ['en', 'de'];
 
 @Injectable({ providedIn: 'root' })
 export class LocaleService {
-  readonly locale = signal<Locale>(this.readStoredLocale());
+  readonly locale = persistedSignal<Locale>(LOCALE_STORAGE_KEY, {
+    fallback: this.browserLocale(),
+    ...storageCodecs.oneOf(SUPPORTED_LOCALES)
+  });
   readonly t = computed(() => DICTIONARIES[this.locale()]);
 
   private readonly pluralRules = computed(() => new Intl.PluralRules(this.locale()));
@@ -33,7 +37,6 @@ export class LocaleService {
 
   setLocale(locale: Locale): void {
     this.locale.set(locale);
-    localStorage.setItem(LOCALE_STORAGE_KEY, locale);
     this.applyLocale(locale);
   }
 
@@ -41,16 +44,9 @@ export class LocaleService {
     document.documentElement.setAttribute('lang', locale);
   }
 
-  private readStoredLocale(): Locale {
-    const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (this.isSupportedLocale(stored)) return stored;
-
+  private browserLocale(): Locale {
     const browserLocale =
       typeof navigator === 'object' ? navigator.language.slice(0, 2) : null;
-    return this.isSupportedLocale(browserLocale) ? browserLocale : 'en';
-  }
-
-  private isSupportedLocale(value: string | null): value is Locale {
-    return value !== null && (SUPPORTED_LOCALES as string[]).includes(value);
+    return SUPPORTED_LOCALES.find((locale) => locale === browserLocale) ?? 'en';
   }
 }

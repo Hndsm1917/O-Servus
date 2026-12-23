@@ -1,4 +1,4 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 import {
   emptyDocument,
   isOwnWord,
@@ -8,6 +8,8 @@ import {
   type PlaylistsDocument,
   type WordGender
 } from '@o-servus/shared';
+
+import { persistedSignal } from '../../../core/storage';
 
 const STORAGE_KEY = 'o-servus-playlists';
 
@@ -24,13 +26,20 @@ export interface OwnWordDraft {
  *
  * Unlike progress — which can always be re-earned by studying — this is data
  * that exists nowhere else, so it is written as one JSON document and can be
- * exported. The read/write pair below is the only place that knows about
- * localStorage; swapping in an HTTP backend later shouldn't touch anything
+ * exported. The persisted signal below is the only place that knows about
+ * storage; swapping in an HTTP backend later shouldn't touch anything
  * above it.
  */
 @Injectable({ providedIn: 'root' })
 export class PlaylistsService {
-  private readonly doc = signal<PlaylistsDocument>(this.read());
+  private readonly doc = persistedSignal<PlaylistsDocument>(STORAGE_KEY, {
+    fallback: emptyDocument(),
+    parse: (raw) => {
+      const parsed: unknown = JSON.parse(raw);
+      return this.isDocument(parsed) ? parsed : undefined;
+    },
+    serialize: (doc) => JSON.stringify(doc)
+  });
 
   readonly playlists = computed(() => this.doc().playlists);
   readonly ownWords = computed(() => this.doc().ownWords);
@@ -166,25 +175,6 @@ export class PlaylistsService {
 
   private commit(doc: PlaylistsDocument): void {
     this.doc.set(doc);
-
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
-    } catch {
-      // Quota or a privacy mode that blocks writes — keep the in-memory state
-      // so the session still works rather than losing what was just typed.
-    }
-  }
-
-  private read(): PlaylistsDocument {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return emptyDocument();
-
-      const parsed: unknown = JSON.parse(raw);
-      return this.isDocument(parsed) ? parsed : emptyDocument();
-    } catch {
-      return emptyDocument();
-    }
   }
 
   private isDocument(value: unknown): value is PlaylistsDocument {

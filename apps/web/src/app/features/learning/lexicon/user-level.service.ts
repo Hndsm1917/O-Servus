@@ -1,5 +1,7 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { type LevelId, LEVELS } from '@o-servus/shared';
+
+import { persistedSignal, storageCodecs } from '../../../core/storage';
 
 const STORAGE_KEY = 'o-servus-user-level';
 
@@ -13,24 +15,12 @@ const STORAGE_KEY = 'o-servus-user-level';
  */
 @Injectable({ providedIn: 'root' })
 export class UserLevelService {
-  readonly level = signal<LevelId>(this.read());
+  readonly level = persistedSignal<LevelId>(STORAGE_KEY, {
+    fallback: 'A2',
+    ...storageCodecs.oneOf<LevelId>(LEVELS)
+  });
 
   setLevel(level: LevelId): void {
     this.level.set(level);
-
-    try {
-      localStorage.setItem(STORAGE_KEY, level);
-    } catch {
-      // Private mode — keep the level for this session only.
-    }
-  }
-
-  private read(): LevelId {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return LEVELS.includes(stored as LevelId) ? (stored as LevelId) : 'A2';
-    } catch {
-      return 'A2';
-    }
   }
 }

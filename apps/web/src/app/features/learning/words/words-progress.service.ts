@@ -1,5 +1,7 @@
-import { Injectable, signal, type WritableSignal } from '@angular/core';
+import { Injectable, type WritableSignal } from '@angular/core';
 import type { TrainerMode } from '@o-servus/shared';
+
+import { persistedSignal, storageCodecs } from '../../../core/storage';
 
 export type { TrainerMode };
 
@@ -33,22 +35,20 @@ export class WordsProgressService {
   }
 
   markKnown(mode: TrainerMode, wordId: string): void {
-    this.add(this.knownByMode, KNOWN_PREFIX, mode, wordId);
+    this.add(this.knownByMode, mode, wordId);
   }
 
   /** A word answered wrong stays on the hard list until it's answered right. */
   markMissed(mode: TrainerMode, wordId: string): void {
-    this.add(this.missedByMode, MISSED_PREFIX, mode, wordId);
+    this.add(this.missedByMode, mode, wordId);
   }
 
   reset(mode: TrainerMode): void {
     this.knownByMode[mode].set(new Set());
-    this.persist(KNOWN_PREFIX, mode, new Set());
   }
 
   private add(
     store: Record<TrainerMode, WritableSignal<ReadonlySet<string>>>,
-    prefix: string,
     mode: TrainerMode,
     wordId: string
   ): void {
@@ -58,29 +58,18 @@ export class WordsProgressService {
     const next = new Set(current);
     next.add(wordId);
     store[mode].set(next);
-    this.persist(prefix, mode, next);
   }
 
   private createStore(prefix: string): Record<TrainerMode, WritableSignal<ReadonlySet<string>>> {
     return Object.fromEntries(
-      MODES.map((mode) => [mode, signal(this.readStored(prefix, mode))])
+      MODES.map((mode) => [
+        mode,
+        persistedSignal<ReadonlySet<string>>(prefix + mode, {
+          fallback: new Set<string>(),
+          ...storageCodecs.stringSet
+        })
+      ])
     ) as Record<TrainerMode, WritableSignal<ReadonlySet<string>>>;
   }
 
-  private readStored(prefix: string, mode: TrainerMode): ReadonlySet<string> {
-    try {
-      const raw = localStorage.getItem(prefix + mode);
-      return raw ? new Set<string>(JSON.parse(raw)) : new Set<string>();
-    } catch {
-      return new Set<string>();
-    }
-  }
-
-  private persist(prefix: string, mode: TrainerMode, ids: ReadonlySet<string>): void {
-    try {
-      localStorage.setItem(prefix + mode, JSON.stringify(Array.from(ids)));
-    } catch {
-      // Storage unavailable — keep the in-memory progress for this session.
-    }
-  }
 }
