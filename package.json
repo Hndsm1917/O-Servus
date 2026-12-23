@@ -12,7 +12,8 @@
     "sync:words": "node --env-file=.env scripts/sync-notion-words.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
     "validate:data": "node scripts/validate-data.mjs",
-    "test:scripts": "node --test \"scripts/*.test.mjs\""
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "gen:exercises": "node --env-file-if-exists=.env scripts/generate-exercises.mjs"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.109.0",
