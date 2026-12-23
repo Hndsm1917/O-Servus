@@ -92,7 +92,9 @@
         </article>
       }
 
-      @if (exercisesReady() && exercises().length === 0) {
+      @if (loadFailed()) {
+        <p class="unit-page__load-error" role="alert">{{ locale.t().unitPage.exercisesLoadError }}</p>
+      } @else if (exercisesReady() && exercises().length === 0) {
         <p class="unit-page__coming-soon">{{ locale.t().unitPage.exercisesComingSoon }}</p>
       }
 

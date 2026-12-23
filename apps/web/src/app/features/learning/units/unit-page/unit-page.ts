@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -52,11 +53,18 @@ export class UnitPage {
           switchMap((unit) =>
             unit
               ? this.unitsService.getExercises(unit.id).pipe(
+                  map((list) => ({ unitId: unit.id, list, failed: false })),
                   // A missing exercises/<id>.json means "not generated yet".
-                  catchError(() => of([] as Exercise[])),
-                  map((list) => ({ unitId: unit.id, list }))
+                  // Anything else (500, offline, bad JSON) is a real failure.
+                  catchError((error: unknown) => {
+                    if (error instanceof HttpErrorResponse && error.status === 404) {
+                      return of({ unitId: unit.id, list: [] as Exercise[], failed: false });
+                    }
+                    console.error('Failed to load exercises', error);
+                    return of({ unitId: unit.id, list: [] as Exercise[], failed: true });
+                  })
                 )
-              : of({ unitId: null, list: [] as Exercise[] })
+              : of({ unitId: null, list: [] as Exercise[], failed: false })
           )
         )
       )
@@ -69,6 +77,10 @@ export class UnitPage {
     const unit = this.unit();
     return !!loaded && !!unit && loaded.unitId === unit.id;
   });
+
+  protected readonly loadFailed = computed(
+    () => this.exercisesReady() && (this.loadedExercises()?.failed ?? false)
+  );
 
   protected readonly exercises = computed<Exercise[]>(() =>
     this.exercisesReady() ? (this.loadedExercises()?.list ?? []) : []

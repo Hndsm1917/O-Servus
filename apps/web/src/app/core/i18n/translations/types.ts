@@ -53,6 +53,7 @@ export interface Translations {
     allDone: string;
     resetDay: string;
     exercisesComingSoon: string;
+    exercisesLoadError: string;
     unsupportedExercise: string;
     notFound: string;
   };
