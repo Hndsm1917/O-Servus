@@ -23,7 +23,7 @@
 | localStorage-хелпер и тесты сервисов | ✅ | `core/storage/persistedSignal`, 7 сервисов, нет `document.querySelector` |
 | CI и демо-деплой | ✅ | CI на `dev`/`main`, деплой Pages из `main` |
 | README (EN), `docs/ai-workflow.md` | ✅ | Скриншоты в `docs/assets/screenshots/`, ревью E — дважды |
-| Бэкенд `apps/api` | ⏳ planned | Критерии запуска в `AGENTS.md` |
+| Бэкенд `apps/api` | 🟡 | Wave 3: NestJS + Kysely + PostgreSQL, API контента |
 
 ---
 
@@ -88,6 +88,17 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [x] `docs/prd.md`: коммерческие цифры убраны по решению владельца (e71c2fe)
 - [ ] (опц., нужен `ANTHROPIC_API_KEY`) `content-generator`: дни 16–28
 - [x] M  Мерж `dev` → `main`, тег `v0.1.0` (4851ecc); GitHub Pages включены, демо: https://hndsm1917.github.io/O-Servus/
+
+### ⏳ Wave 3: бэкенд (NestJS + Kysely + PostgreSQL)
+
+Решения владельца (2026-12-23): Kysely без ORM; первая волна — каркас и API контента; auth позже (email + пароль, JWT); деплой API пока не делаем (демо на Pages остаётся на статике).
+Контракт: `GET /api/lexicon?locale=`, `GET /api/units`, `GET /api/units/:unitId/exercises` отдают ровно то же, что `lexicon.json`, `units.json`, `exercises/<unitId>.json`.
+
+- [ ] H  `api-dev`: `apps/api` — NestJS, конфиг из env, Kysely, миграции схемы контента (`docs/lexicon-data-model.md` + units + exercises), идемпотентный сид из JSON, `/api/health`, три GET-эндпоинта, OpenAPI, unit + e2e тесты, Dockerfile, `docker-compose.yml`
+- [ ] I  `quality`: фронт читает контент из API, если задан `apiBaseUrl` (dev-прокси `/api`), иначе статика; при сетевой ошибке или 5xx — фолбэк на статику
+- [ ] K  `platform`: job `api` в CI — Postgres 17 service, migrate → seed → e2e, проверка сборки Docker-образа
+- [ ] L  `docs-writer`: README, `CLAUDE.md`, `AGENTS.md`, `docs/backend-architecture.md` (Kysely вместо Prisma), `.claude/rules/backend.md`
+- [ ] R  `reviewer`: ревью каждой ветки
 
 ### 📋 Бэклог (из ревью Wave 1)
 - [ ] Восстанавливать состояние «завершено» в раннерах для упражнений, пройденных в прошлых сессиях

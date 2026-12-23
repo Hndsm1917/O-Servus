@@ -75,6 +75,7 @@ Developer-роль разделена на агентов с **непересе�
 |---|---|---|
 | `exercise-dev` | Developer | `features/learning/units/**` (кроме `*-progress.service.ts` и его spec), i18n-ключи `exercises`, `unitPage`, `unitsPage` |
 | `data-pipeline` | Developer | `scripts/**` (включая `lexicon-seeds.json`), `scripts` в корневом `package.json`, `.env.example`, `apps/web/public/data/lexicon.json` (только как вывод `pnpm build:lexicon`; записано по линии F) |
+| `api-dev` | Developer | `apps/api/**`, `docker-compose.yml`, переменные API/БД в `.env.example` (только добавление), корневые скрипты `api:*` / `db:*` / `test:e2e` |
 | `platform` | Developer | `.github/**`, deploy-опции в `apps/web/angular.json` |
 | `quality` | Developer | `core/storage/**`, `core/theme/**`, `locale.service.ts`, все `*.service.ts` в words / lexicon / landing и `*-progress.service.ts` (вместе со spec-файлами); для замены DOM-доступа — `playlist-editor/**`, `roadmap-page/**`, `lexicon-page/**`; в Wave 2 (линия G) — стили лендинга, `styles/_tokens.scss`, `styles/_mixins.scss`, `styles/components/_card.scss`, `style-guide.scss`, `app.ts` |
 | `docs-writer` | Developer (docs) | `README.md`, `docs/**`, `CLAUDE.md`, `AGENTS.md`, `.claude/rules/**`, `.claude/skills/**` |
