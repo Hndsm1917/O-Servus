@@ -10,7 +10,9 @@
     "lint": "pnpm --filter @o-servus/web lint",
     "lint:styles": "pnpm --filter @o-servus/web lint:styles",
     "sync:words": "node --env-file=.env scripts/sync-notion-words.mjs",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "validate:data": "node scripts/validate-data.mjs",
+    "test:scripts": "node --test \"scripts/*.test.mjs\""
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.109.0",
