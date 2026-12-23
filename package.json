@@ -11,7 +11,7 @@
     "start:api": "pnpm --filter @o-servus/web start:api",
     "build": "pnpm --filter @o-servus/web build",
     "test": "pnpm -r --if-present test",
-    "lint": "pnpm --filter @o-servus/web lint",
+    "lint": "pnpm -r --if-present lint",
     "lint:styles": "pnpm --filter @o-servus/web lint:styles",
     "sync:words": "node --env-file=.env scripts/sync-notion-words.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
@@ -19,7 +19,14 @@
     "validate:data": "node scripts/validate-data.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "gen:exercises": "node --env-file-if-exists=.env scripts/generate-exercises.mjs",
-    "sync:units": "node --env-file=.env scripts/sync-notion-units.mjs"
+    "sync:units": "node --env-file=.env scripts/sync-notion-units.mjs",
+    "api:start": "pnpm --filter @o-servus/api start:dev",
+    "build:api": "pnpm --filter @o-servus/api build",
+    "db:migrate": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:migrate",
+    "db:seed": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:seed",
+    "test:e2e": "pnpm --filter @o-servus/api test:e2e",
+    "db:migrate:down": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:migrate:down",
+    "db:reset": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:reset"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.109.0",

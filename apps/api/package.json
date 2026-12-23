@@ -1,0 +1,54 @@
+{
+  "name": "@o-servus/api",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "build": "rm -rf dist && swc src -d dist --strip-leading-paths --ignore \"**/*.spec.ts\" --config-file .swcrc",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
+    "start:dev": "pnpm build && (pnpm build:watch & node --env-file-if-exists=../../.env --watch dist/main.js)",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "db:migrate": "node --env-file-if-exists=../../.env dist/database/cli.js up",
+    "db:migrate:down": "node --env-file-if-exists=../../.env dist/database/cli.js down",
+    "db:reset": "node --env-file-if-exists=../../.env dist/database/cli.js reset",
+    "db:seed": "node --env-file-if-exists=../../.env dist/seed/cli.js",
+    "db:codegen": "node --env-file-if-exists=../../.env node_modules/kysely-codegen/dist/cli/bin.js --dialect postgres --out-file src/database/db.generated.ts",
+    "build:watch": "swc src -d dist --strip-leading-paths --ignore \"**/*.spec.ts\" --config-file .swcrc --watch"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/platform-express": "^12.7.6",
+    "@nestjs/swagger": "^12.2.0",
+    "helmet": "^9.0.0",
+    "kysely": "^0.29.10",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "~7.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@nestjs/testing": "^12.7.6",
+    "@o-servus/shared": "workspace:*",
+    "@swc/cli": "^0.8.2",
+    "@swc/core": "1.16.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.6.0",
+    "kysely-codegen": "^0.20.0",
+    "supertest": "^7.3.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "8.60.1",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^4.1.9"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.1"
+  }
+}
