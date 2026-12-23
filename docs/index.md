@@ -5,7 +5,7 @@ tags:
   - index
   - architecture
   - docs
-updated: 2026-11-24
+updated: 2026-12-23
 ---
 
 # 🗺️ O-Servus Knowledge Map
@@ -59,6 +59,7 @@ updated: 2026-11-24
 
 ## 🤖 4. Процесс разработки и агенты (Workflows & Agents)
 
+* **[[ai-workflow]]** — Как репозиторий строится агентами (English): роли, владение файлами, ревью, реальные примеры
 * **[[../AGENTS.md|AGENTS.md]]** — Конституция ИИ-агентов (роли, правила, обязанности)
-* **[[../CLAUDE.md|CLAUDE.md]]** — Детальные правила кодстайла (Angular 22, OnPush, Signals, BEM)
+* **[[../CLAUDE.md|CLAUDE.md]]** — Правила кодстайла (Angular 22, OnPush, Signals, BEM)
 * **[[../progress.md|progress.md]]** — Актуальный статус спринтов и задач

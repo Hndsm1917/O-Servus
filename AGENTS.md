@@ -15,10 +15,11 @@ pnpm test           # Vitest unit tests
 pnpm lint           # ESLint (TypeScript + Angular)
 pnpm lint:styles    # Stylelint (SCSS/BEM)
 pnpm sync:words     # синк слов из Notion (требует .env с токенами)
+pnpm typecheck && pnpm validate:data && pnpm test:scripts   # типы, данные, тесты скриптов
 ```
 
-> Перед работой всегда запускай `pnpm lint && pnpm lint:styles && pnpm test`.
-> Коммит только при зелёных всех трёх командах.
+> Перед работой всегда запускай `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test`.
+> Коммит только при зелёных командах.
 
 ---
 
@@ -85,14 +86,14 @@ Developer-роль разделена на агентов с **непересе�
 
 1. Orchestrator стартует от зелёного `dev` и запускает агентов фоном, каждого в своём worktree (`isolation: worktree`). В промпт передаётся строка задачи из `progress.md` и её Definition of Done.
 2. Агент работает в ветке `<type>/<scope>`, делает Conventional Commits и прогоняет `pnpm lint && pnpm lint:styles && pnpm test && pnpm build`.
-3. Ветка пушится, PR открывается в `dev`. `reviewer` проверяет его и пишет вердикт в `drafts/checks.md` и в PR.
+3. Ветка пушится, PR открывается в `dev` (если `gh` недоступен — ревью идёт по локальной ветке, вердикт только в `drafts/checks.md`; так было в Wave 1). `reviewer` проверяет его и пишет вердикт в `drafts/checks.md` и в PR.
 4. ❌ / ⚠️ — правки делает автор-агент, не reviewer. ✅ — Orchestrator мержит в оговорённом порядке и отмечает задачу в `progress.md`.
 
 ---
 
 ## Текущее состояние (обновляй в progress.md)
 
-Смотри актуальное состояние в [`progress.md`](./progress.md).
+Смотри актуальное состояние в [`progress.md`](./progress.md). Описание процесса с примерами — [`docs/ai-workflow.md`](./docs/ai-workflow.md).
 
 ---
 

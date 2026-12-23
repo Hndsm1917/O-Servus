@@ -9,6 +9,7 @@ trigger: always_on
 ## Компоненты
 
 - Только standalone компоненты (`standalone: true`).
+- `changeDetection: ChangeDetectionStrategy.OnPush` во всех компонентах, кроме корневого `App` (`app.ts`), где он пока не задан.
 - Не используй `NgModules` — проект полностью на standalone API.
 - Шаблон в отдельном файле `.html`, стили в `.scss`, не инлайн.
 - Декоратор `@Component` всегда содержит `selector`, `templateUrl`, `styleUrl`.
@@ -16,15 +17,14 @@ trigger: always_on
 ## Сигналы и состояние
 
 - Используй `signal()`, `computed()`, `effect()` для локального состояния компонентов.
-- `BehaviorSubject` допустим только в сервисах с публичным API (`asObservable()`).
+- `BehaviorSubject` не используется ни в компонентах, ни в сервисах: состояние — `signal()`; для RxJS-интеропа — `toObservable()` / `toSignal()`.
 - Не используй `ChangeDetectorRef.detectChanges()` — переходи на signals.
 
 ## Типизация
 
 - `any` запрещён. Используй `unknown` и сужай тип через type guard.
 - Все публичные методы сервисов должны иметь явные возвращаемые типы.
-- Предпочитай `interface` перед `type` для форм объектов.
-- Дискриминированные union-типы (как `Exercise`) — через `type` с `type` discriminant.
+- Формы объектов — `interface` (как в `@o-servus/shared`); union-типы и алиасы (в том числе дискриминированный `Exercise`) — `type`.
 
 ## Импорты
 

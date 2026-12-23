@@ -15,9 +15,14 @@ pnpm test           # Vitest
 pnpm lint           # ESLint (TS + Angular templates)
 pnpm lint:styles    # Stylelint (SCSS/BEM)
 pnpm sync:words     # Notion → public/data/words.json (требует .env)
+pnpm sync:units     # Notion → public/data/units.json (требует .env)
+pnpm gen:exercises -- --day N [--dry-run]   # Claude → exercises/day-N.json
+pnpm typecheck      # tsc во всех пакетах
+pnpm test:scripts   # node:test для scripts/
+pnpm validate:data  # целостность units / words / exercises
 ```
 
-**Перед коммитом:** `pnpm lint && pnpm lint:styles && pnpm test` — все три зелёные.
+**Перед коммитом:** `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test` — все зелёные (CI дополнительно гоняет `validate:data`, `test:scripts` и `build`).
 
 ---
 
@@ -47,7 +52,7 @@ packages/
   selector: 'app-words-trainer',   // префикс app-
   templateUrl: './words-trainer.html',
   styleUrl: './words-trainer.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,  // всегда OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,  // всегда OnPush (исключение: корневой App)
   standalone: true,                // можно не писать в Angular 22, но явно лучше
   imports: [],
 })
@@ -227,9 +232,9 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 ## Данные
 
 - `words.json` — только через `pnpm sync:words`, не редактировать вручную
-- `exercises/day-N.json` — только через `scripts/generate-exercises.mjs` (ещё нет)
+- `units.json` — через `pnpm sync:units`; `exercises/day-N.json` — только через `pnpm gen:exercises -- --day N` (`scripts/generate-exercises.mjs`)
 - `WordsService.getWords()` → `HttpClient.get('data/words.json')` — паттерн для новых сервисов данных
-- `wordIds` в упражнениях ссылаются на реальные `id` из `words.json` — проверять через валидатор
+- `wordIds` в упражнениях ссылаются на реальные `id` из `words.json` — проверять через `pnpm validate:data`
 
 ---
 

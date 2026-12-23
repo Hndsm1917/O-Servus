@@ -26,15 +26,15 @@ description: Генерирует JSON-упражнения для юнита (�
 ### Шаг 2: Запусти генерацию
 
 ```bash
-node --env-file=.env scripts/generate-exercises.mjs --day=N
+pnpm gen:exercises -- --day N [--dry-run] [--force]
 ```
 
-Если скрипта нет — создай по образцу `scripts/sync-notion-words.mjs`.
+Скрипт существует: `--dry-run` печатает промпт и схему без ключа.
 
 Параметры генерации:
-- Модель: `claude-opus-4-8` (или claude-sonnet для черновика)
+- Модель: из `ANTHROPIC_MODEL` (по умолчанию см. `.env.example`)
 - Structured outputs с JSON-схемой `Exercise[]` из `docs/exercises-architecture.md`
-- Для всех 28 дней сразу — Batch API (экономия 50%)
+- Скрипт генерирует один день за вызов; Batch API для всех дней — только идея, не реализовано
 
 ### Шаг 3: Автоматическая валидация
 
@@ -68,5 +68,5 @@ git commit -m "feat(content): generate exercises for day N — <topic>"
 
 ## Оценка стоимости
 
-- Один юнит ≈ $0.08–0.10 на claude-opus-4-8
+- Стоимость одного юнита — единицы центов; актуальные цены см. в прайсе Anthropic
 - Весь курс (28 дней) ≈ $2–3, с Batch API ≈ $1–1.5
