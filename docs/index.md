@@ -31,8 +31,8 @@ updated: 2026-12-23
   * Граф связей монорепозитория (`apps/web`, `apps/api`, `packages/shared`, PRD, БД)
   * Детальный разбор каждого пакета и модуля
   * Визуальный холст: `docs/architecture.canvas` (открывается в Obsidian)
-* **[[backend-architecture]]** — Архитектура бэкенда:
-  * Обоснование стека (Node.js/TypeScript, PostgreSQL, Kysely/Drizzle, Hono/Fastify)
+* **[[backend-architecture]]** — Архитектура бэкенда (частично реализована: `apps/api` — API контента на NestJS + Kysely + PostgreSQL):
+  * Обоснование стека (Node.js/TypeScript, PostgreSQL, Kysely (выбран), NestJS (выбран))
   * Реляционная модель данных + JSONB для полиморфных сущностей
   * 4 критерия перехода на собственный API-сервер
   * Монорепозиторий pnpm workspaces
@@ -60,6 +60,8 @@ updated: 2026-12-23
 ## 🤖 4. Процесс разработки и агенты (Workflows & Agents)
 
 * **[[ai-workflow]]** — Как репозиторий строится агентами (English): роли, владение файлами, ревью, реальные примеры
+* **[[../.claude/rules/backend.md|.claude/rules/backend.md]]** — Правила бэкенда (`apps/api`: NestJS, Kysely, миграции, e2e-защита)
+* **[[../apps/api/README.md|apps/api/README.md]]** — Как запустить API контента, эндпоинты, переменные окружения, решения
 * **[[../AGENTS.md|AGENTS.md]]** — Конституция ИИ-агентов (роли, правила, обязанности)
 * **[[../CLAUDE.md|CLAUDE.md]]** — Правила кодстайла (Angular 22, OnPush, Signals, BEM)
 * **[[../progress.md|progress.md]]** — Актуальный статус спринтов и задач
