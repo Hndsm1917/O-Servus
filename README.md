@@ -15,15 +15,9 @@ This project was generated using [Angular CLI](https://github.com/angular/angula
   viewport-driven `font-size` in px on itself, so component styles can use `em` units and scale
   fluidly across breakpoints. It's a signals-based Angular port of a Vue `useResizer`
   composable — breakpoints live in `core/resizer/config/resizer-params.ts`.
-- **Notion integration** (`src/app/core/notion/`): `NotionService` calls a backend proxy at
-  `environment.notionApiBaseUrl` (`/api/notion` by default) using the same path shape as the
-  real Notion API (`/databases/:id/query`, `/pages/:id`, `/blocks/:id/children`). No backend
-  exists yet — the expected contract is:
-  - The proxy forwards each request to `https://api.notion.com/v1/...` unchanged, adding the
-    `Authorization: Bearer <secret>` and `Notion-Version` headers server-side.
-  - The secret Notion token must never reach the browser bundle.
-  - `notion-mapper.ts` flattens raw Notion pages/properties into plain `NotionRecord` objects
-    for components to consume.
+- **Notion as CMS**: `scripts/sync-notion-words.mjs` snapshots the Notion vocabulary database into
+  `apps/web/public/data/words.json` (`pnpm sync:words`). The Notion token stays in `.env` and
+  never reaches the browser bundle.
 
 ## Development server
 

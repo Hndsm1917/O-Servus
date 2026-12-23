@@ -327,7 +327,6 @@ managed PaaS тянет такие нагрузки, и переход на K8s 
 | `UnitsService.getExercises(id)` → `data/exercises/{id}.json` | → `GET /api/units/{id}/exercises` |
 | `WordsProgressService` → localStorage | → `GET/POST /api/progress/words` + localStorage как офлайн-кэш |
 | `UnitsProgressService` → localStorage | → `GET/POST /api/progress/exercises` |
-| `NotionService` → заглушка на прокси | → реальный прокси (он под это и проектировался) |
 
 Компоненты не меняются вообще: они работают с сигналами, а не с источником
 данных. Прогресс-сервисы стоит оставить с localStorage как кэшем — тогда

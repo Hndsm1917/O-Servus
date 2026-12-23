@@ -50,5 +50,5 @@ node --env-file=.env scripts/sync-notion-units.mjs
 ## Troubleshooting
 
 - `401 Unauthorized` → проверь `NOTION_TOKEN` в `.env`
-- Поля не маппируются → проверь `notion-mapper.ts`, возможно изменилась структура Notion DB
+- Поля не маппируются → проверь маппинг свойств в `scripts/sync-notion-words.mjs` и `NOTION_PROP_*` в `.env`, возможно изменилась структура Notion DB
 - `wordIds` ссылаются на несуществующие слова → запусти валидатор упражнений после синка

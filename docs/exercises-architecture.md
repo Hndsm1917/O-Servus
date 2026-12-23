@@ -117,8 +117,8 @@ wortschatz.csv ──(уже есть)─────► public/data/words.json 
 
 - **Юниты**: завести в Notion базу «Units» (колонки: Day, Woche, Titel,
   Grammatik-Thema, Status; тело страницы — теория дня). Скрипт
-  `sync-notion-units.mjs` по образцу существующего words-скрипта; маппер
-  блоков уже есть (`mapBlockToContentBlock` в notion-mapper.ts).
+  `sync-notion-units.mjs` по образцу существующего words-скрипта (маппинг
+  блоков тела страницы в `TheoryBlock[]` — внутри скрипта).
 - **Упражнения**: генерируются AI-скриптом (см. §5) и коммитятся как JSON.
   Ревью = git diff. Notion их не хранит.
 - **Прогресс**: localStorage (паттерн WordsProgressService), ключи по id
@@ -132,8 +132,7 @@ wortschatz.csv ──(уже есть)─────► public/data/words.json 
 2. AI-проверка свободных ответов в рантайме (ключ Anthropic нельзя держать
    в браузере — нужен прокси, хотя бы serverless-функция);
 3. аудио-упражнения Hören (хранение/стриминг файлов);
-4. живые данные из Notion без пересборки (тот самый прокси, под который уже
-   спроектирован NotionService).
+4. живые данные из Notion без пересборки (серверный прокси к Notion API).
 
 Форма: не обязательно «полноценный» сервер — Supabase (Postgres + auth + RLS)
 или пара serverless-функций закрывают 1–2 без ops-нагрузки. Существующие

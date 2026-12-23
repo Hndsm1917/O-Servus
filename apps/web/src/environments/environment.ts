@@ -1,6 +1,5 @@
 export const environment = {
   production: true,
-  notionApiBaseUrl: '/api/notion',
   /**
    * Where landing sign-ups are POSTed. Empty means there is no backend
    * yet and SignupsService keeps them in the browser instead — set this

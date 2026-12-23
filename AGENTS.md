@@ -28,7 +28,7 @@ pnpm sync:words     # синк слов из Notion (требует .env с то
 apps/
 ├── web/                # Фронтенд (Angular 22)
 │   ├── src/app/
-│   │   ├── core/       # i18n, layout, notion, resizer, theme
+│   │   ├── core/       # i18n, layout, resizer, theme
 │   │   └── features/   # landing, learning (words, lexicon, units, roadmap), style-guide
 │   └── public/data/    # words.json, units.json, lexicon.json, exercises/
 └── api/                # Будущий бэкенд (Hono / Fastify / NestJS)
@@ -44,7 +44,7 @@ packages/
 - **Сигналы:** предпочитаем Angular Signals вместо `BehaviorSubject` для локального состояния.
 - **Прогресс:** localStorage. Ключ `o-servus-*`. Схема проектируется с прицелом на переезд на API.
 - **i18n:** немецкий контент всегда `lang="de"` в шаблоне.
-- **NotionService:** работает через прокси `/api/notion`. Бэкенда ещё нет — не трогать в MVP.
+- **Notion:** только офлайн-синк через `scripts/sync-notion-*.mjs` → `public/data/*.json`. Из браузера к Notion не обращаемся.
 
 ---
 
