@@ -10,7 +10,7 @@
   background:
     linear-gradient(rgb(0 0 0 / 34%), rgb(0 0 0 / 34%)),
     var(--gradient-hero);
-  color: var(--color-text-inverse);
+  color: var(--color-text-on-dark);
   isolation: isolate;
 }
 
@@ -28,7 +28,7 @@
 
   &__eyebrow {
     margin: 0;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-body);
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -47,7 +47,7 @@
   &__lead {
     margin: 0;
     max-width: 34em;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-h6);
     line-height: 1.6;
   }
@@ -81,19 +81,19 @@
   }
 
   &__german {
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-body);
     text-decoration: line-through;
   }
 
   &__meaning {
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-body);
   }
 
   &__note {
     margin: 0;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-body);
   }
 
@@ -120,5 +120,16 @@
   .parallax__cta {
     align-self: stretch;
     text-align: center;
+  }
+}
+
+// В контрастном режиме градиент схлопывается в --color-surface-inverse, а
+// стеклянная плашка становится непрозрачной поверхностью — вернём ей рамку.
+:host-context([data-contrast='high']) {
+  background: var(--color-surface-inverse);
+
+  .parallax__pair {
+    border-color: var(--color-text-on-dark);
+    background: transparent;
   }
 }

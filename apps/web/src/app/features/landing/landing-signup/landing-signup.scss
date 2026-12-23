@@ -5,7 +5,7 @@
   background:
     linear-gradient(rgb(0 0 0 / 30%), rgb(0 0 0 / 44%)),
     linear-gradient(200deg, var(--color-red-700) 0%, var(--color-graphite-900) 58%);
-  color: var(--color-text-inverse);
+  color: var(--color-text-on-dark);
   isolation: isolate;
 
   // Липкая шапка перекрыла бы заголовок секции, к которой мы проскроллили.
@@ -47,7 +47,7 @@ app-landing-ridges {
 
   &__eyebrow {
     margin: 0;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-body);
     font-weight: 700;
     letter-spacing: 0.16em;
@@ -64,7 +64,7 @@ app-landing-ridges {
 
   &__lead {
     margin: 0;
-    color: var(--glass-text-secondary);
+    color: var(--color-text-on-dark-secondary);
     font-size: var(--fs-h6);
     line-height: 1.6;
   }
@@ -84,7 +84,7 @@ app-landing-ridges {
   background: var(--color-surface-inverse);
 
   .landing-signup__panel {
-    border-color: var(--color-text-inverse);
+    border-color: var(--color-text-on-dark);
     background: transparent;
   }
 }

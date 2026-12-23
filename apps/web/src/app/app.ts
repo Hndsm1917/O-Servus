@@ -1,4 +1,4 @@
-import { Component, inject, isDevMode } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, isDevMode } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { DevNav } from './core/layout/dev-nav/dev-nav';
@@ -10,7 +10,8 @@ import { ThemeService } from './core/theme/theme.service';
   selector: 'app-root',
   imports: [DevNav, Resizer, RouterOutlet],
   templateUrl: './app.html',
-  styleUrl: './app.scss'
+  styleUrl: './app.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class App {
   // Injected eagerly (unused) so data-theme/data-contrast/lang are set on

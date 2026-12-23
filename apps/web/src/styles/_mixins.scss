@@ -13,5 +13,5 @@
 
 @mixin gradient-surface($gradient: var(--gradient-hero)) {
   background: $gradient;
-  color: var(--color-text-inverse);
+  color: var(--color-text-on-dark);
 }
