@@ -21,7 +21,7 @@
 | Валидатор данных / генератор / sync юнитов | ✅ | `pnpm validate:data`, `gen:exercises`, `sync:units`, `build:lexicon`, 32 теста `node:test` |
 | Типобезопасность раннеров и тесты | ✅ | В units нет `$any`; спеки раннеров и страницы юнита; сброс дня, 404 → «скоро» |
 | localStorage-хелпер и тесты сервисов | ✅ | `core/storage/persistedSignal`, 7 сервисов, нет `document.querySelector` |
-| CI и демо-деплой | 🟡 | CI зелёный на GitHub; деплой Pages ждёт включения Pages и мержа в `main` |
+| CI и демо-деплой | ✅ | CI на `dev`/`main`, деплой Pages из `main` |
 | README (EN), `docs/ai-workflow.md` | ✅ | Скриншоты в `docs/assets/screenshots/`, ревью E — дважды |
 | Бэкенд `apps/api` | ⏳ planned | Критерии запуска в `AGENTS.md` |
 
@@ -77,7 +77,7 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [x] D2 Тесты `UnitsProgressService`, `WordsProgressService`, `WordIndexService`, `DecksService`, `LexiconService`, `UserLevelService`
 - [x] D3 Заменить `document.querySelector` (playlist-editor, roadmap-page, lexicon-page) на template refs
 
-### 🟡 Wave 2: исправления по скриншотам, документация, релиз
+### ✅ Wave 2: исправления по скриншотам, документация, релиз
 - [x] F  `data-pipeline`: `lexicon.json` собирается из `words.json` и `units.json` + `scripts/lexicon-seeds.json` (`pnpm build:lexicon`), регрессия `ddc849b` исправлена. Смержено
 - [x] G  `quality`: on-dark токены (лендинг в тёмной и контрастной теме), OnPush в корневом `App`. Смержено
 - [x] `typecheck` для `apps/web` (01a879c)
@@ -87,7 +87,7 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [x] E3 `docs-writer`: сверить docs с кодом, убрать противоречия между `CLAUDE.md`, `AGENTS.md` и `.claude/rules`
 - [x] `docs/prd.md`: коммерческие цифры убраны по решению владельца (e71c2fe)
 - [ ] (опц., нужен `ANTHROPIC_API_KEY`) `content-generator`: дни 16–28
-- [ ] M  Мерж `dev` → `main`, тег `v0.1.0`
+- [x] M  Мерж `dev` → `main`, тег `v0.1.0` (4851ecc); GitHub Pages включены, демо: https://hndsm1917.github.io/O-Servus/
 
 ### 📋 Бэклог (из ревью Wave 1)
 - [ ] Восстанавливать состояние «завершено» в раннерах для упражнений, пройденных в прошлых сессиях
