@@ -122,3 +122,14 @@
     text-align: center;
   }
 }
+
+// В контрастном режиме градиент схлопывается в --color-surface-inverse, а
+// стеклянная плашка становится непрозрачной поверхностью — вернём ей рамку.
+:host-context([data-contrast='high']) {
+  background: var(--color-surface-inverse);
+
+  .parallax__pair {
+    border-color: var(--color-text-on-dark);
+    background: transparent;
+  }
+}
