@@ -46,7 +46,11 @@ __screenshots__/
 
 # System files
 .DS_Store
-Thumbbs.db
+Thumbs.db
+
+# Obsidian vault state (docs are browsable in Obsidian, the workspace is personal)
+.obsidian/
+*.base
 
 # AI Agent local files
 CLAUDE.local.md
