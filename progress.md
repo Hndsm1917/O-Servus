@@ -1,7 +1,7 @@
 # O-Servus — Workflow Progress
 
 **Последнее обновление:** 2026-12-23
-**Обновил:** Orchestrator (Claude Code). Wave 0 завершена, состояние сверено с кодом.
+**Обновил:** Orchestrator (Claude Code). Wave 1 смержена в `dev` (линии A–D, 7 записей ревью в `drafts/checks.md`).
 **Текущая фаза:** 🟡 Phase 3: доведение MVP до витринного состояния (параллельная работа агентов)
 
 ---
@@ -18,10 +18,10 @@
 | Юниты `/learning/units`, `/learning/units/:day` | ✅ | Прогресс в localStorage (`o-servus-exercise-progress`) |
 | Данные курса | 🟡 | `units.json` (15 дней), `exercises/day-1…15.json` (71 упражнение). Дни 16–28 нет |
 | Лендинг | 🟡 | DE-перевод лендинга не сделан (`TODO` в `de.ts`) |
-| Валидатор данных / генератор / sync юнитов | 🔴 | Задачи B1–B3 |
-| Типобезопасность раннеров (`$any`) и тесты | 🔴 | A1–A2 |
-| localStorage-хелпер и тесты сервисов | 🔴 | D1–D3 |
-| CI и демо-деплой | 🔴 | C1–C3 |
+| Валидатор данных / генератор / sync юнитов | ✅ | `pnpm validate:data`, `gen:exercises`, `sync:units`, 22 теста `node:test` |
+| Типобезопасность раннеров и тесты | ✅ | В units нет `$any`; спеки раннеров и страницы юнита; сброс дня, 404 → «скоро» |
+| localStorage-хелпер и тесты сервисов | ✅ | `core/storage/persistedSignal`, 7 сервисов, нет `document.querySelector` |
+| CI и демо-деплой | 🟡 | CI зелёный на GitHub; деплой Pages ждёт включения Pages и мержа в `main` |
 | README (EN), `docs/ai-workflow.md` | 🔴 | E1–E3 |
 | Бэкенд `apps/api` | ⏳ planned | Критерии запуска в `AGENTS.md` |
 
@@ -53,17 +53,19 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [x] Бизнес-ресерч вынесен из репозитория (`drafts/.local/`, в `.gitignore`), `.obsidian/` больше не отслеживается
 - [x] Определения агентов в `.claude/agents/`, таблица владения файлами в `AGENTS.md`
 
-### 🟡 Wave 1: параллельные линии
+### ✅ Wave 1: параллельные линии (смержено 2026-12-23)
+
+Итог: тестов в web стало 109 (было 24), в shared 5, у скриптов 22. Ревьюер нашёл 3 реальных бага, которые тесты авторов не ловили: сброс дня не возвращал раннеры в исходное состояние, генератор попадал в замкнутый круг на неготовых днях, relation из Notion обрезался до 25. Все исправлены авторами до мержа.
 
 #### A · `exercise-dev`, ветка `feat/exercise-runners-hardening`
-- [ ] A1 Убрать `$any()` из `unit-page.html` и `exercise-items.html`: типизированные инпуты раннеров, сужение union в TS
-- [ ] A2 Тесты раннеров: нормализация, `accepted[]`, multiple-choice, одно событие `completed`
-- [ ] A3 Итог дня и кнопка «сбросить день» на странице юнита
+- [x] A1 Убрать `$any()` из `unit-page.html` и `exercise-items.html`: типизированные инпуты раннеров, сужение union в TS
+- [x] A2 Тесты раннеров: нормализация, `accepted[]`, multiple-choice, одно событие `completed`
+- [x] A3 Итог дня и кнопка «сбросить день» на странице юнита
 
 #### B · `data-pipeline`, ветка `feat/content-pipeline`
-- [ ] B1 `scripts/validate-data.mjs` → `pnpm validate:data`
-- [ ] B2 `scripts/generate-exercises.mjs` → `pnpm gen:exercises -- --day N [--dry-run]`
-- [ ] B3 `scripts/sync-notion-units.mjs` → `pnpm sync:units`
+- [x] B1 `scripts/validate-data.mjs` → `pnpm validate:data`
+- [x] B2 `scripts/generate-exercises.mjs` → `pnpm gen:exercises -- --day N [--dry-run]`
+- [x] B3 `scripts/sync-notion-units.mjs` → `pnpm sync:units`
 
 #### C · `platform`, ветка `chore/ci-and-deploy`
 - [x] C1 GitHub Actions CI: lint, lint:styles, typecheck, test, build (+ validate:data и test:scripts после B1). Смержено 2026-12-23
@@ -71,17 +73,24 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [ ] C3 (опц., нужна новая зависимость, отложено) Playwright smoke: лендинг, `/learning/units/15`, одно упражнение
 
 #### D · `quality`, ветка `refactor/storage-and-tests`
-- [ ] D1 `core/storage`: `persistedSignal` с `try/catch`, на него переведены все сервисы с localStorage
-- [ ] D2 Тесты `UnitsProgressService`, `WordsProgressService`, `WordIndexService`, `DecksService`, `LexiconService`, `UserLevelService`
-- [ ] D3 Заменить `document.querySelector` (playlist-editor, roadmap-page) на template refs
+- [x] D1 `core/storage`: `persistedSignal` с `try/catch`, на него переведены все сервисы с localStorage
+- [x] D2 Тесты `UnitsProgressService`, `WordsProgressService`, `WordIndexService`, `DecksService`, `LexiconService`, `UserLevelService`
+- [x] D3 Заменить `document.querySelector` (playlist-editor, roadmap-page, lexicon-page) на template refs
 
 ### ⏳ Wave 2: ревью, мерж, документация
-- [ ] R  `reviewer` проверяет каждую ветку Wave 1, записи в `drafts/checks.md`
+- [x] R  `reviewer` проверил каждую ветку Wave 1 (A и B — дважды), записи в `drafts/checks.md`
 - [ ] E1 `docs-writer`: README на английском (демо, бейдж CI, Implemented / In progress / Vision)
 - [ ] E2 `docs-writer`: `docs/ai-workflow.md` со ссылками на реальные PR и ревью
 - [ ] E3 `docs-writer`: сверить docs с кодом, убрать противоречия между `CLAUDE.md`, `AGENTS.md` и `.claude/rules`
 - [ ] G  (опц., нужен `ANTHROPIC_API_KEY`) `content-generator`: дни 16–28
 - [ ] M  Мерж `dev` → `main`, тег `v0.1.0`
+
+### 📋 Бэклог (из ревью Wave 1)
+- [ ] Восстанавливать состояние «завершено» в раннерах для упражнений, пройденных в прошлых сессиях
+- [ ] Оставшиеся `$any($event.target)` в signup-form, playlist-editor, words-trainer, roadmap-detail
+- [ ] ESLint для `scripts/`
+- [ ] Синхронизировать `.prettierrc` со стилем кода (сейчас prettier добавляет запятые в конце строк)
+- [ ] Перевести лендинг на немецкий (`TODO` в `de.ts`)
 
 ### ⏳ Phase 2.2: Бэкенд API (по критериям из `AGENTS.md`)
 - [ ] Выбор фреймворка (Hono / Fastify) в `apps/api/`, Postgres + Kysely / Drizzle
