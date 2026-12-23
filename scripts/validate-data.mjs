@@ -19,6 +19,13 @@ export const EXERCISE_TYPES = [
   'word-drill'
 ];
 export const WORD_DRILL_MODES = ['gender', 'translation'];
+// Keep in sync with packages/shared/src/models/lexeme.model.ts.
+export const LEXEME_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'];
+export const LEXEME_KINDS = ['word', 'phrase'];
+export const PARTS_OF_SPEECH = [
+  'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition',
+  'conjunction', 'numeral', 'particle', 'interjection', 'expression'
+];
 export const THEORY_BLOCK_TYPES = ['paragraph', 'example'];
 
 const BASE_KEYS = ['id', 'type', 'instructions'];
@@ -179,7 +186,7 @@ export function validateUnit(unit, where = 'unit') {
  * Checks one exercises file. `seenIds` (Map id -> file) is shared across files to enforce
  * global id uniqueness and is updated in place.
  */
-export function validateExerciseFile(file, exercises, { wordIdSet, seenIds }) {
+export function validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, seenIds }) {
   const errors = [];
   if (!Array.isArray(exercises)) return [`exercises/${file}.json: must contain an array`];
   exercises.forEach((exercise, i) => {
@@ -194,6 +201,7 @@ export function validateExerciseFile(file, exercises, { wordIdSet, seenIds }) {
     if (exercise.type === 'word-drill' && Array.isArray(exercise.wordIds)) {
       for (const id of exercise.wordIds) {
         if (!wordIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in words.json`);
+        else if (!lexemeIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in lexicon.json (run pnpm build:lexicon)`);
       }
     }
   });
@@ -205,12 +213,34 @@ export function validateExerciseFile(file, exercises, { wordIdSet, seenIds }) {
  * Returns { errors, warnings }. A unit without an exercises file is only a warning
  * (it is "not generated yet").
  */
-export function validateDataset({ units, exercisesByFile, words }) {
+export function validateDataset({ units, exercisesByFile, words, lexicon }) {
   const errors = [];
   const warnings = [];
   if (!Array.isArray(units)) return { errors: ['units.json: must contain an array'], warnings };
   if (!Array.isArray(words)) return { errors: ['words.json: must contain an array'], warnings };
   const wordIdSet = new Set(words.filter(isObject).map((w) => w.id));
+  // The app resolves wordIds through the lexicon (WordIndexService), so they must exist
+  // there too; words.json stays the upstream source (pnpm build:lexicon bridges them).
+  const lexemes = isObject(lexicon) && Array.isArray(lexicon.lexemes) ? lexicon.lexemes : null;
+  if (!lexemes) return { errors: ['lexicon.json: must contain {"lexemes": [...]}'], warnings };
+  const lexemeIdSet = new Set();
+  lexemes.forEach((lexeme, i) => {
+    const where = `lexicon.json[${i}]`;
+    if (!isObject(lexeme) || !isNonEmptyString(lexeme.id)) return errors.push(`${where}: "id" must be a non-empty string`);
+    if (lexemeIdSet.has(lexeme.id)) errors.push(`${where}: duplicate lexeme id "${lexeme.id}"`);
+    lexemeIdSet.add(lexeme.id);
+    if (!isNonEmptyString(lexeme.headword)) errors.push(`${where} "${lexeme.id}": "headword" must be a non-empty string`);
+    const at = `${where} "${lexeme.id}"`;
+    if (!LEXEME_LEVELS.includes(lexeme.level)) errors.push(`${at}: "level" must be one of ${LEXEME_LEVELS.join(' | ')}`);
+    if (!LEXEME_KINDS.includes(lexeme.kind)) errors.push(`${at}: "kind" must be one of ${LEXEME_KINDS.join(' | ')}`);
+    if (lexeme.partOfSpeech !== null && !PARTS_OF_SPEECH.includes(lexeme.partOfSpeech)) {
+      errors.push(`${at}: "partOfSpeech" must be null or one of ${PARTS_OF_SPEECH.join(' | ')}`);
+    }
+    if (!isNonEmptyString(lexeme.translation)) errors.push(`${where} "${lexeme.id}": "translation" must be a non-empty string`);
+  });
+  for (const word of words.filter(isObject)) {
+    if (!lexemeIdSet.has(word.id)) errors.push(`words.json: word ${word.id} (${word.term}) has no lexeme in lexicon.json (run pnpm build:lexicon)`);
+  }
 
   const seenDays = new Map();
   const seenUnitIds = new Set();
@@ -225,6 +255,7 @@ export function validateDataset({ units, exercisesByFile, words }) {
     else seenDays.set(unit.day, unit.id);
     for (const id of Array.isArray(unit.wordIds) ? unit.wordIds : []) {
       if (!wordIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in words.json`);
+      else if (!lexemeIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in lexicon.json (run pnpm build:lexicon)`);
     }
     if (!(unit.id in exercisesByFile)) warnings.push(`unit "${unit.id}": no exercises/${unit.id}.json yet (not generated)`);
   });
@@ -232,7 +263,7 @@ export function validateDataset({ units, exercisesByFile, words }) {
   const seenIds = new Map();
   for (const [file, exercises] of Object.entries(exercisesByFile)) {
     if (!seenUnitIds.has(file)) errors.push(`exercises/${file}.json: no unit "${file}" in units.json`);
-    errors.push(...validateExerciseFile(file, exercises, { wordIdSet, seenIds }));
+    errors.push(...validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, seenIds }));
   }
   return { errors, warnings };
 }
@@ -249,11 +280,12 @@ export async function loadDataset(dataDir = DATA_DIR) {
   };
   const units = await readJson('units.json');
   const words = await readJson('words.json');
+  const lexicon = await readJson('lexicon.json');
   const exercisesByFile = {};
   for (const file of (await readdir(path.join(dataDir, 'exercises'))).sort()) {
     if (file.endsWith('.json')) exercisesByFile[file.slice(0, -5)] = await readJson('exercises', file);
   }
-  return { units, words, exercisesByFile };
+  return { units, words, lexicon, exercisesByFile };
 }
 
 export async function validateDataDir(dataDir = DATA_DIR) {
@@ -277,7 +309,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       0
     );
     console.log(
-      `OK: ${dataset.units.length} units, ${exerciseCount} exercises, ${dataset.words.length} words validated` +
+      `OK: ${dataset.units.length} units, ${exerciseCount} exercises, ${dataset.words.length} words, ${dataset.lexicon.lexemes.length} lexemes validated` +
         (warnings.length ? ` (${warnings.length} warning(s)).` : '.')
     );
   } catch (error) {
