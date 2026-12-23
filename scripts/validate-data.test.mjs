@@ -6,7 +6,7 @@ const ok = (e) => assert.deepEqual(validateExercise(e), []);
 const bad = (e, re) => assert.match(validateExercise(e).join('\n'), re);
 
 test('the committed dataset is valid', async () => {
-  assert.deepEqual(await validateDataDir(), []);
+  assert.deepEqual((await validateDataDir()).errors, []);
 });
 
 test('valid exercises of every type pass', () => {
@@ -32,16 +32,31 @@ const drill = (id, wordIds) => ({ id, instructions: 'x', type: 'word-drill', mod
 
 test('dataset cross-checks', () => {
   const words = [{ id: 'w1' }];
-  const run = (units, exercisesByFile) => validateDataset({ units, words, exercisesByFile }).join('\n');
+  const run = (units, exercisesByFile) => validateDataset({ units, words, exercisesByFile });
+  const errs = (units, files) => run(units, files).errors.join('\n');
 
-  assert.equal(run([unit('day-1', 1)], { 'day-1': [drill('d1', ['w1'])] }), '');
-  assert.match(run([unit('day-1', 1)], {}), /missing exercises\/day-1\.json/);
-  assert.match(run([unit('day-1', 1)], { 'day-1': [], 'day-2': [] }), /no unit "day-2"/);
-  assert.match(run([unit('day-1', 1, ['zz'])], { 'day-1': [] }), /wordId zz/);
-  assert.match(run([unit('day-1', 1)], { 'day-1': [drill('d1', ['zz'])] }), /wordId zz/);
-  assert.match(
-    run([unit('day-1', 1), unit('day-2', 2)], { 'day-1': [drill('d', ['w1'])], 'day-2': [drill('d', ['w1'])] }),
-    /duplicates/
-  );
-  assert.match(run([unit('day-1', 1), unit('day-2', 1)], { 'day-1': [], 'day-2': [] }), /day 1 already used/);
+  assert.deepEqual(run([unit('day-1', 1)], { 'day-1': [drill('d1', ['w1'])] }), { errors: [], warnings: [] });
+  const missing = run([unit('day-1', 1)], {});
+  assert.deepEqual(missing.errors, []);
+  assert.match(missing.warnings.join(), /no exercises\/day-1\.json yet/);
+  assert.match(errs([unit('day-1', 1)], { 'day-1': [], 'day-2': [] }), /no unit "day-2"/);
+  assert.match(errs([unit('day-1', 1, ['zz'])], { 'day-1': [] }), /wordId zz/);
+  assert.match(errs([unit('day-1', 1)], { 'day-1': [drill('d1', ['zz'])] }), /wordId zz/);
+  const dup = errs([unit('day-1', 1), unit('day-2', 2)], { 'day-1': [drill('d', ['w1'])], 'day-2': [drill('d', ['w1'])] });
+  assert.match(dup, /duplicates/);
+  assert.equal(dup.split('\n').filter((l) => /duplicates/.test(l)).length, 1);
+  assert.match(errs([unit('day-1', 1), unit('day-2', 1)], { 'day-1': [], 'day-2': [] }), /day 1 already used/);
+});
+
+test('malformed structures give readable errors instead of throwing', () => {
+  const words = [{ id: 'w1' }];
+  const e = (units, files) => validateDataset({ units, words, exercisesByFile: files }).errors.join('\n');
+  assert.match(e([null, unit('day-1', 1)], { 'day-1': {} }), /units\.json\[0\][\s\S]*day-1\.json: must contain an array/);
+  assert.match(e([unit('day-1', 1)], { 'day-1': [null] }), /day-1\.json\[0\]: must be an object/);
+  assert.match(e({}, {}), /units\.json: must contain an array/);
+});
+
+test('unknown keys are rejected', () => {
+  bad({ id: 'a', instructions: 'x', type: 'transform', items: [{ stimulus: 's', answer: 'a', acepted: ['b'] }] }, /unknown key "acepted"/);
+  bad({ id: 'a', instructions: 'x', type: 'speaking', prompts: ['p'], checklist: ['c'], extra: 1 }, /unknown key "extra"/);
 });

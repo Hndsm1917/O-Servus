@@ -1,6 +1,6 @@
 // Validates apps/web/public/data: units.json, exercises/<unit.id>.json, words.json.
 // Shapes mirror packages/shared/src/models/unit.model.ts (keep in sync).
-// Usage: pnpm validate:data   (exit code 1 when any error is found)
+// Usage: pnpm validate:data [--strict]   (exit 1 on errors; --strict also fails on warnings)
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +20,27 @@ export const EXERCISE_TYPES = [
 ];
 export const WORD_DRILL_MODES = ['gender', 'translation'];
 export const THEORY_BLOCK_TYPES = ['paragraph', 'example'];
+
+const BASE_KEYS = ['id', 'type', 'instructions'];
+const ALLOWED_KEYS = {
+  transform: [...BASE_KEYS, 'items'],
+  'gap-fill': [...BASE_KEYS, 'items'],
+  'multiple-choice': [...BASE_KEYS, 'items'],
+  'free-production': [...BASE_KEYS, 'minSentences', 'sampleAnswers', 'checklist'],
+  speaking: [...BASE_KEYS, 'prompts', 'checklist'],
+  'word-drill': [...BASE_KEYS, 'mode', 'wordIds']
+};
+const ALLOWED_ITEM_KEYS = {
+  transform: ['stimulus', 'answer', 'accepted'],
+  'gap-fill': ['textBefore', 'textAfter', 'hint', 'answer', 'accepted'],
+  'multiple-choice': ['prompt', 'options', 'correctIndex']
+};
+
+function checkUnknownKeys(obj, allowed, where, errors) {
+  for (const key of Object.keys(obj)) {
+    if (!allowed.includes(key)) errors.push(`${where}: unknown key "${key}"`);
+  }
+}
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const isNonEmptyString = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -55,7 +76,10 @@ function checkItems(exercise, where, errors, validateItem) {
   exercise.items.forEach((item, i) => {
     const at = `${where} items[${i}]`;
     if (!isObject(item)) errors.push(`${at}: must be an object`);
-    else validateItem(item, at);
+    else {
+      checkUnknownKeys(item, ALLOWED_ITEM_KEYS[exercise.type], at, errors);
+      validateItem(item, at);
+    }
   });
 }
 
@@ -66,6 +90,7 @@ export function validateExercise(exercise, where = 'exercise') {
   checkString(exercise, 'id', where, errors);
   checkString(exercise, 'instructions', where, errors);
   const label = isNonEmptyString(exercise.id) ? `${where} "${exercise.id}"` : where;
+  if (ALLOWED_KEYS[exercise.type]) checkUnknownKeys(exercise, ALLOWED_KEYS[exercise.type], label, errors);
 
   switch (exercise.type) {
     case 'transform':
@@ -132,6 +157,7 @@ export function validateUnit(unit, where = 'unit') {
   if (!isObject(unit)) return [`${where}: must be an object`];
   checkString(unit, 'id', where, errors);
   const label = isNonEmptyString(unit.id) ? `${where} "${unit.id}"` : where;
+  checkUnknownKeys(unit, ['id', 'day', 'week', 'title', 'grammarSummary', 'wordIds'], label, errors);
   if (!Number.isInteger(unit.day) || unit.day <= 0) errors.push(`${label}: "day" must be a positive integer`);
   if (!Number.isInteger(unit.week) || unit.week <= 0) errors.push(`${label}: "week" must be a positive integer`);
   checkString(unit, 'title', label, errors);
@@ -149,52 +175,78 @@ export function validateUnit(unit, where = 'unit') {
   return errors;
 }
 
-/** Cross-file checks: unique ids/days, exercise file <-> unit pairing, wordIds exist. */
-export function validateDataset({ units, exercisesByFile, words }) {
+/**
+ * Checks one exercises file. `seenIds` (Map id -> file) is shared across files to enforce
+ * global id uniqueness and is updated in place.
+ */
+export function validateExerciseFile(file, exercises, { wordIdSet, seenIds }) {
   const errors = [];
-  const wordIdSet = new Set(words.map((w) => w.id));
-
-  const seenDays = new Map();
-  const seenUnitIds = new Set();
-  for (const unit of units) {
-    errors.push(...validateUnit(unit));
-    if (seenUnitIds.has(unit.id)) errors.push(`unit "${unit.id}": duplicate unit id`);
-    seenUnitIds.add(unit.id);
-    if (seenDays.has(unit.day)) errors.push(`unit "${unit.id}": day ${unit.day} already used by "${seenDays.get(unit.day)}"`);
-    else seenDays.set(unit.day, unit.id);
-    for (const id of Array.isArray(unit.wordIds) ? unit.wordIds : []) {
-      if (!wordIdSet.has(id)) errors.push(`unit "${unit.id}": wordId ${id} not found in words.json`);
+  if (!Array.isArray(exercises)) return [`exercises/${file}.json: must contain an array`];
+  exercises.forEach((exercise, i) => {
+    const where = `exercises/${file}.json[${i}]`;
+    errors.push(...validateExercise(exercise, where));
+    if (!isObject(exercise)) return;
+    if (isNonEmptyString(exercise.id)) {
+      if (seenIds.has(exercise.id)) {
+        errors.push(`${where}: id "${exercise.id}" duplicates one in ${seenIds.get(exercise.id)}`);
+      } else seenIds.set(exercise.id, file);
     }
-    if (!(unit.id in exercisesByFile)) errors.push(`unit "${unit.id}": missing exercises/${unit.id}.json`);
-  }
-
-  const exerciseIds = new Map();
-  for (const [file, exercises] of Object.entries(exercisesByFile)) {
-    if (!seenUnitIds.has(file)) errors.push(`exercises/${file}.json: no unit "${file}" in units.json`);
-    if (!Array.isArray(exercises)) {
-      errors.push(`exercises/${file}.json: must contain an array`);
-      continue;
+    if (exercise.type === 'word-drill' && Array.isArray(exercise.wordIds)) {
+      for (const id of exercise.wordIds) {
+        if (!wordIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in words.json`);
+      }
     }
-    exercises.forEach((exercise, i) => {
-      errors.push(...validateExercise(exercise, `exercises/${file}.json[${i}]`));
-      if (isObject(exercise) && isNonEmptyString(exercise.id)) {
-        if (exerciseIds.has(exercise.id)) {
-          errors.push(`exercise id "${exercise.id}" in ${file} duplicates one in ${exerciseIds.get(exercise.id)}`);
-        } else exerciseIds.set(exercise.id, file);
-      }
-      if (isObject(exercise) && exercise.type === 'word-drill' && Array.isArray(exercise.wordIds)) {
-        for (const id of exercise.wordIds) {
-          if (!wordIdSet.has(id)) errors.push(`exercise "${exercise.id}": wordId ${id} not found in words.json`);
-        }
-      }
-    });
-  }
+  });
   return errors;
 }
 
-/** Loads all JSON from the data directory. */
+/**
+ * Cross-file checks: unique ids/days, exercise file <-> unit pairing, wordIds exist.
+ * Returns { errors, warnings }. A unit without an exercises file is only a warning
+ * (it is "not generated yet").
+ */
+export function validateDataset({ units, exercisesByFile, words }) {
+  const errors = [];
+  const warnings = [];
+  if (!Array.isArray(units)) return { errors: ['units.json: must contain an array'], warnings };
+  if (!Array.isArray(words)) return { errors: ['words.json: must contain an array'], warnings };
+  const wordIdSet = new Set(words.filter(isObject).map((w) => w.id));
+
+  const seenDays = new Map();
+  const seenUnitIds = new Set();
+  units.forEach((unit, i) => {
+    const where = `units.json[${i}]`;
+    errors.push(...validateUnit(unit, where));
+    if (!isObject(unit)) return;
+    const label = `${where} "${unit.id}"`;
+    if (seenUnitIds.has(unit.id)) errors.push(`${label}: duplicate unit id`);
+    seenUnitIds.add(unit.id);
+    if (seenDays.has(unit.day)) errors.push(`${label}: day ${unit.day} already used by "${seenDays.get(unit.day)}"`);
+    else seenDays.set(unit.day, unit.id);
+    for (const id of Array.isArray(unit.wordIds) ? unit.wordIds : []) {
+      if (!wordIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in words.json`);
+    }
+    if (!(unit.id in exercisesByFile)) warnings.push(`unit "${unit.id}": no exercises/${unit.id}.json yet (not generated)`);
+  });
+
+  const seenIds = new Map();
+  for (const [file, exercises] of Object.entries(exercisesByFile)) {
+    if (!seenUnitIds.has(file)) errors.push(`exercises/${file}.json: no unit "${file}" in units.json`);
+    errors.push(...validateExerciseFile(file, exercises, { wordIdSet, seenIds }));
+  }
+  return { errors, warnings };
+}
+
+/** Loads all JSON from the data directory; parse errors name the offending file. */
 export async function loadDataset(dataDir = DATA_DIR) {
-  const readJson = async (...parts) => JSON.parse(await readFile(path.join(dataDir, ...parts), 'utf8'));
+  const readJson = async (...parts) => {
+    const file = path.join(dataDir, ...parts);
+    try {
+      return JSON.parse(await readFile(file, 'utf8'));
+    } catch (error) {
+      throw new Error(`${parts.join('/')}: ${error.message}`);
+    }
+  };
   const units = await readJson('units.json');
   const words = await readJson('words.json');
   const exercisesByFile = {};
@@ -209,17 +261,24 @@ export async function validateDataDir(dataDir = DATA_DIR) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const strict = process.argv.includes('--strict');
   try {
     const dataset = await loadDataset();
-    const errors = validateDataset(dataset);
-    if (errors.length > 0) {
-      console.error(`Data validation failed with ${errors.length} error(s):\n`);
-      for (const error of errors) console.error(`  - ${error}`);
+    const { errors, warnings } = validateDataset(dataset);
+    for (const warning of warnings) console.warn(`  warning: ${warning}`);
+    const failures = strict ? [...errors, ...warnings] : errors;
+    if (failures.length > 0) {
+      console.error(`Data validation failed with ${failures.length} error(s):\n`);
+      for (const error of failures) console.error(`  - ${error}`);
       process.exit(1);
     }
-    const exerciseCount = Object.values(dataset.exercisesByFile).reduce((n, list) => n + list.length, 0);
+    const exerciseCount = Object.values(dataset.exercisesByFile).reduce(
+      (n, list) => n + (Array.isArray(list) ? list.length : 0),
+      0
+    );
     console.log(
-      `OK: ${dataset.units.length} units, ${exerciseCount} exercises, ${dataset.words.length} words validated.`
+      `OK: ${dataset.units.length} units, ${exerciseCount} exercises, ${dataset.words.length} words validated` +
+        (warnings.length ? ` (${warnings.length} warning(s)).` : '.')
     );
   } catch (error) {
     console.error(`Validation could not run: ${error.message}`);
