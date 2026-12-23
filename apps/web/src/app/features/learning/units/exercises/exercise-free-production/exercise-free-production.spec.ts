@@ -36,19 +36,19 @@ describe('ExerciseFreeProduction', () => {
     await fixture.whenStable();
   });
 
-  it('counts only non-blank lines as sentences', async () => {
+  it('should count only non-blank lines as sentences', async () => {
     await write('Satz eins.\n\n   \nSatz zwei.');
     expect(el.querySelector('.free-production__counter')?.textContent).toContain('2 / 2');
   });
 
-  it('disables done below minSentences and enables it at the threshold', async () => {
+  it('should disable done below minSentences and enables it at the threshold', async () => {
     await write('Nur ein Satz.');
     expect(doneButton()?.disabled).toBe(true);
     await write('Ein Satz.\nZwei Sätze.');
     expect(doneButton()?.disabled).toBe(false);
   });
 
-  it('emits completed exactly once and locks the textarea', async () => {
+  it('should emit completed exactly once and locks the textarea', async () => {
     await write('Ein Satz.\nZwei Sätze.');
     doneButton()?.click();
     await fixture.whenStable();
@@ -58,14 +58,14 @@ describe('ExerciseFreeProduction', () => {
     expect(el.querySelector<HTMLTextAreaElement>('textarea')?.disabled).toBe(true);
   });
 
-  it('does not emit when below the threshold', async () => {
+  it('should do not emit when below the threshold', async () => {
     await write('Nur ein Satz.');
     doneButton()?.click();
     await fixture.whenStable();
     expect(completed).toBe(0);
   });
 
-  it('toggles sample answers', async () => {
+  it('should toggle sample answers', async () => {
     expect(el.querySelector('.free-production__samples')).toBeNull();
     el.querySelector<HTMLButtonElement>('.btn--ghost')?.click();
     await fixture.whenStable();

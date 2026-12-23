@@ -34,7 +34,7 @@ describe('ExerciseSpeaking', () => {
     await fixture.whenStable();
   });
 
-  it('keeps the done button disabled until every checklist item is ticked', async () => {
+  it('should keep the done button disabled until every checklist item is ticked', async () => {
     expect(doneButton()?.disabled).toBe(true);
     await tick(0);
     expect(doneButton()?.disabled).toBe(true);
@@ -43,14 +43,14 @@ describe('ExerciseSpeaking', () => {
     expect(completed).toBe(0);
   });
 
-  it('un-ticking an item disables the button again', async () => {
+  it('should disable the button again after un-ticking an item', async () => {
     await tick(0);
     await tick(1);
     await tick(1);
     expect(doneButton()?.disabled).toBe(true);
   });
 
-  it('emits completed exactly once and locks the checklist', async () => {
+  it('should emit completed exactly once and locks the checklist', async () => {
     await tick(0);
     await tick(1);
     doneButton()?.click();
@@ -61,7 +61,7 @@ describe('ExerciseSpeaking', () => {
     expect(checkboxes().every((box) => box.disabled)).toBe(true);
   });
 
-  it('resets when the exercise changes', async () => {
+  it('should reset when the exercise changes', async () => {
     await tick(0);
     await tick(1);
     doneButton()?.click();

@@ -66,7 +66,7 @@ describe('ExerciseItems', () => {
   const itemClass = (i: number) => el.querySelectorAll('.exercise-items__item')[i].className;
 
   describe('transform / gap-fill answers', () => {
-    it('ignores case, surrounding and repeated whitespace', async () => {
+    it('should ignore case, surrounding and repeated whitespace', async () => {
       await setup(TRANSFORM);
       await type(0, '  Ich   BIN gegangen ');
       await type(1, 'er hat gegessen');
@@ -75,7 +75,7 @@ describe('ExerciseItems', () => {
       expect(completed).toBe(1);
     });
 
-    it('accepts any variant listed in accepted[]', async () => {
+    it('should accept any variant listed in accepted[]', async () => {
       await setup(TRANSFORM);
       await type(0, 'ich bin gegangen');
       await type(1, 'er hat gegessen.');
@@ -84,7 +84,7 @@ describe('ExerciseItems', () => {
       expect(completed).toBe(1);
     });
 
-    it('accepts accepted[] variants in gap-fill', async () => {
+    it('should accept accepted[] variants in gap-fill', async () => {
       await setup(GAP_FILL);
       await type(0, 'Hab');
       await check();
@@ -92,7 +92,7 @@ describe('ExerciseItems', () => {
       expect(completed).toBe(1);
     });
 
-    it('marks wrong items, does not complete, and allows retry', async () => {
+    it('should mark wrong items, does not complete, and allows retry', async () => {
       await setup(TRANSFORM);
       await type(0, 'ich bin gegangen');
       await type(1, 'er hat gegesst');
@@ -108,7 +108,7 @@ describe('ExerciseItems', () => {
       expect(completed).toBe(1);
     });
 
-    it('treats empty answers as incorrect', async () => {
+    it('should treat empty answers as incorrect', async () => {
       await setup(GAP_FILL);
       await check();
 
@@ -118,7 +118,7 @@ describe('ExerciseItems', () => {
   });
 
   describe('multiple-choice', () => {
-    it('completes only when every item has its correctIndex selected', async () => {
+    it('should complete only when every item has its correctIndex selected', async () => {
       await setup(MULTIPLE_CHOICE);
       await choose(0, 0);
       await choose(1, 0);
@@ -133,7 +133,7 @@ describe('ExerciseItems', () => {
       expect(completed).toBe(1);
     });
 
-    it('treats unanswered items as incorrect', async () => {
+    it('should treat unanswered items as incorrect', async () => {
       await setup(MULTIPLE_CHOICE);
       await check();
 
@@ -142,7 +142,7 @@ describe('ExerciseItems', () => {
   });
 
   describe('completion', () => {
-    it('emits completed exactly once and locks further checks', async () => {
+    it('should emit completed exactly once and locks further checks', async () => {
       await setup(GAP_FILL);
       await type(0, 'habe');
       await check();
@@ -152,7 +152,7 @@ describe('ExerciseItems', () => {
       expect(el.querySelector('.exercise-items__footer button')).toBeNull();
     });
 
-    it('locks multiple-choice selection after completion', async () => {
+    it('should lock multiple-choice selection after completion', async () => {
       await setup(MULTIPLE_CHOICE);
       await choose(0, 0);
       await choose(1, 1);
@@ -165,7 +165,7 @@ describe('ExerciseItems', () => {
   });
 
   describe('input change', () => {
-    it('resets answers, results and completion when the exercise changes', async () => {
+    it('should reset answers, results and completion when the exercise changes', async () => {
       await setup(GAP_FILL);
       await type(0, 'habe');
       await check();

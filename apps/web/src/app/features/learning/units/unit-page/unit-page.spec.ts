@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of } from 'rxjs';
+import { BehaviorSubject, map, of, Subject, throwError } from 'rxjs';
 import type { Exercise, Unit } from '@o-servus/shared';
 
 import { WordIndexService } from '../../words/word-index.service';
@@ -9,13 +9,23 @@ import { UnitsProgressService } from '../units-progress.service';
 import { UnitsService } from '../units.service';
 import { UnitPage } from './unit-page';
 
-const UNIT: Unit = { id: 'day-1', day: 1, week: 1, title: 'Tag 1', grammarSummary: [], wordIds: [] };
+const UNITS: Unit[] = [
+  { id: 'day-1', day: 1, week: 1, title: 'Tag 1', grammarSummary: [], wordIds: [] },
+  { id: 'day-2', day: 2, week: 1, title: 'Tag 2', grammarSummary: [], wordIds: [] }
+];
 const EXERCISES: Exercise[] = [
-  { id: 'e1', type: 'speaking', instructions: 'A', prompts: ['x'], checklist: ['y'] },
-  { id: 'e2', type: 'word-drill', instructions: 'B', mode: 'gender' }
+  {
+    id: 'e1',
+    type: 'gap-fill',
+    instructions: 'A',
+    items: [{ textBefore: 'Ich', textAfter: 'Pizza.', hint: 'essen', answer: 'habe' }]
+  },
+  { id: 'e2', type: 'speaking', instructions: 'B', prompts: ['x'], checklist: ['y'] }
 ];
 
-describe('UnitPage day summary', () => {
+describe('UnitPage', () => {
+  const day = new BehaviorSubject('1');
+  let getExercises: (unitId: string) => ReturnType<UnitsService['getExercises']>;
   let progress: UnitsProgressService;
 
   async function setup() {
@@ -24,9 +34,15 @@ describe('UnitPage day summary', () => {
       imports: [UnitPage],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { paramMap: of(convertToParamMap({ day: '1' })) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { paramMap: day.pipe(map((value) => convertToParamMap({ day: value }))) }
+        },
         { provide: WordIndexService, useValue: { all: signal([]) } },
-        { provide: UnitsService, useValue: { getUnits: () => of([UNIT]), getExercises: () => of(EXERCISES) } }
+        {
+          provide: UnitsService,
+          useValue: { getUnits: () => of(UNITS), getExercises: (id: string) => getExercises(id) }
+        }
       ]
     });
     progress = TestBed.inject(UnitsProgressService);
@@ -35,7 +51,12 @@ describe('UnitPage day summary', () => {
     return fixture;
   }
 
-  it('shows the summary and reset only after completion, and reset clears progress', async () => {
+  beforeEach(() => {
+    day.next('1');
+    getExercises = () => of(EXERCISES);
+  });
+
+  it('should show the all-done summary only when every exercise is completed', async () => {
     const fixture = await setup();
     const el = fixture.nativeElement as HTMLElement;
     expect(el.querySelector('.unit-page__summary-text')).toBeNull();
@@ -44,13 +65,80 @@ describe('UnitPage day summary', () => {
     progress.markCompleted('e1');
     progress.markCompleted('e2');
     await fixture.whenStable();
-    expect(el.querySelector('.unit-page__summary-text')).not.toBeNull();
 
-    el.querySelector<HTMLButtonElement>('.unit-page__reset')?.click();
+    expect(el.querySelector('.unit-page__summary-text')).not.toBeNull();
+  });
+
+  it('should make runners usable again after reset day', async () => {
+    const fixture = await setup();
+    const el = fixture.nativeElement as HTMLElement;
+
+    // Complete the gap-fill through the UI.
+    const input = el.querySelector<HTMLInputElement>('.exercise-items input[type="text"]')!;
+    input.value = 'habe';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    el.querySelector<HTMLButtonElement>('.exercise-items__footer button')!.click();
+    await fixture.whenStable();
+
+    // Complete the speaking task through the UI.
+    el.querySelector<HTMLInputElement>('.speaking input[type="checkbox"]')!.click();
+    await fixture.whenStable();
+    el.querySelector<HTMLButtonElement>('.speaking__done-btn')!.click();
+    await fixture.whenStable();
+
+    expect(progress.completed().size).toBe(2);
+    expect(el.querySelector<HTMLInputElement>('.exercise-items input')!.disabled).toBe(true);
+
+    el.querySelector<HTMLButtonElement>('.unit-page__reset')!.click();
     await fixture.whenStable();
 
     expect(progress.completed().size).toBe(0);
+    const again = el.querySelector<HTMLInputElement>('.exercise-items input[type="text"]')!;
+    expect(again.disabled).toBe(false);
+    expect(again.value).toBe('');
+    expect(el.querySelector('.exercise-items__footer button')).not.toBeNull();
+    expect(el.querySelector<HTMLInputElement>('.speaking input[type="checkbox"]')!.checked).toBe(false);
+    expect(el.querySelector('.speaking__done-btn')).not.toBeNull();
     expect(el.querySelector('.unit-page__summary-text')).toBeNull();
-    expect(el.querySelector('.unit-page__reset')).toBeNull();
+  });
+
+  it('should move focus to the exercises heading on reset', async () => {
+    const fixture = await setup();
+    const el = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(el);
+    progress.markCompleted('e1');
+    await fixture.whenStable();
+
+    el.querySelector<HTMLButtonElement>('.unit-page__reset')!.click();
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(el.querySelector('h2[tabindex="-1"]'));
+    el.remove();
+  });
+
+  it('should show a coming-soon note when the exercises file is missing', async () => {
+    getExercises = () => throwError(() => new Error('404'));
+    const fixture = await setup();
+    const el = fixture.nativeElement as HTMLElement;
+
+    expect(el.querySelector('.unit-page__coming-soon')).not.toBeNull();
+    expect(el.querySelector('.unit-page__summary-text')).toBeNull();
+    expect(el.querySelector('.unit-page__progress')).toBeNull();
+  });
+
+  it('should not show the previous day while the next day is loading', async () => {
+    const pending = new Subject<Exercise[]>();
+    getExercises = (id) => (id === 'day-1' ? of(EXERCISES) : pending);
+    const fixture = await setup();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('.unit-page__exercise').length).toBe(2);
+
+    day.next('2');
+    await fixture.whenStable();
+
+    expect(el.querySelectorAll('.unit-page__exercise').length).toBe(0);
+    expect(el.querySelector('.unit-page__progress')).toBeNull();
+    expect(el.querySelector('.unit-page__coming-soon')).toBeNull();
   });
 });
