@@ -70,6 +70,21 @@ describe('WordList', () => {
     expect(TestBed.inject(Router).url).toBe('/words');
   });
 
+  it('keeps up with fast typing: the address follows, it does not push back', async () => {
+    const { harness, host } = await open('/words');
+    const search = host.querySelector('input') as HTMLInputElement;
+    for (const text of ['s', 'se', 'sem']) {
+      search.value = text;
+      search.dispatchEvent(new Event('input'));
+      // Only promises, no timers: the address is there before the next key can arrive.
+      for (let i = 0; i < 100; i++) await Promise.resolve();
+      expect(TestBed.inject(Router).url).toBe(`/words?q=${text}`);
+    }
+    await settle(harness.fixture);
+    expect(search.value).toBe('sem');
+    expect(TestBed.inject(Router).url).toBe('/words?q=sem');
+  });
+
   it('explains an API that does not answer and tries again', async () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: 'words', component: WordList }])]

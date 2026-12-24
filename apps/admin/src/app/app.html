@@ -12,16 +12,14 @@
         class="shell__link"
         routerLink="/words"
         routerLinkActive="shell__link--active"
-        #words="routerLinkActive"
-        [attr.aria-current]="words.isActive ? 'page' : null"
+        ariaCurrentWhenActive="page"
         >{{ texts.words }}</a
       >
       <a
         class="shell__link"
         routerLink="/publish"
         routerLinkActive="shell__link--active"
-        #publish="routerLinkActive"
-        [attr.aria-current]="publish.isActive ? 'page' : null"
+        ariaCurrentWhenActive="page"
         >{{ texts.publish }}</a
       >
     </nav>

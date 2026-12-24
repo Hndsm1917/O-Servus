@@ -75,7 +75,10 @@ describe('ReleasePage', () => {
     const note = host().querySelector('input') as HTMLInputElement;
     note.value = ' Bakery ';
     note.dispatchEvent(new Event('input'));
-    host().querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    // A double click is one release.
+    for (let i = 0; i < 2; i++) {
+      host().querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
 
     const request = http.expectOne({ method: 'POST', url: '/api/admin/releases' });
     expect(request.request.body).toEqual({ note: 'Bakery' });

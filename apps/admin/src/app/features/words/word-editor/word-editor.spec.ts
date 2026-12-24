@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -162,14 +163,117 @@ describe('WordEditor', () => {
     expect(field('English translation').value).toBe('gehen (en)');
   });
 
+  it('stays while a change is on its way, and keeps what is typed meanwhile', async () => {
+    await open('/words/semmel', SEMMEL);
+    await type('English translation', 'roll');
+    await press('Save draft');
+    await type('Genitive', 'der Semmel!');
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await TestBed.inject(Router).navigateByUrl('/words');
+    expect(url()).toBe('/words/semmel');
+
+    const request = http.expectOne(`${API}/semmel/draft`);
+    request.flush({ ...SEMMEL, version: 1, hasDraft: true, content: request.request.body.content });
+    await settle();
+    expect(field('Genitive').value).toBe('der Semmel!');
+    expect(status()).toContain('unsaved');
+  });
+
+  it('warns before the tab is closed, but only when something would be lost', async () => {
+    const close = (): boolean => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+    await open('/words/semmel', SEMMEL);
+    expect(close()).toBe(false);
+    await type('English translation', 'roll');
+    expect(close()).toBe(true);
+    await type('English translation', 'bread roll');
+    expect(close()).toBe(false);
+  });
+
+  it('ignores the late answer for a word that has been left', async () => {
+    const gehen = adminWord('gehen');
+    TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create('/words/semmel');
+    http.expectOne(API).flush([]);
+    const late = http.expectOne(`${API}/semmel`);
+    await TestBed.inject(Router).navigateByUrl('/words/gehen');
+    await settle();
+    http.expectOne(`${API}/gehen`).flush(gehen);
+    late.flush(SEMMEL);
+    await settle();
+    expect(field('German word or phrase').value).toBe('gehen');
+  });
+
+  it('goes back to where the new word was started, not to the empty form', async () => {
+    await open('/words/semmel', SEMMEL);
+    // The application does this when it starts.
+    TestBed.inject(Router).setUpLocationChangeListener();
+    await TestBed.inject(Router).navigateByUrl('/words/new');
+    await settle();
+    await type('German word or phrase', 'Tram');
+    await press('Save draft');
+    const tram = adminWord('tram', { headword: 'Tram' });
+    http.expectOne(API).flush(tram);
+    await settle();
+    expect(url()).toBe('/words/tram');
+
+    TestBed.inject(Location).back();
+    await settle();
+    expect(url()).toBe('/words/semmel');
+    http.expectOne(`${API}/semmel`).flush(SEMMEL);
+  });
+
+  it('knows a word that has just been renamed when the next one is typed', async () => {
+    await open('/words/semmel', SEMMEL);
+    await type('German word or phrase', 'Weckerl');
+    await press('Save draft');
+    const request = http.expectOne(`${API}/semmel/draft`);
+    request.flush({ ...SEMMEL, version: 1, hasDraft: true, content: request.request.body.content });
+    await settle();
+    await TestBed.inject(Router).navigateByUrl('/words/new');
+    await settle();
+    await type('German word or phrase', 'Weckerl');
+    expect(host().querySelector('a[href="/words/semmel"]')?.textContent).toContain('die Weckerl');
+  });
+
+  it('puts the examples in another order', async () => {
+    const examples = ['a', 'b', 'c'].map((id) => ({ id, text: id, translation: id, audioUrl: null }));
+    await open('/words/semmel', { ...SEMMEL, content: { ...SEMMEL.content, examples } });
+    const order = (): string[] =>
+      [...host().querySelectorAll('.preview__example [lang=de]')].map((item) => item.textContent ?? '');
+    host().querySelector<HTMLElement>('[aria-label="Move example 1 down"]')?.click();
+    await settle();
+    expect(order()).toEqual(['b', 'a', 'c']);
+    host().querySelector<HTMLElement>('[aria-label="Move example 3 up"]')?.click();
+    await settle();
+    expect(order()).toEqual(['b', 'c', 'a']);
+    host().querySelector<HTMLElement>('[aria-label="Remove example 1"]')?.click();
+    await settle();
+    expect(order()).toEqual(['c', 'a']);
+  });
+
+  it('previews only the forms the site will get', async () => {
+    await open('/words/semmel', SEMMEL);
+    const preview = (): string => host().querySelector('app-word-preview')?.textContent ?? '';
+    await type('Part of speech', 'verb');
+    await type('ich', 'semmle');
+    expect(preview()).toContain('semmle');
+    expect(preview()).not.toContain('die Semmeln');
+    await type('Part of speech', 'noun');
+    expect(preview()).toContain('die Semmeln');
+    expect(preview()).not.toContain('semmle');
+  });
+
   it('needs a plural or the word that there is none', async () => {
     const noun = { article: 'die', plural: null, genitive: null, noPlural: false } as const;
     await open('/words/semmel', { ...SEMMEL, content: { ...SEMMEL.content, noun } });
     expect(host().textContent).toContain('Enter the plural or tick "No plural".');
+    await type('Plural', 'die Semmeln');
     field('No plural').click();
     await settle();
     expect(host().textContent).not.toContain('Enter the plural or tick "No plural".');
     expect(field('Plural').disabled).toBe(true);
+    expect(field('Plural').value).toBe('');
   });
 
   it('links to the word that is already there', async () => {

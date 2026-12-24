@@ -42,12 +42,9 @@ export class WordList {
       .map((day) => ({ value: String(day), label: String(day) }))
   );
 
-  /** Own changes of the address still on their way; their echo must not undo newer typing. */
-  private pending = 0;
-
   constructor() {
     this.route.queryParams.pipe(takeUntilDestroyed()).subscribe((params) => {
-      if (this.pending === 0) this.filter.set(parseFilter(params));
+      this.filter.set(parseFilter(params));
     });
     void this.load();
   }
@@ -59,10 +56,7 @@ export class WordList {
   protected select(part: Record<string, string | undefined>): void {
     // Through the parser: an empty option means "no filter".
     this.filter.set(parseFilter({ ...this.filter(), ...part }));
-    this.pending++;
-    void this.router
-      .navigate([], { relativeTo: this.route, queryParams: this.filter(), replaceUrl: true })
-      .finally(() => this.pending--);
+    void this.router.navigate([], { relativeTo: this.route, queryParams: this.filter(), replaceUrl: true });
   }
 
   protected reset(): void {

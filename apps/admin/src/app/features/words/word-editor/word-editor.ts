@@ -227,7 +227,8 @@ export class WordEditor {
       if (!this.dirty()) return 'unchanged';
       if (!this.mediaIsValid()) return 'media';
       await this.persist();
-      return 'saved';
+      // Typed while it was being saved: that part is still unsaved.
+      return this.dirty() ? null : 'saved';
     });
   }
 
@@ -246,7 +247,7 @@ export class WordEditor {
       }
       this.accept(await this.api.markReady(word.id, word.version), this.saved());
       this.checked.set(false);
-      return 'ready';
+      return this.dirty() ? null : 'ready';
     });
   }
 
