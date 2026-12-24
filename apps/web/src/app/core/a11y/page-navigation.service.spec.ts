@@ -1,12 +1,12 @@
+import { Location } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
-import { provideRouter, Router, TitleStrategy } from '@angular/router';
+import { Router } from '@angular/router';
 
 import { provideLearningData } from '../../../testing/learning-data';
 import { App } from '../../app';
-import { routes } from '../../app.routes';
+import { appConfig } from '../../app.config';
 import { LocaleService } from '../i18n/locale.service';
-import { PageTitleStrategy } from '../layout/page-title.strategy';
 
 describe('PageNavigation', () => {
   let fixture: ComponentFixture<App>;
@@ -22,9 +22,9 @@ describe('PageNavigation', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter(routes),
-        provideLearningData(),
-        { provide: TitleStrategy, useExisting: PageTitleStrategy }
+        // The app's own providers: the title strategy has to be connected there.
+        ...appConfig.providers,
+        provideLearningData()
       ]
     });
     TestBed.inject(LocaleService).setLocale('en');
@@ -65,6 +65,28 @@ describe('PageNavigation', () => {
     await go('/learning/units/2');
     expect(document.activeElement).toBe(host.querySelector('main'));
     expect(announced()).toBe('Day 2 · Ö-Servus');
+  });
+
+  it('should follow the language of the menus', async () => {
+    await go('/learning/profile');
+    await go('/learning/units');
+    TestBed.inject(LocaleService).setLocale('de');
+    await fixture.whenStable();
+
+    expect(announced()).toBe('Einheiten · Ö-Servus');
+  });
+
+  it('should take focus on the way back to an address with an anchor', async () => {
+    // The app does this on start; without it nobody hears the browser's Back.
+    TestBed.inject(Router).setUpLocationChangeListener();
+    await go('/#signup');
+    await go('/impressum');
+    host.querySelector<HTMLElement>('footer a')?.focus();
+    TestBed.inject(Location).back();
+    await vi.waitFor(() => expect(TestBed.inject(Router).url).toBe('/#signup'));
+    await fixture.whenStable();
+
+    expect(document.activeElement).toBe(host.querySelector('main'));
   });
 
   it('should not take focus when only the anchor changes', async () => {

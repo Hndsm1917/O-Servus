@@ -37,6 +37,12 @@ describe('ExerciseFreeProduction', () => {
     await fixture.whenStable();
   });
 
+  it('should name the text field after the task', () => {
+    const [label] = el.querySelector('textarea')?.labels ?? [];
+
+    expect(label?.textContent).toBe('Schreibe');
+  });
+
   it('should count only non-blank lines as sentences', async () => {
     await write('Satz eins.\n\n   \nSatz zwei.');
     expect(el.querySelector('.free-production__counter')?.textContent).toContain('2 / 2');

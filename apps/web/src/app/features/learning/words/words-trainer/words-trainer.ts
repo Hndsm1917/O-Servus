@@ -12,9 +12,9 @@ import {
   viewChild
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
-import { isEligible, type TrainerMode, type Word, type WordGender } from '@o-servus/shared';
+import { isEligible, isOwnWord, type TrainerMode, type Word, type WordGender } from '@o-servus/shared';
 
-import { ContentLang } from '../../../../core/i18n/content-lang.directive';
+import { CONTENT_LANG, ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { WordIndexService } from '../word-index.service';
 import { WordsProgressService } from '../words-progress.service';
@@ -125,6 +125,11 @@ export class WordsTrainer {
 
   protected setMode(mode: TrainerMode): void {
     this.selectedMode.set(mode);
+  }
+
+  /** Learners translate their own words into a language only they know. */
+  protected translationLang(word: Word): string | null {
+    return isOwnWord(word.id) ? null : CONTENT_LANG;
   }
 
   protected modeLabel(mode: TrainerMode): string {

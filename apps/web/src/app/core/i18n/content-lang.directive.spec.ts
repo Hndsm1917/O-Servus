@@ -6,10 +6,12 @@ import type { Exercise, Unit } from '@o-servus/shared';
 import { stubDialog } from '../../../testing/dialog';
 import { FILES, provideLearningData } from '../../../testing/learning-data';
 import { routes } from '../../app.routes';
+import { PlaylistsService } from '../../features/learning/words/playlists.service';
 import { CONTENT_LANG } from './content-lang.directive';
 
-/** Stands in every course text, so the test sees where one is rendered. */
+/** Stand in every course text and every German text, so the test sees where one is rendered. */
 const MARK = '¶';
+const GERMAN = '§';
 const COURSE_TEXT = new Set([
   'translation',
   'instructions',
@@ -20,6 +22,7 @@ const COURSE_TEXT = new Set([
   'description',
   'note'
 ]);
+const GERMAN_TEXT = new Set(['headword', 'textBefore', 'title']);
 
 const UNITS: Unit[] = [
   {
@@ -29,7 +32,7 @@ const UNITS: Unit[] = [
     title: 'First steps',
     grammarSummary: [
       { type: 'paragraph', text: `Theory ${MARK}` },
-      { type: 'example', text: 'Ich bin da.' }
+      { type: 'example', text: `Ich bin da. ${GERMAN}` }
     ],
     wordIds: ['tram', 'bag']
   }
@@ -41,7 +44,7 @@ const EXERCISES: Exercise[] = [
     instructions: 'Fill in',
     items: [{ textBefore: 'Ich', textAfter: 'da.', hint: 'to be', answer: 'bin' }]
   },
-  { id: 'e2', type: 'speaking', instructions: 'Say it', prompts: ['Servus!'], checklist: [`Loud ${MARK}`] },
+  { id: 'e2', type: 'speaking', instructions: 'Say it', prompts: [`Servus! ${GERMAN}`], checklist: [`Loud ${MARK}`] },
   {
     id: 'e3',
     type: 'free-production',
@@ -52,13 +55,15 @@ const EXERCISES: Exercise[] = [
   }
 ];
 
-/** Adds the mark to everything the course says in its own language. */
+/** Adds a mark to everything the course says: in its own language and in German. */
 function marked(files: Record<string, unknown>): Record<string, unknown> {
   return JSON.parse(JSON.stringify(files), function (this: Record<string, unknown>, key, value: unknown) {
     // Units and topics have course titles; levels and exams have German names.
     const isCourseTitle = key === 'title' && ('wordIds' in this || 'skills' in this);
     if (key === 'skills') return (value as string[]).map((skill) => `${skill} ${MARK}`);
-    return typeof value === 'string' && (COURSE_TEXT.has(key) || isCourseTitle) ? `${value} ${MARK}` : value;
+    if (typeof value !== 'string') return value;
+    if (COURSE_TEXT.has(key) || isCourseTitle) return `${value} ${MARK}`;
+    return GERMAN_TEXT.has(key) ? `${value} ${GERMAN}` : value;
   }) as Record<string, unknown>;
 }
 
@@ -71,21 +76,27 @@ describe('ContentLang', () => {
     host = harness.fixture.nativeElement as HTMLElement;
     return harness;
   };
-  /** Course texts on the page, each with the language it would be read in. */
-  const courseTexts = (): { text: string; lang: string | undefined }[] => {
+  /** Texts with a mark, each with the language it would be read in. */
+  const textsWith = (mark: string): { text: string; lang: string | undefined }[] => {
     const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
     const found = [];
     while (walker.nextNode()) {
       const text = walker.currentNode.textContent?.trim() ?? '';
       const lang = walker.currentNode.parentElement?.closest<HTMLElement>('[lang]')?.lang;
-      if (text.includes(MARK)) found.push({ text, lang });
+      if (text.includes(mark)) found.push({ text, lang });
     }
     return found;
   };
   /** The exact count: a text that stops being rendered would pass unseen. */
   const expectMarked = (count: number): void => {
-    expect(courseTexts()).toHaveLength(count);
-    expect(courseTexts().filter(({ lang }) => lang !== CONTENT_LANG)).toEqual([]);
+    expect(textsWith(MARK)).toHaveLength(count);
+    expect(textsWith(MARK).filter(({ lang }) => lang !== CONTENT_LANG)).toEqual([]);
+    // The other way round: German and the words of the menus are not course text.
+    expect(textsWith(GERMAN).filter(({ lang }) => lang !== 'de')).toEqual([]);
+    const marked = [...host.querySelectorAll(`[lang="${CONTENT_LANG}"]`)];
+    expect(marked.filter((element) => !element.textContent?.includes(MARK))).toEqual([]);
+    const bars = [...host.querySelectorAll<HTMLElement>(`progress[aria-label*="${GERMAN}"]`)];
+    expect(bars.filter(({ lang }) => lang !== 'de')).toEqual([]);
     // A name in an attribute has the language of its element, which may be German.
     expect(host.querySelectorAll(`[aria-label*="${MARK}"]`)).toHaveLength(0);
   };
@@ -134,6 +145,40 @@ describe('ContentLang', () => {
 
     // The topic of the day, the translation of the word and of its example.
     expectMarked(3);
+  });
+
+  it('should mark the translation next to an answer', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const { fixture } = await open('/learning/trainer');
+    [...host.querySelectorAll<HTMLElement>('.deck-picker .toggle')].at(1)?.click();
+    await fixture.whenStable();
+    [...host.querySelectorAll<HTMLElement>('.deck')].find((deck) => deck.textContent?.includes(MARK))?.click();
+    await fixture.whenStable();
+    host.querySelector<HTMLElement>('.trainer__card button')?.click();
+    await fixture.whenStable();
+
+    expect(host.querySelector('.trainer .notice')?.textContent).toContain(MARK);
+    expectMarked(2);
+  });
+
+  it("should not claim a language for the learner's own words", async () => {
+    TestBed.inject(PlaylistsService).importJson(
+      JSON.stringify({
+        version: 1,
+        ownWords: [{ id: 'own-1', term: 'Rucksack', article: 'der', plural: null, translation: 'backpack' }],
+        playlists: [{ id: 'pl-1', title: 'Mine', wordIds: ['own-1'], createdAt: '2026-12-24' }]
+      })
+    );
+    const { fixture } = await open('/learning/trainer');
+    host.querySelector<HTMLElement>('.deck--editable')?.click();
+    await fixture.whenStable();
+    host.querySelector<HTMLElement>('.trainer .btn--primary')?.click();
+    await fixture.whenStable();
+
+    const translation = host.querySelector('.trainer__translation');
+    expect(translation?.textContent).toBe('backpack');
+    // Nothing between the word and the page itself says otherwise.
+    expect(translation?.closest('[lang]')).toBe(document.documentElement);
   });
 
   it('should mark the translations in the playlist editor', async () => {

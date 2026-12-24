@@ -1,4 +1,4 @@
-import { afterNextRender, inject, Injectable, Injector, signal } from '@angular/core';
+import { afterNextRender, computed, inject, Injectable, Injector, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
@@ -14,10 +14,11 @@ export class PageNavigation {
   private readonly injector = inject(Injector);
   private readonly title = inject(PageTitleStrategy).title;
 
+  private readonly navigated = signal(false);
   private path: string | null = null;
 
-  /** For the live region in the app shell. */
-  readonly announcement = signal('');
+  /** For the live region in the app shell. Silent on the first page. */
+  readonly announcement = computed(() => (this.navigated() ? (this.title() ?? '') : ''));
 
   constructor() {
     inject(Router)
@@ -29,20 +30,18 @@ export class PageNavigation {
   }
 
   private onNavigated(url: string): void {
-    const [path, fragment] = url.split('#');
+    const [path] = url.split('#');
     const previous = this.path;
     this.path = path;
 
     // The first page is the browser's own business; a new anchor is the same page.
     if (previous === null || previous === path) return;
 
-    // Later, because the router names the page only after this event.
+    this.navigated.set(true);
+    // An anchor in the new address gets the focus a moment later, from the router.
+    // On the way back the router only restores the scroll position, so this one stays.
     afterNextRender(
-      () => {
-        this.announcement.set(this.title() ?? '');
-        // With an anchor the router moves focus to that section itself.
-        if (!fragment) document.getElementById('main-content')?.focus({ preventScroll: true });
-      },
+      () => document.getElementById('main-content')?.focus({ preventScroll: true }),
       { injector: this.injector }
     );
   }

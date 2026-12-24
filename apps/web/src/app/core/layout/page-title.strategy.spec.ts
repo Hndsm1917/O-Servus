@@ -1,12 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { provideLearningData } from '../../../testing/learning-data';
-import { routes } from '../../app.routes';
+import { appConfig } from '../../app.config';
 import { LocaleService } from '../i18n/locale.service';
-import { PageTitleStrategy } from './page-title.strategy';
 
 describe('PageTitleStrategy', () => {
   const PAGES = [
@@ -29,9 +27,9 @@ describe('PageTitleStrategy', () => {
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
-        provideRouter(routes),
-        provideLearningData(),
-        { provide: TitleStrategy, useExisting: PageTitleStrategy }
+        // The app's own providers: the title strategy has to be connected there.
+        ...appConfig.providers,
+        provideLearningData()
       ]
     });
     TestBed.inject(LocaleService).setLocale('en');
