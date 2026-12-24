@@ -14,14 +14,11 @@ pnpm build          # production → dist/
 pnpm test           # Vitest
 pnpm lint           # ESLint (TS + Angular templates)
 pnpm lint:styles    # Stylelint (SCSS/BEM)
-pnpm sync:words     # Notion → public/data/words.json (требует .env)
-pnpm sync:units     # Notion → public/data/units.json (требует .env)
 pnpm gen:exercises -- --day N [--dry-run]   # Claude → exercises/day-N.json
 pnpm typecheck      # tsc для app (вместе со spec) и shared; шаблоны дополнительно проверяет `ng build`
 pnpm test:scripts   # node:test для scripts/
-pnpm validate:data  # целостность units / exercises / words / lexicon (roadmap.json не проверяется)
+pnpm validate:data  # целостность units / exercises / lexicon (roadmap.json не проверяется)
 pnpm check:contrast # WCAG AA для всех пар токенов: поверхности × темы × контраст (входит в test:scripts)
-pnpm build:lexicon  # words.json + scripts/lexicon-seeds.json → lexicon.json (после sync:words)
 ```
 
 **Перед коммитом:** `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test` — все зелёные (CI дополнительно гоняет `validate:data`, `test:scripts` и `build`).
@@ -36,7 +33,7 @@ apps/
 │   ├── src/app/
 │   │   ├── core/        # i18n (LocaleService), layout (DevNav), resizer, storage (persistedSignal), theme
 │   │   └── features/    # landing, learning (words, lexicon, units, roadmap), legal, style-guide
-│   └── public/data/     # words.json, units.json, lexicon.json, exercises/
+│   └── public/data/     # lexicon.json, units.json, roadmap.json, exercises/
 └── api/                 # Бэкенд (@o-servus/api): NestJS, Kysely, PostgreSQL
     ├── src/             # config, database (миграции), seed, health, lexicon, units, common
     └── test/            # e2e (нужна БД)
@@ -243,11 +240,11 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 
 ## Данные
 
-- `words.json` — только через `pnpm sync:words`, не редактировать вручную
-- `lexicon.json` — только через `pnpm build:lexicon` (из `words.json` и `scripts/lexicon-seeds.json`; запускай после `pnpm sync:words`)
-- `units.json` — через `pnpm sync:units`; `exercises/day-N.json` — только через `pnpm gen:exercises -- --day N` (`scripts/generate-exercises.mjs`)
-- `WordsService.getWords()` → `HttpClient.get('data/words.json')` — паттерн для новых сервисов данных
-- `wordIds` в упражнениях ссылаются на `id` из `words.json`, которые должны существовать и в `lexicon.json` — проверять через `pnpm validate:data`
+- Курс сейчас пуст: старый (переводы на русском) снят, новый на английском вводится через админку (проект — [`docs/admin-design.md`](./docs/admin-design.md)). Пустые страницы показывают `app-course-empty`
+- `lexicon.json` и `units.json` — источник слов и дней, руками не наполняем: их будет выгружать админка
+- `exercises/day-N.json` — только через `pnpm gen:exercises -- --day N` (`scripts/generate-exercises.mjs`)
+- `UnitsService.getUnits()` через `core/api/content-source` — паттерн для новых сервисов данных
+- `wordIds` в упражнениях ссылаются на `id` из `lexicon.json` — проверять через `pnpm validate:data`
 
 ---
 
@@ -269,9 +266,8 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 - `document.querySelector` — используй Angular template refs
 - `!important` в SCSS
 - Хардкоженные строки в шаблонах — только через `locale.t()`
-- `ANTHROPIC_API_KEY` / `NOTION_TOKEN` в коде — только из `.env`
+- `ANTHROPIC_API_KEY` в коде — только из `.env`
 - Секреты и реальные пароли БД в коде и логах (`DATABASE_URL` — только из окружения)
-- Обращения к Notion из браузера — только офлайн-синк через `scripts/` (токен не должен попасть в бандл)
 
 ---
 

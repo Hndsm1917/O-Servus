@@ -128,7 +128,7 @@ One caveat about the evidence: the reviewer cited commits `706fae4`, `c1a1acb`, 
 
 ## Human versus agents
 
-The human sets the goals and priorities, decides the product direction and what ships, supplies credentials and external setup (Notion, Anthropic key, enabling GitHub Pages), and gives the final say on merges. Agents plan within a lane, write code and tests, review each other's work, and keep `progress.md` current. No agent can approve its own work.
+The human sets the goals and priorities, decides the product direction and what ships, supplies credentials and external setup (Anthropic key, enabling GitHub Pages), and gives the final say on merges. Agents plan within a lane, write code and tests, review each other's work, and keep `progress.md` current. No agent can approve its own work.
 
 ## Limitations and lessons
 
