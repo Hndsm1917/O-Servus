@@ -36,7 +36,9 @@ export class PageFocus {
     const previous = this.path;
     this.path = path;
     // A new word gets its own address with the first save: replaced, so the page stays.
-    const replaced = this.router.currentNavigation()?.extras.replaceUrl;
+    // "Back" and "forward" carry `replaceUrl` as well, and they do change the page.
+    const navigation = this.router.currentNavigation();
+    const replaced = navigation?.trigger === 'imperative' && navigation.extras.replaceUrl;
     if (previous === null || previous === path || replaced) return;
 
     // Emptied first: two words in a row have the same title, and a live region

@@ -12,13 +12,16 @@
     </h1>
   </header>
 
-  @if (failure(); as reason) {
+  @if (failure(); as problem) {
     <div class="notice notice--danger" role="alert">
-      <p class="notice__title">{{ texts.failures[reason] }}</p>
-      @if (reason === 'conflict' || (!loaded() && reason !== 'gone')) {
+      <p class="notice__title">{{ texts.failures[problem.reason] }}</p>
+      @if (problem.detail) {
+        <p class="notice__text">{{ problem.detail }}</p>
+      }
+      @if (problem.reason === 'conflict' || (!loaded() && problem.reason !== 'gone')) {
         <p class="notice__text">
           <button class="btn btn--secondary btn--sm" type="button" (click)="reload()">
-            {{ reason === 'conflict' ? texts.editor.reload : texts.retry }}
+            {{ problem.reason === 'conflict' ? texts.editor.reload : texts.retry }}
           </button>
         </p>
       }
@@ -275,7 +278,7 @@
             <ol class="word-editor__examples">
               @for (example of content().examples; track example.id) {
                 <li class="word-editor__example">
-                  <fieldset class="word-editor__fieldset">
+                  <fieldset #box class="word-editor__fieldset" tabindex="-1">
                     <legend class="field__label word-editor__legend">{{ texts.editor.example($index + 1) }}</legend>
                     <app-text-field
                       textLang="de"
@@ -296,7 +299,7 @@
                           class="btn btn--ghost btn--sm"
                           type="button"
                           [attr.aria-label]="texts.editor.up($index + 1)"
-                          (click)="moveExample($index, -1)"
+                          (click)="moveExample($index, -1, box)"
                         >
                           ↑
                         </button>
@@ -306,7 +309,7 @@
                           class="btn btn--ghost btn--sm"
                           type="button"
                           [attr.aria-label]="texts.editor.down($index + 1)"
-                          (click)="moveExample($index, 1)"
+                          (click)="moveExample($index, 1, box)"
                         >
                           ↓
                         </button>
@@ -330,7 +333,7 @@
 
           @if (content().examples.length < 20) {
             <div>
-              <button class="btn btn--secondary btn--sm" type="button" (click)="addExample()">
+              <button #add class="btn btn--secondary btn--sm" type="button" (click)="addExample()">
                 {{ texts.editor.addExample }}
               </button>
             </div>

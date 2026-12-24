@@ -4,14 +4,23 @@
     <p class="page__lead">{{ texts.release.lead }}</p>
   </header>
 
-  @if (failure(); as reason) {
+  @if (failure(); as problem) {
     <div class="notice notice--danger" role="alert">
       <p class="notice__title">
-        {{ reason === 'conflict' ? texts.release.conflict : texts.failures[reason] }}
+        {{ problem.reason === 'conflict' ? texts.release.conflict : texts.failures[problem.reason] }}
       </p>
+      @if (problem.detail) {
+        <p class="notice__text">{{ problem.detail }}</p>
+      }
       <p class="notice__text">
         <button class="btn btn--secondary btn--sm" type="button" (click)="load()">{{ texts.retry }}</button>
       </p>
+    </div>
+  }
+
+  @if (outdated()) {
+    <div class="notice notice--warning" role="alert">
+      <p class="notice__title">{{ texts.release.outdated }}</p>
     </div>
   }
 

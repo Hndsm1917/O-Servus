@@ -1,6 +1,7 @@
 import type { Change, Lexeme, Unit } from '@o-servus/shared';
 
 import { TEXTS } from '../../core/texts';
+import { PERSONS } from '../words/word-options';
 
 const { fields: FIELDS, yes, no } = TEXTS.release;
 
@@ -21,7 +22,7 @@ function wordField(word: Lexeme, field: string): string {
     case 'verb':
       return verb
         ? join([
-            ...Object.values(verb.present),
+            ...PERSONS.map((person) => verb.present[person]),
             verb.praeteritum,
             `${verb.auxiliary} ${verb.partizip2}`,
             verb.separable && TEXTS.editor.separable,

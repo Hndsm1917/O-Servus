@@ -1,6 +1,6 @@
 import type { Lexeme, LexemeIssueCode, PartOfSpeech, Unit } from '@o-servus/shared';
 
-import type { Failure } from './admin-api.service';
+import type { Reason } from './admin-api.service';
 import type { Gap } from '../features/words/word-filter';
 
 /** Every word of the interface. English only: there is one editor. */
@@ -15,10 +15,11 @@ export const TEXTS = {
   failures: {
     conflict: 'Somebody saved this in the meantime, maybe you in another tab. Your changes were not saved.',
     gone: 'This word no longer exists.',
-    refused: 'The API did not accept this. Load the page again to see the current state.',
-    offline: 'The API does not answer. Start everything with "pnpm start:admin" and check that PostgreSQL is running.',
+    disabled: 'The API runs without the admin. Stop it and start everything with "pnpm start:admin".',
+    refused: 'The API did not accept this. Nothing was saved.',
+    offline: 'The API or its database is not available. Start everything with "pnpm start:admin" and check that PostgreSQL is running.',
     unknown: 'Something went wrong. Please try again.'
-  } satisfies Record<Failure, string>,
+  } satisfies Record<Reason, string>,
   loading: 'Loading …',
   retry: 'Try again',
   none: '—',
@@ -175,12 +176,13 @@ export const TEXTS = {
     confirmDiscard: 'Discard the changes and go back to the ready word?',
     confirmDelete: 'Delete this word? It has never been ready, so nothing of it is kept.',
     confirmLeave: 'Leave without saving? Your changes will be lost.',
+    confirmReload: 'Load the current version? What you typed here will be lost.',
     reload: 'Load the current version',
     next: 'Next word',
     nextInSelection: 'Next word in the selection',
     states: {
       fresh: 'New. Learners do not see it.',
-      edited: 'Changed. Learners still see the version that was published.',
+      edited: 'Changed. Learners do not see the changes yet.',
       ready: 'Ready for the next release.'
     },
     unsaved: 'There are unsaved changes.',
@@ -228,6 +230,7 @@ export const TEXTS = {
     done: (id: number) => `Release ${id} is published.`,
     doneHint: 'To bring it to the public site, run "pnpm content:export", check the git diff, commit and deploy.',
     conflict: 'There was nothing new to publish.',
+    outdated: 'Something has changed since you opened this page. Nothing was published. Look at the list again.',
     history: 'Releases',
     noHistory: 'Nothing has been published yet.',
     columns: { id: 'Release', date: 'Published', note: 'Note', words: 'Words', days: 'Days' },

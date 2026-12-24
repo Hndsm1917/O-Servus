@@ -34,7 +34,7 @@ import { TextField } from '../../../core/text-field/text-field';
 import { TEXTS } from '../../../core/texts';
 import { WordsStore } from '../../../core/words.store';
 import { isFiltered, nextMatch, oneOf, parseFilter } from '../word-filter';
-import { displayTitle, LEVEL_OPTIONS, PART_OPTIONS } from '../word-options';
+import { displayTitle, LEVEL_OPTIONS, PART_OPTIONS, PERSONS } from '../word-options';
 import { WordPreview } from '../word-preview/word-preview';
 import { EMPTY_DRAFT, EMPTY_NOUN, EMPTY_VERB, findTwins, isMediaUrl, issuesOf, newExample } from './draft';
 
@@ -59,6 +59,7 @@ export class WordEditor {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly result = viewChild<ElementRef<HTMLElement>>('result');
+  private readonly add = viewChild<ElementRef<HTMLElement>>('add');
 
   /** From the address: the id of a word, or "new". */
   readonly id = input.required<string>();
@@ -70,7 +71,7 @@ export class WordEditor {
   protected readonly kinds = Object.entries(TEXTS.editor.kinds).map(([value, label]) => ({ value, label }));
   protected readonly auxiliaries = AUXILIARIES.map((value) => ({ value, label: value }));
   protected readonly articles = ARTICLES;
-  protected readonly persons = Object.keys(TEXTS.editor.pronouns) as (keyof VerbDraft['present'])[];
+  protected readonly persons = PERSONS;
 
   /** The word as the API last sent it; null for a new one and while loading. */
   protected readonly word = signal<AdminLexeme | null>(null);
@@ -114,10 +115,24 @@ export class WordEditor {
     () => this.content().adjective ?? { comparative: null, superlative: null }
   );
 
-  protected readonly twins = computed(() => findTwins(this.store.words() ?? [], this.id(), this.content()));
-  private readonly issues = computed(() =>
-    issuesOf(this.content(), this.word()?.dayIds ?? [], this.twins())
-  );
+  /** The word of the API about what is on the screen; it says nothing about unsaved text. */
+  private readonly answered = computed(() => (this.dirty() ? [] : (this.word()?.issues ?? [])));
+  protected readonly twins = computed(() => {
+    const words = this.store.words() ?? [];
+    const twins = findTwins(words, this.id(), this.content());
+    // A ready word that is being renamed in a draft still holds its old spelling, which only the API knows.
+    const named = words.filter(
+      (word) => !twins.includes(word) && this.answered().some(({ lexemeId }) => lexemeId === word.id)
+    );
+    return [...twins, ...named];
+  });
+  private readonly issues = computed(() => {
+    const own = issuesOf(this.content(), this.word()?.dayIds ?? [], this.twins());
+    const missed = this.answered().filter(
+      ({ code, severity }) => !own.some((issue) => issue.code === code && issue.severity === severity)
+    );
+    return [...own, ...missed];
+  });
   protected readonly errors = computed(() => this.issues().filter(({ severity }) => severity === 'error'));
   protected readonly warnings = computed(() => this.issues().filter(({ severity }) => severity === 'warning'));
 
@@ -199,16 +214,19 @@ export class WordEditor {
     });
   }
 
-  protected moveExample(index: number, by: 1 | -1): void {
+  /** `box` is the moved example: its buttons may be gone in the new place, so it takes the focus itself. */
+  protected moveExample(index: number, by: 1 | -1, box: HTMLElement): void {
     const examples = [...this.content().examples];
     const [example] = examples.splice(index, 1);
     if (!example) return;
     examples.splice(index + by, 0, example);
     this.patch({ examples });
+    this.focusLater(() => box);
   }
 
   protected removeExample(id: string): void {
     this.patch({ examples: this.content().examples.filter((example) => example.id !== id) });
+    this.focusLater(() => this.add()?.nativeElement);
   }
 
   /** The message for a field: only after a try, and only while it is true. */
@@ -235,10 +253,14 @@ export class WordEditor {
   protected markReady(): Promise<void> {
     return this.run(async () => {
       const before = this.word();
-      if (before && !this.dirty() && !before.hasDraft) return 'unchanged';
+      if (!this.dirty() && !before?.hasDraft) {
+        // An empty form is not worth a word in the database, but it may say what it needs.
+        if (!before) this.checked.set(true);
+        return 'unchanged';
+      }
       if (!this.mediaIsValid()) return 'media';
 
-      const word = before && !this.dirty() ? before : await this.persist();
+      const word = before && !this.dirty() ? await this.recheck(before) : await this.persist();
       this.checked.set(true);
       if (hasErrors(word.issues)) {
         // The API may know a duplicate that was added since the list was loaded.
@@ -263,17 +285,19 @@ export class WordEditor {
         await this.moveTo(['/words']);
         return null;
       }
-      const ready = await this.api.word(word.id);
-      this.accept(ready, ready.content);
-      this.content.set(ready.content);
-      this.checked.set(false);
+      this.show(await this.api.word(word.id));
       return 'discarded';
     });
   }
 
+  /** Nothing leaves the screen before the answer is there. */
   protected reload(): Promise<void> {
-    this.word.set(null);
-    return this.open(this.id());
+    if (!this.loaded()) return this.open(this.id());
+    if (this.dirty() && !confirm(TEXTS.editor.confirmReload)) return Promise.resolve();
+    return this.run(async () => {
+      this.show(await this.api.word(this.id()));
+      return null;
+    });
   }
 
   /** One change at a time, and one place that turns an error into a message. */
@@ -285,12 +309,24 @@ export class WordEditor {
     try {
       this.outcome.set(await action());
       // The list of what is missing appears far from the button on a narrow screen.
-      if (this.outcome() === 'incomplete' || this.outcome() === 'media') this.focusResult();
+      if (this.outcome() === 'incomplete' || this.outcome() === 'media') {
+        this.focusLater(() => this.result()?.nativeElement);
+      }
     } catch (error) {
       this.failure.set(failureOf(error));
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Mistakes the API found before may be corrected by now: the duplicate was renamed, for example. */
+  private async recheck(word: AdminLexeme): Promise<AdminLexeme> {
+    if (!hasErrors(word.issues)) return word;
+    const now = await this.api.word(word.id);
+    // Changed elsewhere: the old version makes the API answer with a conflict.
+    if (now.version !== word.version) return { ...word, issues: [] };
+    this.accept(now, this.saved());
+    return now;
   }
 
   private async persist(): Promise<AdminLexeme> {
@@ -308,7 +344,8 @@ export class WordEditor {
   private async moveTo(path: string[], replaceUrl = false): Promise<void> {
     this.settling = true;
     await this.router
-      .navigate(path, { replaceUrl, queryParamsHandling: 'preserve' })
+      // Replaced means the same page: it does not scroll to the top.
+      .navigate(path, { replaceUrl, queryParamsHandling: 'preserve', scroll: replaceUrl ? 'manual' : undefined })
       .finally(() => (this.settling = false));
   }
 
@@ -317,6 +354,13 @@ export class WordEditor {
     this.word.set(word);
     this.saved.set(saved);
     this.store.replace(word);
+  }
+
+  private show(word: AdminLexeme): void {
+    this.accept(word, word.content);
+    this.content.set(word.content);
+    this.checked.set(false);
+    this.mediaChecked.set(false);
   }
 
   private async open(id: string): Promise<void> {
@@ -333,9 +377,7 @@ export class WordEditor {
 
     try {
       const word = await this.api.word(id);
-      if (this.id() !== id) return;
-      this.accept(word, word.content);
-      this.content.set(word.content);
+      if (this.id() === id) this.show(word);
     } catch (error) {
       if (this.id() === id) this.failure.set(failureOf(error));
     }
@@ -347,7 +389,8 @@ export class WordEditor {
     return isMediaUrl(imageUrl) && isMediaUrl(audioUrl);
   }
 
-  private focusResult(): void {
-    afterNextRender(() => this.result()?.nativeElement.focus(), { injector: this.injector });
+  /** The target is looked up after the page has changed. */
+  private focusLater(target: () => HTMLElement | undefined): void {
+    afterNextRender(() => target()?.focus(), { injector: this.injector });
   }
 }

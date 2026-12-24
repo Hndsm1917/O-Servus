@@ -236,6 +236,142 @@ describe('WordEditor', () => {
     expect(host().querySelector('a[href="/words/semmel"]')?.textContent).toContain('die Weckerl');
   });
 
+  it('explains a duplicate only the API can see, and checks it again', async () => {
+    // Ready as "Semmel", and just being renamed: the list shows the new spelling.
+    const renamed = { ...SEMMEL, hasDraft: true, content: { ...SEMMEL.content, headword: 'Weckerl' } };
+    await open('/words/new', null, [renamed]);
+    await type('German word or phrase', 'Semmel');
+    await press('Mark as ready');
+    const request = http.expectOne(API);
+    const word: AdminLexeme = {
+      ...adminWord('abc', SEMMEL.content),
+      version: 1,
+      ready: false,
+      hasDraft: true,
+      content: request.request.body.content,
+      issues: [{ code: 'duplicate', severity: 'error', lexemeId: 'semmel' }]
+    };
+    request.flush(word);
+    await settle();
+    http.expectOne(API).flush([renamed, word]);
+    await settle();
+    expect(status()).toContain('This word already exists with the same part of speech.');
+    expect(host().querySelector('a[href="/words/semmel"]')?.textContent).toContain('die Weckerl');
+
+    await press('Mark as ready');
+    http.expectOne(`${API}/abc`).flush({ ...word, issues: [] });
+    await settle();
+    http.expectOne(`${API}/abc/ready`).flush({ ...word, version: 2, ready: true, hasDraft: false, issues: [] });
+    await settle();
+    expect(status()).toContain('Ready.');
+  });
+
+  it('keeps what is typed while the word is being made ready', async () => {
+    await open('/words/semmel', { ...SEMMEL, version: 2, hasDraft: true });
+    await press('Mark as ready');
+    await type('English translation', 'roll');
+    http.expectOne(`${API}/semmel/ready`).flush({ ...SEMMEL, version: 3 });
+    await settle();
+    expect(field('English translation').value).toBe('roll');
+    expect(status()).toContain('unsaved');
+  });
+
+  it.each([
+    ['Word "semmel" not found', 'This word no longer exists.'],
+    ['Cannot GET /api/admin/lexemes/semmel', 'The API runs without the admin.']
+  ])('tells a word that is gone from an API without the admin: %s', async (message, text) => {
+    TestBed.configureTestingModule({ providers: [...appConfig.providers, provideHttpClientTesting()] });
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create('/words/semmel');
+    http.expectOne(API).flush([]);
+    http.expectOne(`${API}/semmel`).flush({ message }, { status: 404, statusText: 'Not Found' });
+    await settle();
+    expect(host().querySelector('[role=alert]')?.textContent).toContain(text);
+  });
+
+  it('makes no word out of an empty form', async () => {
+    await open('/words/new', null);
+    await press('Mark as ready');
+    expect(status()).toContain('nothing new');
+    expect(field('German word or phrase').getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('turns a pasted tab into a space', async () => {
+    await open('/words/new', null);
+    await type('German word or phrase', 'Kassa\tdie Kassen');
+    expect(field('German word or phrase').value).toBe('Kassa die Kassen');
+    await press('Save draft');
+    const request = http.expectOne(API);
+    expect(request.request.body.content.headword).toBe('Kassa die Kassen');
+    request.flush({ message: ['content.headword: is wrong'] }, { status: 400, statusText: 'Bad Request' });
+    await settle();
+    expect(host().querySelector('[role=alert]')?.textContent).toContain('content.headword: is wrong');
+    expect(field('German word or phrase').value).toBe('Kassa die Kassen');
+  });
+
+  it('loads the current version only when asked, and loses nothing without an answer', async () => {
+    await open('/words/semmel', SEMMEL);
+    await type('English translation', 'roll');
+    await press('Save draft');
+    const conflict = { status: 409, statusText: 'Conflict' };
+    http.expectOne(`${API}/semmel/draft`).flush({}, conflict);
+    await settle();
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await press('Load the current version');
+    expect(confirm).toHaveBeenCalledOnce();
+
+    confirm.mockReturnValue(true);
+    await press('Load the current version');
+    http.expectOne(`${API}/semmel`).flush('', { status: 504, statusText: 'Gateway Timeout' });
+    await settle();
+    expect(field('English translation').value).toBe('roll');
+
+    await press('Save draft');
+    http.expectOne(`${API}/semmel/draft`).flush({}, conflict);
+    await settle();
+    await press('Load the current version');
+    http.expectOne(`${API}/semmel`).flush({ ...SEMMEL, content: { ...SEMMEL.content, translation: 'bun' } });
+    await settle();
+    expect(field('English translation').value).toBe('bun');
+  });
+
+  it('refuses "back" without losing its place in the history', async () => {
+    const gehen = adminWord('gehen');
+    await open('/words/gehen', gehen, [SEMMEL, gehen]);
+    TestBed.inject(Router).setUpLocationChangeListener();
+    await TestBed.inject(Router).navigateByUrl('/words/semmel');
+    await settle();
+    http.expectOne(`${API}/semmel`).flush(SEMMEL);
+    await settle();
+    await type('English translation', 'roll');
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    TestBed.inject(Location).back();
+    await settle();
+    expect(url()).toBe('/words/semmel');
+
+    confirm.mockReturnValue(true);
+    TestBed.inject(Location).back();
+    await settle();
+    expect(url()).toBe('/words/gehen');
+    http.expectOne(`${API}/gehen`).flush(gehen);
+  });
+
+  it('keeps the focus with an example that moves, and near one that is gone', async () => {
+    const examples = ['a', 'b'].map((id) => ({ id, text: id, translation: id, audioUrl: null }));
+    await open('/words/semmel', { ...SEMMEL, content: { ...SEMMEL.content, examples } });
+    const click = async (label: string): Promise<void> => {
+      host().querySelector<HTMLElement>(`[aria-label="${label}"]`)?.click();
+      await settle();
+    };
+    await click('Move example 2 up');
+    expect(document.activeElement?.querySelector('legend')?.textContent).toBe('Example 1');
+    expect(document.activeElement?.querySelector('input')?.value).toBe('b');
+    await click('Remove example 1');
+    expect(document.activeElement?.textContent?.trim()).toBe('Add example');
+  });
+
   it('puts the examples in another order', async () => {
     const examples = ['a', 'b', 'c'].map((id) => ({ id, text: id, translation: id, audioUrl: null }));
     await open('/words/semmel', { ...SEMMEL, content: { ...SEMMEL.content, examples } });
@@ -262,6 +398,15 @@ describe('WordEditor', () => {
     await type('Part of speech', 'noun');
     expect(preview()).toContain('die Semmeln');
     expect(preview()).not.toContain('semmle');
+  });
+
+  it('previews the forms of a verb in the order of a grammar table', async () => {
+    // As the database returns them.
+    const present = { du: 'gehst', er: 'geht', ich: 'gehe', ihr: 'geht', sie: 'gehen', wir: 'gehen' };
+    const verb = { auxiliary: 'sein', separable: false, irregular: true, present, praeteritum: 'ging', partizip2: 'gegangen' } as const;
+    await open('/words/gehen', adminWord('gehen', { headword: 'gehen', partOfSpeech: 'verb', verb }));
+    const pronouns = [...host().querySelectorAll('app-word-preview dt')].map((item) => item.textContent);
+    expect(pronouns.slice(0, 6)).toEqual(['ich', 'du', 'er, sie, es', 'wir', 'ihr', 'sie, Sie']);
   });
 
   it('needs a plural or the word that there is none', async () => {

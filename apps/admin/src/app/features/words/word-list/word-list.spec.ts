@@ -103,6 +103,19 @@ describe('WordList', () => {
     expect(host.textContent).toContain('No words yet.');
   });
 
+  it.each([
+    [404, { message: 'Cannot GET /api/admin/lexemes' }, 'The API runs without the admin.'],
+    [503, { message: 'Content not loaded (run db:seed)' }, 'run db:seed']
+  ])('says what to do about an answer %i', async (code, body, text) => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: 'words', component: WordList }])]
+    });
+    const harness = await RouterTestingHarness.create('/words');
+    TestBed.inject(HttpTestingController).expectOne('/api/admin/lexemes').flush(body, { status: code, statusText: 'x' });
+    await settle(harness.fixture);
+    expect(harness.routeNativeElement?.querySelector('[role=alert]')?.textContent).toContain(text);
+  });
+
   it('is accessible', { timeout: AXE_PAGE_TIMEOUT }, async () => {
     const { host } = await open('/words');
     expect(await axeViolations(host)).toEqual([]);

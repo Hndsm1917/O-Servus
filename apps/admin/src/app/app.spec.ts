@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -56,6 +57,30 @@ describe('App', () => {
     observer.disconnect();
     expect(document.activeElement?.id).toBe('main-content');
     expect(heard.at(-1)).toBe('Word · Ö-Servus admin');
+  });
+
+  it('moves the focus with "back" as well', async () => {
+    TestBed.inject(Router).setUpLocationChangeListener();
+    await go('/words/semmel');
+    host().querySelector('input')?.focus();
+    TestBed.inject(Location).back();
+    await settle(fixture);
+    expect(TestBed.inject(Router).url).toBe('/words');
+    expect(document.activeElement?.id).toBe('main-content');
+    expect(said()).toBe('Words · Ö-Servus admin');
+  });
+
+  it('leaves the focus in the field when a new word gets its address', async () => {
+    await go('/words/new');
+    const headword = host().querySelector('form input') as HTMLInputElement;
+    headword.focus();
+    headword.value = 'gehen';
+    headword.dispatchEvent(new Event('input'));
+    host().querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    http.expectOne('/api/admin/lexemes').flush(adminWord('gehen'));
+    await settle(fixture);
+    expect(TestBed.inject(Router).url).toBe('/words/gehen');
+    expect(document.activeElement).toBe(headword);
   });
 
   it('leaves the focus in the field while a filter changes the address', async () => {

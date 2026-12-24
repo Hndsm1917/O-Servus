@@ -23,4 +23,12 @@ export class TextField {
   readonly type = input<'text' | 'url'>('text');
   /** The limit of the API (admin.schemas.ts). */
   readonly maxLength = input(120);
+
+  /** Cells copied from a spreadsheet bring tabs, which nobody sees and the API refuses. */
+  protected onInput(control: HTMLInputElement): void {
+    const text = control.value.replace(/[\p{Cc}\p{Cs}]+/gu, ' ');
+    // Only when needed: writing the value moves the cursor to the end.
+    if (text !== control.value) control.value = text;
+    this.value.set(text);
+  }
 }

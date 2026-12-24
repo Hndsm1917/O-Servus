@@ -6,15 +6,34 @@ import { firstValueFrom } from 'rxjs';
 const BASE = '/api/admin';
 
 /** What the page can tell the editor: somebody was faster, the word is gone, or anything else. */
-export type Failure = 'conflict' | 'gone' | 'refused' | 'offline' | 'unknown';
+export type Reason = 'conflict' | 'gone' | 'disabled' | 'refused' | 'offline' | 'unknown';
+
+export interface Failure {
+  reason: Reason;
+  /** What the API itself says, where that helps: the field it refused, or a command to run. */
+  detail: string | null;
+}
 
 export function failureOf(error: unknown): Failure {
+  const reason = reasonOf(error);
+  return { reason, detail: ['refused', 'offline', 'unknown'].includes(reason) ? detailOf(error) : null };
+}
+
+function detailOf(error: unknown): string | null {
+  // Without the API the proxy answers with a page of its own, which has no message.
+  const message: unknown = error instanceof HttpErrorResponse ? error.error?.message : null;
+  if (Array.isArray(message)) return message.join(' · ');
+  return typeof message === 'string' ? message : null;
+}
+
+function reasonOf(error: unknown): Reason {
   if (!(error instanceof HttpErrorResponse)) return 'unknown';
   switch (error.status) {
     case 409:
       return 'conflict';
+    // "Cannot GET /api/admin/…" is Nest without such a route: the admin is switched off there.
     case 404:
-      return 'gone';
+      return detailOf(error)?.startsWith('Cannot ') ? 'disabled' : 'gone';
     case 400:
     case 422:
       return 'refused';

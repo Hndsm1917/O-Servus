@@ -3,7 +3,7 @@ import { isVerbEmpty } from '@o-servus/lexeme-rules';
 import type { LexemeDraft, VerbDraft } from '@o-servus/shared';
 
 import { TEXTS } from '../../../core/texts';
-import { displayTitle } from '../word-options';
+import { displayTitle, PERSONS } from '../word-options';
 
 /**
  * The word as the lexicon of the site shows it (lexeme-detail in apps/web),
@@ -41,7 +41,7 @@ export class WordPreview {
   });
 
   protected present({ present }: VerbDraft): { pronoun: string; form: string }[] {
-    return (Object.keys(present) as (keyof VerbDraft['present'])[]).map((person) => ({
+    return PERSONS.map((person) => ({
       pronoun: TEXTS.editor.pronouns[person],
       form: present[person]
     }));

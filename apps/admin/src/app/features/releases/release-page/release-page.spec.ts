@@ -80,6 +80,8 @@ describe('ReleasePage', () => {
       host().querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     }
 
+    http.expectOne('/api/admin/releases/preview').flush({ ...NOTHING, lexemes: { ...NONE, added: [SEMMEL] } });
+    await settle(fixture);
     const request = http.expectOne({ method: 'POST', url: '/api/admin/releases' });
     expect(request.request.body).toEqual({ note: 'Bakery' });
     request.flush(RELEASE);
@@ -89,6 +91,19 @@ describe('ReleasePage', () => {
     expect(host().querySelector('[role=status]')?.textContent).toContain('Release 3 is published.');
     expect(host().querySelector('form')).toBeNull();
     expect(host().querySelector('tbody')?.textContent).toContain('Bakery');
+  });
+
+  it('publishes nothing that the page did not show', async () => {
+    const shown = { ...NOTHING, lexemes: { ...NONE, added: [SEMMEL] } };
+    const grown = { ...NOTHING, lexemes: { ...NONE, added: [SEMMEL, { ...SEMMEL, id: 'tram', headword: 'Tram' }] } };
+    await answer(shown);
+    host().querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
+    http.expectOne('/api/admin/releases/preview').flush(grown);
+    await settle(fixture);
+    http.expectNone({ method: 'POST' });
+    await answer(grown);
+    expect(host().querySelector('[role=alert]')?.textContent).toContain('Nothing was published.');
+    expect(host().textContent).toContain('New words: 2');
   });
 
   it('offers no release while a word has mistakes', async () => {

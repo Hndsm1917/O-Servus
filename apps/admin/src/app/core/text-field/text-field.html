@@ -12,7 +12,7 @@
     [attr.lang]="textLang()"
     [attr.aria-invalid]="error() ? true : null"
     [attr.aria-describedby]="error() ? id + '-error' : hint() ? id + '-hint' : null"
-    (input)="value.set(control.value)"
+    (input)="onInput(control)"
   />
   @if (error(); as message) {
     <p class="field__error" [id]="id + '-error'">{{ message }}</p>

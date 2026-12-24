@@ -26,6 +26,8 @@ export class ReleasePage {
   protected readonly releases = signal<ContentRelease[]>([]);
   protected readonly failure = signal<Failure | null>(null);
   protected readonly note = signal('');
+  /** The list was no longer true when "Publish" was pressed. */
+  protected readonly outdated = signal(false);
   /** The release that has just been published. */
   protected readonly done = signal<ContentRelease | null>(null);
   private busy = false;
@@ -72,14 +74,23 @@ export class ReleasePage {
     this.busy = true;
     this.done.set(null);
     this.failure.set(null);
+    this.outdated.set(false);
     try {
+      // A release takes every word that is ready, and there is no way back yet: publish
+      // only what this page shows, not what another tab has added in the meantime.
+      const current = await this.api.preview();
+      if (JSON.stringify(current) !== JSON.stringify(this.preview())) {
+        await this.load();
+        this.outdated.set(true);
+        return;
+      }
       this.done.set(await this.api.publish(this.note().trim()));
       this.note.set('');
       await this.load();
     } catch (error) {
       const failure = failureOf(error);
       // The page was out of date: show what is true now, then say why.
-      if (failure === 'conflict' || failure === 'refused') await this.load();
+      if (failure.reason === 'conflict' || failure.reason === 'refused') await this.load();
       this.failure.set(failure);
     } finally {
       this.busy = false;
