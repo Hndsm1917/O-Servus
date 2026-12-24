@@ -51,7 +51,7 @@ Described in [`docs/prd.md`](./docs/prd.md) as the product vision:
 - Audio / listening (Hören) exercises and a voice pipeline.
 - B2B: multi-tenant workspaces, company glossaries and onboarding simulations for staff.
 
-> **Content language.** The course content is currently written for Russian-speaking learners: unit theory in `units.json`, exercise instructions in `exercises/day-N.json`, word translations (lexicon locale `ru`) and the roadmap topics in `roadmap.json`. The UI itself is available in English and German. Moving the course to English is the next step (sprint in [`progress.md`](./progress.md)).
+> **Content language.** The course content is currently written for Russian-speaking learners: unit theory in `units.json`, exercise instructions in `exercises/day-N.json`, word translations (lexicon locale `ru`) and the roadmap topics in `roadmap.json`. The UI itself is available in English and German. The course will move to English (plan in [`progress.md`](./progress.md)).
 
 ## Tech stack
 
