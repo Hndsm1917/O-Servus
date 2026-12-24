@@ -1,6 +1,6 @@
 # O-Servus — Workflow Progress
 
-**Последнее обновление:** 2026-12-23
+**Последнее обновление:** 2026-12-24
 **Обновил:** Orchestrator (Claude Code). Wave 1 смержена в `dev`; Wave 2 смержена в `dev` (линии E, F, G; README со скриншотами, `docs/ai-workflow.md`), `prd.md` без коммерческих цифр.
 **Текущая фаза:** 🟡 Phase 3: доведение MVP до витринного состояния (параллельная работа агентов)
 
@@ -17,6 +17,7 @@
 | Раннеры упражнений (6 типов) | ✅ | `ExerciseItems` (transform / gap-fill / multiple-choice), `ExerciseSpeaking`, `ExerciseFreeProduction`, word-drill через `WordsTrainer` |
 | Юниты `/learning/units`, `/learning/units/:day` | ✅ | Прогресс в localStorage (`o-servus-exercise-progress`) |
 | Данные курса | 🟡 | `units.json` (15 дней), `exercises/day-1…15.json` (71 упражнение). Дни 16–28 нет |
+| Дизайн-система, UI Kit | 🟡 | Две поверхности готовы в `/style-guide`, страницы переводятся в Wave 4 |
 | Лендинг | 🟡 | DE-перевод лендинга не сделан (`TODO` в `de.ts`) |
 | Валидатор данных / генератор / sync юнитов | ✅ | `pnpm validate:data`, `gen:exercises`, `sync:units`, `build:lexicon`, 32 теста `node:test` |
 | Типобезопасность раннеров и тесты | ✅ | В units нет `$any`; спеки раннеров и страницы юнита; сброс дня, 404 → «скоро» |
@@ -99,6 +100,22 @@ Orchestrator — основная сессия. Developer-агенты (`.claude
 - [x] K  `platform`: job `api` в CI — Postgres 17 service, migrate → seed → e2e, проверка сборки Docker-образа; Pages не ждёт job `api` (`skip_api`). Смержено
 - [x] L  `docs-writer`: README, `CLAUDE.md`, `AGENTS.md`, `docs/backend-architecture.md` (Kysely вместо Prisma), `.claude/rules/backend.md`
 - [x] R  `reviewer`: ревью каждой ветки (I — 1, H — 3, K — 2, L — 1)
+
+### 🟡 Wave 4: редизайн (до мержа `dev` → `main` и тега `v0.2.0`)
+
+Решение владельца (2026-12-24): стиль лендинга и обучения разный. Лендинг продаёт максимально широкой аудитории, обучение интуитивное и не перегружено цветом. Видение и правила: `docs/design-system.md`.
+
+Решения владельца (2026-12-24): уровень доступности WCAG 2.2 AA; в обучении действия петролевые, не красные; масштабирование под окно остаётся на лендинге и убирается из обучения; axe добавлен как dev-зависимость `apps/web`; папка с референсами в `.gitignore` (чужие материалы).
+
+- [x] S  Orchestrator: разбор референсов, токены двух поверхностей, компоненты, UI Kit (`/style-guide`), Manrope на своём хостинге, проверка контраста `pnpm check:contrast`, `axeViolations` для тестов. Реальные страницы на поверхности ещё не переведены
+- [ ] T  Лендинг: `data-surface="landing"` на `landing-layout`; hero и запись — `.stage` (в hero живое упражнение вместо декора); пары слов — `.word-pair` без зачёркивания; «где мы сейчас» — `.offset-grid`; хребты остаются только в секции записи; вернуть обводку фокуса в `signup-form` (`outline: none`). Зона: `features/landing/**`
+- [ ] U  Обучение: `data-surface="learning"` на `learning-layout`; варианты ответа — `.choice` вместо `.toggle`; вердикты — `.notice`; метка «Austrian» — `.badge--label` (сейчас красная, как ошибка); убрать `outline: none` в deck-picker и lexicon-page; чекбоксы в speaking 13px, нужно от 24px (единственное, что нашёл axe на нынешних страницах); активный пункт меню отличается не только цветом. Зона: `features/learning/**`
+- [ ] V  Тексты: немецкий перевод лендинга (`TODO` в `de.ts`), простые фразы без жаргона. После T
+- [ ] W  Доступность: проход по всем страницам с клавиатуры, VoiceOver и зумом 200%. Проверить, что в обучении текст больше не зависит от окна (сейчас на 1440×900 основной 12px, подписи 9px). После T и U
+- [ ] R  `reviewer`: каждая ветка отдельно, на снимках в четырёх режимах
+- [ ] M  Новые скриншоты в README, мерж `dev` → `main`, тег `v0.2.0`
+
+T и U не пересекаются по файлам и идут параллельно. Порядок мержа: T → U → V → W. В T и U к Definition of Done добавляется `axeViolations` в спеке каждой изменённой страницы.
 
 ### 📋 Бэклог (из ревью Wave 1)
 - [ ] Восстанавливать состояние «завершено» в раннерах для упражнений, пройденных в прошлых сессиях

@@ -20,6 +20,7 @@ pnpm gen:exercises -- --day N [--dry-run]   # Claude → exercises/day-N.json
 pnpm typecheck      # tsc для app (вместе со spec) и shared; шаблоны дополнительно проверяет `ng build`
 pnpm test:scripts   # node:test для scripts/
 pnpm validate:data  # целостность units / exercises / words / lexicon (roadmap.json не проверяется)
+pnpm check:contrast # WCAG AA для всех пар токенов: поверхности × темы × контраст (входит в test:scripts)
 pnpm build:lexicon  # words.json + scripts/lexicon-seeds.json → lexicon.json (после sync:words)
 ```
 
@@ -180,6 +181,8 @@ readonly t = computed(() => DICTIONARIES[this.locale()]);
 
 ## SCSS / Design Tokens
 
+Две поверхности: `data-surface="landing"` (яркая) и `data-surface="learning"` (спокойная), см. [`docs/design-system.md`](./docs/design-system.md) и живую страницу `/style-guide`. Реальные страницы переводятся на них в Wave 4.
+
 Все токены — CSS custom properties из `src/styles/_tokens.scss`:
 
 ```scss
@@ -217,7 +220,9 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 }
 ```
 
-Единицы: `em` внутри компонентов (Resizer масштабирует через `font-size` на `:root`).
+Единицы: `em` внутри компонентов. Размер задаёт поверхность: на лендинге текст растёт с окном (Resizer, в границах `1rem`–`1.25rem`), в обучении всегда `1rem`.
+
+Доступность: WCAG 2.2 AA. В тесте страницы или раннера вызывай `axeViolations(host)` из `src/testing/axe.ts`.
 
 ---
 
