@@ -127,7 +127,7 @@ constructor(private progress: WordsProgressService) {}
 }
 ```
 
-Немецкий текст всегда с `lang="de"`. Живые регионы — `aria-live="polite"`.
+Немецкий текст всегда с `lang="de"`. Тексты курса (переводы, теория, инструкции, роадмап) — с директивой `appContentLang`: их язык не совпадает с языком меню. Живые регионы — `aria-live="polite"`.
 
 ---
 
@@ -142,6 +142,8 @@ constructor(private progress: WordsProgressService) {}
     import('./features/learning/learning.routes').then((m) => m.LEARNING_ROUTES)
 }
 ```
+
+У каждой новой страницы: `title` с ключом из `core/layout/page-title.strategy.ts` (название на двух языках) и `<main id="main-content" tabindex="-1">` в её каркасе — туда переходит фокус после навигации.
 
 ---
 

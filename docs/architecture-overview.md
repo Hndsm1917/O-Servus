@@ -106,7 +106,7 @@ flowchart TB
 | **Units & Exercises** | `src/app/features/learning/units/` | Пошаговое обучение по дням курса. Архитектура раннеров описана в [[exercises-architecture]]. |
 | **Roadmap** | `src/app/features/learning/roadmap/` | Карта тем подготовки к языковым сертификатам (ÖIF/Goethe). |
 | **Legal** | `src/app/features/legal/` | `/impressum` и `/datenschutz` на немецком. Данные владельца только в `legal.config.ts`; `scripts/legal-pages.test.mjs` сверяет текст с ключами `localStorage` и с `signupsEndpoint`. |
-| **Core** | `src/app/core/` | Инфраструктурные сервисы: локализация (`LocaleService`), темы (`ThemeService`), масштабирование (`ResizerService`), хранилище (`core/storage`: `persistedSignal` — единственная точка доступа к `localStorage`). |
+| **Core** | `src/app/core/` | Инфраструктурные сервисы: локализация (`LocaleService`), темы (`ThemeService`), масштабирование (`ResizerService`), названия страниц и фокус при навигации (`PageTitleStrategy`, `PageNavigation`), хранилище (`core/storage`: `persistedSignal` — единственная точка доступа к `localStorage`). |
 
 ---
 
