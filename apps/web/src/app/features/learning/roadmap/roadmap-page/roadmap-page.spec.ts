@@ -25,6 +25,8 @@ describe('RoadmapPage', () => {
 
     // The learner's level is A2 by default, but A2 has no material yet.
     expect(levels.map((level) => level.open)).toEqual([true, false]);
+    // What a folded level is about stays in view.
+    expect(levels[1].querySelector('summary')?.textContent).toContain('Subtitle');
   });
 
   it('should say the status of a topic in words', () => {

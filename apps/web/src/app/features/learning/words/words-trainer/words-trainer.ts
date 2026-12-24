@@ -40,14 +40,15 @@ export function normalisePlural(value: string): string {
   selector: 'app-words-trainer',
   templateUrl: './words-trainer.html',
   styleUrl: './words-trainer.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(keydown)': 'onKeydown($event)' }
 })
 export class WordsTrainer {
   private readonly index = inject(WordIndexService);
   private readonly progress = inject(WordsProgressService);
   private readonly injector = inject(Injector);
 
-  /** The first control of the current state. */
+  /** Takes focus when a state begins: its first control, or the closing message. */
   private readonly action = viewChild<ElementRef<HTMLElement>>('action');
 
   protected readonly locale = inject(LocaleService);
@@ -71,8 +72,8 @@ export class WordsTrainer {
   protected readonly lastAnswerCorrect = signal<boolean | null>(null);
   protected readonly score = signal({ correct: 0, total: 0 });
   protected readonly pluralGuess = signal('');
-  /** "Check" was pressed on an empty field: say so instead of disabling the button. */
-  protected readonly missingAnswer = signal(false);
+  /** Presses of "Check" on an empty field: say so instead of disabling the button. */
+  protected readonly missingAnswer = signal(0);
 
   protected readonly allWords = this.index.all;
 
@@ -112,6 +113,14 @@ export class WordsTrainer {
     });
   }
 
+  /**
+   * Focus moves to the next button by itself, so a held Enter would press its way
+   * through the whole deck and mark every word as known. One press, one step.
+   */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
+  }
+
   protected setMode(mode: TrainerMode): void {
     this.selectedMode.set(mode);
   }
@@ -146,7 +155,7 @@ export class WordsTrainer {
 
     const guess = this.pluralGuess();
     if (!guess.trim()) {
-      this.missingAnswer.set(true);
+      this.missingAnswer.update((presses) => presses + 1);
       return;
     }
 
@@ -159,7 +168,7 @@ export class WordsTrainer {
 
   protected onPluralInput(value: string): void {
     this.pluralGuess.set(value);
-    this.missingAnswer.set(false);
+    this.missingAnswer.set(0);
   }
 
   protected markSelf(correct: boolean): void {
@@ -216,7 +225,7 @@ export class WordsTrainer {
     this.revealed.set(false);
     this.lastAnswerCorrect.set(null);
     this.pluralGuess.set('');
-    this.missingAnswer.set(false);
+    this.missingAnswer.set(0);
   }
 
   private recordScore(correct: boolean): void {

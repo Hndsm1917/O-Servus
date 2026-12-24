@@ -20,7 +20,6 @@ export const en: Translations = {
     navRoadmap: 'Roadmap'
   },
   themeToggle: {
-    light: 'Light',
     dark: 'Dark',
     contrast: 'Contrast'
   },
@@ -94,8 +93,7 @@ export const en: Translations = {
     skillsHeading: 'What you will be able to do',
     daysHeading: 'Days for this topic',
     noDays: 'Days for this topic have not been planned yet.',
-    exercisesLabel: 'exercises',
-    close: 'Close',
+    exercisesLabel: 'exercises'
   },
   trainerPage: {
     title: 'Trainer'
@@ -211,7 +209,7 @@ export const en: Translations = {
     colTranslation: 'Translation',
     termPlaceholder: 'neues Wort',
     addRow: 'Add a word',
-    addHint: 'New row: the + button, or just press "+".',
+    addHint: 'New row: “Add a word”, or just press “+”.',
     articleHint: 'The article and plural are what let a word appear in those two trainer modes.',
     addExistingHeading: 'Take from the dictionary',
     searchLabel: 'Search by word or translation',
@@ -381,7 +379,7 @@ export const en: Translations = {
     },
     controls: {
       buttonsHeading: 'Buttons',
-      buttonsLead: 'One primary action per view. At least 44 px high.',
+      buttonsLead: 'One primary action per view. At least 44 px high, the small one only next to other content.',
       togglesHeading: 'Toggles',
       togglesLead: 'Filters and modes. The pressed state differs in lightness, not only in hue.',
       badgesHeading: 'Badges',
@@ -452,7 +450,15 @@ export const en: Translations = {
       noticeWarningText: 'Nouns start with a capital letter.',
       noticeDangerTitle: 'Two answers are wrong',
       noticeDangerText: 'Correct the marked ones and check again.',
-      linkText: 'Read the rule again'
+      linkText: 'Read the rule again',
+      choicesHeading: 'Answer options',
+      choicesLead: 'One answer or several. Short options stand side by side, the whole row is clickable.',
+      choicesArticle: 'Which article has “Sackerl”?',
+      choicesCheck: 'Before you speak',
+      choicesCheckItems: ['Verb in second position', 'Article in the dative'],
+      drawerHeading: 'Side panel',
+      drawerLead: 'Details without leaving the page. Esc closes it, focus returns to the button.',
+      drawerOpen: 'Open the panel'
     }
   },
   a11y: {

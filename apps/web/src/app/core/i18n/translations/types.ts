@@ -27,7 +27,6 @@ export interface Translations {
     navRoadmap: string;
   };
   themeToggle: {
-    light: string;
     dark: string;
     contrast: string;
   };
@@ -102,7 +101,6 @@ export interface Translations {
     daysHeading: string;
     noDays: string;
     exercisesLabel: string;
-    close: string;
   };
   trainerPage: {
     title: string;
@@ -388,6 +386,14 @@ export interface Translations {
       noticeDangerTitle: string;
       noticeDangerText: string;
       linkText: string;
+      choicesHeading: string;
+      choicesLead: string;
+      choicesArticle: string;
+      choicesCheck: string;
+      choicesCheckItems: string[];
+      drawerHeading: string;
+      drawerLead: string;
+      drawerOpen: string;
     };
   };
   a11y: {

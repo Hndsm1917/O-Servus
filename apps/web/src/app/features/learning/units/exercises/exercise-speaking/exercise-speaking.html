@@ -32,10 +32,13 @@
   } @else {
     <div class="speaking__foot">
       <div class="speaking__hint" aria-live="polite">
-        @if (tooEarly()) {
-          <div class="notice notice--warning">
-            <p class="notice__title">{{ locale.t().exercises.checklistMissing }}</p>
-          </div>
+        @if (tooEarly(); as presses) {
+          <!-- Rendered anew on every press: the same words again are announced again. -->
+          @for (press of [presses]; track press) {
+            <div class="notice notice--warning">
+              <p class="notice__title">{{ locale.t().exercises.checklistMissing }}</p>
+            </div>
+          }
         }
       </div>
 

@@ -13,6 +13,7 @@
           <span class="roadmap__count">
             {{ locale.t().roadmap.topicsProgress }}{{ level.doneTopics }} / {{ level.topics.length }}
           </span>
+          <span class="roadmap__subtitle">{{ level.subtitle }}</span>
           <progress
             class="progress__bar roadmap__bar"
             [attr.aria-label]="level.title"

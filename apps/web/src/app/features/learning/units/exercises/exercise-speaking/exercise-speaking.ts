@@ -37,8 +37,8 @@ export class ExerciseSpeaking {
 
   protected readonly checks = signal<boolean[]>([]);
   protected readonly finished = signal(false);
-  /** "Done" was pressed too early: the button says what is missing instead of being off. */
-  protected readonly tooEarly = signal(false);
+  /** Presses of "Done" made too early: the button says what is missing instead of being off. */
+  protected readonly tooEarly = signal(0);
 
   protected readonly allChecked = computed(
     () => this.checks().length > 0 && this.checks().every(Boolean)
@@ -62,14 +62,14 @@ export class ExerciseSpeaking {
 
   protected toggleCheck(index: number): void {
     if (this.finished()) return;
-    this.tooEarly.set(false);
+    this.tooEarly.set(0);
     this.checks.update((checks) => checks.map((c, i) => (i === index ? !c : c)));
   }
 
   protected markDone(): void {
     if (this.finished()) return;
     if (!this.allChecked()) {
-      this.tooEarly.set(true);
+      this.tooEarly.update((presses) => presses + 1);
       return;
     }
 
@@ -80,6 +80,6 @@ export class ExerciseSpeaking {
   private resetState(exercise: SpeakingExercise): void {
     this.checks.set(exercise.checklist.map(() => false));
     this.finished.set(false);
-    this.tooEarly.set(false);
+    this.tooEarly.set(0);
   }
 }

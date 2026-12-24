@@ -25,13 +25,15 @@ const TITLE_ID = 'drawer-title';
   styleUrl: './drawer.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   // The mouse way out; the keyboard has Esc, which <dialog> handles itself.
-  host: { '(click)': 'onClick($event)' }
+  host: { '(mousedown)': 'onMouseDown($event)', '(click)': 'onClick($event)' }
 })
 export class Drawer {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   protected readonly locale = inject(LocaleService);
   protected readonly titleId = TITLE_ID;
+
+  private pressedOnBackdrop = false;
 
   readonly heading = input.required<string>();
   /** Set when the heading is not in the UI language. */
@@ -49,7 +51,12 @@ export class Drawer {
   }
 
   /** The panel fills the dialog, so only the backdrop reports the dialog itself. */
+  protected onMouseDown(event: MouseEvent): void {
+    this.pressedOnBackdrop = event.target === this.dialog().nativeElement;
+  }
+
+  /** Text selected in a field and released over the backdrop is not a way out. */
   protected onClick(event: MouseEvent): void {
-    if (event.target === this.dialog().nativeElement) this.close();
+    if (this.pressedOnBackdrop && event.target === this.dialog().nativeElement) this.close();
   }
 }

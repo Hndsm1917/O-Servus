@@ -40,6 +40,11 @@
     font-variant-numeric: tabular-nums;
   }
 
+  &__subtitle {
+    grid-column: 2 / -1;
+    color: var(--color-text-secondary);
+  }
+
   &__bar {
     grid-column: 2 / -1;
   }

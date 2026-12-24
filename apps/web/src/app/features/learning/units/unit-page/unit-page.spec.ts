@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, map, of, Subject, throwError } from 'rxjs';
-import type { Exercise, Unit } from '@o-servus/shared';
+import type { Exercise, Unit, Word } from '@o-servus/shared';
 
 import { WordIndexService } from '../../words/word-index.service';
 import { UnitsProgressService } from '../units-progress.service';
@@ -11,9 +11,22 @@ import { UnitsService } from '../units.service';
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { UnitPage } from './unit-page';
 
+const WORDS: Word[] = Array.from({ length: 25 }, (_, i) => ({
+  id: `w${i}`,
+  term: `Wort ${i}`,
+  partOfSpeech: 'noun',
+  gender: 'das',
+  article: 'das',
+  plural: null,
+  translation: `word ${i}`,
+  example: null,
+  exampleTranslation: null,
+  unit: null,
+  isAustrian: false
+}));
 const UNITS: Unit[] = [
   { id: 'day-1', day: 1, week: 1, title: 'Tag 1', grammarSummary: [], wordIds: [] },
-  { id: 'day-2', day: 2, week: 1, title: 'Tag 2', grammarSummary: [], wordIds: [] }
+  { id: 'day-2', day: 2, week: 1, title: 'Tag 2', grammarSummary: [], wordIds: WORDS.map((word) => word.id) }
 ];
 const EXERCISES: Exercise[] = [
   {
@@ -29,6 +42,7 @@ describe('UnitPage', () => {
   const day = new BehaviorSubject('1');
   let getExercises: (unitId: string) => ReturnType<UnitsService['getExercises']>;
   let progress: UnitsProgressService;
+  const words = signal<Word[]>([]);
 
   async function setup() {
     localStorage.clear();
@@ -40,7 +54,7 @@ describe('UnitPage', () => {
           provide: ActivatedRoute,
           useValue: { paramMap: day.pipe(map((value) => convertToParamMap({ day: value }))) }
         },
-        { provide: WordIndexService, useValue: { all: signal([]) } },
+        { provide: WordIndexService, useValue: { all: words } },
         {
           provide: UnitsService,
           useValue: { getUnits: () => of(UNITS), getExercises: (id: string) => getExercises(id) }
@@ -55,6 +69,7 @@ describe('UnitPage', () => {
 
   beforeEach(() => {
     day.next('1');
+    words.set([]);
     getExercises = () => of(EXERCISES);
   });
 
@@ -155,6 +170,31 @@ describe('UnitPage', () => {
     expect(el.querySelectorAll('.unit-page__exercise').length).toBe(0);
     expect(el.querySelector('.unit-page__progress')).toBeNull();
     expect(el.querySelector('.unit-page__coming-soon')).toBeNull();
+  });
+
+  it('should fold a long word list and leave a short one open', async () => {
+    day.next('2');
+    const fixture = await setup();
+    const el = fixture.nativeElement as HTMLElement;
+
+    words.set(WORDS.slice(0, 24));
+    await fixture.whenStable();
+    expect(el.querySelector('details')?.open).toBe(true);
+
+    words.set(WORDS);
+    await fixture.whenStable();
+    expect(el.querySelector('details')?.open).toBe(false);
+  });
+
+  it('should move focus to the title of a drill marked as done', async () => {
+    getExercises = () => of([{ id: 'd1', type: 'word-drill', instructions: 'Drill', mode: 'translation' }]);
+    const fixture = await setup();
+    const el = fixture.nativeElement as HTMLElement;
+    el.querySelector<HTMLButtonElement>('.unit-page__drill-done')!.click();
+    await fixture.whenStable();
+
+    expect(el.querySelector('.unit-page__drill-done')).toBeNull();
+    expect(document.activeElement).toBe(el.querySelector('.unit-page__exercise h3'));
   });
 
   it('should have no WCAG 2.2 AA violations axe can see', async () => {

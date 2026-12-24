@@ -145,6 +145,7 @@ export class PlaylistEditor {
     this.search.set('');
   }
 
+  /** Focus goes to the heading, not to the next "×": a second press must not delete more. */
   protected remove(wordId: string): void {
     this.playlists.removeWord(this.playlistId(), wordId);
   }

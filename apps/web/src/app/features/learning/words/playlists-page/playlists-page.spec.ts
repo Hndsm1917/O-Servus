@@ -50,11 +50,29 @@ describe('PlaylistsPage', () => {
   });
 
   it('should drop the drawer with a deleted playlist and keep focus on the page', async () => {
+    stubDialog({ reportsClose: false });
     await press('.playlists__create');
     await press('.playlist-editor__delete');
 
     expect(host.querySelector('dialog')).toBeNull();
     expect(host.querySelector('.panel')).toBeNull();
     expect(document.activeElement).toBe(host.querySelector('h1'));
+  });
+
+  it('should keep focus in the drawer when the pressed button goes away', async () => {
+    await press('.playlists__create');
+    const search = host.querySelector<HTMLInputElement>('#dict-search')!;
+    search.value = 'tram';
+    search.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    await press('.playlist-editor__suggestion');
+
+    expect(host.querySelectorAll('.playlist-editor__remove')).toHaveLength(1);
+    expect(document.activeElement).toBe(search);
+
+    await press('.playlist-editor__remove');
+
+    expect(host.querySelector('.playlist-editor__remove')).toBeNull();
+    expect(document.activeElement).toBe(host.querySelector('.playlist-editor__heading'));
   });
 });

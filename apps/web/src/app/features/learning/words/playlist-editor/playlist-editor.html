@@ -14,7 +14,7 @@
 
     <section class="playlist-editor__section">
       <div class="playlist-editor__section-head">
-        <h3 class="playlist-editor__heading">
+        <h3 #wordsHeading class="playlist-editor__heading" tabindex="-1">
           {{ locale.t().playlistEditor.wordsHeading }} ({{ rows().length }})
         </h3>
 
@@ -101,7 +101,7 @@
                 class="btn btn--ghost btn--sm playlist-editor__remove"
                 type="button"
                 [attr.aria-label]="locale.t().playlistEditor.removeAria + row.word.term"
-                (click)="remove(row.id)"
+                (click)="remove(row.id); wordsHeading.focus()"
               >
                 ×
               </button>
@@ -137,7 +137,7 @@
         <ul class="playlist-editor__suggestions">
           @for (word of suggestions(); track word.id) {
             <li>
-              <button class="playlist-editor__suggestion" type="button" (click)="addExisting(word.id)">
+              <button class="playlist-editor__suggestion" type="button" (click)="addExisting(word.id); query.focus()">
                 <span lang="de">{{ word.gender ? word.gender + ' ' : '' }}{{ word.term }}</span>
                 <span class="playlist-editor__suggestion-translation">{{ word.translation }}</span>
               </button>

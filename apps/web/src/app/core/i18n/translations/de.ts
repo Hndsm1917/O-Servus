@@ -21,7 +21,6 @@ export const de: Translations = {
     navRoadmap: 'Roadmap'
   },
   themeToggle: {
-    light: 'Hell',
     dark: 'Dunkel',
     contrast: 'Kontrast'
   },
@@ -95,8 +94,7 @@ export const de: Translations = {
     skillsHeading: 'Das können Sie danach',
     daysHeading: 'Tage zum Thema',
     noDays: 'Für dieses Thema sind noch keine Tage geplant.',
-    exercisesLabel: 'Übungen',
-    close: 'Schließen',
+    exercisesLabel: 'Übungen'
   },
   trainerPage: {
     title: 'Trainer'
@@ -212,7 +210,7 @@ export const de: Translations = {
     colTranslation: 'Übersetzung',
     termPlaceholder: 'neues Wort',
     addRow: 'Wort hinzufügen',
-    addHint: 'Neue Zeile: die Taste + oder der Knopf.',
+    addHint: 'Neue Zeile: „Wort hinzufügen“ oder einfach die Taste „+“.',
     articleHint: 'Artikel und Plural sind nötig, damit das Wort in diesen beiden Modi vorkommt.',
     addExistingHeading: 'Aus dem Wortschatz wählen',
     searchLabel: 'Nach Wort oder Übersetzung suchen',
@@ -271,7 +269,7 @@ export const de: Translations = {
     },
     controls: {
       buttonsHeading: 'Schaltflächen',
-      buttonsLead: 'Eine Hauptaktion pro Ansicht. Mindestens 44 px hoch.',
+      buttonsLead: 'Eine Hauptaktion pro Ansicht. Mindestens 44 px hoch, der kleine nur neben anderem Inhalt.',
       togglesHeading: 'Umschalter',
       togglesLead: 'Filter und Modi. Der gedrückte Zustand unterscheidet sich in der Helligkeit, nicht nur im Farbton.',
       badgesHeading: 'Badges',
@@ -342,7 +340,15 @@ export const de: Translations = {
       noticeWarningText: 'Nomen beginnen mit einem Großbuchstaben.',
       noticeDangerTitle: 'Zwei Antworten sind falsch',
       noticeDangerText: 'Bitte die markierten Antworten korrigieren und noch einmal prüfen.',
-      linkText: 'Regel noch einmal lesen'
+      linkText: 'Regel noch einmal lesen',
+      choicesHeading: 'Antwortmöglichkeiten',
+      choicesLead: 'Eine Antwort oder mehrere. Kurze Optionen stehen nebeneinander, anklickbar ist die ganze Zeile.',
+      choicesArticle: 'Welchen Artikel hat „Sackerl“?',
+      choicesCheck: 'Vor dem Sprechen',
+      choicesCheckItems: ['Verb an zweiter Stelle', 'Artikel im Dativ'],
+      drawerHeading: 'Seitenleiste',
+      drawerLead: 'Details, ohne die Seite zu verlassen. Esc schließt sie, der Fokus kehrt zum Button zurück.',
+      drawerOpen: 'Leiste öffnen'
     }
   },
   a11y: {

@@ -41,7 +41,14 @@ describe('ExerciseSpeaking', () => {
     await fixture.whenStable();
 
     expect(completed).toBe(0);
+    const first = el.querySelector('.speaking__hint .notice--warning');
+    expect(first).not.toBeNull();
+
+    // Pressed again, it is a new message, so that a screen reader says it again.
+    doneButton()?.click();
+    await fixture.whenStable();
     expect(el.querySelector('.speaking__hint .notice--warning')).not.toBeNull();
+    expect(el.querySelector('.speaking__hint .notice--warning')).not.toBe(first);
 
     await tick(1);
     expect(el.querySelector('.speaking__hint .notice--warning')).toBeNull();
@@ -72,6 +79,7 @@ describe('ExerciseSpeaking', () => {
     expect(completed).toBe(1);
     expect(doneButton()).toBeNull();
     expect(checkboxes().every((box) => box.disabled)).toBe(true);
+    expect(document.activeElement).toBe(el.querySelector('.notice--success'));
   });
 
   it('should reset when the exercise changes', async () => {

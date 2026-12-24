@@ -33,10 +33,13 @@
     </div>
   } @else {
     <div class="free-production__hint" aria-live="polite">
-      @if (tooEarly()) {
-        <div class="notice notice--warning">
-          <p class="notice__title">{{ locale.t().exercises.sentencesMissing }}</p>
-        </div>
+      @if (tooEarly(); as presses) {
+        <!-- Rendered anew on every press: the same words again are announced again. -->
+        @for (press of [presses]; track press) {
+          <div class="notice notice--warning">
+            <p class="notice__title">{{ locale.t().exercises.sentencesMissing }}</p>
+          </div>
+        }
       }
     </div>
   }

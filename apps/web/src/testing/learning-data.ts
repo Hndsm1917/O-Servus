@@ -58,7 +58,7 @@ const ROADMAP: Roadmap = {
   levels: (['A1', 'A2'] as const).map((id) => ({
     id,
     title: `Level ${id}`,
-    subtitle: '',
+    subtitle: 'Subtitle',
     goal: 'Goal',
     topics: [topic(`${id}-topic`, id === 'A1' ? [1] : [])],
     exam: { id: `${id}-exam`, title: 'Exam', description: '', modules: ['Lesen'], note: '', dayIds: [] }

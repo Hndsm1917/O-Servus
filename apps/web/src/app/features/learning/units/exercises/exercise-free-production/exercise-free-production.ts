@@ -39,8 +39,8 @@ export class ExerciseFreeProduction {
   protected readonly text = signal('');
   protected readonly samplesShown = signal(false);
   protected readonly finished = signal(false);
-  /** "Done" was pressed too early: the button says what is missing instead of being off. */
-  protected readonly tooEarly = signal(false);
+  /** Presses of "Done" made too early: the button says what is missing instead of being off. */
+  protected readonly tooEarly = signal(0);
 
   protected readonly sentenceCount = computed(
     () => this.text().split('\n').filter((line) => line.trim().length > 0).length
@@ -59,7 +59,7 @@ export class ExerciseFreeProduction {
           this.text.set('');
           this.samplesShown.set(false);
           this.finished.set(false);
-          this.tooEarly.set(false);
+          this.tooEarly.set(0);
         }
         wasDone = done;
       });
@@ -68,7 +68,7 @@ export class ExerciseFreeProduction {
 
   protected setText(value: string): void {
     this.text.set(value);
-    if (this.enoughSentences()) this.tooEarly.set(false);
+    if (this.enoughSentences()) this.tooEarly.set(0);
   }
 
   protected toggleSamples(): void {
@@ -78,7 +78,7 @@ export class ExerciseFreeProduction {
   protected markDone(): void {
     if (this.finished()) return;
     if (!this.enoughSentences()) {
-      this.tooEarly.set(true);
+      this.tooEarly.update((presses) => presses + 1);
       return;
     }
 

@@ -34,12 +34,14 @@
       @for (item of gf.items; track $index; let i = $index) {
         <li class="exercise-items__item exercise-items__item--field">
           <div class="exercise-items__content">
-            <p class="exercise-items__sentence" lang="de">
-              {{ item.textBefore }}
+            <!-- The hint is in the learner's language, so only the sentence is marked as German. -->
+            <p class="exercise-items__sentence">
+              <span lang="de">{{ item.textBefore }}</span>
               <input
                 #answer
                 class="field__input exercise-items__input"
                 type="text"
+                lang="de"
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"
@@ -50,7 +52,7 @@
                 [disabled]="allCorrect()"
                 (input)="setAnswer(i, answer.value)"
               />
-              {{ item.textAfter }}
+              <span lang="de">{{ item.textAfter }}</span>
               <span class="exercise-items__hint" [id]="id(i, 'hint')">({{ item.hint }})</span>
             </p>
 
@@ -96,15 +98,18 @@
     } @else {
       <!-- Stays in the DOM while empty: a live region only announces changes. -->
       <div class="exercise-items__result" aria-live="polite">
-        @if (lastCheck(); as last) {
-          <div class="notice notice--warning">
-            <p class="notice__title">
-              {{ locale.t().exercises.correctLabel }}{{ last.correct }} / {{ last.total }}
-            </p>
-            <p class="notice__text">
-              {{ last.incorrect > 0 ? locale.t().exercises.incorrectHint : locale.t().exercises.emptyHint }}
-            </p>
-          </div>
+        @if (lastCheck(); as summary) {
+          <!-- Rendered anew on every check: the same result again is announced again. -->
+          @for (last of [summary]; track last) {
+            <div class="notice notice--warning">
+              <p class="notice__title">
+                {{ locale.t().exercises.correctLabel }}{{ last.correct }} / {{ last.total }}
+              </p>
+              <p class="notice__text">
+                {{ last.incorrect > 0 ? locale.t().exercises.incorrectHint : locale.t().exercises.emptyHint }}
+              </p>
+            </div>
+          }
         }
       </div>
 

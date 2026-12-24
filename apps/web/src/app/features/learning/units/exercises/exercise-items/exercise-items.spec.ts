@@ -119,6 +119,35 @@ describe('ExerciseItems', () => {
       expect(el.querySelector('input')?.getAttribute('aria-invalid')).toBeNull();
     });
 
+    it('should not judge a changed text before the next check', async () => {
+      await setup(GAP_FILL);
+      await type(0, 'hast');
+      await check();
+      await type(0, 'habt');
+
+      expect(verdict(0)).toBe('');
+      expect(el.querySelector('input')?.getAttribute('aria-invalid')).toBeNull();
+    });
+
+    it('should report every check, even with the same result', async () => {
+      await setup(GAP_FILL);
+      await type(0, 'hast');
+      await check();
+      const first = el.querySelector('.exercise-items__result .notice');
+      await type(0, 'habt');
+      await check();
+
+      expect(el.querySelector('.exercise-items__result .notice')).not.toBeNull();
+      expect(el.querySelector('.exercise-items__result .notice')).not.toBe(first);
+    });
+
+    it('should mark the sentence as German but not the hint', async () => {
+      await setup(GAP_FILL);
+
+      expect(el.querySelector('.exercise-items__hint')?.closest('[lang="de"]')).toBeNull();
+      expect([...el.querySelectorAll('[lang="de"]')].map((node) => node.textContent)).toEqual(['Ich', '', 'Pizza.']);
+    });
+
     it('should tie the verdict and the hint to the field', async () => {
       await setup(GAP_FILL);
       await type(0, 'hast');
@@ -208,6 +237,18 @@ describe('ExerciseItems', () => {
   }, AXE_PAGE_TIMEOUT);
 
   describe('input change', () => {
+    it('should forget the last check when the exercise changes', async () => {
+      await setup(GAP_FILL);
+      await check();
+      expect(el.querySelector('.exercise-items__result .notice')).not.toBeNull();
+
+      fixture.componentRef.setInput('exercise', { ...GAP_FILL, id: 'g2' });
+      await fixture.whenStable();
+
+      expect(el.querySelector('.exercise-items__result .notice')).toBeNull();
+      expect(verdict(0)).toBe('');
+    });
+
     it('should reset answers, results and completion when the exercise changes', async () => {
       await setup(GAP_FILL);
       await type(0, 'habe');

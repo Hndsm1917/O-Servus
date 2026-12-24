@@ -41,7 +41,16 @@ describe('Drawer', () => {
     dialog.querySelector('h2')?.click();
     expect(closed).toBe(0);
 
+    dialog.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
     dialog.click();
     expect(closed).toBe(1);
+  });
+
+  it('should stay open when a press inside is released over the backdrop', () => {
+    dialog.querySelector('h2')?.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    dialog.click();
+
+    expect(closed).toBe(0);
+    expect(dialog.open).toBe(true);
   });
 });

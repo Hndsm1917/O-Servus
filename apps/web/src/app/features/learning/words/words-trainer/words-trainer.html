@@ -30,10 +30,13 @@
 
       <!-- Stays in the DOM while empty: a live region only announces changes. -->
       <div class="trainer__result" aria-live="polite">
-        @if (missingAnswer()) {
-          <div class="notice notice--warning">
-            <p class="notice__title">{{ locale.t().wordsTrainer.pluralMissing }}</p>
-          </div>
+        @if (missingAnswer(); as presses) {
+          <!-- Rendered anew on every press: the same words again are announced again. -->
+          @for (press of [presses]; track press) {
+            <div class="notice notice--warning">
+              <p class="notice__title">{{ locale.t().wordsTrainer.pluralMissing }}</p>
+            </div>
+          }
         } @else if (revealed()) {
           @if (mode() === 'translation') {
             <p class="trainer__translation">{{ word.translation }}</p>
@@ -62,7 +65,7 @@
         }
       </div>
 
-      <!-- Every state has one #action: the control that takes focus when the state begins. -->
+      <!-- Every state has an #action: what takes focus when the state begins. -->
       @if (revealed()) {
         @if (mode() === 'translation') {
           <div class="trainer__answers">
@@ -146,9 +149,10 @@
     </p>
   } @else {
     <div class="card trainer__card">
-      <p class="trainer__done">{{ locale.t().wordsTrainer.allDone }}</p>
+      <!-- Focus goes to the message: on the button, one more Enter would wipe the progress. -->
+      <p #action class="trainer__done" tabindex="-1">{{ locale.t().wordsTrainer.allDone }}</p>
 
-      <button #action class="btn btn--secondary" type="button" (click)="resetProgress()">
+      <button class="btn btn--secondary" type="button" (click)="resetProgress()">
         {{ locale.t().wordsTrainer.resetProgress }}
       </button>
     </div>

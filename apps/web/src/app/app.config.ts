@@ -8,7 +8,8 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(),
-    // A new page starts at the top, "back" returns to where the reader was.
+    // A new page starts at the top, "back" returns to where the reader was. That
+    // needs the page at full height right away, so services keep what they loaded.
     provideRouter(routes, withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }))
   ],
 };
