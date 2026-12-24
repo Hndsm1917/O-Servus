@@ -22,7 +22,9 @@ const text = (max: number) =>
     );
 const optionalText = (max: number) => text(max).nullable();
 /** Ends up in `src` on the site, so no other schemes. */
-const mediaUrl = z.url({ protocol: /^https$/, error: 'must be an https address' }).max(500).nullable();
+const mediaUrl = text(500)
+  .pipe(z.url({ protocol: /^https$/, error: 'must be an https address' }))
+  .nullable();
 
 /** Every text may be empty: a draft is allowed to be incomplete, but not malformed. */
 export const draftSchema: z.ZodType<LexemeDraft> = z.strictObject({

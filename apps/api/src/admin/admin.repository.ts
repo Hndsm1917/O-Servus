@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ContentRelease, LexemeDraft, LexiconResponse, Unit } from '@o-servus/shared';
 import { sql, type Transaction } from 'kysely';
-import { EDITED_KEY, isEdited, lockContent } from '../database/content-lock.js';
+import { EDITED_KEY, lockContent } from '../database/content-lock.js';
 import type { Database } from '../database/create-db.js';
 import { DATABASE } from '../database/database.module.js';
 import type { DB } from '../database/db.generated.js';
@@ -35,10 +35,6 @@ export class AdminRepository {
         .execute();
       return result;
     });
-  }
-
-  isEdited(trx: Trx): Promise<boolean> {
-    return isEdited(trx);
   }
 
   /** How often each word was changed here; words nobody touched are not in it. */

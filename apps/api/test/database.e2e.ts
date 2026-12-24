@@ -173,7 +173,7 @@ describe('migration commands over work from the admin', () => {
   it('refuse to delete it, and "up" has nothing to delete', async () => {
     const before = await userTables(ctx.db);
     await expect(runCommand(ctx.db, 'down', false)).rejects.toThrow(/work done in the admin/);
-    await expect(runCommand(ctx.db, 'reset', false)).rejects.toThrow(/work done in the admin/);
+    await expect(runCommand(ctx.db, 'reset', false)).rejects.toThrow(/publish first/);
     expect(await userTables(ctx.db)).toEqual(before);
     expect(await runCommand(ctx.db, 'up', false)).toEqual([]);
   });
@@ -195,6 +195,27 @@ describe('migration commands over work from the admin', () => {
     await migrateToZero(ctx.db);
     await runCommand(ctx.db, 'reset', false);
     expect(await userTables(ctx.db)).toContain('lexemes');
+  });
+});
+
+describe('a connection closed by the server', () => {
+  it('does not end the API: the next request gets a new one', async () => {
+    const ctx = await prepareDatabase();
+    const app = await createApp();
+    try {
+      const server = app.getHttpServer();
+      await request(server).get('/api/health').expect(200);
+      // What a restart of Postgres does to idle connections.
+      const { rows } = await sql<{ closed: boolean }>`
+        select pg_terminate_backend(pid) as closed from pg_stat_activity
+        where datname = current_database() and pid <> pg_backend_pid()`.execute(ctx.db);
+      expect(rows.length).toBeGreaterThan(0);
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      await request(server).get('/api/health').expect(200);
+    } finally {
+      await app.close();
+      await ctx.db.destroy();
+    }
   });
 });
 

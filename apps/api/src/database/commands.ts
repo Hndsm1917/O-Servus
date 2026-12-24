@@ -23,7 +23,8 @@ export async function runCommand(db: Database, name: Command, force: boolean): P
   if (name !== 'up' && !force && (await hasTable(db, 'content_meta')) && (await isEdited(db))) {
     throw new Error(
       'This database holds work done in the admin. Nothing was changed. ' +
-        'Save it with pnpm content:export, or add --force to delete it.',
+        'pnpm content:export saves the current release only: publish first, and finish the drafts before that. ' +
+        '--force deletes everything that is not in the files.',
     );
   }
   const applied = await COMMANDS[name](db);

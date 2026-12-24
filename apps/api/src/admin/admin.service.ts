@@ -128,11 +128,13 @@ export class AdminService {
 
   /**
    * The first change keeps the seeded course as a release. From then on learners
-   * read releases only, and the next one is compared with what they see now.
+   * read releases only, and the next one is compared with what they see now. The
+   * releases decide and not the mark of an edit: a step down and up again deletes
+   * them and keeps the mark, and without a release nothing could be published.
    */
   private change<T>(work: (trx: Trx) => Promise<T>): Promise<T> {
     return this.repository.change(async (trx) => {
-      if (!(await this.repository.isEdited(trx))) {
+      if ((await this.repository.findReleases(trx)).length === 0) {
         const { lexicon, units } = await this.load(trx);
         await this.repository.insertRelease(trx, 'Before the first edit', lexicon, units);
       }
