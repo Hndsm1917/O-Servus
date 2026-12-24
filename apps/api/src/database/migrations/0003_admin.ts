@@ -8,11 +8,17 @@ export async function up(db: Kysely<unknown>): Promise<void> {
     .addColumn('lexeme_id', 'text', (col) => col.primaryKey())
     // The whole word, possibly incomplete, which the word tables would not accept.
     .addColumn('content', 'jsonb', (col) => col.notNull())
-    // Goes up with every save, so a second tab cannot overwrite the first unnoticed.
-    .addColumn('version', 'integer', (col) => col.notNull().defaultTo(1))
     .addColumn('created_at', 'timestamptz', (col) => col.notNull().defaultTo(sql`now()`))
     .addColumn('updated_at', 'timestamptz', (col) => col.notNull().defaultTo(sql`now()`))
     .addCheckConstraint('lexeme_drafts_content_object', sql`jsonb_typeof(content) = 'object'`)
+    .execute();
+
+  await db.schema
+    .createTable('lexeme_versions')
+    // Its own table: the number has to outlive the draft. If it started over with
+    // the next draft, an old tab could overwrite newer work unnoticed.
+    .addColumn('lexeme_id', 'text', (col) => col.primaryKey())
+    .addColumn('version', 'integer', (col) => col.notNull())
     .execute();
 
   await db.schema
@@ -33,5 +39,6 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 
 export async function down(db: Kysely<unknown>): Promise<void> {
   await db.schema.dropTable('content_releases').execute();
+  await db.schema.dropTable('lexeme_versions').execute();
   await db.schema.dropTable('lexeme_drafts').execute();
 }

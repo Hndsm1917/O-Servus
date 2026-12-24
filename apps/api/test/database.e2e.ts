@@ -1,7 +1,9 @@
 import type { Kysely } from 'kysely';
 import { sql } from 'kysely';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { runCommand } from '../src/database/commands.js';
+import { EDITED_KEY } from '../src/database/content-lock.js';
 import type { DB } from '../src/database/db.generated.js';
 import { migrateDownOne, migrateToLatest, migrateToZero } from '../src/database/migrate.js';
 import { SeedRepository } from '../src/seed/seed.repository.js';
@@ -156,6 +158,43 @@ describe('migrations and seed', () => {
     expect(await userTables(ctx.db)).toContain('exercises');
     await repo.seed(ctx.source);
     expect((await repo.counts())['units']).toBe(ctx.source.units.length);
+  });
+});
+
+describe('migration commands over work from the admin', () => {
+  let ctx: TestContext;
+
+  beforeEach(async () => {
+    ctx = await prepareDatabase();
+    await ctx.db.insertInto('content_meta').values({ key: EDITED_KEY, value: '2026-12-24T00:00:00.000Z' }).execute();
+    return () => ctx.db.destroy();
+  });
+
+  it('refuse to delete it, and "up" has nothing to delete', async () => {
+    const before = await userTables(ctx.db);
+    await expect(runCommand(ctx.db, 'down', false)).rejects.toThrow(/work done in the admin/);
+    await expect(runCommand(ctx.db, 'reset', false)).rejects.toThrow(/work done in the admin/);
+    expect(await userTables(ctx.db)).toEqual(before);
+    expect(await runCommand(ctx.db, 'up', false)).toEqual([]);
+  });
+
+  it('keep protecting the words after one forced step down', async () => {
+    await runCommand(ctx.db, 'down', true);
+    await expect(runCommand(ctx.db, 'down', false)).rejects.toThrow(/work done in the admin/);
+    expect(await userTables(ctx.db)).toContain('lexemes');
+
+    // Forced again: no words, nothing to protect, and the seed works.
+    await runCommand(ctx.db, 'down', true);
+    await runCommand(ctx.db, 'up', false);
+    await new SeedRepository(ctx.db).seed(ctx.source);
+  });
+
+  it('start over when told to, also on an empty database', async () => {
+    await runCommand(ctx.db, 'reset', true);
+    await new SeedRepository(ctx.db).seed(ctx.source);
+    await migrateToZero(ctx.db);
+    await runCommand(ctx.db, 'reset', false);
+    expect(await userTables(ctx.db)).toContain('lexemes');
   });
 });
 

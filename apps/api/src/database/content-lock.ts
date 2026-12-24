@@ -13,20 +13,8 @@ export async function lockContent(trx: Transaction<DB>): Promise<void> {
   await sql`select pg_advisory_xact_lock(${CONTENT_LOCK})`.execute(trx);
 }
 
-export interface Edits {
-  drafts: number;
-  releases: number;
-}
-
-/** What the admin has left in the database; null when nobody has worked there. */
-export async function countEdits(db: Database | Transaction<DB>): Promise<Edits | null> {
-  const row = await db
-    .selectNoFrom((eb) => [
-      eb.selectFrom('content_meta').select(eb.fn.countAll<string>().as('n')).where('key', '=', EDITED_KEY).as('marker'),
-      eb.selectFrom('lexeme_drafts').select(eb.fn.countAll<string>().as('n')).as('drafts'),
-      eb.selectFrom('content_releases').select(eb.fn.countAll<string>().as('n')).as('releases'),
-    ])
-    .executeTakeFirstOrThrow();
-  const edits = { drafts: Number(row.drafts), releases: Number(row.releases) };
-  return Number(row.marker) + edits.drafts + edits.releases > 0 ? edits : null;
+/** Every change in the admin leaves the mark, whatever became of its draft. */
+export async function isEdited(db: Database | Transaction<DB>): Promise<boolean> {
+  const row = await db.selectFrom('content_meta').select('key').where('key', '=', EDITED_KEY).executeTakeFirst();
+  return row !== undefined;
 }

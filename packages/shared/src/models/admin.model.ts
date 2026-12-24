@@ -76,8 +76,13 @@ export interface LexemeIssue {
 export interface AdminLexeme {
   id: string;
   content: LexemeDraft;
-  /** Version of the draft to send back with the next change; null without a draft. */
-  draftVersion: number | null;
+  /**
+   * Counts every change of the word in the admin and never starts over, so a
+   * change can say what it was made from. 0 while nobody has changed the word.
+   */
+  version: number;
+  /** `content` is a draft, not the ready word. */
+  hasDraft: boolean;
   /** Marked ready at least once, so it goes into the next release. */
   ready: boolean;
   /** Days of the course that teach it. */

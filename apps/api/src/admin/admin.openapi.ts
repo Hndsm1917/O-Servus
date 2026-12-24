@@ -1,4 +1,4 @@
-import { lexemeSchema, type SchemaObject, unitSchema } from '../common/openapi-schemas.js';
+import { errorSchema, lexemeSchema, type SchemaObject, unitSchema } from '../common/openapi-schemas.js';
 
 /** `LexemeDraft` from @o-servus/shared; admin.schemas.ts holds the exact limits. */
 const draftSchema: SchemaObject = {
@@ -6,11 +6,12 @@ const draftSchema: SchemaObject = {
   description: 'The fields of a lexeme, any of which may still be empty; see LexemeDraft in @o-servus/shared.',
   additionalProperties: true,
 };
-const version: SchemaObject = { type: 'integer', nullable: true, description: 'Version of the draft that was read.' };
+const version: SchemaObject = { type: 'integer', minimum: 0, description: 'Version of the word that was read.' };
 
-export const contentBody: SchemaObject = {
+export const createBody: SchemaObject = { type: 'object', required: ['content'], properties: { content: draftSchema } };
+export const saveBody: SchemaObject = {
   type: 'object',
-  required: ['content'],
+  required: ['content', 'version'],
   properties: { content: draftSchema, version },
 };
 export const versionBody: SchemaObject = { type: 'object', required: ['version'], properties: { version } };
@@ -26,13 +27,38 @@ const issueSchema: SchemaObject = {
   },
 };
 
+const blockedSchema: SchemaObject = {
+  type: 'array',
+  items: {
+    type: 'object',
+    required: ['id', 'headword', 'issues'],
+    properties: {
+      id: { type: 'string' },
+      headword: { type: 'string' },
+      issues: { type: 'array', items: issueSchema },
+    },
+  },
+};
+
+const errorWith = (properties: Record<string, SchemaObject>): SchemaObject => ({
+  type: 'object',
+  properties: { ...errorSchema.properties, ...properties },
+});
+export const incompleteErrorSchema = errorWith({ issues: { type: 'array', items: issueSchema } });
+export const blockedErrorSchema = errorWith({ blocked: blockedSchema });
+/** One line for each field of the body, a single text for an id. */
+export const malformedErrorSchema = errorWith({
+  message: { oneOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }] },
+});
+
 export const adminLexemeSchema: SchemaObject = {
   type: 'object',
-  required: ['id', 'content', 'draftVersion', 'ready', 'dayIds', 'issues'],
+  required: ['id', 'content', 'version', 'hasDraft', 'ready', 'dayIds', 'issues'],
   properties: {
     id: { type: 'string' },
     content: draftSchema,
-    draftVersion: { type: 'integer', nullable: true },
+    version,
+    hasDraft: { type: 'boolean', description: '`content` is a draft, not the ready word.' },
     ready: { type: 'boolean' },
     dayIds: { type: 'array', items: { type: 'integer' } },
     issues: { type: 'array', items: issueSchema },
@@ -74,17 +100,7 @@ export const previewSchema: SchemaObject = {
   properties: {
     lexemes: changeSet(lexemeSchema),
     units: changeSet(unitSchema),
-    blocked: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          id: { type: 'string' },
-          headword: { type: 'string' },
-          issues: { type: 'array', items: issueSchema },
-        },
-      },
-    },
+    blocked: blockedSchema,
     drafts: { type: 'integer' },
   },
 };

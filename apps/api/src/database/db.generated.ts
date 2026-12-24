@@ -56,7 +56,6 @@ export interface LexemeDrafts {
   created_at: Generated<Timestamp>;
   lexeme_id: string;
   updated_at: Generated<Timestamp>;
-  version: Generated<number>;
 }
 
 export interface LexemeExamples {
@@ -116,6 +115,11 @@ export interface LexemeVerbs {
   present_wir: string;
 }
 
+export interface LexemeVersions {
+  lexeme_id: string;
+  version: number;
+}
+
 export interface UnitLexemes {
   lexeme_id: string;
   position: number;
@@ -142,6 +146,7 @@ export interface DB {
   lexeme_nouns: LexemeNouns;
   lexeme_translations: LexemeTranslations;
   lexeme_verbs: LexemeVerbs;
+  lexeme_versions: LexemeVersions;
   lexemes: Lexemes;
   unit_lexemes: UnitLexemes;
   units: Units;
