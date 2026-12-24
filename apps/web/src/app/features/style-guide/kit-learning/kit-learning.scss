@@ -1,0 +1,25 @@
+:host {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--section-space);
+}
+
+.kit-learning {
+  &__pair,
+  &__notices {
+    display: grid;
+    gap: var(--section-space) 2.5em;
+  }
+
+  &__notices {
+    gap: 0.75em;
+  }
+
+  @media (width >= 60em) {
+    &__pair,
+    &__notices {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

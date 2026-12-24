@@ -1,0 +1,59 @@
+<form class="kit-task" data-surface="learning" (submit)="$event.preventDefault(); submit()">
+  <fieldset class="choices">
+    <legend class="choices__legend">{{ locale.t().styleGuide.task.legend }}</legend>
+
+    <p class="kit-task__sentence" lang="de">{{ sentence() }}</p>
+
+    @for (option of task.options; track option) {
+      <label
+        class="choice"
+        [class.choice--correct]="verdict() === 'correct' && selected() === option"
+        [class.choice--incorrect]="verdict() === 'incorrect' && selected() === option"
+      >
+        <input
+          class="choice__input"
+          type="radio"
+          [name]="name()"
+          [value]="option"
+          [checked]="selected() === option"
+          [disabled]="judged()"
+          (change)="select(option)"
+        />
+        <span class="choice__text" lang="de">{{ option }}</span>
+        @if (judged() && selected() === option) {
+          <span class="sr-only">{{
+            verdict() === 'correct'
+              ? locale.t().styleGuide.task.correctOption
+              : locale.t().styleGuide.task.incorrectOption
+          }}</span>
+        }
+      </label>
+    }
+  </fieldset>
+
+  <div class="kit-task__foot">
+    <!-- Stays in the DOM while empty: a live region only announces changes. -->
+    <div aria-live="polite">
+      @if (verdict() === 'correct') {
+        <div class="notice notice--success kit-task__notice">
+          <p class="notice__title">{{ locale.t().styleGuide.task.correct }}</p>
+          <p class="notice__text">{{ locale.t().styleGuide.task.correctText }}</p>
+        </div>
+      } @else if (verdict() === 'incorrect') {
+        <div class="notice notice--danger kit-task__notice">
+          <p class="notice__title">{{ locale.t().styleGuide.task.incorrect }}</p>
+          <p class="notice__text">{{ locale.t().styleGuide.task.incorrectText }}</p>
+        </div>
+      } @else if (verdict() === 'empty') {
+        <div class="notice notice--warning kit-task__notice">
+          <p class="notice__title">{{ locale.t().styleGuide.task.empty }}</p>
+        </div>
+      }
+    </div>
+
+    <!-- One button with two jobs, so keyboard focus survives the check. -->
+    <button class="btn btn--primary kit-task__action" type="submit">
+      {{ judged() ? locale.t().styleGuide.task.again : locale.t().styleGuide.task.check }}
+    </button>
+  </div>
+</form>

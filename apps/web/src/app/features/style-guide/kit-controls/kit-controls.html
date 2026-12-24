@@ -1,0 +1,148 @@
+<app-kit-section
+  [heading]="locale.t().styleGuide.controls.buttonsHeading"
+  [lead]="locale.t().styleGuide.controls.buttonsLead"
+>
+  <div class="kit-controls__row">
+    <button class="btn btn--primary" type="button">Primary</button>
+    <button class="btn btn--secondary" type="button">Secondary</button>
+    <button class="btn btn--ghost" type="button">Ghost</button>
+    <button class="btn btn--primary" type="button" disabled>Disabled</button>
+    <button class="btn btn--primary btn--lg" type="button">Large</button>
+  </div>
+</app-kit-section>
+
+<app-kit-section
+  [heading]="locale.t().styleGuide.controls.fieldsHeading"
+  [lead]="locale.t().styleGuide.controls.fieldsLead"
+>
+  <div class="kit-controls__fields">
+    <div class="field">
+      <label class="field__label" for="kit-name">{{ locale.t().styleGuide.controls.nameLabel }}</label>
+      <input
+        class="field__input"
+        id="kit-name"
+        type="text"
+        autocomplete="off"
+        aria-describedby="kit-name-hint"
+        [placeholder]="locale.t().styleGuide.controls.namePlaceholder"
+      />
+      <p class="field__hint" id="kit-name-hint">{{ locale.t().styleGuide.controls.nameHint }}</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="kit-email">{{ locale.t().styleGuide.controls.emailLabel }}</label>
+      <input
+        class="field__input"
+        id="kit-email"
+        type="email"
+        autocomplete="off"
+        value="servus@"
+        aria-invalid="true"
+        aria-describedby="kit-email-error"
+      />
+      <p class="field__error" id="kit-email-error">{{ locale.t().styleGuide.controls.emailError }}</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="kit-region">{{ locale.t().styleGuide.controls.regionLabel }}</label>
+      <select class="field__select" id="kit-region">
+        <option lang="de">Wien</option>
+        <option lang="de">Graz</option>
+        <option lang="de">Salzburg</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="kit-comment">{{ locale.t().styleGuide.controls.commentLabel }}</label>
+      <textarea
+        class="field__textarea"
+        id="kit-comment"
+        [placeholder]="locale.t().styleGuide.controls.commentPlaceholder"
+      ></textarea>
+    </div>
+  </div>
+</app-kit-section>
+
+<div class="kit-controls__pair">
+  <app-kit-section
+    [heading]="locale.t().styleGuide.controls.togglesHeading"
+    [lead]="locale.t().styleGuide.controls.togglesLead"
+  >
+    <div class="kit-controls__row" role="group" [attr.aria-label]="locale.t().styleGuide.controls.togglesHeading">
+      @for (item of levels; track item) {
+        <button
+          class="toggle"
+          type="button"
+          [class.toggle--active]="level() === item"
+          [attr.aria-pressed]="level() === item"
+          (click)="level.set(item)"
+        >
+          {{ item }}
+        </button>
+      }
+    </div>
+  </app-kit-section>
+
+  <app-kit-section
+    [heading]="locale.t().styleGuide.controls.badgesHeading"
+    [lead]="locale.t().styleGuide.controls.badgesLead"
+  >
+    <div class="kit-controls__row">
+      <span class="badge badge--label">{{ locale.t().styleGuide.controls.badgeLabel }}</span>
+      <span class="badge badge--neutral">{{ locale.t().styleGuide.controls.badgeNeutral }}</span>
+      <span class="badge badge--success">{{ locale.t().styleGuide.controls.badgeSuccess }}</span>
+      <span class="badge badge--warning">{{ locale.t().styleGuide.controls.badgeWarning }}</span>
+      <span class="badge">{{ locale.t().styleGuide.controls.badgeDanger }}</span>
+    </div>
+  </app-kit-section>
+
+  <app-kit-section
+    [heading]="locale.t().styleGuide.controls.cardsHeading"
+    [lead]="locale.t().styleGuide.controls.cardsLead"
+  >
+    <div class="kit-controls__cards">
+      <div class="card">
+        <h3 class="card__title">{{ locale.t().styleGuide.controls.cardTitle }}</h3>
+        <p class="card__text">{{ locale.t().styleGuide.controls.cardText }}</p>
+      </div>
+      <div class="card card--rose">
+        <h3 class="card__title">{{ locale.t().styleGuide.controls.cardRoseTitle }}</h3>
+        <p class="card__text">{{ locale.t().styleGuide.controls.cardRoseText }}</p>
+      </div>
+    </div>
+  </app-kit-section>
+
+  <app-kit-section
+    [heading]="locale.t().styleGuide.controls.sliderHeading"
+    [lead]="locale.t().styleGuide.controls.sliderLead"
+  >
+    <div class="field">
+      <label class="field__label" for="kit-range">
+        {{ locale.t().styleGuide.controls.sliderLabel }}: {{ sliderValue() }}
+      </label>
+      <input
+        class="range"
+        id="kit-range"
+        type="range"
+        min="5"
+        max="50"
+        step="5"
+        [value]="sliderValue()"
+        (input)="onSliderInput($event)"
+      />
+    </div>
+
+    <div class="slider-dots">
+      @for (dot of dots; track dot) {
+        <button
+          class="slider-dots__dot"
+          type="button"
+          [class.slider-dots__dot--active]="dot === activeDot()"
+          [attr.aria-label]="locale.t().styleGuide.controls.slideAriaLabel + ' ' + (dot + 1)"
+          [attr.aria-current]="dot === activeDot() ? 'true' : null"
+          (click)="activeDot.set(dot)"
+        ></button>
+      }
+    </div>
+  </app-kit-section>
+</div>

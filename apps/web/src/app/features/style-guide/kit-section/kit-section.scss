@@ -1,0 +1,27 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.kit-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5em;
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375em;
+  }
+
+  &__heading {
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
+  }
+
+  &__lead {
+    max-width: var(--measure);
+    color: var(--color-text-secondary);
+  }
+}

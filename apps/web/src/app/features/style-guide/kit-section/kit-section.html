@@ -1,0 +1,10 @@
+<section class="kit-section">
+  <header class="kit-section__head">
+    <h2 class="kit-section__heading">{{ heading() }}</h2>
+    @if (lead(); as text) {
+      <p class="kit-section__lead">{{ text }}</p>
+    }
+  </header>
+
+  <ng-content />
+</section>

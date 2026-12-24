@@ -1,0 +1,92 @@
+<app-kit-section
+  [heading]="locale.t().styleGuide.foundations.typographyHeading"
+  [lead]="locale.t().styleGuide.foundations.typographyLead"
+>
+  <div class="kit-foundations__types">
+    <p class="kit-foundations__type kit-foundations__type--display" lang="de">Grüß Gott, Österreich!</p>
+    <p class="kit-foundations__type kit-foundations__type--h1" lang="de">Der Weg zur Prüfung</p>
+    <p class="kit-foundations__type kit-foundations__type--h2" lang="de">Übungen für heute</p>
+    <p class="kit-foundations__type kit-foundations__type--h3" lang="de">Dativ nach Präpositionen</p>
+    <p class="kit-foundations__type kit-foundations__type--lead" lang="de">
+      „Ich hätte gern ein Sackerl, bitte.“ So klingt es an der Kassa.
+    </p>
+    <p class="kit-foundations__type" lang="de">
+      Die Straßenbahnhaltestelle liegt gegenüber dem Amt. Wer Ärger vermeiden möchte, zieht zuerst
+      eine Nummer und wartet, bis sie aufgerufen wird.
+    </p>
+    <p class="kit-foundations__type kit-foundations__type--caption" lang="de">Kapitel 11, Übung 2 von 5</p>
+  </div>
+</app-kit-section>
+
+<app-kit-section
+  [heading]="locale.t().styleGuide.foundations.rolesHeading"
+  [lead]="locale.t().styleGuide.foundations.rolesLead"
+>
+  <ul class="kit-foundations__roles">
+    @for (role of roles(); track role.background) {
+      <li
+        class="kit-foundations__role"
+        [style.color]="'var(' + role.text + ')'"
+        [style.background]="'var(' + role.background + ')'"
+      >
+        <code>{{ role.text }}</code>
+        <code>{{ role.background }}</code>
+      </li>
+    }
+  </ul>
+</app-kit-section>
+
+<app-kit-section
+  [heading]="locale.t().styleGuide.foundations.paletteHeading"
+  [lead]="
+    surface() === 'landing'
+      ? locale.t().styleGuide.foundations.paletteLandingLead
+      : locale.t().styleGuide.foundations.paletteLearningLead
+  "
+>
+  <ul class="kit-foundations__palette">
+    @for (token of palette(); track token) {
+      <li class="kit-foundations__color">
+        <span class="kit-foundations__swatch" [style.background]="'var(' + token + ')'"></span>
+        <code>{{ token.replace('--color-', '') }}</code>
+      </li>
+    }
+  </ul>
+</app-kit-section>
+
+<div class="kit-foundations__pair">
+  <app-kit-section
+    [heading]="locale.t().styleGuide.foundations.spacingHeading"
+    [lead]="locale.t().styleGuide.foundations.spacingLead"
+  >
+    <div class="kit-foundations__spaces">
+      <h3 class="kit-foundations__label">{{ locale.t().styleGuide.foundations.microLabel }}</h3>
+      @for (token of microSpaces; track token) {
+        <p class="kit-foundations__space">
+          <code>{{ token }}</code>
+          <span class="kit-foundations__bar" [style.width]="'var(' + token + ')'"></span>
+        </p>
+      }
+      <h3 class="kit-foundations__label">{{ locale.t().styleGuide.foundations.macroLabel }}</h3>
+      @for (token of macroSpaces; track token) {
+        <p class="kit-foundations__space">
+          <code>{{ token }}</code>
+          <span class="kit-foundations__bar" [style.width]="'var(' + token + ')'"></span>
+        </p>
+      }
+    </div>
+  </app-kit-section>
+
+  <app-kit-section
+    [heading]="locale.t().styleGuide.foundations.shapeHeading"
+    [lead]="locale.t().styleGuide.foundations.shapeLead"
+  >
+    <ul class="kit-foundations__shapes">
+      @for (token of radii; track token) {
+        <li class="kit-foundations__shape" [style.border-radius]="'var(' + token + ')'">
+          <code>{{ token }}</code>
+        </li>
+      }
+    </ul>
+  </app-kit-section>
+</div>
