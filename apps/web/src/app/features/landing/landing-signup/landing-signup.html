@@ -3,21 +3,8 @@
 
   <div class="stage__inner signup__inner">
     <div class="stage__text">
-      <p class="eyebrow">{{ locale.t().landing.signup.eyebrow }}</p>
       <h2 class="stage__title stage__title--section">{{ locale.t().landing.signup.heading }}</h2>
       <p class="stage__lead">{{ locale.t().landing.signup.lead }}</p>
-
-      <h3 class="signup__perks-title">{{ locale.t().landing.perks.heading }}</h3>
-      <ul class="signup__perks">
-        @for (item of locale.t().landing.perks.items; track item.title) {
-          <li class="signup__perk">
-            <div>
-              <h4 class="signup__perk-title">{{ item.title }}</h4>
-              <p class="signup__perk-text">{{ item.text }}</p>
-            </div>
-          </li>
-        }
-      </ul>
     </div>
 
     <div class="signup__panel" data-surface="landing">

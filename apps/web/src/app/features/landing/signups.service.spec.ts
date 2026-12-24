@@ -62,4 +62,14 @@ describe('SignupsService', () => {
     expect(JSON.parse(localStorage.getItem(KEY) ?? '{}').signups).toHaveLength(1);
     expect(JSON.parse(service.exportJson()).version).toBe(1);
   });
+
+  it('replaces the entry when the same address is sent again', async () => {
+    const service = create();
+
+    await service.submit({ name: 'Ben', email: 'ben@example.com', message: '' }, 'en');
+    await service.submit({ name: 'Ben B.', email: ' ben@example.com ', message: 'Hi' }, 'en');
+    await service.submit({ name: 'Eva', email: 'eva@example.com', message: '' }, 'de');
+
+    expect(service.signups().map(({ name }) => name)).toEqual(['Ben B.', 'Eva']);
+  });
 });

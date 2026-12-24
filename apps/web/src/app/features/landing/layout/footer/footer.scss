@@ -47,19 +47,6 @@
     font-size: var(--fs-body-lg);
   }
 
-  &__langs {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-  }
-
-  &__heading {
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-body);
-    font-weight: 600;
-  }
-
   &__legal {
     max-width: 72em;
     margin: var(--space-xl) auto 0;

@@ -29,6 +29,9 @@
 // Native parts (select list, date picker, scrollbars) follow the theme.
 :root[data-theme='dark'] [data-surface] {
   color-scheme: dark;
+
+  // Wires and wheels of the drawings would vanish on a dark page.
+  --art-ink: #a98d94;
 }
 
 // ---- Landing ----

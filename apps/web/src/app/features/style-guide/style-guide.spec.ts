@@ -39,8 +39,8 @@ describe('StyleGuide', () => {
     expect(surfaceButtons().map((button) => button.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
   });
 
-  it('should keep the exercise on the landing in the learning surface', () => {
-    expect(host.querySelector('.stage .demo-task')?.getAttribute('data-surface')).toBe('learning');
+  it('should keep the game on the landing in the learning surface', () => {
+    expect(host.querySelector('.stage .quiz')?.getAttribute('data-surface')).toBe('learning');
   });
 
   it('should have no WCAG 2.2 AA violations axe can see, on either surface', async () => {

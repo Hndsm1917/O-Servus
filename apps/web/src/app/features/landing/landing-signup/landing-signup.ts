@@ -4,7 +4,7 @@ import { LocaleService } from '../../../core/i18n/locale.service';
 import { LandingRidges } from '../landing-ridges/landing-ridges';
 import { SignupForm } from '../signup-form/signup-form';
 
-/** The closing stage: what early sign-up gives on the left, the form on the right. */
+/** The closing stage: the invitation on the left, the form on the right. */
 @Component({
   selector: 'app-landing-signup',
   imports: [SignupForm, LandingRidges],

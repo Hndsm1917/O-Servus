@@ -57,7 +57,9 @@ export class SignupsService {
     // Store first either way: a failed request must never lose what someone
     // just typed, and a local copy is the only record while there's no API.
     // A failed write is swallowed by the storage helper: the in-memory copy stays.
-    this.doc.set({ ...this.doc(), signups: [...this.doc().signups, signup] });
+    // Trying again after a failure replaces the entry instead of adding a second one.
+    const others = this.doc().signups.filter(({ email }) => email !== signup.email);
+    this.doc.set({ ...this.doc(), signups: [...others, signup] });
 
     if (!this.hasRemoteEndpoint) return 'stored-locally';
 

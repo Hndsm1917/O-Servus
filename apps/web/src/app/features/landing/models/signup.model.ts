@@ -7,6 +7,7 @@ export interface SignupDraft {
 
 export interface Signup extends SignupDraft {
   id: string;
+  /** Keep it: after the launch this is what tells the early sign-ups apart. */
   createdAt: string;
   /** Locale the page was shown in — useful once translations land. */
   locale: string;

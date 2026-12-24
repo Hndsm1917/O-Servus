@@ -8,11 +8,7 @@ export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other
  * blank text.
  */
 export interface Translations {
-  header: {
-    navHome: string;
-  };
   footer: {
-    languagesHeading: string;
     tagline: string;
     madeIn: string;
     projectName: string;
@@ -32,10 +28,6 @@ export interface Translations {
   };
   languageSwitcher: {
     ariaLabel: string;
-  };
-  landingPage: {
-    title: string;
-    text: string;
   };
   unitsPage: {
     title: string;
@@ -215,67 +207,76 @@ export interface Translations {
     deletePlaylist: string;
   };
   landing: {
-    ctaInterested: string;
-    ctaSecondary: string;
+    cta: string;
     hero: {
       eyebrow: string;
       title: string;
       lead: string;
-      note: string;
     };
-    features: {
-      eyebrow: string;
-      heading: string;
-      lead: string;
-      items: { title: string; text: string }[];
-    };
-    austria: {
-      eyebrow: string;
-      heading: string;
-      lead: string;
-      austriaLabel: string;
+    quiz: {
+      label: string;
+      stepLabel: string;
+      rounds: {
+        place: string;
+        question: string;
+        answer: string;
+        wrong: [string, string];
+        meaning: string;
+      }[];
+      right: string;
+      wrong: string;
       germanyLabel: string;
-      pairs: { austrian: string; german: string; meaning: string }[];
-      note: string;
+      next: string;
+      finish: string;
+      doneTitle: string;
+      again: string;
     };
-    status: {
-      eyebrow: string;
+    words: {
       heading: string;
       lead: string;
-      body: string;
-      builtHeading: string;
-      built: string[];
-      nextHeading: string;
-      next: string[];
+      germanyLabel: string;
+      meanings: {
+        apricot: string;
+        bag: string;
+        calendar: string;
+        potato: string;
+        roll: string;
+        tomato: string;
+      };
+    };
+    day: {
+      heading: string;
+      items: { title: string; text: string }[];
+      open: string;
+      openNote: string;
     };
     path: {
       heading: string;
-      lead: string;
-      stats: { value: string; label: string }[];
+      choose: string;
+      examLabel: string;
+      levels: { canDo: string; exam: string }[];
     };
-    perks: {
+    faq: {
       heading: string;
-      items: { title: string; text: string }[];
+      items: { question: string; answer: string }[];
     };
     signup: {
-      eyebrow: string;
       heading: string;
       lead: string;
       nameLabel: string;
-      namePlaceholder: string;
       emailLabel: string;
-      emailPlaceholder: string;
+      messageToggle: string;
       messageLabel: string;
-      messageOptional: string;
-      messagePlaceholder: string;
-      submit: string;
       privacy: string;
+      notConnected: string;
       errorName: string;
       errorEmail: string;
       errorEmailFormat: string;
-      successBadge: string;
+      errorSend: string;
       successHeading: string;
       successText: string;
+      storedHeading: string;
+      storedText: string;
       addAnother: string;
     };
   };
@@ -354,13 +355,11 @@ export interface Translations {
       stageLead: string;
       pairsHeading: string;
       pairsLead: string;
-      austriaLabel: string;
       germanyLabel: string;
       longPairNote: string;
       growHeading: string;
       growLead: string;
       growTitle: string;
-      stats: { value: string; label: string }[];
       offsetHeading: string;
       offsetLead: string;
     };
@@ -398,7 +397,6 @@ export interface Translations {
   };
   a11y: {
     skipToContent: string;
-    headerNavLabel: string;
     asideNavLabel: string;
   };
 }

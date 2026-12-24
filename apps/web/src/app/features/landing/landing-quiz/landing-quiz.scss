@@ -1,0 +1,204 @@
+@use '../../../../styles/mixins' as mixins;
+
+:host {
+  display: block;
+  min-width: 0;
+
+  // The card is narrow on a phone and again beside the hero text at 60em.
+  container-type: inline-size;
+}
+
+.quiz {
+  display: flex;
+
+  // The three states differ in length: the stage around must not jump.
+  min-height: 30.5em;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1.25em;
+  border-radius: var(--radius-stage);
+  box-shadow: 0 1.5em 4em rgb(23 10 14 / 45%);
+
+  &__head {
+    display: flex;
+    gap: 1em;
+    justify-content: space-between;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+  }
+
+  &__step {
+    font-variant-numeric: tabular-nums;
+  }
+
+  // Someone speaks (the bubble), and the thing they mean stands next to it.
+  &__scene {
+    display: grid;
+    min-height: 10.5em;
+
+    // The longest word of the phrase always fits, the drawing takes the rest.
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, 11em);
+    gap: 1em;
+    align-items: end;
+    padding: 1em 1em 0.75em;
+    border-radius: var(--radius-panel);
+    background: var(--bg-accent);
+  }
+
+  &__bubble {
+    position: relative;
+    align-self: start;
+    padding: 0.625em 0.875em;
+
+    // High contrast paints bubble and scene alike: the outline is what is left.
+    border: var(--border-width) solid var(--color-border);
+    border-radius: 0.75em;
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    line-height: 1.25;
+    text-wrap: balance;
+    background: var(--color-surface);
+    animation: quiz-say 0.25s ease-out;
+
+    // The tail points to where the speaker would stand.
+    &::after {
+      position: absolute;
+      top: calc(100% - 0.125em);
+      left: 1.25em;
+      width: 1em;
+      height: 0.75em;
+      content: '';
+      background: inherit;
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+  }
+
+  &__ask {
+    display: grid;
+    gap: 0.5em;
+  }
+
+  &__question {
+    margin-bottom: 0.25em;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+  }
+
+  &__option {
+    font: inherit;
+    text-align: start;
+  }
+
+  &__result:empty {
+    display: none;
+  }
+
+  &__result {
+    display: grid;
+    gap: 0.5em;
+  }
+
+  &__verdict {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    color: var(--text-danger);
+    font-weight: 700;
+
+    &::before {
+      @include mixins.icon('cross');
+    }
+
+    &--correct {
+      color: var(--text-success);
+
+      &::before {
+        @include mixins.icon('check');
+      }
+    }
+  }
+
+  &__word {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75em;
+    align-items: baseline;
+    font-size: var(--fs-h3);
+  }
+
+  &__term {
+    font-size: 1.5em;
+    line-height: var(--lh-heading);
+  }
+
+  &__other {
+    color: var(--color-text-secondary);
+  }
+
+  &__next {
+    margin-top: auto;
+  }
+
+  &__learned {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5em;
+  }
+
+  &__card {
+    display: grid;
+    gap: 0.5em;
+    padding: 0.75em 0.5em;
+    border-radius: var(--radius-panel);
+    font-weight: 700;
+    text-align: center;
+    background: var(--bg-accent);
+  }
+
+  &__done {
+    margin-top: auto;
+    font-size: var(--fs-h2);
+    font-weight: 700;
+    line-height: var(--lh-heading);
+    text-wrap: balance;
+
+    // Takes focus once, so the message is read out; it is not a control.
+    &:focus {
+      outline: none;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+    margin-bottom: auto;
+  }
+
+  @container (width < 27em) {
+    padding: 1em;
+
+    &__scene {
+      grid-template-columns: minmax(min-content, 1fr) minmax(0, 7em);
+      min-height: 9em;
+      gap: 0.5em;
+      padding: 0.75em 0.75em 0.5em;
+    }
+
+    &__bubble {
+      font-size: var(--fs-h3);
+    }
+  }
+}
+
+// Only the outline is left there, and the tail would cut a hole in it.
+:host-context([data-contrast='high']) .quiz__bubble::after {
+  display: none;
+}
+
+@keyframes quiz-say {
+  from {
+    opacity: 0;
+    transform: translateY(0.375em) scale(0.97);
+  }
+}

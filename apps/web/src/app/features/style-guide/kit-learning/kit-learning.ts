@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { Drawer } from '../../learning/layout/drawer/drawer';
 import { KitSection } from '../kit-section/kit-section';
-import { DemoTask } from '../../landing/demo-task/demo-task';
+import { DemoTask } from '../demo-task/demo-task';
 
 const TASKS_TOTAL = 5;
 

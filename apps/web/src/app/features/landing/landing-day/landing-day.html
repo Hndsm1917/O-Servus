@@ -1,0 +1,41 @@
+<ul class="day">
+  <li class="card card--rose day__item day__item--main">
+    <div class="day__still day__still--word" data-surface="learning" lang="de" aria-hidden="true">
+      <app-picture class="day__picture" name="roll" />
+      <div class="day__word">
+        <p class="day__term">die Semmel</p>
+        <p class="day__genders">
+          <span class="day__gender">der</span>
+          <span class="day__gender day__gender--right">die</span>
+          <span class="day__gender">das</span>
+        </p>
+        <p class="day__plural">die Semmeln</p>
+      </div>
+    </div>
+    <h3 class="day__title">{{ locale.t().landing.day.items[0].title }}</h3>
+    <p class="day__text">{{ locale.t().landing.day.items[0].text }}</p>
+  </li>
+
+  <li class="card card--rose day__item">
+    <div class="day__still" data-surface="learning" lang="de" aria-hidden="true">
+      <p class="day__sentence">Ich hätte gern zwei <span class="day__gap">Semmeln</span>.</p>
+    </div>
+    <h3 class="day__title">{{ locale.t().landing.day.items[1].title }}</h3>
+    <p class="day__text">{{ locale.t().landing.day.items[1].text }}</p>
+  </li>
+
+  <li class="card card--rose day__item">
+    <div class="day__still day__still--list" data-surface="learning" lang="de" aria-hidden="true">
+      <span class="day__own">die Bim</span>
+      <span class="day__own">leiwand</span>
+      <span class="day__own day__own--add">+</span>
+    </div>
+    <h3 class="day__title">{{ locale.t().landing.day.items[2].title }}</h3>
+    <p class="day__text">{{ locale.t().landing.day.items[2].text }}</p>
+  </li>
+</ul>
+
+<p class="day__open">
+  <a class="btn btn--secondary btn--lg" routerLink="/learning/trainer">{{ locale.t().landing.day.open }}</a>
+  <span class="day__note">{{ locale.t().landing.day.openNote }}</span>
+</p>

@@ -80,6 +80,28 @@
   --color-petrol-800: #003352;
   --color-petrol-900: #00263d;
 
+  // Drawings on the landing (app-picture): the colours of a tomato or a tram, not
+  // of the interface. Nothing is said by them alone.
+  --art-red: #d92332;
+  --art-red-deep: #a80f20;
+  --art-leaf: #4a8a57;
+  --art-gold: #eab458;
+  --art-gold-deep: #c68a33;
+  --art-orange: #f39a3d;
+  --art-orange-deep: #d97a22;
+  --art-peach: #ffcf8f;
+  --art-earth: #c79a68;
+  --art-earth-deep: #9a6d3f;
+  --art-paper: #fff7ec;
+  --art-paper-deep: #e6d3bb;
+  --art-ink: #3a2028;
+  --art-sky: #cfe5f1;
+  --art-sky-deep: #5b9cc0;
+  --art-glow: var(--color-white);
+  --art-ridge: var(--color-wine-950);
+  --art-moon: var(--color-rose);
+  --art-flag: var(--color-red-500);
+
   // Heritage gold accent — reserve for rare premium accents, not for UI chrome.
   --color-gold-500: #c9a227;
 }

@@ -1,0 +1,65 @@
+<section class="quiz" data-surface="learning" [attr.aria-label]="locale.t().landing.quiz.label">
+  @if (round(); as round) {
+    <p class="quiz__head">
+      <span class="quiz__place">{{ round.place }}</span>
+      <span class="quiz__step">
+        <span class="sr-only">{{ locale.t().landing.quiz.stepLabel }}</span>
+        {{ index() + 1 }} / {{ phrases.length }}
+      </span>
+    </p>
+
+    <div class="quiz__scene">
+      <p class="quiz__bubble" id="quiz-phrase" lang="de">„{{ round.text }}“</p>
+      <app-picture class="quiz__picture" [name]="round.picture" />
+    </div>
+  }
+
+  <!-- Stays in the DOM while empty: a live region only announces changes. -->
+  <div class="quiz__result" aria-live="polite">
+    @if (picked() !== null && round(); as round) {
+      <p class="quiz__verdict" [class.quiz__verdict--correct]="correct()">
+        {{ correct() ? locale.t().landing.quiz.right : locale.t().landing.quiz.wrong }}
+      </p>
+      <p class="quiz__word">
+        <strong class="quiz__term" lang="de">{{ round.austrian }}</strong>
+        <span class="quiz__meaning">{{ round.meaning }}</span>
+      </p>
+      <p class="quiz__other">
+        {{ locale.t().landing.quiz.germanyLabel }}:
+        <span lang="de">{{ round.german }}</span>
+      </p>
+    }
+  </div>
+
+  <!-- Every state has an #action: what takes focus when the state begins. -->
+  @if (round(); as round) {
+    @if (picked() === null) {
+      <div class="quiz__ask" role="group" aria-labelledby="quiz-question" aria-describedby="quiz-phrase">
+        <p class="quiz__question" id="quiz-question">{{ round.question }}</p>
+        @for (option of round.options; track option) {
+          <button #action class="choice quiz__option" type="button" (click)="pick(option)">{{ option }}</button>
+        }
+      </div>
+    } @else {
+      <button #action class="btn btn--primary quiz__next" type="button" (click)="next()">
+        {{ isLast() ? locale.t().landing.quiz.finish : locale.t().landing.quiz.next }}
+      </button>
+    }
+  } @else {
+    <ul class="quiz__learned">
+      @for (phrase of phrases; track phrase.picture) {
+        <li class="quiz__card">
+          <app-picture [name]="phrase.picture" />
+          <span lang="de">{{ phrase.austrian }}</span>
+        </li>
+      }
+    </ul>
+
+    <p #action class="quiz__done" tabindex="-1">{{ locale.t().landing.quiz.doneTitle }}</p>
+
+    <div class="quiz__actions">
+      <a class="btn btn--primary" href="#signup" appScrollTo="signup">{{ locale.t().landing.cta }}</a>
+      <button class="btn btn--ghost" type="button" (click)="restart()">{{ locale.t().landing.quiz.again }}</button>
+    </div>
+  }
+</section>
