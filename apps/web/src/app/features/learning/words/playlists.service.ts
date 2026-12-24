@@ -8,7 +8,7 @@ import {
   type PlaylistsDocument
 } from '@o-servus/shared';
 
-import { persistedSignal, writeStorage } from '../../../core/storage';
+import { persistedSignal, readStorage } from '../../../core/storage';
 
 const STORAGE_KEY = 'o-servus-playlists';
 
@@ -32,7 +32,8 @@ export class PlaylistsService {
       const parsed: unknown = JSON.parse(raw);
       return this.isDocument(parsed) ? parsed : undefined;
     },
-    serialize: (doc) => JSON.stringify(doc)
+    serialize: (doc) => JSON.stringify(doc),
+    shared: true
   });
 
   readonly playlists = computed(() => this.doc().playlists);
@@ -44,7 +45,7 @@ export class PlaylistsService {
 
   createPlaylist(title: string): string {
     const playlist = this.newPlaylist(title, []);
-    this.commit({ ...this.doc(), playlists: [...this.doc().playlists, playlist] });
+    this.doc.update((doc) => ({ ...doc, playlists: [...doc.playlists, playlist] }));
     return playlist.id;
   }
 
@@ -55,36 +56,27 @@ export class PlaylistsService {
    */
   addList(title: string, drafts: readonly OwnWordDraft[]): boolean {
     const words = drafts.map((draft) => this.newWord(draft));
-    const doc: PlaylistsDocument = {
-      ...this.doc(),
-      ownWords: [...this.doc().ownWords, ...words],
-      playlists: [...this.doc().playlists, this.newPlaylist(title, words.map(({ id }) => id))]
-    };
-    if (!writeStorage(STORAGE_KEY, JSON.stringify(doc))) return false;
+    const playlist = this.newPlaylist(title, words.map(({ id }) => id));
+    let before = this.doc();
+    this.doc.update((doc) => {
+      before = doc;
+      return { ...doc, ownWords: [...doc.ownWords, ...words], playlists: [...doc.playlists, playlist] };
+    });
+    if (readStorage(STORAGE_KEY) === JSON.stringify(this.doc())) return true;
 
-    this.commit(doc);
-    return true;
+    this.doc.set(before);
+    return false;
   }
 
   renamePlaylist(id: string, title: string): void {
     const trimmed = title.trim();
     if (!trimmed) return;
 
-    this.commit({
-      ...this.doc(),
-      playlists: this.doc().playlists.map((list) =>
-        list.id === id ? { ...list, title: trimmed } : list
-      )
-    });
+    this.updateList(id, (list) => ({ ...list, title: trimmed }));
   }
 
   deletePlaylist(id: string): void {
-    const doc = this.doc();
-    const removed = doc.playlists.find((list) => list.id === id);
-    if (!removed) return;
-
-    const playlists = doc.playlists.filter((list) => list.id !== id);
-    this.commit({ ...doc, playlists, ownWords: this.pruneOwnWords(doc.ownWords, playlists) });
+    this.doc.update((doc) => withoutOrphans({ ...doc, playlists: doc.playlists.filter((list) => list.id !== id) }));
   }
 
   /**
@@ -94,23 +86,15 @@ export class PlaylistsService {
    */
   addOwnWord(playlistId: string, draft: Partial<OwnWordDraft> = {}): string {
     const word = this.newWord(draft);
-    const doc = this.doc();
-    this.commit({
-      ...doc,
-      ownWords: [...doc.ownWords, word],
-      playlists: doc.playlists.map((list) =>
-        list.id === playlistId ? { ...list, wordIds: [...list.wordIds, word.id] } : list
-      )
-    });
-
+    this.updateList(playlistId, (list) => ({ ...list, wordIds: [...list.wordIds, word.id] }), [word]);
     return word.id;
   }
 
   /** Merges one or more fields into an own word as it's being edited. */
   updateOwnWord(wordId: string, patch: Partial<OwnWordDraft>): void {
-    this.commit({
-      ...this.doc(),
-      ownWords: this.doc().ownWords.map((word) =>
+    this.doc.update((doc) => ({
+      ...doc,
+      ownWords: doc.ownWords.map((word) =>
         word.id === wordId
           ? {
               ...word,
@@ -119,42 +103,33 @@ export class PlaylistsService {
             }
           : word
       )
-    });
+    }));
   }
 
   /** Adds an existing dictionary word to a playlist; ignores duplicates. */
   addExistingWord(playlistId: string, wordId: string): void {
-    this.commit({
-      ...this.doc(),
-      playlists: this.doc().playlists.map((list) =>
-        list.id === playlistId && !list.wordIds.includes(wordId)
-          ? { ...list, wordIds: [...list.wordIds, wordId] }
-          : list
-      )
-    });
+    this.updateList(playlistId, (list) =>
+      list.wordIds.includes(wordId) ? list : { ...list, wordIds: [...list.wordIds, wordId] }
+    );
   }
 
   removeWord(playlistId: string, wordId: string): void {
-    const doc = this.doc();
-    const playlists = doc.playlists.map((list) =>
-      list.id === playlistId ? { ...list, wordIds: list.wordIds.filter((id) => id !== wordId) } : list
-    );
-
-    this.commit({ ...doc, playlists, ownWords: this.pruneOwnWords(doc.ownWords, playlists) });
+    this.updateList(playlistId, (list) => ({ ...list, wordIds: list.wordIds.filter((id) => id !== wordId) }));
   }
 
   exportJson(): string {
     return JSON.stringify(this.doc(), null, 2);
   }
 
-  /**
-   * An own word only exists to be in a playlist, so once the last reference to
-   * it goes the word goes too — otherwise the document accumulates invisible
-   * entries the user has no way to see or delete.
-   */
-  private pruneOwnWords(ownWords: OwnWord[], playlists: Playlist[]): OwnWord[] {
-    const referenced = new Set(playlists.flatMap((list) => list.wordIds));
-    return ownWords.filter((word) => referenced.has(word.id));
+  /** Every change starts from the document as it is stored: another tab may have changed it. */
+  private updateList(id: string, change: (list: Playlist) => Playlist, newWords: OwnWord[] = []): void {
+    this.doc.update((doc) =>
+      withoutOrphans({
+        ...doc,
+        ownWords: [...doc.ownWords, ...newWords],
+        playlists: doc.playlists.map((list) => (list.id === id ? change(list) : list))
+      })
+    );
   }
 
   private newPlaylist(title: string, wordIds: string[]): Playlist {
@@ -178,10 +153,6 @@ export class PlaylistsService {
     };
   }
 
-  private commit(doc: PlaylistsDocument): void {
-    this.doc.set(doc);
-  }
-
   private isDocument(value: unknown): value is PlaylistsDocument {
     if (typeof value !== 'object' || value === null) return false;
 
@@ -194,4 +165,14 @@ export class PlaylistsService {
       doc.playlists.every((list) => typeof list?.id === 'string' && Array.isArray(list.wordIds))
     );
   }
+}
+
+/**
+ * An own word only exists to be in a playlist, so once the last reference to it
+ * goes the word goes too. Otherwise the document accumulates invisible entries
+ * the user has no way to see or delete.
+ */
+function withoutOrphans(doc: PlaylistsDocument): PlaylistsDocument {
+  const referenced = new Set(doc.playlists.flatMap((list) => list.wordIds));
+  return { ...doc, ownWords: doc.ownWords.filter((word) => referenced.has(word.id)) };
 }

@@ -126,16 +126,29 @@ export interface Translations {
     problems: string;
     problemsHeading: string;
     encoding: string;
+    noNames: string;
     unused: string;
     preview: string;
     more: string;
     add: string;
     noRoom: string;
     fileProblems: Record<
-      'too-big' | 'workbook' | 'unreadable' | 'empty' | 'columns' | 'open-quote' | 'json' | 'too-many',
+      'too-big' | 'workbook' | 'unreadable' | 'empty' | 'columns' | 'json' | 'too-many',
       string
     >;
-    rowProblems: Record<'term' | 'translation' | 'too-long' | 'duplicate' | 'article', string>;
+    rowProblems: Record<
+      | 'names'
+      | 'term'
+      | 'translation'
+      | 'too-long'
+      | 'extra'
+      | 'duplicate'
+      | 'article'
+      | 'austrian'
+      | 'example'
+      | 'lines',
+      string
+    >;
   };
   lexicon: {
     title: string;

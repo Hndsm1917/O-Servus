@@ -39,7 +39,7 @@
           }
         } @else if (revealed()) {
           @if (mode() === 'translation') {
-            <p class="trainer__translation" [attr.lang]="translationLang(word)">{{ word.translation }}</p>
+            <p class="trainer__translation" dir="auto" [attr.lang]="translationLang(word)">{{ word.translation }}</p>
             @if (word.isAustrian) {
               <p><span class="badge badge--label">{{ locale.t().lexicon.austrian }}</span></p>
             }
@@ -48,7 +48,7 @@
               <p class="trainer__example" lang="de">{{ word.example }}</p>
             }
             @if (word.example && word.exampleTranslation) {
-              <p class="trainer__note" [attr.lang]="translationLang(word)">{{ word.exampleTranslation }}</p>
+              <p class="trainer__note" dir="auto" [attr.lang]="translationLang(word)">{{ word.exampleTranslation }}</p>
             }
           } @else {
             <div
@@ -61,7 +61,7 @@
               </p>
               <p class="notice__text">
                 <strong lang="de">{{ mode() === 'plural' ? word.plural : word.gender + ' ' + word.term }}</strong>
-                · <span [attr.lang]="translationLang(word)">{{ word.translation }}</span>
+                · <span dir="auto" [attr.lang]="translationLang(word)">{{ word.translation }}</span>
               </p>
             </div>
           }

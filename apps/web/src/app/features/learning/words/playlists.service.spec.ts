@@ -100,18 +100,61 @@ describe('PlaylistsService', () => {
     expect(reloaded.find(({ id }) => id === second.wordIds[0])).toMatchObject(semmel);
   });
 
+  it('keeps the lists of another tab, whichever of the two writes', () => {
+    const other = new PlaylistsService();
+    const mine = service.createPlaylist('Mine');
+    const theirs = other.createPlaylist('Theirs');
+    expect(service.addList('From a file', [semmel])).toBe(true);
+    other.renamePlaylist(mine, 'Renamed');
+    service.addOwnWord(theirs, { term: 'Tag' });
+    other.addExistingWord(mine, 'course-word');
+    service.updateOwnWord(service.ownWords()[0].id, { translation: 'roll' });
+
+    const stored = new PlaylistsService();
+    expect(stored.playlists().map(({ title, wordIds }) => [title, wordIds.length])).toEqual([
+      ['Renamed', 1],
+      ['Theirs', 1],
+      ['From a file', 1]
+    ]);
+    expect(stored.ownWords().map(({ term, translation }) => [term, translation])).toEqual([
+      ['Semmel', 'roll'],
+      ['Tag', '']
+    ]);
+    other.deletePlaylist(theirs);
+    expect(new PlaylistsService().playlists()).toHaveLength(2);
+    expect(new PlaylistsService().ownWords()).toHaveLength(1);
+  });
+
+  it('keeps the example and the Austrian mark when another field is changed', () => {
+    service.addList('Backstube', [semmel]);
+    service.updateOwnWord(service.ownWords()[0].id, { translation: 'roll' });
+    expect(service.ownWords()[0]).toMatchObject({ ...semmel, translation: 'roll' });
+  });
+
+  it('opens a document that was stored before words had examples', () => {
+    const word = { id: 'own-1', term: 'Tag', translation: 'day', article: 'der', plural: 'die Tage', createdAt: '2026-12-01' };
+    const list = { id: 'pl-1', title: 'Old', wordIds: ['own-1'], createdAt: '2026-12-01' };
+    localStorage.setItem('o-servus-playlists', JSON.stringify({ version: 1, ownWords: [word], playlists: [list] }));
+    const reloaded = new PlaylistsService();
+    reloaded.addList('Backstube', [semmel]);
+    expect(reloaded.playlists()[0]).toEqual(list);
+    expect(reloaded.ownWords()[0]).toEqual(word);
+  });
+
   it('adds nothing when the browser has no room for the list', () => {
+    service.createPlaylist('Old');
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('full', 'QuotaExceededError');
     });
     expect(service.addList('Backstube', [semmel])).toBe(false);
-    expect(service.playlists()).toEqual([]);
     setItem.mockRestore();
+    expect(service.playlists().map(({ title }) => title)).toEqual(['Old']);
+    expect(new PlaylistsService().playlists()).toHaveLength(1);
   });
 
   it('exports a document that can be loaded as a file', () => {
     service.addList('Backstube', [semmel]);
     const file = readWordList(new TextEncoder().encode(service.exportJson()).buffer);
-    expect(file).toEqual({ words: [semmel], problems: [], unused: [], guessedEncoding: false });
+    expect(file).toEqual({ words: [semmel], problems: [], unused: [], named: true, guessedEncoding: false });
   });
 });

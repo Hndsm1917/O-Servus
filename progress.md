@@ -36,7 +36,7 @@ Warehouse and dispatch work. The vocabulary itself is not part of this repositor
 - [x] Load an own word list from a file (`feat/word-list-import`, waits for review): CSV or JSON, with a preview and the rows that cannot be used
 - [x] Keep the example sentence and the Austrian mark for own words, and show both in the trainer
 - [ ] Edit the example and the Austrian mark of an own word on the page. They come from a file only, and stay when the word itself is changed
-- [ ] Save a list to a file from the page. `PlaylistsService.exportJson` exists and its output can be loaded again, but there is no button
+- [ ] Save a list to a file from the page. `PlaylistsService.exportJson` exists without a button, and loading its output again gives one list: the names of the lists and the words from the lexicon are lost
 - [ ] A small general word set, so the public demo is not empty
 - [ ] Try the trainer on a phone with one hand and a weak connection
 
@@ -73,6 +73,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 - [ ] A day that does not exist: the tab says "Day 1" while the page says "Unit not found"
 - [ ] German inside course texts is marked with the language of the course (hints, some roadmap topics)
 - [ ] Placeholders and labels in the menu language inside fields with `lang="de"`
+- [ ] Known and difficult words and finished exercises: two open tabs overwrite each other's progress (`words-progress.service.ts`; `persistedSignal` can do it right with `shared` and `update`)
 
 **API**
 

@@ -9,26 +9,29 @@ export type FileProblem =
   | 'unreadable'
   | 'empty'
   | 'columns'
-  | 'open-quote'
   | 'json'
   | 'too-many';
 
-/** What is wrong with one row. All of them skip the word, except `article`: that one is loaded without it. */
-export type RowProblem = 'term' | 'translation' | 'too-long' | 'duplicate' | 'article';
+/** Why a row gives no word. */
+type Skipped = 'names' | 'term' | 'translation' | 'too-long' | 'extra' | 'duplicate';
+/** What was left out of a word that is added all the same, or looks wrong in it. */
+type Remark = 'article' | 'austrian' | 'example' | 'lines';
+export type RowProblem = Skipped | Remark;
 
 export interface WordListFile {
   words: OwnWordDraft[];
   /** Rows are counted as a spreadsheet does, the row with the names included. */
   problems: { row: number; code: RowProblem }[];
-  /** Columns the site has no use for, by their names in the file. */
+  /** Columns the site has no use for: by their names, or by their letters in a spreadsheet. */
   unused: string[];
+  /** The first row names the columns. If not, it is a word as well. */
+  named: boolean;
   /** The file is not UTF-8, so letters may be wrong. */
   guessedEncoding: boolean;
 }
 
 export interface FileError {
   error: FileProblem;
-  row?: number;
 }
 
 export const MAX_FILE_BYTES = 2_000_000;
@@ -36,21 +39,26 @@ export const MAX_WORDS = 2000;
 
 type Column = 'term' | 'article' | 'plural' | 'translation' | 'example' | 'exampleTranslation' | 'isAustrian';
 
-/** Names of columns after `keyOf`. The names of languages are for tables like "Deutsch | Ungarisch". */
+/**
+ * Names of columns after `keyOf`. The names of languages are for tables like
+ * "Deutsch | Ungarisch". "Österreich" is not among them: such a column holds the
+ * Austrian word itself, which has no place of its own here.
+ */
 const COLUMN_NAMES: Record<Column, readonly string[]> = {
-  term: ['term', 'word', 'german', 'germanword', 'deutsch', 'wort', 'begriff', 'vokabel', 'headword'],
+  term: ['term', 'word', 'german', 'germanword', 'deutsch', 'de', 'wort', 'begriff', 'vokabel', 'headword', 'front', 'vorderseite'],
   article: ['article', 'artikel', 'gender', 'genus'],
   plural: ['plural', 'mehrzahl'],
   translation: [
-    'translation', 'uebersetzung', 'meaning', 'bedeutung', 'english', 'englisch', 'hungarian', 'ungarisch', 'magyar',
-    'romanian', 'rumaenisch', 'romana', 'ukrainian', 'ukrainisch', 'russian', 'russisch', 'turkish', 'tuerkisch'
+    'translation', 'uebersetzung', 'meaning', 'bedeutung', 'back', 'rueckseite',
+    'english', 'englisch', 'en', 'hungarian', 'ungarisch', 'magyar', 'hu', 'romanian', 'rumaenisch', 'romana', 'ro',
+    'ukrainian', 'ukrainisch', 'uk', 'russian', 'russisch', 'ru', 'turkish', 'tuerkisch', 'tr'
   ],
   example: ['example', 'beispiel', 'beispielsatz', 'sentence', 'satz'],
   exampleTranslation: [
     'exampletranslation', 'translationoftheexample', 'sentencetranslation', 'beispieluebersetzung',
     'uebersetzungdesbeispiels', 'uebersetzungbeispiel', 'satzuebersetzung'
   ],
-  isAustrian: ['austrian', 'isaustrian', 'austria', 'oesterreichisch', 'oesterreich']
+  isAustrian: ['austrian', 'isaustrian', 'oesterreichisch']
 };
 
 const COLUMN_BY_NAME = new Map(
@@ -67,12 +75,19 @@ const TEXTS = Object.keys(MAX_LENGTH) as (keyof typeof MAX_LENGTH)[];
 const ARTICLES = new Map<string, WordGender>([
   ['der', 'der'], ['die', 'die'], ['das', 'das'], ['m', 'der'], ['f', 'die'], ['n', 'das']
 ]);
+const YES = ['yes', 'ja', 'true', 'wahr', '1', 'x', 'y', 'j', '✓', '✔'];
 const NO = ['', 'no', 'nein', 'false', 'falsch', '0', 'n'];
+
+/** Best first when the rows do not decide: a tab is hardly ever part of a text. */
+const DELIMITERS = ['\t', ';', ','];
+const ANKI_DELIMITERS: Record<string, string> = { tab: '\t', semicolon: ';', comma: ',', pipe: '|', colon: ':' };
 
 interface Table {
   rows: string[][];
   /** Number of `rows[0]` in the file as the reader sees it. */
   firstRow: number;
+  /** Two columns without names are a word list only in a text file. */
+  needsNames: boolean;
 }
 
 /** Turns a CSV file (or our own JSON) into words. Nothing is stored and nothing leaves the browser. */
@@ -125,59 +140,82 @@ function tableFromJson(text: string): Table | FileError {
   return {
     rows: [names, ...records.map((record) => names.map((name) => cell((record as Record<string, unknown>)[name])))],
     // The names are not in the file as a row, so the first record is number 1.
-    firstRow: 0
+    firstRow: 0,
+    needsNames: true
   };
 }
 
-function tableFromCsv(text: string): Table | FileError {
+function tableFromCsv(text: string): Table {
   // Excel writes this line for itself and does not show it as a row.
-  const separator = /^sep=(.)\r?\n/i.exec(text);
-  const body = separator ? text.slice(separator[0].length) : text;
+  const excel = /^sep=(.)\r?\n/i.exec(text);
+  if (excel) return { rows: splitCsv(text.slice(excel[0].length), excel[1]), firstRow: 1, needsNames: false };
 
-  const tables = (separator ? [separator[1]] : [';', '\t', ',']).map((delimiter) => splitCsv(body, delimiter));
-  // The right delimiter is the one that finds the names of the columns, or else the most columns.
-  const score = ({ rows: [head = []] }: { rows: string[][] }): number => columnsOf(head).size * 1000 + head.length;
-  const best = tables.reduce((winner, table) => (score(table) > score(winner) ? table : winner));
-  return best.openQuote === null ? { rows: best.rows, firstRow: 1 } : { error: 'open-quote', row: best.openQuote };
+  // Anki starts with lines like "#separator:tab" and "#html:true".
+  const anki = /^(?:#[a-z][a-z ]*:.*(?:\r\n|\r|\n))+/i.exec(text)?.[0] ?? '';
+  const named = /^#separator:(.+?)\s*$/im.exec(anki)?.[1].toLowerCase() ?? '';
+  const delimiter = ANKI_DELIMITERS[named] ?? (named.length === 1 ? named : null);
+
+  const body = text.slice(anki.length);
+  const tables = (delimiter ? [delimiter] : DELIMITERS).map((candidate) => splitCsv(body, candidate));
+  return {
+    rows: tables.reduce((best, rows) => (fit(rows) > fit(best) ? rows : best)),
+    firstRow: 1 + (anki.match(/\r\n|\r|\n/g)?.length ?? 0),
+    needsNames: false
+  };
 }
 
+/** How well a delimiter explains the file: by the names of the columns, or else by rows of exactly two cells. */
+function fit(rows: string[][]): number {
+  const columns = columnsOf(rows.find(hasText) ?? []);
+  if (columns.size > 0) return 1_000_000 * columns.size;
+  return rows.filter(isPair).length;
+}
+
+const hasText = (row: string[]): boolean => row.some((cell) => tidy(cell));
+const isPair = (row: string[]): boolean => row.length > 1 && row.every((cell, index) => index < 2 === !!tidy(cell));
+
 /** RFC 4180: a cell in quotes may hold the delimiter, line breaks and doubled quotes. */
-function splitCsv(text: string, delimiter: string): { rows: string[][]; openQuote: number | null } {
+function splitCsv(text: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';
-  let quoted = false;
-
-  const endRow = (): void => {
-    rows.push([...row, cell]);
-    row = [];
-    cell = '';
-  };
 
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
+    const quoted = char === '"' && cell === '' ? quotedCell(text, i, delimiter) : null;
     if (quoted) {
-      if (char !== '"') cell += char;
-      else if (text[i + 1] === '"') cell += text[++i];
-      else quoted = false;
-    } else if (char === '"' && cell === '') quoted = true;
-    else if (char === delimiter) {
+      cell = quoted.cell;
+      i = quoted.end;
+    } else if (char === delimiter) {
       row.push(cell);
       cell = '';
     } else if (char === '\n' || char === '\r') {
       if (char === '\r' && text[i + 1] === '\n') i++;
-      endRow();
+      rows.push([...row, cell]);
+      row = [];
+      cell = '';
     } else cell += char;
   }
-  // The rest of the file is inside this cell.
-  const openQuote = quoted ? rows.length + 1 : null;
-  if (cell || row.length > 0) endRow();
-  return { rows, openQuote };
+  if (cell || row.length > 0) rows.push([...row, cell]);
+  return rows;
 }
 
-/** "Übersetzung", "uebersetzung" and "Example translation" as one spelling without spaces and accents. */
+/**
+ * The cell that opens at `start`, or null if this quotation mark is only a
+ * character, as in `"Servus" sagen` or `" (inch)`: then the closing one is not the
+ * end of a cell. Taking it for an opening one would swallow the rows that follow.
+ */
+function quotedCell(text: string, start: number, delimiter: string): { cell: string; end: number } | null {
+  let end = text.indexOf('"', start + 1);
+  while (end >= 0 && text[end + 1] === '"') end = text.indexOf('"', end + 2);
+  if (end < 0 || ![undefined, delimiter, '\n', '\r'].includes(text[end + 1])) return null;
+  return { cell: text.slice(start + 1, end).replace(/""/g, '"'), end };
+}
+
+/** One spelling without spaces, accents and what is in brackets: "Übersetzung (Ungarisch)" is "uebersetzung". */
 function keyOf(name: string): string {
   return name
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, '')
     .normalize('NFC')
     .toLowerCase()
     .replace(/ä/g, 'ae')
@@ -196,46 +234,64 @@ function columnsOf(names: readonly string[]): Map<Column, number> {
   return columns;
 }
 
-function wordsOf({ rows, firstRow }: Table): Omit<WordListFile, 'guessedEncoding'> | FileError {
-  const start = rows.findIndex((row) => row.some((cell) => tidy(cell)));
+function wordsOf({ rows, firstRow, needsNames }: Table): Omit<WordListFile, 'guessedEncoding'> | FileError {
+  const start = rows.findIndex(hasText);
   if (start < 0) return { error: 'empty' };
 
-  const names = rows[start];
-  let columns = columnsOf(names);
-  let firstWord = start + 1;
-  if (columns.size === 0 && names.length > 1 && names.every((name, index) => index < 2 === !!tidy(name))) {
-    // Two columns without names, as vocabulary apps export them.
-    columns = new Map([['term', 0], ['translation', 1]]);
-    firstWord = start;
-  }
+  const names = rows[start].map(tidy);
+  const found = columnsOf(names);
+  const named = found.size > 0;
+  // Two columns without names, as vocabulary apps save them.
+  const columns = named || needsNames || !isPair(names) ? found : new Map<Column, number>([['term', 0], ['translation', 1]]);
   if (!columns.has('term') || !columns.has('translation')) return { error: 'columns' };
 
   const words: OwnWordDraft[] = [];
   const problems: WordListFile['problems'] = [];
   const seen = new Set<string>();
-
-  rows.slice(firstWord).forEach((row, index) => {
-    if (!row.some((cell) => tidy(cell))) return;
-    const { word, problem } = wordOf((column) => tidy(row[columns.get(column) ?? -1] ?? ''));
-    const key = JSON.stringify([word.article, word.term, word.translation]);
-    const code = problem ?? (seen.has(key) ? 'duplicate' : null);
-    if (code) problems.push({ row: firstRow + firstWord + index, code });
-    if (code && code !== 'article') return;
-    seen.add(key);
-    words.push(word);
-  });
-
-  if (words.length > MAX_WORDS) return { error: 'too-many' };
   const used = new Set(columns.values());
-  const unused = firstWord === start ? [] : names.map(tidy).filter(
-    (name, index) => name && !used.has(index) && !SILENT_COLUMNS.includes(keyOf(name))
-  );
-  return { words, problems, unused };
+  const filled = new Set<number>();
+
+  rows.forEach((row, index) => {
+    if (index < (named ? start + 1 : start) || !hasText(row)) return;
+    const report = (code: RowProblem): number => problems.push({ row: firstRow + index, code });
+
+    const cells = row.map(tidy);
+    if (named && names.every((name, column) => name === (cells[column] ?? ''))) return report('names');
+    // A delimiter inside a text without quotes: everything after it is in the wrong column.
+    if (cells.slice(names.length).some(Boolean)) return report('extra');
+
+    const { word, skipped, remarks } = wordOf((column) => row[columns.get(column) ?? -1] ?? '');
+    const key = JSON.stringify([word.article, word.term, word.translation]);
+    if (skipped) return report(skipped);
+    if (seen.has(key)) return report('duplicate');
+
+    seen.add(key);
+    cells.forEach((cell, column) => cell && filled.add(column));
+    remarks.forEach(report);
+    return words.push(word);
+  });
+  if (words.length > MAX_WORDS) return { error: 'too-many' };
+
+  const unused = names.flatMap((name, column) => {
+    if (used.has(column) || SILENT_COLUMNS.includes(keyOf(name))) return [];
+    return name || (filled.has(column) ? letterOf(column) : []);
+  });
+  return { words, problems, unused, named };
 }
 
-function wordOf(cell: (column: Column) => string): { word: OwnWordDraft; problem: RowProblem | null } {
-  const typedArticle = cell('article');
-  let article = ARTICLES.get(typedArticle.toLowerCase()) ?? null;
+/** "C" for the third column, as a spreadsheet calls it. */
+const letterOf = (column: number): string => (column < 26 ? String.fromCharCode(65 + column) : `#${column + 1}`);
+
+interface ReadWord {
+  word: OwnWordDraft;
+  skipped: Skipped | null;
+  remarks: Remark[];
+}
+
+function wordOf(raw: (column: Column) => string): ReadWord {
+  const cell = (column: Column): string => tidy(raw(column));
+  const typedArticle = cell('article').toLowerCase();
+  let article = ARTICLES.get(typedArticle) ?? null;
   let term = cell('term');
 
   // "die Semmel" in one cell. Only before one word with a capital letter: "das passt schon" is a phrase.
@@ -246,22 +302,30 @@ function wordOf(cell: (column: Column) => string): { word: OwnWordDraft; problem
   }
 
   const example = cell('example') || null;
+  const exampleTranslation = cell('exampleTranslation') || null;
+  const austrian = cell('isAustrian').toLowerCase();
   const word: OwnWordDraft = {
     term,
     translation: cell('translation'),
     article,
     plural: cell('plural') || null,
     example,
-    exampleTranslation: (example && cell('exampleTranslation')) || null,
-    isAustrian: !NO.includes(cell('isAustrian').toLowerCase())
+    exampleTranslation: example && exampleTranslation,
+    isAustrian: YES.includes(austrian)
   };
 
-  let problem: RowProblem | null = null;
-  if (!word.term) problem = 'term';
-  else if (!word.translation) problem = 'translation';
-  else if (TEXTS.some((name) => (word[name]?.length ?? 0) > MAX_LENGTH[name])) problem = 'too-long';
-  else if (typedArticle && !article) problem = 'article';
-  return { word, problem };
+  const remarks: Remark[] = [];
+  if (typedArticle && !article) remarks.push('article');
+  if (![...YES, ...NO].includes(austrian)) remarks.push('austrian');
+  if (exampleTranslation && !example) remarks.push('example');
+  // Rows that a pair of stray quotation marks has joined look like this.
+  if ([raw('term'), raw('translation')].some((text) => /[\r\n]/.test(text) && /[;,\t]/.test(text))) remarks.push('lines');
+
+  let skipped: Skipped | null = null;
+  if (!word.term) skipped = 'term';
+  else if (!word.translation) skipped = 'translation';
+  else if (TEXTS.some((name) => (word[name]?.length ?? 0) > MAX_LENGTH[name])) skipped = 'too-long';
+  return { word, skipped, remarks };
 }
 
 /** One line without invisible characters; a lone dash means "nothing". */

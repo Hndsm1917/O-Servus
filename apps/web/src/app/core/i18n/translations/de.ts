@@ -111,14 +111,15 @@ export const de: Translations = {
     requiredColumns: 'Wort, Übersetzung',
     optional: 'Falls vorhanden:',
     optionalColumns: 'Artikel, Plural, Beispiel, Übersetzung des Beispiels, Österreichisch (ja)',
-    excelHint: 'Wählen Sie in Excel beim Speichern „CSV UTF-8“. Andere CSV-Arten können Buchstaben verlieren.',
+    excelHint: 'Wählen Sie in Excel beim Speichern „CSV UTF-8“. Bei anderen CSV-Arten können Buchstaben verloren gehen.',
     privacy: 'Die Datei wird in Ihrem Browser gelesen und nirgendwohin gesendet.',
     choose: 'Datei auswählen',
     sample: 'Beispieldatei herunterladen',
     row: 'Zeile',
     problems: 'Zeilen zum Prüfen:',
     problemsHeading: 'Zeilen zum Prüfen',
-    encoding: 'Diese Datei ist nicht in UTF-8 gespeichert. Wenn Buchstaben unten falsch aussehen, speichern Sie sie noch einmal als „CSV UTF-8“.',
+    encoding: 'Diese Datei ist nicht in UTF-8 gespeichert. Wenn Buchstaben unten falsch aussehen, speichern Sie die Datei noch einmal als „CSV UTF-8“.',
+    noNames: 'Es wurden keine Spaltennamen gefunden, daher ist auch die erste Zeile ein Wort.',
     unused: 'Nicht verwendete Spalten:',
     preview: 'Das wird hinzugefügt',
     more: 'Weitere Wörter:',
@@ -130,7 +131,6 @@ export const de: Translations = {
       unreadable: 'Diese Datei ist keine Tabelle in Textform.',
       empty: 'Die Datei ist leer.',
       columns: 'Die Spalten „Wort“ und „Übersetzung“ wurden nicht gefunden. Ihre Namen gehören in die erste Zeile.',
-      'open-quote': 'Ein Anführungszeichen wird geöffnet und nie geschlossen.',
       json: 'Das sieht nach JSON aus, enthält aber einen Fehler.',
       'too-many': 'Die Datei hat mehr als 2000 Wörter. Teilen Sie sie auf mehrere Listen auf.'
     },
@@ -138,8 +138,13 @@ export const de: Translations = {
       term: 'übersprungen, das Wort fehlt',
       translation: 'übersprungen, die Übersetzung fehlt',
       'too-long': 'übersprungen, einer der Texte ist zu lang',
+      extra: 'übersprungen, sie hat mehr Zellen, als es Spalten gibt. Setzen Sie Texte mit Komma oder Strichpunkt in Anführungszeichen',
+      names: 'übersprungen, sie wiederholt die Namen der Spalten',
       duplicate: 'übersprungen, dasselbe Wort steht schon da',
-      article: 'ohne Artikel hinzugefügt, er ist nicht der, die oder das'
+      article: 'ohne Artikel hinzugefügt, er ist nicht der, die oder das',
+      austrian: 'ohne den Hinweis „Österreichisch“ hinzugefügt, in der Zelle steht weder ja noch nein',
+      example: 'ohne die Übersetzung des Beispiels hinzugefügt, das Beispiel selbst fehlt',
+      lines: 'hinzugefügt, aber eine Zelle geht über mehrere Zeilen. Prüfen Sie, ob ein Wort fehlt'
     }
   },
   lexicon: {

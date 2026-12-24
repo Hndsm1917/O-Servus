@@ -119,6 +119,7 @@ export const en: Translations = {
     problems: 'rows to check:',
     problemsHeading: 'Rows to check',
     encoding: 'This file is not UTF-8. If letters look wrong below, save it again as “CSV UTF-8”.',
+    noNames: 'No names of columns were found, so the first row is a word too.',
     unused: 'Columns that are not used:',
     preview: 'What will be added',
     more: 'More words:',
@@ -130,7 +131,6 @@ export const en: Translations = {
       unreadable: 'This file is not a table in text form.',
       empty: 'The file is empty.',
       columns: 'The columns “Word” and “Translation” were not found. Their names belong in the first row.',
-      'open-quote': 'A quotation mark is opened and never closed.',
       json: 'This looks like JSON but has a mistake in it.',
       'too-many': 'The file has more than 2000 words. Split it into several lists.'
     },
@@ -138,8 +138,13 @@ export const en: Translations = {
       term: 'skipped, the word is missing',
       translation: 'skipped, the translation is missing',
       'too-long': 'skipped, one of the texts is too long',
+      extra: 'skipped, it has more cells than there are columns. Put a text with a comma or semicolon in quotation marks',
+      names: 'skipped, it repeats the names of the columns',
       duplicate: 'skipped, the same word is there already',
-      article: 'added without the article, it is not der, die or das'
+      article: 'added without the article, it is not der, die or das',
+      austrian: 'added without the mark “Austrian”, the cell says neither yes nor no',
+      example: 'added without the translation of the example, the example itself is missing',
+      lines: 'added, but one cell covers several lines. Check that no word is missing'
     }
   },
   lexicon: {

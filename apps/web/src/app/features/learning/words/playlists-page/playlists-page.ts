@@ -29,7 +29,8 @@ import { type LoadedList, WordListImport } from '../word-list-import/word-list-i
   imports: [PlaylistEditor, RouterLink, WordListImport],
   templateUrl: './playlists-page.html',
   styleUrl: './playlists-page.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(keydown)': 'onKeydown($event)' }
 })
 export class PlaylistsPage {
   private readonly playlists = inject(PlaylistsService);
@@ -51,6 +52,14 @@ export class PlaylistsPage {
     }))
   );
 
+  /**
+   * A drawer that closes gives the focus back to the button that opened it. Enter
+   * still held down would press that button and open the drawer again.
+   */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
+  }
+
   protected load(): void {
     this.loaded.set(null);
     this.loading.set(true);
@@ -62,6 +71,7 @@ export class PlaylistsPage {
   }
 
   protected edit(id: string): void {
+    this.loaded.set(null);
     this.editingId.set(id);
   }
 

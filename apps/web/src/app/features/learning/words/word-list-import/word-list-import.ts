@@ -39,6 +39,12 @@ export class WordListImport {
   protected readonly noRoom = signal(false);
 
   protected readonly preview = computed(() => this.list()?.words.slice(0, PREVIEW) ?? []);
+  /** A row can have two remarks. */
+  protected readonly rowsToCheck = computed(() => new Set(this.list()?.problems.map(({ row }) => row)).size);
+  protected readonly doubtful = computed(() => {
+    const list = this.list();
+    return !list?.words.length || !list.named || list.guessedEncoding || list.problems.length > 0;
+  });
   protected readonly more = computed(() => (this.list()?.words.length ?? 0) - this.preview().length);
 
   /** The file chosen last; an earlier one may take longer to read. */
