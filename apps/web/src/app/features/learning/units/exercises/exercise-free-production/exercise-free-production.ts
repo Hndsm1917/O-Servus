@@ -1,6 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked
+} from '@angular/core';
 import type { FreeProductionExercise } from '@o-servus/shared';
 
+import { FocusOnRender } from '../../../../../core/a11y/focus-on-render.directive';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
 
 /**
@@ -12,6 +23,7 @@ import { LocaleService } from '../../../../../core/i18n/locale.service';
  */
 @Component({
   selector: 'app-exercise-free-production',
+  imports: [FocusOnRender],
   templateUrl: './exercise-free-production.html',
   styleUrl: './exercise-free-production.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -27,6 +39,8 @@ export class ExerciseFreeProduction {
   protected readonly text = signal('');
   protected readonly samplesShown = signal(false);
   protected readonly finished = signal(false);
+  /** Presses of "Done" made too early: the button says what is missing instead of being off. */
+  protected readonly tooEarly = signal(0);
 
   protected readonly sentenceCount = computed(
     () => this.text().split('\n').filter((line) => line.trim().length > 0).length
@@ -45,14 +59,16 @@ export class ExerciseFreeProduction {
           this.text.set('');
           this.samplesShown.set(false);
           this.finished.set(false);
+          this.tooEarly.set(0);
         }
         wasDone = done;
       });
     });
   }
 
-  protected onInput(event: Event): void {
-    this.text.set((event.target as HTMLTextAreaElement).value);
+  protected setText(value: string): void {
+    this.text.set(value);
+    if (this.enoughSentences()) this.tooEarly.set(0);
   }
 
   protected toggleSamples(): void {
@@ -60,7 +76,11 @@ export class ExerciseFreeProduction {
   }
 
   protected markDone(): void {
-    if (!this.enoughSentences() || this.finished()) return;
+    if (this.finished()) return;
+    if (!this.enoughSentences()) {
+      this.tooEarly.update((presses) => presses + 1);
+      return;
+    }
 
     this.finished.set(true);
     this.completed.emit();

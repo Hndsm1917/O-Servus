@@ -1,42 +1,58 @@
 <aside class="aside">
-  <span class="aside__logo">Ö-Servus</span>
+  <div class="aside__bar">
+    <span class="aside__logo">Ö-Servus</span>
 
-  <nav class="aside__nav" [attr.aria-label]="locale.t().a11y.asideNavLabel">
-    @for (link of links(); track link.path) {
-      <a
-        class="aside__link"
-        routerLinkActive="aside__link--active"
-        #rla="routerLinkActive"
-        [attr.aria-current]="rla.isActive ? 'page' : null"
-        [routerLink]="link.path"
-        >{{ link.label }}</a
-      >
-    }
-  </nav>
+    <button
+      #menuButton
+      class="btn btn--secondary btn--sm aside__menu"
+      type="button"
+      aria-controls="aside-body"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      {{ locale.t().aside.menu }}
+    </button>
+  </div>
 
-  <div class="aside__settings">
-    <app-language-switcher />
+  <div class="aside__body" id="aside-body" [class.aside__body--open]="menuOpen()">
+    <nav class="aside__nav" [attr.aria-label]="locale.t().a11y.asideNavLabel">
+      @for (link of links(); track link.path) {
+        <a
+          class="aside__link"
+          routerLinkActive="aside__link--active"
+          #rla="routerLinkActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+          [routerLink]="link.path"
+          (click)="menuOpen.set(false)"
+          >{{ link.label }}</a
+        >
+      }
+    </nav>
 
-    <div class="aside__toggle-group">
-      <button
-        class="toggle"
-        type="button"
-        [class.toggle--active]="theme.theme() === 'dark'"
-        [attr.aria-pressed]="theme.theme() === 'dark'"
-        (click)="theme.toggleTheme()"
-      >
-        {{ theme.theme() === 'dark' ? locale.t().themeToggle.dark : locale.t().themeToggle.light }}
-      </button>
+    <div class="aside__settings">
+      <app-language-switcher />
 
-      <button
-        class="toggle"
-        type="button"
-        [class.toggle--active]="theme.contrast() === 'high'"
-        [attr.aria-pressed]="theme.contrast() === 'high'"
-        (click)="theme.toggleContrast()"
-      >
-        {{ locale.t().themeToggle.contrast }}
-      </button>
+      <div class="toggle-group">
+        <button
+          class="toggle"
+          type="button"
+          [class.toggle--active]="theme.theme() === 'dark'"
+          [attr.aria-pressed]="theme.theme() === 'dark'"
+          (click)="theme.toggleTheme()"
+        >
+          {{ locale.t().themeToggle.dark }}
+        </button>
+
+        <button
+          class="toggle"
+          type="button"
+          [class.toggle--active]="theme.contrast() === 'high'"
+          [attr.aria-pressed]="theme.contrast() === 'high'"
+          (click)="theme.toggleContrast()"
+        >
+          {{ locale.t().themeToggle.contrast }}
+        </button>
+      </div>
     </div>
   </div>
 </aside>

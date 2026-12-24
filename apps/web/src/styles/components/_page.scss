@@ -1,0 +1,47 @@
+// Learning. The frame of every page: title, one line about it, sections.
+.page {
+  display: flex;
+  max-width: 68em;
+  flex-direction: column;
+  gap: var(--section-space);
+  padding: clamp(1.25em, 3vw, 2.5em);
+
+  // Reading and exercises: a line length, not the window, sets the width.
+  &--narrow {
+    max-width: 52em;
+  }
+
+  &__head,
+  &__section {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.5em;
+  }
+
+  &__section {
+    gap: 1em;
+  }
+
+  &__title {
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
+    overflow-wrap: break-word;
+  }
+
+  &__heading {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
+  }
+
+  &__lead {
+    max-width: var(--measure);
+    color: var(--color-text-secondary);
+  }
+
+  &__empty {
+    color: var(--color-text-secondary);
+  }
+}

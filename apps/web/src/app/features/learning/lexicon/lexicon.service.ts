@@ -51,15 +51,6 @@ export class LexiconService {
 
   readonly byId = computed(() => new Map(this.all().map((lexeme) => [lexeme.id, lexeme])));
 
-  /** Counts per level, including locked ones — the picker shows what is ahead. */
-  readonly countsByLevel = computed(() => {
-    const counts = new Map<string, number>();
-    for (const lexeme of this.all()) {
-      counts.set(lexeme.level, (counts.get(lexeme.level) ?? 0) + 1);
-    }
-    return counts;
-  });
-
   find(id: string): Lexeme | undefined {
     return this.byId().get(id);
   }

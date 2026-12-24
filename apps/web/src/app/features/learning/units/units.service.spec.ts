@@ -41,6 +41,31 @@ describe('UnitsService', () => {
     http.expectOne('/api/units/day-2/exercises').flush([]);
   });
 
+  it('asks for the same content once', () => {
+    const service = setup('');
+    service.getUnits().subscribe();
+    service.getExercises('day-2').subscribe();
+    http.expectOne('data/units.json').flush([{ id: 'day-1' }]);
+    http.expectOne('data/exercises/day-2.json').flush([]);
+
+    // At once, without a request: "back" needs the page at its full height.
+    let units: unknown;
+    let exercises: unknown;
+    service.getUnits().subscribe((r) => (units = r));
+    service.getExercises('day-2').subscribe((r) => (exercises = r));
+    expect(units).toEqual([{ id: 'day-1' }]);
+    expect(exercises).toEqual([]);
+  });
+
+  it('asks again after a failure', () => {
+    const service = setup('');
+    service.getExercises('day-2').subscribe({ error: () => undefined });
+    http.expectOne('data/exercises/day-2.json').flush('', { status: 500, statusText: 'Error' });
+
+    service.getExercises('day-2').subscribe();
+    http.expectOne('data/exercises/day-2.json').flush([]);
+  });
+
   it('falls back to static units on a 5xx', () => {
     const service = setup('/api');
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);

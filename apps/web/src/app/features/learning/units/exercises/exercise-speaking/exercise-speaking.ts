@@ -1,6 +1,17 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked
+} from '@angular/core';
 import type { SpeakingExercise } from '@o-servus/shared';
 
+import { FocusOnRender } from '../../../../../core/a11y/focus-on-render.directive';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
 
 /**
@@ -11,6 +22,7 @@ import { LocaleService } from '../../../../../core/i18n/locale.service';
  */
 @Component({
   selector: 'app-exercise-speaking',
+  imports: [FocusOnRender],
   templateUrl: './exercise-speaking.html',
   styleUrl: './exercise-speaking.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -25,6 +37,8 @@ export class ExerciseSpeaking {
 
   protected readonly checks = signal<boolean[]>([]);
   protected readonly finished = signal(false);
+  /** Presses of "Done" made too early: the button says what is missing instead of being off. */
+  protected readonly tooEarly = signal(0);
 
   protected readonly allChecked = computed(
     () => this.checks().length > 0 && this.checks().every(Boolean)
@@ -33,20 +47,14 @@ export class ExerciseSpeaking {
   constructor() {
     effect(() => {
       const exercise = this.exercise();
-      untracked(() => {
-        this.checks.set(exercise.checklist.map(() => false));
-        this.finished.set(false);
-      });
+      untracked(() => this.resetState(exercise));
     });
 
     let wasDone = false;
     effect(() => {
       const done = this.done();
       untracked(() => {
-        if (wasDone && !done) {
-          this.checks.set(this.exercise().checklist.map(() => false));
-          this.finished.set(false);
-        }
+        if (wasDone && !done) this.resetState(this.exercise());
         wasDone = done;
       });
     });
@@ -54,13 +62,24 @@ export class ExerciseSpeaking {
 
   protected toggleCheck(index: number): void {
     if (this.finished()) return;
+    this.tooEarly.set(0);
     this.checks.update((checks) => checks.map((c, i) => (i === index ? !c : c)));
   }
 
   protected markDone(): void {
-    if (!this.allChecked() || this.finished()) return;
+    if (this.finished()) return;
+    if (!this.allChecked()) {
+      this.tooEarly.update((presses) => presses + 1);
+      return;
+    }
 
     this.finished.set(true);
     this.completed.emit();
+  }
+
+  private resetState(exercise: SpeakingExercise): void {
+    this.checks.set(exercise.checklist.map(() => false));
+    this.finished.set(false);
+    this.tooEarly.set(0);
   }
 }

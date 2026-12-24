@@ -12,6 +12,7 @@ export const de: Translations = {
     projectName: 'Ö-Servus'
   },
   aside: {
+    menu: 'Menü',
     navLexicon: 'Lexikon',
     navTrainer: 'Trainer',
     navPlaylists: 'Wortlisten',
@@ -20,7 +21,6 @@ export const de: Translations = {
     navRoadmap: 'Roadmap'
   },
   themeToggle: {
-    light: 'Hell',
     dark: 'Dunkel',
     contrast: 'Kontrast'
   },
@@ -55,6 +55,13 @@ export const de: Translations = {
     check: 'Prüfen',
     allCorrect: 'Alles richtig!',
     incorrectHint: 'Es gibt Fehler — korrigieren Sie die markierten Antworten und prüfen Sie erneut.',
+    emptyHint: 'Einige Antworten fehlen noch. Ergänzen Sie sie und prüfen Sie noch einmal.',
+    correctLabel: 'Richtig: ',
+    verdictCorrect: 'Richtig',
+    verdictIncorrect: 'Noch nicht ganz',
+    verdictEmpty: 'Noch keine Antwort',
+    checklistMissing: 'Haken Sie zuerst alle Punkte ab.',
+    sentencesMissing: 'Schreiben Sie zuerst noch ein paar Sätze.',
     showSamples: 'Beispiele anzeigen',
     hideSamples: 'Beispiele ausblenden',
     checklistHeading: 'Selbstkontrolle',
@@ -87,10 +94,7 @@ export const de: Translations = {
     skillsHeading: 'Das können Sie danach',
     daysHeading: 'Tage zum Thema',
     noDays: 'Für dieses Thema sind noch keine Tage geplant.',
-    exercisesLabel: 'Übungen',
-    openDay: 'Öffnen',
-    close: 'Schließen',
-    detailHint: 'Wählen Sie ein Thema auf der Karte, um Details zu sehen.'
+    exercisesLabel: 'Übungen'
   },
   trainerPage: {
     title: 'Trainer'
@@ -106,7 +110,6 @@ export const de: Translations = {
     lead: 'Wörter und fertige Wendungen für Ihr Niveau. Tippen Sie einen Eintrag an für Formen und ein Beispiel.',
     levelLabel: 'Niveau',
     allLevels: 'Alle freigeschalteten',
-    lockedHint: 'Wird auf höherem Niveau freigeschaltet',
     yourLevel: 'Ihr Niveau:',
     kindLabel: 'Art des Eintrags',
     tabWords: 'Wörter',
@@ -115,8 +118,6 @@ export const de: Translations = {
     empty: 'Für dieses Niveau ist hier noch nichts.',
     austrian: 'Österreichisch',
     close: 'Schließen',
-    imagePlaceholder: 'Bild folgt später',
-    audioPlaceholder: 'Audio folgt später',
     standardVariant: 'Standarddeutsch:',
     formsHeading: 'Formen',
     article: 'Artikel',
@@ -156,12 +157,12 @@ export const de: Translations = {
     modePlural: 'Plural',
     modeGroup: 'Trainer-Modus',
     pluralPrompt: 'Pluralform',
+    pluralMissing: 'Geben Sie zuerst die Pluralform ein.',
     umlautsLabel: 'Umlaut einfügen',
     check: 'Prüfen',
     incorrect: 'Falsch',
     noWordsForMode: 'Für diesen Modus gibt es keine passenden Wörter.',
     correct: 'Richtig',
-    incorrectPrefix: 'Falsch — ',
     next: 'Weiter',
     showTranslation: 'Übersetzung anzeigen',
     knewIt: 'Wusste es',
@@ -209,7 +210,7 @@ export const de: Translations = {
     colTranslation: 'Übersetzung',
     termPlaceholder: 'neues Wort',
     addRow: 'Wort hinzufügen',
-    addHint: 'Neue Zeile: die Taste + oder der Knopf.',
+    addHint: 'Neue Zeile: „Wort hinzufügen“ oder einfach die Taste „+“.',
     articleHint: 'Artikel und Plural sind nötig, damit das Wort in diesen beiden Modi vorkommt.',
     addExistingHeading: 'Aus dem Wortschatz wählen',
     searchLabel: 'Nach Wort oder Übersetzung suchen',
@@ -268,7 +269,7 @@ export const de: Translations = {
     },
     controls: {
       buttonsHeading: 'Schaltflächen',
-      buttonsLead: 'Eine Hauptaktion pro Ansicht. Mindestens 44 px hoch.',
+      buttonsLead: 'Eine Hauptaktion pro Ansicht. Mindestens 44 px hoch, der kleine nur neben anderem Inhalt.',
       togglesHeading: 'Umschalter',
       togglesLead: 'Filter und Modi. Der gedrückte Zustand unterscheidet sich in der Helligkeit, nicht nur im Farbton.',
       badgesHeading: 'Badges',
@@ -339,7 +340,15 @@ export const de: Translations = {
       noticeWarningText: 'Nomen beginnen mit einem Großbuchstaben.',
       noticeDangerTitle: 'Zwei Antworten sind falsch',
       noticeDangerText: 'Bitte die markierten Antworten korrigieren und noch einmal prüfen.',
-      linkText: 'Regel noch einmal lesen'
+      linkText: 'Regel noch einmal lesen',
+      choicesHeading: 'Antwortmöglichkeiten',
+      choicesLead: 'Eine Antwort oder mehrere. Kurze Optionen stehen nebeneinander, anklickbar ist die ganze Zeile.',
+      choicesArticle: 'Welchen Artikel hat „Sackerl“?',
+      choicesCheck: 'Vor dem Sprechen',
+      choicesCheckItems: ['Verb an zweiter Stelle', 'Artikel im Dativ'],
+      drawerHeading: 'Seitenleiste',
+      drawerLead: 'Details, ohne die Seite zu verlassen. Esc schließt sie, der Fokus kehrt zum Button zurück.',
+      drawerOpen: 'Leiste öffnen'
     }
   },
   a11y: {

@@ -7,7 +7,6 @@ import { UserLevelService } from '../../lexicon/user-level.service';
 @Component({
   selector: 'app-profile-page',
   templateUrl: './profile-page.html',
-  styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProfilePage {

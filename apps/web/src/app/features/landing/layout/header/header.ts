@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { ScrollTo } from '../../scroll-to.directive';
+import { ScrollTo } from '../../../../core/a11y/scroll-to.directive';
 
 @Component({
   selector: 'app-header',

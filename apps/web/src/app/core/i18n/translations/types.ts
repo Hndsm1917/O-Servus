@@ -18,6 +18,7 @@ export interface Translations {
     projectName: string;
   };
   aside: {
+    menu: string;
     navLexicon: string;
     navTrainer: string;
     navPlaylists: string;
@@ -26,7 +27,6 @@ export interface Translations {
     navRoadmap: string;
   };
   themeToggle: {
-    light: string;
     dark: string;
     contrast: string;
   };
@@ -61,6 +61,13 @@ export interface Translations {
     check: string;
     allCorrect: string;
     incorrectHint: string;
+    emptyHint: string;
+    correctLabel: string;
+    verdictCorrect: string;
+    verdictIncorrect: string;
+    verdictEmpty: string;
+    checklistMissing: string;
+    sentencesMissing: string;
     showSamples: string;
     hideSamples: string;
     checklistHeading: string;
@@ -94,9 +101,6 @@ export interface Translations {
     daysHeading: string;
     noDays: string;
     exercisesLabel: string;
-    openDay: string;
-    close: string;
-    detailHint: string;
   };
   trainerPage: {
     title: string;
@@ -112,7 +116,6 @@ export interface Translations {
     lead: string;
     levelLabel: string;
     allLevels: string;
-    lockedHint: string;
     yourLevel: string;
     kindLabel: string;
     tabWords: string;
@@ -121,8 +124,6 @@ export interface Translations {
     empty: string;
     austrian: string;
     close: string;
-    imagePlaceholder: string;
-    audioPlaceholder: string;
     standardVariant: string;
     formsHeading: string;
     article: string;
@@ -162,12 +163,12 @@ export interface Translations {
     modePlural: string;
     modeGroup: string;
     pluralPrompt: string;
+    pluralMissing: string;
     umlautsLabel: string;
     check: string;
     incorrect: string;
     noWordsForMode: string;
     correct: string;
-    incorrectPrefix: string;
     next: string;
     showTranslation: string;
     knewIt: string;
@@ -385,6 +386,14 @@ export interface Translations {
       noticeDangerTitle: string;
       noticeDangerText: string;
       linkText: string;
+      choicesHeading: string;
+      choicesLead: string;
+      choicesArticle: string;
+      choicesCheck: string;
+      choicesCheckItems: string[];
+      drawerHeading: string;
+      drawerLead: string;
+      drawerOpen: string;
     };
   };
   a11y: {

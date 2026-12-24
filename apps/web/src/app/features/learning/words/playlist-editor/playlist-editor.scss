@@ -1,89 +1,45 @@
-:host {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 200;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  width: min(42em, 100%);
-  overflow-y: auto;
-  padding: var(--space-lg);
-  border-left: var(--border-width) solid var(--color-border);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-md);
-}
-
 .playlist-editor {
-  &__head {
-    display: flex;
-    gap: var(--space-xs);
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  &__title {
-    margin: 0;
-    font-size: var(--fs-h4);
-    font-weight: 600;
-  }
-
   &__section {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
+    gap: 0.75em;
   }
 
   &__section-head {
     display: flex;
-    gap: var(--space-xs);
+    gap: 1em;
     align-items: center;
     justify-content: space-between;
   }
 
   &__heading {
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-
-  &__add {
-    padding: 0.125em 0.75em;
-    font-size: var(--fs-h5);
-    line-height: 1.2;
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heading);
   }
 
   &__hint {
-    margin: 0;
     color: var(--color-text-secondary);
     font-size: var(--fs-caption);
   }
 
-  &__rows {
+  &__rows,
+  &__suggestions {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3xs);
-    padding: 0;
-    list-style: none;
+    gap: 0.5em;
   }
 
   &__row {
     display: grid;
-    grid-template-columns: 6em minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr) auto;
-    gap: var(--space-3xs);
+    grid-template-columns: 5em repeat(3, minmax(0, 1fr)) 2.5em;
+    gap: 0.25em;
     align-items: center;
 
     &--head {
-      padding: 0 var(--space-3xs);
       color: var(--color-text-secondary);
       font-size: var(--fs-caption);
-      text-transform: uppercase;
 
-      // Labels must never bleed into the neighbouring column and misread as
-      // belonging to it.
+      // A label never runs into the next column, where it would name the wrong field.
       > span {
         overflow: hidden;
         text-overflow: ellipsis;
@@ -93,42 +49,39 @@
   }
 
   &__cell {
+    width: 100%;
     min-width: 0;
-    padding: 0.375em 0.5em;
-    font-size: var(--fs-caption);
+    padding-inline: 0.5em;
   }
 
   &__static {
-    overflow: hidden;
-    padding: 0.375em 0.5em;
-    font-size: var(--fs-caption);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    padding: 0.5em;
+    overflow-wrap: anywhere;
   }
 
-  &__suggestions {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
+  &__remove {
     padding: 0;
-    list-style: none;
+    font-size: var(--fs-h3);
   }
 
   &__suggestion {
     display: flex;
-    gap: var(--space-2xs);
     width: 100%;
-    padding: var(--space-2xs) var(--space-xs);
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-md);
+    min-height: 2.75em;
+    flex-wrap: wrap;
+    gap: 0 0.75em;
+    align-items: center;
+    padding: 0.5em 1em;
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-control);
     color: inherit;
+    font: inherit;
     text-align: left;
     background: var(--color-surface);
     cursor: pointer;
 
-    &:hover,
-    &:focus-visible {
-      border-color: var(--border-accent);
+    &:hover {
+      border-color: var(--border-selected);
     }
   }
 
@@ -136,23 +89,27 @@
     color: var(--color-text-secondary);
   }
 
-  &__remove {
-    padding: 0.125em 0.5em;
-    font-size: var(--fs-body-lg);
-    line-height: 1;
-  }
-
   &__delete {
     align-self: flex-start;
-    color: var(--text-danger);
   }
 }
 
-// The five-column grid needs room; on a narrow viewport the drawer fills the
-// screen and the row stacks into label-less pairs instead of squeezing.
-@media (width <= 40em) {
+// Five columns do not fit a phone: the article and the word, then the plural
+// and the translation below them. The placeholders and labels name the fields.
+@media (width < 40em) {
   .playlist-editor__row {
-    grid-template-columns: 6em minmax(0, 1fr) auto;
+    grid-template-columns: 5em minmax(0, 1fr) 2.5em;
+    padding-bottom: 0.5em;
+    border-bottom: var(--border-width) solid var(--color-border);
+
+    > :nth-child(3),
+    > :nth-child(4) {
+      grid-column: 1 / 3;
+    }
+
+    > :nth-child(5) {
+      grid-area: 1 / 3;
+    }
 
     &--head {
       display: none;

@@ -1,7 +1,7 @@
 @use '../mixins' as mixins;
 
-// Learning. One answer option: a <label> around a native radio, so arrow keys,
-// focus and screen readers work without any script.
+// Learning. One answer option: a <label> around a native radio or checkbox, so
+// arrow keys, focus and screen readers work without any script.
 .choices {
   display: grid;
   gap: 0.5em;
@@ -16,6 +16,15 @@
     font-size: var(--fs-h3);
     font-weight: var(--fw-heading);
     line-height: var(--lh-heading);
+  }
+
+  // Short options (der, die, das) side by side.
+  &--row {
+    grid-template-columns: repeat(auto-fit, minmax(min(8em, 100%), 1fr));
+
+    > :not(.choice) {
+      grid-column: 1 / -1;
+    }
   }
 }
 
@@ -50,8 +59,30 @@
       background: radial-gradient(circle, var(--fill-accent) 45%, var(--color-surface) 50%);
     }
 
+    &[type='checkbox'] {
+      display: grid;
+      border-radius: 0.25em;
+      place-items: center;
+
+      &:checked {
+        color: var(--on-accent);
+        background: var(--fill-accent);
+
+        &::before {
+          @include mixins.icon('check');
+
+          width: 0.875em;
+          height: 0.875em;
+        }
+      }
+    }
+
     @media (forced-colors: active) {
       appearance: auto;
+
+      &[type='checkbox']:checked::before {
+        content: none;
+      }
     }
   }
 

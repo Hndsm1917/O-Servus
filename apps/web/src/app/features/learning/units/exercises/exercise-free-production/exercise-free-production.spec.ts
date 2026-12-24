@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { FreeProductionExercise } from '@o-servus/shared';
 
+import { axeViolations } from '../../../../../../testing/axe';
 import { ExerciseFreeProduction } from './exercise-free-production';
 
 const FREE: FreeProductionExercise = {
@@ -41,11 +42,25 @@ describe('ExerciseFreeProduction', () => {
     expect(el.querySelector('.free-production__counter')?.textContent).toContain('2 / 2');
   });
 
-  it('should enable done only once minSentences is reached', async () => {
+  it('should ask for more sentences until minSentences is reached', async () => {
     await write('Nur ein Satz.');
-    expect(doneButton()?.disabled).toBe(true);
+    doneButton()?.click();
+    await fixture.whenStable();
+    const first = el.querySelector('.notice--warning');
+    expect(first).not.toBeNull();
+
+    // Pressed again, it is a new message, so that a screen reader says it again.
+    doneButton()?.click();
+    await fixture.whenStable();
+    expect(el.querySelector('.notice--warning')).not.toBeNull();
+    expect(el.querySelector('.notice--warning')).not.toBe(first);
+
     await write('Ein Satz.\nZwei Sätze.');
-    expect(doneButton()?.disabled).toBe(false);
+    expect(el.querySelector('.notice--warning')).toBeNull();
+  });
+
+  it('should have no WCAG 2.2 AA violations axe can see', async () => {
+    expect(await axeViolations(el)).toEqual([]);
   });
 
   it('should emit completed exactly once and lock the textarea', async () => {
@@ -80,7 +95,7 @@ describe('ExerciseFreeProduction', () => {
     const area = el.querySelector<HTMLTextAreaElement>('textarea')!;
     expect(area.disabled).toBe(false);
     expect(area.value).toBe('');
-    expect(doneButton()?.disabled).toBe(true);
+    expect(doneButton()).not.toBeNull();
   });
 
   it('should toggle sample answers', async () => {

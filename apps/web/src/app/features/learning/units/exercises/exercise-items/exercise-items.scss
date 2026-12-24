@@ -1,74 +1,125 @@
+@use '../../../../../../styles/mixins' as mixins;
+
 .exercise-items {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: 1.25em;
 
   &__list {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
-    padding-left: var(--space-md);
-    list-style: decimal;
+    gap: 0.5em;
+    counter-reset: item;
   }
 
   &__item {
-    padding: var(--space-2xs) var(--space-xs);
-    border-radius: var(--radius-md);
+    display: flex;
+    gap: 0.75em;
+    padding: 1em;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    counter-increment: item;
 
-    &--correct {
-      background: var(--bg-success);
+    &::before {
+      min-width: 1.5em;
+      color: var(--color-text-secondary);
+      content: counter(item) '.';
+      font-variant-numeric: tabular-nums;
     }
 
-    &--incorrect {
-      background: var(--bg-danger);
+    // Level with the text next to a field, which is centred on the field.
+    &--field::before {
+      margin-top: 0.575em;
     }
+  }
+
+  &__content {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.625em;
+  }
+
+  &__prompt {
+    font-size: var(--fs-body);
+    font-weight: 700;
+    line-height: var(--lh-body);
   }
 
   &__row {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14em, 100%), 1fr));
+    gap: 0.5em 1em;
     align-items: center;
-    gap: var(--space-xs);
-  }
-
-  &__stimulus {
-    min-width: 8em;
-    font-weight: 600;
-  }
-
-  &__options {
-    display: inline-flex;
-    gap: var(--space-2xs);
-    margin-left: var(--space-sm);
   }
 
   &__sentence {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
+    gap: 0.5em;
     align-items: center;
-    gap: var(--space-2xs);
   }
 
   &__input {
+    width: 100%;
+    max-width: 20em;
+  }
+
+  &__sentence &__input {
     width: 12em;
-    padding: 0.375em 0.75em;
   }
 
   &__hint {
-    margin-left: var(--space-2xs);
     color: var(--color-text-secondary);
     font-size: var(--fs-caption);
+  }
+
+  // Icon and word: the colour only underlines them.
+  &__verdict {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    font-size: var(--fs-caption);
+    font-weight: 700;
+
+    &--correct {
+      color: var(--text-success);
+
+      &::before {
+        @include mixins.icon('check');
+      }
+    }
+
+    &--incorrect {
+      color: var(--text-danger);
+
+      &::before {
+        @include mixins.icon('cross');
+      }
+    }
+
+    &--empty {
+      color: var(--text-warning);
+
+      &::before {
+        @include mixins.icon('warning');
+      }
+    }
   }
 
   &__footer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-    align-items: flex-start;
+    display: grid;
+    justify-items: start;
+
+    > .notice,
+    > .exercise-items__result {
+      width: 100%;
+    }
   }
 
-  &__hint-text {
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-caption);
+  &__result:not(:empty) {
+    margin-bottom: 1em;
   }
 }

@@ -3,8 +3,8 @@ import { Directive, input } from '@angular/core';
 /**
  * Scrolls to an element by id on click.
  *
- * The obvious `<a href="#signup">` doesn't work here: the Angular router picks
- * up the URL change and the browser's native anchor jump never happens. The
+ * The obvious `<a href="#signup">` doesn't work here: with <base href="/"> it
+ * means "/#signup", so from any other page it would leave for the landing. The
  * href stays on the element anyway, so the link still means something without
  * JavaScript and can be opened or copied like any other.
  *

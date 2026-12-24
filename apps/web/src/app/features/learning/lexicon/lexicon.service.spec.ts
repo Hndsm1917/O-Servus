@@ -100,13 +100,6 @@ describe('LexiconService', () => {
       expect(service.phrases().map((l) => l.id)).toEqual(['a2-phrase']);
     });
 
-    it('counts per level including locked ones', () => {
-      flush();
-
-      expect(service.countsByLevel().get('A2')).toBe(2);
-      expect(service.countsByLevel().get('B1')).toBe(1);
-    });
-
     it('finds a lexeme by id, including locked ones', () => {
       flush();
 

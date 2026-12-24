@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, isDevMode } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { ScrollTo } from './core/a11y/scroll-to.directive';
 import { DevNav } from './core/layout/dev-nav/dev-nav';
 import { LocaleService } from './core/i18n/locale.service';
 import { Resizer } from './core/resizer/resizer';
@@ -8,7 +9,7 @@ import { ThemeService } from './core/theme/theme.service';
 
 @Component({
   selector: 'app-root',
-  imports: [DevNav, Resizer, RouterOutlet],
+  imports: [DevNav, Resizer, RouterOutlet, ScrollTo],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

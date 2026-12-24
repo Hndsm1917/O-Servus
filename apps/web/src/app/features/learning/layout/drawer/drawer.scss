@@ -1,0 +1,49 @@
+.drawer {
+  width: min(36em, 100%);
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: var(--border-width) solid var(--color-border);
+  color: var(--color-text-primary);
+  background: var(--color-surface);
+  overscroll-behavior: contain;
+
+  &::backdrop {
+    background: rgb(0 0 0 / 45%);
+  }
+
+  &__panel {
+    display: flex;
+    min-height: 100%;
+    flex-direction: column;
+    gap: 1.5em;
+    padding: clamp(1.25em, 3vw, 2em);
+  }
+
+  &__head {
+    display: flex;
+    gap: 1em;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__eyebrow {
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+
+  &__title {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
+    overflow-wrap: anywhere;
+  }
+
+  &__close {
+    flex: none;
+  }
+}

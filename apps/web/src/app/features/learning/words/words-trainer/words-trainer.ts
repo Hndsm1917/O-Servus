@@ -1,13 +1,17 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   inject,
+  Injector,
   input,
   signal,
-  untracked
+  untracked,
+  viewChild
 } from '@angular/core';
+import type { ElementRef } from '@angular/core';
 import { isEligible, type TrainerMode, type Word, type WordGender } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
@@ -36,11 +40,16 @@ export function normalisePlural(value: string): string {
   selector: 'app-words-trainer',
   templateUrl: './words-trainer.html',
   styleUrl: './words-trainer.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(keydown)': 'onKeydown($event)' }
 })
 export class WordsTrainer {
   private readonly index = inject(WordIndexService);
   private readonly progress = inject(WordsProgressService);
+  private readonly injector = inject(Injector);
+
+  /** Takes focus when a state begins: its first control, or the closing message. */
+  private readonly action = viewChild<ElementRef<HTMLElement>>('action');
 
   protected readonly locale = inject(LocaleService);
 
@@ -51,6 +60,7 @@ export class WordsTrainer {
   /** Mode chosen outside the trainer (on the deck picker). */
   readonly initialMode = input<TrainerMode | null>(null);
 
+  protected readonly modes: TrainerMode[] = ['translation', 'gender', 'plural'];
   protected readonly genders: WordGender[] = ['der', 'die', 'das'];
   protected readonly umlauts = ['ä', 'ö', 'ü', 'ß'];
 
@@ -62,6 +72,8 @@ export class WordsTrainer {
   protected readonly lastAnswerCorrect = signal<boolean | null>(null);
   protected readonly score = signal({ correct: 0, total: 0 });
   protected readonly pluralGuess = signal('');
+  /** Presses of "Check" on an empty field: say so instead of disabling the button. */
+  protected readonly missingAnswer = signal(0);
 
   protected readonly allWords = this.index.all;
 
@@ -101,12 +113,33 @@ export class WordsTrainer {
     });
   }
 
+  /**
+   * Focus moves to the next button by itself, so a held Enter would press its way
+   * through the whole deck and mark every word as known. One press, one step.
+   */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
+  }
+
   protected setMode(mode: TrainerMode): void {
     this.selectedMode.set(mode);
   }
 
+  protected modeLabel(mode: TrainerMode): string {
+    const t = this.locale.t().wordsTrainer;
+    switch (mode) {
+      case 'translation':
+        return t.modeTranslation;
+      case 'gender':
+        return t.modeGender;
+      case 'plural':
+        return t.modePlural;
+    }
+  }
+
   protected reveal(): void {
     this.revealed.set(true);
+    this.focusAction();
   }
 
   protected guessGender(guess: WordGender): void {
@@ -121,17 +154,21 @@ export class WordsTrainer {
     if (!word || this.revealed()) return;
 
     const guess = this.pluralGuess();
-    if (!guess.trim()) return;
+    if (!guess.trim()) {
+      this.missingAnswer.update((presses) => presses + 1);
+      return;
+    }
 
     this.settle(word, normalisePlural(guess) === normalisePlural(word.plural ?? ''));
   }
 
   protected appendUmlaut(char: string): void {
-    this.pluralGuess.update((value) => value + char);
+    this.onPluralInput(this.pluralGuess() + char);
   }
 
   protected onPluralInput(value: string): void {
     this.pluralGuess.set(value);
+    this.missingAnswer.set(0);
   }
 
   protected markSelf(correct: boolean): void {
@@ -145,11 +182,12 @@ export class WordsTrainer {
 
   protected next(): void {
     this.pickNext();
+    this.focusAction();
   }
 
   protected resetProgress(): void {
     this.progress.reset(this.mode());
-    this.pickNext();
+    this.next();
   }
 
   /** Records a checked answer and holds the card so the user sees the result. */
@@ -158,6 +196,12 @@ export class WordsTrainer {
     this.revealed.set(true);
     this.recordScore(correct);
     this.recordAnswer(word, correct);
+    this.focusAction();
+  }
+
+  /** The pressed button is replaced by the next step, which would drop keyboard focus. */
+  private focusAction(): void {
+    afterNextRender(() => this.action()?.nativeElement.focus(), { injector: this.injector });
   }
 
   private recordAnswer(word: Word, correct: boolean): void {
@@ -181,6 +225,7 @@ export class WordsTrainer {
     this.revealed.set(false);
     this.lastAnswerCorrect.set(null);
     this.pluralGuess.set('');
+    this.missingAnswer.set(0);
   }
 
   private recordScore(correct: boolean): void {

@@ -11,6 +11,7 @@ export const en: Translations = {
     projectName: 'Ö-Servus'
   },
   aside: {
+    menu: 'Menu',
     navLexicon: 'Lexicon',
     navTrainer: 'Trainer',
     navPlaylists: 'Playlists',
@@ -19,7 +20,6 @@ export const en: Translations = {
     navRoadmap: 'Roadmap'
   },
   themeToggle: {
-    light: 'Light',
     dark: 'Dark',
     contrast: 'Contrast'
   },
@@ -54,6 +54,13 @@ export const en: Translations = {
     check: 'Check',
     allCorrect: 'All correct!',
     incorrectHint: 'There are mistakes — fix the marked answers and check again.',
+    emptyHint: 'Some answers are still missing. Fill them in and check again.',
+    correctLabel: 'Correct: ',
+    verdictCorrect: 'Correct',
+    verdictIncorrect: 'Not quite',
+    verdictEmpty: 'No answer yet',
+    checklistMissing: 'Tick every point first.',
+    sentencesMissing: 'Write a few more sentences first.',
     showSamples: 'Show samples',
     hideSamples: 'Hide samples',
     checklistHeading: 'Check yourself',
@@ -86,10 +93,7 @@ export const en: Translations = {
     skillsHeading: 'What you will be able to do',
     daysHeading: 'Days for this topic',
     noDays: 'Days for this topic have not been planned yet.',
-    exercisesLabel: 'exercises',
-    openDay: 'Open',
-    close: 'Close',
-    detailHint: 'Pick a topic on the map to see details.'
+    exercisesLabel: 'exercises'
   },
   trainerPage: {
     title: 'Trainer'
@@ -105,7 +109,6 @@ export const en: Translations = {
     lead: 'Words and ready-made phrases for your level. Pick any entry to see its forms and an example.',
     levelLabel: 'Level',
     allLevels: 'All unlocked',
-    lockedHint: 'Opens at a higher level',
     yourLevel: 'Your level:',
     kindLabel: 'Entry type',
     tabWords: 'Words',
@@ -114,8 +117,6 @@ export const en: Translations = {
     empty: 'Nothing here for this level yet.',
     austrian: 'Austrian',
     close: 'Close',
-    imagePlaceholder: 'Image coming later',
-    audioPlaceholder: 'Audio coming later',
     standardVariant: 'Standard German:',
     formsHeading: 'Forms',
     article: 'Article',
@@ -155,12 +156,12 @@ export const en: Translations = {
     modePlural: 'Plural',
     modeGroup: 'Trainer mode',
     pluralPrompt: 'Plural form',
+    pluralMissing: 'Type the plural form first.',
     umlautsLabel: 'Insert umlaut',
     check: 'Check',
     incorrect: 'Wrong',
     noWordsForMode: 'No words fit this mode.',
     correct: 'Correct',
-    incorrectPrefix: 'Incorrect — ',
     next: 'Next',
     showTranslation: 'Show translation',
     knewIt: 'Knew it',
@@ -208,7 +209,7 @@ export const en: Translations = {
     colTranslation: 'Translation',
     termPlaceholder: 'neues Wort',
     addRow: 'Add a word',
-    addHint: 'New row: the + button, or just press "+".',
+    addHint: 'New row: “Add a word”, or just press “+”.',
     articleHint: 'The article and plural are what let a word appear in those two trainer modes.',
     addExistingHeading: 'Take from the dictionary',
     searchLabel: 'Search by word or translation',
@@ -378,7 +379,7 @@ export const en: Translations = {
     },
     controls: {
       buttonsHeading: 'Buttons',
-      buttonsLead: 'One primary action per view. At least 44 px high.',
+      buttonsLead: 'One primary action per view. At least 44 px high, the small one only next to other content.',
       togglesHeading: 'Toggles',
       togglesLead: 'Filters and modes. The pressed state differs in lightness, not only in hue.',
       badgesHeading: 'Badges',
@@ -449,7 +450,15 @@ export const en: Translations = {
       noticeWarningText: 'Nouns start with a capital letter.',
       noticeDangerTitle: 'Two answers are wrong',
       noticeDangerText: 'Correct the marked ones and check again.',
-      linkText: 'Read the rule again'
+      linkText: 'Read the rule again',
+      choicesHeading: 'Answer options',
+      choicesLead: 'One answer or several. Short options stand side by side, the whole row is clickable.',
+      choicesArticle: 'Which article has “Sackerl”?',
+      choicesCheck: 'Before you speak',
+      choicesCheckItems: ['Verb in second position', 'Article in the dative'],
+      drawerHeading: 'Side panel',
+      drawerLead: 'Details without leaving the page. Esc closes it, focus returns to the button.',
+      drawerOpen: 'Open the panel'
     }
   },
   a11y: {

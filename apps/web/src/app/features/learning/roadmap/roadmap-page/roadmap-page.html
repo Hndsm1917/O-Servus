@@ -1,96 +1,73 @@
-<div class="roadmap">
-  <header class="roadmap__intro">
-    <h1 class="roadmap__title">{{ locale.t().roadmapPage.title }}</h1>
-    <p class="roadmap__lead">{{ locale.t().roadmapPage.text }}</p>
-
-    @if (note()) {
-      <p class="roadmap__note">{{ note() }}</p>
-    }
+<section class="page page--narrow">
+  <header class="page__head">
+    <h1 class="page__title">{{ locale.t().roadmapPage.title }}</h1>
+    <p class="page__lead">{{ locale.t().roadmapPage.text }}</p>
   </header>
 
-  @for (level of levels(); track level.id) {
-    <section class="roadmap__level" [attr.data-level]="level.id" [attr.aria-label]="level.title">
-      <div class="roadmap__backdrop" aria-hidden="true">
-        <span class="roadmap__backdrop-id">{{ level.id }}</span>
-      </div>
+  <div class="roadmap">
+    @for (level of levels(); track level.id) {
+      <!-- Seventy-five topics at once overwhelm: only the current level starts open. -->
+      <details class="panel roadmap__level" [open]="level.id === currentLevel()">
+        <summary class="roadmap__summary">
+          <h2 class="panel__title">{{ level.title }}</h2>
+          <span class="roadmap__count">
+            {{ locale.t().roadmap.topicsProgress }}{{ level.doneTopics }} / {{ level.topics.length }}
+          </span>
+          <span class="roadmap__subtitle">{{ level.subtitle }}</span>
+          <progress
+            class="progress__bar roadmap__bar"
+            [attr.aria-label]="level.title"
+            [max]="level.topics.length"
+            [value]="level.doneTopics"
+          ></progress>
+        </summary>
 
-      <header class="roadmap__level-head">
-        <h2 class="roadmap__level-title">{{ level.title }}</h2>
-        <p class="roadmap__level-subtitle">{{ level.subtitle }}</p>
-        <p class="roadmap__level-goal">
-          <span class="roadmap__label">{{ locale.t().roadmap.goalLabel }}:</span> {{ level.goal }}
-        </p>
+        <div class="roadmap__body">
+          <p class="panel__text">
+            <strong>{{ locale.t().roadmap.goalLabel }}:</strong> {{ level.goal }}
+          </p>
 
-        <p class="roadmap__level-progress">
-          {{ locale.t().roadmap.topicsProgress }}{{ level.doneTopics }} / {{ level.topics.length }}
-        </p>
-        <div
-          class="roadmap__bar"
-          role="progressbar"
-          [attr.aria-valuenow]="level.percent"
-          aria-valuemin="0"
-          aria-valuemax="100"
-          [attr.aria-label]="level.title"
-        >
-          <span class="roadmap__bar-fill" [style.width.%]="level.percent"></span>
+          <ol class="roadmap__topics">
+            @for (topic of level.topics; track topic.id) {
+              <li>
+                <button
+                  class="roadmap-node"
+                  type="button"
+                  aria-haspopup="dialog"
+                  [attr.data-status]="topic.progress.status"
+                  (click)="selected.set({ kind: 'topic', level, topic })"
+                >
+                  <span class="roadmap-node__title">{{ topic.title }}</span>
+                  <span class="roadmap-node__status">
+                    {{ statusLabel(topic.progress.status) }}
+                    @if (topic.progress.totalExercises > 0) {
+                      · {{ topic.progress.completedExercises }} / {{ topic.progress.totalExercises }}
+                    }
+                  </span>
+                </button>
+              </li>
+            }
+          </ol>
+
+          <button
+            class="roadmap-node roadmap-node--exam"
+            type="button"
+            aria-haspopup="dialog"
+            (click)="selected.set({ kind: 'exam', level, exam: level.exam })"
+          >
+            <span class="roadmap-node__title">{{ level.exam.title }}</span>
+            <span class="roadmap-node__status">{{ locale.t().roadmap.examHeading }}</span>
+          </button>
         </div>
-      </header>
+      </details>
+    }
+  </div>
 
-      <ol class="roadmap__track">
-        @for (topic of level.topics; track topic.id; let i = $index) {
-          <li class="roadmap__row" [class.roadmap__row--right]="i % 2 === 1">
-            <button
-              #nodeButton
-              class="roadmap-node"
-              type="button"
-              [attr.data-node-id]="topic.id"
-              [attr.data-status]="topic.progress.status"
-              [attr.aria-expanded]="isSelected(topic.id)"
-              [class.roadmap-node--selected]="isSelected(topic.id)"
-              (click)="selectTopic(level, topic)"
-            >
-              <span class="roadmap-node__title">{{ topic.title }}</span>
-              <span class="roadmap-node__status">{{ statusLabel(topic.progress.status) }}</span>
-
-              @if (topic.progress.totalExercises > 0) {
-                <span class="roadmap-node__count">
-                  {{ topic.progress.completedExercises }} / {{ topic.progress.totalExercises }}
-                </span>
-              }
-            </button>
-
-            <span class="roadmap__dot" [attr.data-status]="topic.progress.status" aria-hidden="true"></span>
-          </li>
-        }
-      </ol>
-
-      <div class="roadmap__exam-wrap">
-        <span class="roadmap__arrow" aria-hidden="true"></span>
-
-        <button
-          #nodeButton
-          class="roadmap-exam"
-          type="button"
-          [attr.data-node-id]="level.exam.id"
-          [attr.aria-expanded]="isSelected(level.exam.id)"
-          [class.roadmap-exam--selected]="isSelected(level.exam.id)"
-          (click)="selectExam(level, level.exam)"
-        >
-          <span class="roadmap-exam__label">{{ locale.t().roadmap.examHeading }}</span>
-          <span class="roadmap-exam__title">{{ level.exam.title }}</span>
-        </button>
-      </div>
-    </section>
+  @if (note()) {
+    <p class="roadmap__note">{{ note() }}</p>
   }
-</div>
+</section>
 
 @if (selected(); as selection) {
-  <button
-    class="roadmap__scrim"
-    type="button"
-    [attr.aria-label]="locale.t().roadmap.close"
-    (click)="close()"
-  ></button>
-
-  <app-roadmap-detail [selection]="selection" (closed)="close()" />
+  <app-roadmap-detail [selection]="selection" (closed)="selected.set(null)" />
 }

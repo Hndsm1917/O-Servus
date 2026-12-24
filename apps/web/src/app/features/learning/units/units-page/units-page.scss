@@ -1,44 +1,17 @@
-.units-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-
-  &__title {
-    margin: 0;
-    font-size: var(--fs-h2);
-    font-weight: 600;
-  }
-
-  &__lead {
-    margin: 0;
-    color: var(--color-text-secondary);
-  }
-
-  &__week {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  &__week-title {
-    margin: 0;
-    font-size: var(--fs-h5);
-    font-weight: 600;
-  }
-
-  &__list {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: var(--space-sm);
-  }
+.units {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17em, 100%), 1fr));
+  gap: 0.75em;
 
   &__card {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-    min-width: 16em;
     height: 100%;
+    flex-direction: column;
+    gap: 0.25em;
+    padding: 1em 1.25em;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-panel);
+    background: var(--color-surface-panel);
     transition: border-color 0.15s ease;
 
     &:hover {
@@ -47,13 +20,12 @@
   }
 
   &__day {
-    color: var(--text-accent);
+    color: var(--color-text-secondary);
     font-size: var(--fs-caption);
-    font-weight: 600;
-    text-transform: uppercase;
   }
 
-  &__unit-title {
-    font-weight: 600;
+  &__title {
+    font-weight: 700;
+    overflow-wrap: break-word;
   }
 }

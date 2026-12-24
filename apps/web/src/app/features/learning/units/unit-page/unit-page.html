@@ -1,23 +1,32 @@
-<section class="unit-page">
-  <a class="unit-page__back" routerLink="/learning/units">← {{ locale.t().unitPage.backToUnits }}</a>
+<section class="page page--narrow">
+  <a class="link unit-page__back" routerLink="/learning/units">{{ locale.t().unitPage.backToUnits }}</a>
 
   @if (unit(); as unit) {
-    <header class="unit-page__header">
-      <span class="unit-page__meta">
+    <header class="page__head">
+      <p class="page__lead">
         {{ locale.t().unitsPage.weekPrefix }} {{ unit.week }} ·
         {{ locale.t().unitsPage.dayPrefix }} {{ unit.day }}
-      </span>
-      <h1 class="unit-page__title">{{ unit.title }}</h1>
+      </p>
+      <h1 class="page__title">{{ unit.title }}</h1>
 
       @if (exercises().length > 0) {
-        <p class="unit-page__progress" aria-live="polite">
-          {{ locale.t().unitPage.progressLabel }}{{ completedCount() }} / {{ exercises().length }}
-        </p>
+        <div class="progress unit-page__progress">
+          <p class="progress__head" id="unit-progress" aria-live="polite">
+            <span>{{ locale.t().unitPage.progressLabel }}</span>
+            <span class="progress__value">{{ completedCount() }} / {{ exercises().length }}</span>
+          </p>
+          <progress
+            class="progress__bar"
+            aria-labelledby="unit-progress"
+            [max]="exercises().length"
+            [value]="completedCount()"
+          ></progress>
+        </div>
       }
     </header>
 
-    <section class="unit-page__section">
-      <h2 class="unit-page__heading">{{ locale.t().unitPage.theoryHeading }}</h2>
+    <section class="page__section">
+      <h2 class="page__heading">{{ locale.t().unitPage.theoryHeading }}</h2>
 
       @for (block of unit.grammarSummary; track $index) {
         @if (block.type === 'example') {
@@ -29,31 +38,31 @@
     </section>
 
     @if (unitWords().length > 0) {
-      <section class="unit-page__section">
-        <h2 class="unit-page__heading">{{ locale.t().unitPage.wordsHeading }}</h2>
+      <!-- A repetition day brings a hundred words; folded, they do not hide the exercises. -->
+      <details class="unit-page__words" [open]="unitWords().length <= 24">
+        <summary class="unit-page__words-summary">
+          <h2 class="page__heading unit-page__words-heading">{{ locale.t().unitPage.wordsHeading }}</h2>
+          <span class="badge badge--neutral">{{ unitWords().length }}</span>
+        </summary>
 
-        <ul class="unit-page__words">
+        <ul class="unit-page__words-list">
           @for (word of unitWords(); track word.id) {
-            <li>
-              <span class="badge badge--neutral" lang="de" [title]="word.translation">
-                @if (word.gender) {
-                  {{ word.gender }}
-                }
-                {{ word.term }}
-              </span>
+            <li class="unit-page__word">
+              <span class="unit-page__term" lang="de">{{ word.gender }} {{ word.term }}</span>
+              <span class="unit-page__translation">{{ word.translation }}</span>
             </li>
           }
         </ul>
-      </section>
+      </details>
     }
 
-    <section class="unit-page__section">
-      <h2 #exercisesHeading class="unit-page__heading" tabindex="-1">{{ locale.t().unitPage.exercisesHeading }}</h2>
+    <section class="page__section">
+      <h2 #exercisesHeading class="page__heading" tabindex="-1">{{ locale.t().unitPage.exercisesHeading }}</h2>
 
       @for (exercise of exercises(); track exercise.id; let i = $index) {
-        <article class="card unit-page__exercise">
-          <header class="unit-page__exercise-header">
-            <h3 class="unit-page__exercise-title">{{ i + 1 }}. {{ exercise.instructions }}</h3>
+        <article class="panel unit-page__exercise">
+          <header class="panel__head unit-page__exercise-head">
+            <h3 #exerciseTitle class="panel__title" tabindex="-1">{{ i + 1 }}. {{ exercise.instructions }}</h3>
 
             @if (isCompleted(exercise.id)) {
               <span class="badge badge--success">{{ locale.t().unitPage.completed }}</span>
@@ -71,7 +80,11 @@
               <app-words-trainer [wordIds]="exercise.wordIds ?? null" [fixedMode]="exercise.mode" />
 
               @if (!isCompleted(exercise.id)) {
-                <button class="btn btn--secondary unit-page__drill-done" type="button" (click)="markCompleted(exercise.id)">
+                <button
+                  class="btn btn--secondary unit-page__drill-done"
+                  type="button"
+                  (click)="markCompleted(exercise.id); exerciseTitle.focus()"
+                >
                   {{ locale.t().exercises.markDone }}
                 </button>
               }
@@ -86,24 +99,26 @@
               <app-exercise-items [exercise]="exercise" [done]="isCompleted(exercise.id)" (completed)="markCompleted(exercise.id)" />
             }
             @default {
-              <p class="unit-page__unsupported">{{ locale.t().unitPage.unsupportedExercise }}</p>
+              <p class="page__empty">{{ locale.t().unitPage.unsupportedExercise }}</p>
             }
           }
         </article>
       }
 
       @if (loadFailed()) {
-        <p class="unit-page__load-error" role="alert">{{ locale.t().unitPage.exercisesLoadError }}</p>
+        <div class="notice notice--danger unit-page__load-error" role="alert">
+          <p class="notice__title">{{ locale.t().unitPage.exercisesLoadError }}</p>
+        </div>
       } @else if (exercisesReady() && exercises().length === 0) {
-        <p class="unit-page__coming-soon">{{ locale.t().unitPage.exercisesComingSoon }}</p>
+        <p class="page__empty unit-page__coming-soon">{{ locale.t().unitPage.exercisesComingSoon }}</p>
       }
 
       @if (exercises().length > 0) {
-        <div class="unit-page__summary" aria-live="polite">
+        <div aria-live="polite">
           @if (allDone()) {
-            <p class="unit-page__summary-text unit-page__summary-text--done">
-              {{ locale.t().unitPage.allDone }}
-            </p>
+            <div class="notice notice--success unit-page__summary">
+              <p class="notice__title">{{ locale.t().unitPage.allDone }}</p>
+            </div>
           }
         </div>
 
@@ -115,6 +130,6 @@
       }
     </section>
   } @else if (loaded()) {
-    <p class="unit-page__not-found">{{ locale.t().unitPage.notFound }}</p>
+    <p class="page__empty">{{ locale.t().unitPage.notFound }}</p>
   }
 </section>
