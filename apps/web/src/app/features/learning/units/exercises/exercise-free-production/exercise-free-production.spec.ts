@@ -46,7 +46,14 @@ describe('ExerciseFreeProduction', () => {
     await write('Nur ein Satz.');
     doneButton()?.click();
     await fixture.whenStable();
+    const first = el.querySelector('.notice--warning');
+    expect(first).not.toBeNull();
+
+    // Pressed again, it is a new message, so that a screen reader says it again.
+    doneButton()?.click();
+    await fixture.whenStable();
     expect(el.querySelector('.notice--warning')).not.toBeNull();
+    expect(el.querySelector('.notice--warning')).not.toBe(first);
 
     await write('Ein Satz.\nZwei Sätze.');
     expect(el.querySelector('.notice--warning')).toBeNull();

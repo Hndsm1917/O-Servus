@@ -119,6 +119,7 @@ describe('TrainerPage', () => {
     await press('der');
     expect(progress.known('gender')().size).toBe(1);
     expect(progress.missed('gender')().size).toBe(1);
+    expect(host.querySelector('app-words-trainer')?.textContent).toContain('Score: 1 / 2');
   });
 
   it('should take one step per press of Enter, however long it is held', async () => {
