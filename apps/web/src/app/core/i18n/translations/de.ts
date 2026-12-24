@@ -6,6 +6,12 @@ export const de: Translations = {
     madeIn: 'Gemacht in Oberösterreich',
     projectName: 'Ö-Servus'
   },
+  legal: {
+    navLabel: 'Rechtliches',
+    imprint: 'Impressum',
+    privacy: 'Datenschutz',
+    germanOnly: 'Diese Seite gibt es nur auf Deutsch.'
+  },
   aside: {
     menu: 'Menü',
     navLexicon: 'Lexikon',

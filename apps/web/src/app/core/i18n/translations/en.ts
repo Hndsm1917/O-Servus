@@ -6,6 +6,12 @@ export const en: Translations = {
     madeIn: 'Made in Upper Austria',
     projectName: 'Ö-Servus'
   },
+  legal: {
+    navLabel: 'Legal',
+    imprint: 'Impressum',
+    privacy: 'Privacy',
+    germanOnly: 'This page is in German only.'
+  },
   aside: {
     menu: 'Menu',
     navLexicon: 'Lexicon',

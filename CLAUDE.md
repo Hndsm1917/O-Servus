@@ -35,7 +35,7 @@ apps/
 ├── web/                 # Фронтенд (@o-servus/web)
 │   ├── src/app/
 │   │   ├── core/        # i18n (LocaleService), layout (DevNav), resizer, storage (persistedSignal), theme
-│   │   └── features/    # landing, learning (words, lexicon, units, roadmap), style-guide
+│   │   └── features/    # landing, learning (words, lexicon, units, roadmap), legal, style-guide
 │   └── public/data/     # words.json, units.json, lexicon.json, exercises/
 └── api/                 # Бэкенд (@o-servus/api): NestJS, Kysely, PostgreSQL
     ├── src/             # config, database (миграции), seed, health, lexicon, units, common
@@ -156,6 +156,7 @@ export class WordsProgressService { ... }
 
 Паттерн localStorage — только через `persistedSignal` из `core/storage` (единственное место, где разрешён доступ к `localStorage`; пример — `WordsProgressService`):
 - Ключи: `o-servus-<feature>-<detail>` (пример: `o-servus-words-known-translation`)
+- Новый ключ сразу впиши в `features/legal/privacy.ts`, иначе упадёт `pnpm test:scripts`
 - `persistedSignal(key, { fallback, parse, serialize })` читает значение при создании, пишет синхронно и сам ловит ошибки (`jsdom`, приватный режим, переполнение квоты)
 - Вызывай в инициализаторе поля сервиса; `try/catch` вокруг `localStorage` в сервисах не пиши
 

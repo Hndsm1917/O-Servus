@@ -25,6 +25,7 @@ O-Servus (Austrian German for a casual "hello / goodbye") is a study companion f
 - **A1–C1 roadmap** with topics and exams per level.
 - **i18n** (English, German) via a typed dictionary.
 - **Accessibility:** skip link, `lang="de"` on German text, `aria-live` regions, `prefers-reduced-motion`, a high-contrast theme.
+- **Impressum and privacy page** (`/impressum`, `/datenschutz`, German), linked from the footer of every page. The owner's details live in one file, `features/legal/legal.config.ts`. A test fails when the code stores something in the browser that the privacy page does not list.
 - **UI kit** (`/style-guide`) with two surfaces, an expressive one for the landing page and a quiet one for learning, built from the same components. `pnpm check:contrast` checks every text/background token pair against WCAG AA and runs in CI. See [`docs/design-system.md`](./docs/design-system.md).
 - **Content pipeline:** Notion sync for words and units, a Claude structured-output exercise generator, a lexicon builder (`pnpm build:lexicon`: `words.json` plus hand-written seeds in `scripts/lexicon-seeds.json` become `lexicon.json`), and a data validator that checks units, exercises, words and lexicon (not `roadmap.json`); see [Data pipeline](#data-pipeline).
 - **Content API** (`apps/api`, NestJS 12 + Kysely + PostgreSQL): `GET /api/lexicon`, `/api/units`, `/api/units/:unitId/exercises`, `/api/health`, OpenAPI docs, idempotent seed from the JSON files, 503 when the database is down or content is not loaded, Dockerfile and `docker-compose.yml`. Responses equal the static files as JSON values. See [API endpoints](#api-endpoints). The web app reads content from it when `apiBaseUrl` is set (`pnpm start:api`) and falls back once to the static files on a network error, 5xx or timeout.
@@ -169,7 +170,7 @@ Content endpoints answer 503 (not an empty 200) when the database is unreachable
 apps/
   web/                 Angular app (@o-servus/web)
     src/app/core/      api (content source), i18n, layout, resizer, storage, theme
-    src/app/features/  landing, learning (words incl. playlists, lexicon, units, roadmap, profile), style-guide
+    src/app/features/  landing, learning (words incl. playlists, lexicon, units, roadmap, profile), legal, style-guide
     public/data/       words.json, units.json, lexicon.json, roadmap.json, exercises/day-N.json
   api/                 NestJS content API (@o-servus/api)
     src/               config, database (Kysely, migrations), seed, health, lexicon, units, common

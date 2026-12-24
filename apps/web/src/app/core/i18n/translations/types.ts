@@ -13,6 +13,12 @@ export interface Translations {
     madeIn: string;
     projectName: string;
   };
+  legal: {
+    navLabel: string;
+    imprint: string;
+    privacy: string;
+    germanOnly: string;
+  };
   aside: {
     menu: string;
     navLexicon: string;

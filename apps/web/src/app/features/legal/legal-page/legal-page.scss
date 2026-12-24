@@ -1,0 +1,84 @@
+// Read, not admired: one column at a reading width on the calm page colour.
+.legal {
+  width: 100%;
+  max-width: var(--landing-width);
+  margin-inline: auto;
+  padding: var(--space-xl) var(--landing-edge) var(--section-space);
+
+  // The storage keys are longer than a phone is wide, hence `anywhere`.
+  &__document {
+    display: flex;
+    max-width: var(--measure);
+    flex-direction: column;
+    gap: 2.5em;
+    overflow-wrap: anywhere;
+  }
+
+  &__note {
+    margin-bottom: 1.5em;
+    color: var(--color-text-secondary);
+  }
+
+  &__head,
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  &__title {
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    overflow-wrap: break-word;
+  }
+
+  &__lead {
+    font-size: var(--fs-body-lg);
+  }
+
+  &__heading {
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
+  }
+
+  &__facts {
+    display: grid;
+    gap: 0.75em;
+    margin: 0;
+  }
+
+  &__fact {
+    display: grid;
+    gap: 0 1.5em;
+    grid-template-columns: 9em minmax(0, 1fr);
+  }
+
+  &__label {
+    color: var(--color-text-secondary);
+  }
+
+  &__value {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  &__items {
+    display: grid;
+    gap: 0.5em;
+    padding-left: 1.25em;
+    list-style: disc;
+  }
+
+  &__updated {
+    color: var(--color-text-secondary);
+  }
+}
+
+@media (width < 30em) {
+  .legal__fact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

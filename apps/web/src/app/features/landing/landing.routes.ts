@@ -8,7 +8,12 @@ export const LANDING_ROUTES: Routes = [
     children: [
       {
         path: '',
+        pathMatch: 'full',
         loadComponent: () => import('./landing-page/landing-page').then((m) => m.LandingPage)
+      },
+      {
+        path: '',
+        loadChildren: () => import('../legal/legal.routes').then((m) => m.LEGAL_ROUTES)
       }
     ]
   }

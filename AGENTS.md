@@ -39,7 +39,7 @@ apps/
 ├── web/                # Фронтенд (Angular 22)
 │   ├── src/app/
 │   │   ├── core/       # i18n, layout, resizer, storage, theme
-│   │   └── features/   # landing, learning (words, lexicon, units, roadmap), style-guide
+│   │   └── features/   # landing, learning (words, lexicon, units, roadmap), legal, style-guide
 │   └── public/data/    # words.json, units.json, lexicon.json, exercises/
 └── api/                # Бэкенд (NestJS 12 + Kysely + PostgreSQL): config, database/migrations, seed, health, lexicon, units
 

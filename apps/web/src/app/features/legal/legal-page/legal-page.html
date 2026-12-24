@@ -1,0 +1,55 @@
+<article class="legal">
+  @if (locale.locale() !== 'de') {
+    <p class="legal__note">{{ locale.t().legal.germanOnly }}</p>
+  }
+
+  <div class="legal__document" lang="de">
+    <header class="legal__head">
+      <h1 class="legal__title">{{ document.title }}</h1>
+      @if (document.lead) {
+        <p class="legal__lead">{{ document.lead }}</p>
+      }
+    </header>
+
+    @for (section of document.sections; track section.heading) {
+      <section class="legal__section">
+        <h2 class="legal__heading">{{ section.heading }}</h2>
+
+        @if (section.facts; as facts) {
+          <dl class="legal__facts">
+            @for (fact of facts; track fact.label) {
+              <div class="legal__fact">
+                <dt class="legal__label">{{ fact.label }}</dt>
+                <dd class="legal__value">
+                  @if (fact.href) {
+                    <a class="link" [href]="fact.href">{{ fact.value }}</a>
+                  } @else {
+                    {{ fact.value }}
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        }
+
+        @for (paragraph of section.paragraphs; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+
+        @if (section.items; as items) {
+          <ul class="legal__items">
+            @for (item of items; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+
+        @for (link of section.links; track link.href) {
+          <p><a class="link" [href]="link.href">{{ link.label }}</a></p>
+        }
+      </section>
+    }
+
+    <p class="legal__updated">{{ updated }}</p>
+  </div>
+</article>
