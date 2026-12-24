@@ -1,30 +1,18 @@
 import { loadConfig } from '../config/app-config.js';
+import { COMMAND_NAMES, runCommand } from './commands.js';
 import { createDb } from './create-db.js';
-import { migrateDownOne, migrateToLatest, migrateToZero } from './migrate.js';
-
-const COMMANDS = {
-  up: migrateToLatest,
-  down: migrateDownOne,
-  reset: async (db: Parameters<typeof migrateToLatest>[0]) => [
-    ...(await migrateToZero(db)),
-    ...(await migrateToLatest(db)),
-  ],
-} as const;
 
 async function main(): Promise<void> {
-  const name = process.argv[2] ?? '';
-  if (!(name in COMMANDS)) {
-    console.error(`Usage: cli.js <${Object.keys(COMMANDS).join('|')}>`);
+  const name = COMMAND_NAMES.find((command) => command === process.argv[2]);
+  if (!name) {
+    console.error(`Usage: cli.js <${COMMAND_NAMES.join('|')}> [--force]`);
     process.exitCode = 2;
     return;
   }
-  const command = COMMANDS[name as keyof typeof COMMANDS];
-  const db = (() => {
-    const config = loadConfig();
-    return createDb(config.databaseUrl, config.dbConnectionTimeoutMs);
-  })();
+  const config = loadConfig();
+  const db = createDb(config.databaseUrl, config.dbConnectionTimeoutMs);
   try {
-    const applied = await command(db);
+    const applied = await runCommand(db, name, process.argv.includes('--force'));
     console.log(applied.length > 0 ? applied.join('\n') : 'Nothing to do.');
   } finally {
     await db.destroy();

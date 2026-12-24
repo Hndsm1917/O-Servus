@@ -48,19 +48,19 @@ export async function prepareDatabase(): Promise<TestContext> {
 
 /**
  * `env` overrides are applied only while the app is built (config is read
- * then); `undefined` removes a variable. CORS_ORIGINS is cleared by default so
- * results do not depend on the shell or CI environment.
+ * then); `undefined` removes a variable. CORS_ORIGINS and ADMIN_ENABLED are
+ * cleared by default so results do not depend on the shell or CI environment.
  */
 export async function createApp(
   env: Record<string, string | undefined> = {},
 ): Promise<INestApplication> {
   const saved = { ...process.env };
-  for (const [key, value] of Object.entries({ CORS_ORIGINS: undefined, ...env })) {
+  for (const [key, value] of Object.entries({ CORS_ORIGINS: undefined, ADMIN_ENABLED: undefined, ...env })) {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
   }
   try {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(loadConfig())] }).compile();
     const app = moduleRef.createNestApplication();
     configureApp(app, loadConfig());
     await app.init();

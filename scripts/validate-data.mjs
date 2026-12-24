@@ -4,6 +4,7 @@
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lexemeIssues } from '../apps/api/src/admin/lexeme-rules.ts';
 
 const DATA_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -207,6 +208,25 @@ export function validateExerciseFile(file, exercises, { lexemeIdSet, seenIds }) 
   return errors;
 }
 
+/** What the rules rely on: known values and lists that are there. */
+function validateLexemeShape(lexeme, at) {
+  const errors = [];
+  if (!LEXEME_LEVELS.includes(lexeme.level)) errors.push(`${at}: "level" must be one of ${LEXEME_LEVELS.join(' | ')}`);
+  if (!LEXEME_KINDS.includes(lexeme.kind)) errors.push(`${at}: "kind" must be one of ${LEXEME_KINDS.join(' | ')}`);
+  if (!PARTS_OF_SPEECH.includes(lexeme.partOfSpeech)) {
+    errors.push(`${at}: "partOfSpeech" must be one of ${PARTS_OF_SPEECH.join(' | ')}`);
+  }
+  for (const key of ['headword', 'translation']) {
+    if (typeof lexeme[key] !== 'string') errors.push(`${at}: "${key}" must be a string`);
+  }
+  if (!Array.isArray(lexeme.examples) || !lexeme.examples.every(isObject)) errors.push(`${at}: "examples" must be a list of objects`);
+  if (!Array.isArray(lexeme.dayIds)) errors.push(`${at}: "dayIds" must be an array`);
+  if (lexeme.verb !== undefined && !(isObject(lexeme.verb) && isObject(lexeme.verb.present))) {
+    errors.push(`${at}: "verb" must have its forms, "present" among them`);
+  }
+  return errors;
+}
+
 /**
  * Cross-file checks: unique ids/days, exercise file <-> unit pairing, wordIds exist.
  * Returns { errors, warnings }. A unit without an exercises file is only a warning
@@ -220,19 +240,23 @@ export function validateDataset({ units, exercisesByFile, lexicon }) {
   const lexemes = isObject(lexicon) && Array.isArray(lexicon.lexemes) ? lexicon.lexemes : null;
   if (!lexemes) return { errors: ['lexicon.json: must contain {"lexemes": [...]}'], warnings };
   const lexemeIdSet = new Set();
+  const seenWords = new Map();
   lexemes.forEach((lexeme, i) => {
     const where = `lexicon.json[${i}]`;
     if (!isObject(lexeme) || !isNonEmptyString(lexeme.id)) return errors.push(`${where}: "id" must be a non-empty string`);
+    const at = `${where} "${lexeme.id}"`;
     if (lexemeIdSet.has(lexeme.id)) errors.push(`${where}: duplicate lexeme id "${lexeme.id}"`);
     lexemeIdSet.add(lexeme.id);
-    if (!isNonEmptyString(lexeme.headword)) errors.push(`${where} "${lexeme.id}": "headword" must be a non-empty string`);
-    const at = `${where} "${lexeme.id}"`;
-    if (!LEXEME_LEVELS.includes(lexeme.level)) errors.push(`${at}: "level" must be one of ${LEXEME_LEVELS.join(' | ')}`);
-    if (!LEXEME_KINDS.includes(lexeme.kind)) errors.push(`${at}: "kind" must be one of ${LEXEME_KINDS.join(' | ')}`);
-    if (lexeme.partOfSpeech !== null && !PARTS_OF_SPEECH.includes(lexeme.partOfSpeech)) {
-      errors.push(`${at}: "partOfSpeech" must be null or one of ${PARTS_OF_SPEECH.join(' | ')}`);
+    const malformed = validateLexemeShape(lexeme, at);
+    if (malformed.length > 0) return errors.push(...malformed);
+    // Completeness is judged by the same rules as in the admin.
+    for (const { code, severity } of lexemeIssues(lexeme, lexeme.dayIds)) {
+      if (severity === 'error') errors.push(`${at}: ${code}`);
     }
-    if (!isNonEmptyString(lexeme.translation)) errors.push(`${where} "${lexeme.id}": "translation" must be a non-empty string`);
+    // The database takes a word and part of speech only once.
+    const key = `${lexeme.headword} (${lexeme.partOfSpeech})`;
+    if (seenWords.has(key)) errors.push(`${at}: ${key} is already there as "${seenWords.get(key)}"`);
+    else seenWords.set(key, lexeme.id);
   });
 
   const seenDays = new Map();

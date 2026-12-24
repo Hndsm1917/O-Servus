@@ -36,7 +36,7 @@ Taken with the previous course, as released in `v0.2.0`.
 ### In progress / planned
 
 - Backend beyond content: the API is groundwork. The remaining launch criteria are in [`AGENTS.md`](./AGENTS.md) and the design is in [`docs/backend-architecture.md`](./docs/backend-architecture.md).
-- **Admin app for the content** (words first, then the word lists of the days): drafts, checks and publication into the JSON files. Design: [`docs/admin-design.md`](./docs/admin-design.md).
+- **Admin app for the content:** the API is there (`/api/admin`: drafts, checks, releases, `pnpm content:export` into the JSON files), the interface comes next, then the word lists of the days. Design: [`docs/admin-design.md`](./docs/admin-design.md).
 - **The course in English:** `lexicon.json`, `units.json` and `roadmap.json` are empty until the words are entered; the pages say so and offer your own word lists.
 
 ### Not built yet
@@ -71,7 +71,8 @@ Notable design choices:
 
 ```mermaid
 flowchart LR
-  D[Admin app, planned] -.->|publish and export| J[lexicon.json, units.json]
+  D[Admin API, app planned] -->|draft, ready, release| P[(PostgreSQL)]
+  P -->|pnpm content:export| J[lexicon.json, units.json]
   C[Claude API] -->|pnpm gen:exercises| E[exercises/day-N.json]
   J --> C
   E --> V{{pnpm validate:data}}
@@ -79,13 +80,13 @@ flowchart LR
   E -->|HttpClient, default| S
   E -->|pnpm db:seed| P
   J -->|HttpClient, default| S[Angular services]
-  J -->|pnpm db:seed| P[(PostgreSQL)]
+  J -->|pnpm db:seed, before the first edit| P
   P --> A[apps/api]
   A -->|"/api, when apiBaseUrl is set"| S
   S --> U[UI + localStorage progress]
 ```
 
-The API path is optional: the JSON files stay the source of truth and the database is filled from them. The generator asks Claude for schema-constrained JSON, validates it against the real word ids, and writes the file only if validation passes; a human reviews the `git diff` before committing.
+The site itself needs no API: it reads the JSON files, which are written from the current release. The generator asks Claude for schema-constrained JSON, validates it against the real word ids, and writes the file only if validation passes; a human reviews the `git diff` before committing.
 
 ## Getting started
 

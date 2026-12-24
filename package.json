@@ -22,6 +22,7 @@
     "build:api": "pnpm --filter @o-servus/api build",
     "db:migrate": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:migrate",
     "db:seed": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:seed",
+    "content:export": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api content:export",
     "test:e2e": "pnpm --filter @o-servus/api test:e2e",
     "db:migrate:down": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:migrate:down",
     "db:reset": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:reset"

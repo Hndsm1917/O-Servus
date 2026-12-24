@@ -6,5 +6,6 @@ import { LexiconService } from './lexicon.service.js';
 @Module({
   controllers: [LexiconController],
   providers: [LexiconService, LexiconRepository],
+  exports: [LexiconRepository],
 })
 export class LexiconModule {}
