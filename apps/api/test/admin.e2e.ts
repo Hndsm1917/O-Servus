@@ -7,6 +7,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { exportRelease } from '../src/admin/export.js';
 import { listen } from '../src/app.setup.js';
+import { runCommand } from '../src/database/commands.js';
 import { lockContent } from '../src/database/content-lock.js';
 import { loadConfig } from '../src/config/app-config.js';
 import { SeedRepository } from '../src/seed/seed.repository.js';
@@ -376,6 +377,7 @@ describe('admin', () => {
       ['a script instead of a picture', { content: { ...ROLL, imageUrl: 'javascript:alert(1)' } }],
       ['a picture without encryption', { content: { ...ROLL, imageUrl: 'http://example.org/a.jpg' } }],
       ['a character the database cannot store', { content: { ...ROLL, headword: 'Sem\u0000mel' } }],
+      ['the same in an address', { content: { ...ROLL, imageUrl: 'https://example.org/a\u0000.png' } }],
       ['half a character', { content: { ...ROLL, translation: 'roll \ud83e' } }],
       ['two lines in one', { content: { ...ROLL, headword: 'Sem\nmel' } }],
       ['the same example twice', { content: { ...ROLL, examples: [...ROLL.examples, ...ROLL.examples] } }],
@@ -422,18 +424,32 @@ describe('admin', () => {
 
   describe('where it answers', () => {
     it.each([
-      ['this computer only while the admin is on', { origin: PAGE }, '127.0.0.1'],
-      ['everywhere without the admin', null, '::'],
+      ['this computer only while the admin is on', { origin: PAGE }, ['127.0.0.1']],
+      // The second one on a machine without IPv6.
+      ['everywhere without the admin', null, ['::', '0.0.0.0']],
     ])('%s', async (_, admin, expected) => {
       const other = await createApp({ ADMIN_ENABLED: admin ? 'true' : undefined });
       try {
         // Port 0: any free one.
         await listen(other, { ...loadConfig(), admin, port: 0 });
-        expect(other.getHttpServer().address().address).toBe(expected);
+        expect(expected).toContain(other.getHttpServer().address().address);
       } finally {
         await other.close();
       }
     });
+  });
+
+  it('works after its tables were dropped by force and made again', async () => {
+    await ready((await create(ROLL)).id, 1).expect(200);
+    await runCommand(ctx.db, 'down', true);
+    await runCommand(ctx.db, 'up', false);
+
+    const jam = await create({ ...ROLL, headword: 'Marmelade', examples: [] });
+    await ready(jam.id, 1).expect(200);
+    // Still not on the site before a release, and the release goes through.
+    expect((await site()).lexemes.map(({ id }) => id)).not.toContain(jam.id);
+    await publish().expect(201);
+    expect((await site()).lexemes.map(({ id }) => id)).toContain(jam.id);
   });
 
   describe('the seed', () => {
