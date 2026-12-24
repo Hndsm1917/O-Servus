@@ -49,15 +49,17 @@ Words are written here and reach the site as a **release**; the design is in [`d
 |---|---|
 | `GET /lexemes`, `GET /lexemes/:id` | every word as the editor sees it: draft on top of the ready word, plus `issues` (errors and gaps) |
 | `POST /lexemes` | new word as a draft, may be incomplete |
-| `PUT /lexemes/:id/draft` | save; `version` is the one that was read (`null` for the first draft of a ready word), 409 if somebody saved in between |
+| `PUT /lexemes/:id/draft` | save; `version` is the one that was read with the word, 409 if anything happened to the word since |
 | `DELETE /lexemes/:id/draft?version=` | drop the draft; a word that was never ready disappears |
 | `POST /lexemes/:id/ready` | the draft moves into the word tables; 422 with `issues` while the word has errors |
 | `GET /releases`, `GET /releases/preview`, `POST /releases` | past releases, what the next one would change, publish |
 
-- **Learners see releases only.** Once there is a release, `/api/lexicon` and `/api/units` answer from it and not from the tables, so a word that is ready waits for the next release. Before the first release the seeded tables are the content.
+- **`version` counts every change of a word** (save, ready, drop) and never starts over; 0 means nobody has changed it. So a tab that was left open cannot overwrite newer work, even when the draft it knew has become the ready word (`lexeme_versions`).
+- **Learners see releases only.** `/api/lexicon` and `/api/units` answer from the current release and not from the tables, so a word that is ready waits for the next one. The first change in the admin keeps the seeded course as the release "Before the first edit"; until then the tables are the content.
+- **Texts are cleaned on the way in** (`admin.schemas.ts`): one Unicode form, plain spaces, no invisible characters. Otherwise a pasted word would look like an existing one and still count as new.
 - `pnpm content:export` writes the current release into `lexicon.json` and `units.json`; the static site gets it with the next commit and deploy.
 - **The rules for a complete word** are in one file, `src/admin/lexeme-rules.ts`. `scripts/validate-data.mjs` loads the same file, so it may import types only.
-- **The seed steps aside.** It deletes what the files do not have, so after the first change in the admin (marker `content.editedAt` in `content_meta`) it refuses to run. `db:reset` and `db:migrate:down` refuse too, unless called with `--force`.
+- **The seed steps aside.** It deletes what the files do not have, so after the first change in the admin (marker `content.editedAt` in `content_meta`) it refuses to run. `db:reset` and `db:migrate:down` refuse too, unless called with `--force` (`database/commands.ts`).
 - **Without a login** the protection is: off by default, this computer only, a check of `Origin` and `Host` against other pages in the same browser (`admin-access.guard.ts`), not in production.
 
 `locale` is a **hint**. The web app sends its UI language (`en`/`de`) while content exists in one language. If translations exist for the value they are used (a lexeme without one falls back to the content locale); otherwise the content locale is served with 200 and `body.locale` says which one. Only a syntactically invalid value (not `/^[a-z]{2}(-[A-Z]{2})?$/`) is a 400, because the web client falls back to static files only on network errors / 5xx, never on 4xx. `userLevel` comes from the seed source (`content_meta`) until users exist.
