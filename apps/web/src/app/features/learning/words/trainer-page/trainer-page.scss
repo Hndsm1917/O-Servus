@@ -1,42 +1,21 @@
 .trainer-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-lg);
-
-  &__title {
-    margin: 0;
-    font-size: var(--fs-h2);
-    font-weight: 600;
+  &__session {
+    display: flex;
+    max-width: 34em;
+    flex-direction: column;
+    gap: 1.5em;
   }
 
-  &__deck-bar {
+  &__deck {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-    align-items: center;
+    gap: 1em;
+    align-items: flex-start;
     justify-content: space-between;
-    padding: var(--space-2xs) var(--space-xs);
-    border-radius: var(--radius-md);
-    background: var(--bg-accent);
   }
 
-  &__deck-name {
-    color: var(--text-accent);
-    font-weight: 600;
-  }
-
-  &__deck-actions {
+  &__actions {
     display: flex;
-    gap: var(--space-3xs);
-  }
-
-  &__scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 199;
-    border: 0;
-    background: rgb(0 0 0 / 40%);
-    cursor: pointer;
+    flex: none;
+    gap: 0.5em;
   }
 }

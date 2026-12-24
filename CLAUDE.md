@@ -2,7 +2,7 @@
 
 Мультикластерная ИИ-платформа изучения немецкого языка и адаптации персонала (B2C + B2B). Полное концептуальное ТЗ: [`docs/prd.md`](./docs/prd.md), индекс документов: [`docs/index.md`](./docs/index.md).
 Стек: **Angular 22 · TypeScript 6 · SCSS/BEM · pnpm workspaces · Vitest**.
-MVP на статике: `apps/web/public/data/*.json` + `localStorage`. Бэкенд запланирован (`apps/api` пока не создан).
+Фронтенд по умолчанию работает на статике: `apps/web/public/data/*.json` + `localStorage`. Бэкенд `apps/api` (NestJS 12 + Kysely + PostgreSQL) существует, пока это API контента (лексикон, юниты, упражнения); авторизации и серверного прогресса нет, API нигде не развёрнут, демо на GitHub Pages остаётся статическим.
 
 ---
 
@@ -20,6 +20,7 @@ pnpm gen:exercises -- --day N [--dry-run]   # Claude → exercises/day-N.json
 pnpm typecheck      # tsc для app (вместе со spec) и shared; шаблоны дополнительно проверяет `ng build`
 pnpm test:scripts   # node:test для scripts/
 pnpm validate:data  # целостность units / exercises / words / lexicon (roadmap.json не проверяется)
+pnpm check:contrast # WCAG AA для всех пар токенов: поверхности × темы × контраст (входит в test:scripts)
 pnpm build:lexicon  # words.json + scripts/lexicon-seeds.json → lexicon.json (после sync:words)
 ```
 
@@ -34,9 +35,11 @@ apps/
 ├── web/                 # Фронтенд (@o-servus/web)
 │   ├── src/app/
 │   │   ├── core/        # i18n (LocaleService), layout (DevNav), resizer, storage (persistedSignal), theme
-│   │   └── features/    # landing, learning (words, lexicon, units, roadmap), style-guide
+│   │   └── features/    # landing, learning (words, lexicon, units, roadmap), legal, style-guide
 │   └── public/data/     # words.json, units.json, lexicon.json, exercises/
-└── api/                 # Бэкенд (@o-servus/api) — planned, директории пока нет
+└── api/                 # Бэкенд (@o-servus/api): NestJS, Kysely, PostgreSQL
+    ├── src/             # config, database (миграции), seed, health, lexicon, units, common
+    └── test/            # e2e (нужна БД)
 
 packages/
 └── shared/              # Общие модели (@o-servus/shared): Word, Unit, Exercise, Lexeme
@@ -89,7 +92,8 @@ effect(() => {
 
 ## Инъекция зависимостей
 
-Только `inject()`. Никогда не используй конструктор для DI.
+В Angular-коде (`apps/web`) только `inject()`. Никогда не используй конструктор для DI.
+Исключение — `apps/api`: в NestJS DI идёт через конструктор с `private readonly` (см. [`.claude/rules/backend.md`](./.claude/rules/backend.md)).
 
 ```typescript
 // ✅
@@ -123,7 +127,7 @@ constructor(private progress: WordsProgressService) {}
 }
 ```
 
-Немецкий текст всегда с `lang="de"`. Живые регионы — `aria-live="polite"`.
+Немецкий текст всегда с `lang="de"`. Тексты курса (переводы, теория, инструкции, роадмап) — с директивой `appContentLang`: их язык не совпадает с языком меню. Живые регионы — `aria-live="polite"`.
 
 ---
 
@@ -139,6 +143,8 @@ constructor(private progress: WordsProgressService) {}
 }
 ```
 
+У каждой новой страницы: `title` с ключом из `core/layout/page-title.strategy.ts` (название на двух языках) и `<main id="main-content" tabindex="-1">` в её каркасе — туда переходит фокус после навигации.
+
 ---
 
 ## Сервисы
@@ -152,6 +158,7 @@ export class WordsProgressService { ... }
 
 Паттерн localStorage — только через `persistedSignal` из `core/storage` (единственное место, где разрешён доступ к `localStorage`; пример — `WordsProgressService`):
 - Ключи: `o-servus-<feature>-<detail>` (пример: `o-servus-words-known-translation`)
+- Новый ключ сразу впиши в `features/legal/privacy.ts`, иначе упадёт `pnpm test:scripts`
 - `persistedSignal(key, { fallback, parse, serialize })` читает значение при создании, пишет синхронно и сам ловит ошибки (`jsdom`, приватный режим, переполнение квоты)
 - Вызывай в инициализаторе поля сервиса; `try/catch` вокруг `localStorage` в сервисах не пиши
 
@@ -176,6 +183,8 @@ readonly t = computed(() => DICTIONARIES[this.locale()]);
 ---
 
 ## SCSS / Design Tokens
+
+Две поверхности: `data-surface="landing"` (яркая) и `data-surface="learning"` (спокойная), см. [`docs/design-system.md`](./docs/design-system.md) и живую страницу `/style-guide`. Поверхность задают `landing-layout` и `learning-layout`.
 
 Все токены — CSS custom properties из `src/styles/_tokens.scss`:
 
@@ -214,7 +223,9 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 }
 ```
 
-Единицы: `em` внутри компонентов (Resizer масштабирует через `font-size` на `:root`).
+Единицы: `em` внутри компонентов. Размер задаёт поверхность: на лендинге текст растёт с окном (Resizer, в границах `1rem`–`1.25rem`), в обучении всегда `1rem`.
+
+Доступность: WCAG 2.2 AA. В тесте страницы или раннера вызывай `axeViolations(host)` из `src/testing/axe.ts`.
 
 ---
 
@@ -240,6 +251,15 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 
 ---
 
+## Бэкенд (`apps/api`)
+
+Подробно — [`.claude/rules/backend.md`](./.claude/rules/backend.md) и [`apps/api/README.md`](./apps/api/README.md). Главное:
+
+- SQL только в репозиториях; контроллеры тонкие.
+- Миграции Kysely только скриптами (`pnpm db:migrate`), у каждой есть рабочий `down`; при старте приложения миграции не выполняются.
+- `test:e2e` откатывает все миграции, поэтому не запускается на БД без `test` в имени (или без `CI=true`).
+- Env валидируется при старте (zod), секреты только из `.env`, в код и логи не попадают.
+
 ## Запрещено
 
 - `NgModules` — проект полностью на standalone
@@ -250,6 +270,7 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 - `!important` в SCSS
 - Хардкоженные строки в шаблонах — только через `locale.t()`
 - `ANTHROPIC_API_KEY` / `NOTION_TOKEN` в коде — только из `.env`
+- Секреты и реальные пароли БД в коде и логах (`DATABASE_URL` — только из окружения)
 - Обращения к Notion из браузера — только офлайн-синк через `scripts/` (токен не должен попасть в бандл)
 
 ---

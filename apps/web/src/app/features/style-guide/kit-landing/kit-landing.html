@@ -1,0 +1,59 @@
+<app-kit-section
+  [heading]="locale.t().styleGuide.landing.stageHeading"
+  [lead]="locale.t().styleGuide.landing.stageLead"
+>
+  <div class="stage stage--split">
+    <div class="stage__inner">
+      <div class="stage__text">
+        <p class="eyebrow">{{ locale.t().landing.hero.eyebrow }}</p>
+        <p class="stage__title">{{ locale.t().landing.hero.title }}</p>
+        <p class="stage__lead">{{ locale.t().landing.hero.lead }}</p>
+        <div class="stage__actions">
+          <button class="btn btn--stage btn--lg" type="button">{{ locale.t().landing.cta }}</button>
+          <button class="btn btn--stage-outline btn--lg" type="button">{{ locale.t().landing.day.open }}</button>
+        </div>
+      </div>
+
+      <app-landing-quiz />
+    </div>
+  </div>
+</app-kit-section>
+
+<app-kit-section
+  [heading]="locale.t().styleGuide.landing.pairsHeading"
+  [lead]="locale.t().styleGuide.landing.pairsLead"
+>
+  <ul class="word-pairs">
+    @for (pair of pairs(); track pair.austrian) {
+      <li class="word-pair">
+        <app-picture class="word-pair__picture" [name]="pair.picture" [label]="pair.meaning" />
+        <p class="word-pair__term" lang="de">{{ pair.austrian }}</p>
+        <p class="word-pair__other">
+          {{ locale.t().styleGuide.landing.germanyLabel }}:
+          <span class="word-pair__standard" lang="de">{{ pair.german }}</span>
+        </p>
+      </li>
+    }
+  </ul>
+</app-kit-section>
+
+<app-kit-section
+  [heading]="locale.t().styleGuide.landing.growHeading"
+  [lead]="locale.t().styleGuide.landing.growLead"
+>
+  <div class="stage stage--grow">
+    <div class="stage__inner">
+      <p class="stage__title stage__title--section">{{ locale.t().styleGuide.landing.growTitle }}</p>
+    </div>
+  </div>
+</app-kit-section>
+
+<app-kit-section
+  [heading]="locale.t().styleGuide.landing.offsetHeading"
+  [lead]="locale.t().styleGuide.landing.offsetLead"
+>
+  <div class="offset-grid">
+    <p class="offset-grid__lead offset-grid__title">{{ locale.t().landing.faq.heading }}</p>
+    <p class="offset-grid__body">{{ locale.t().landing.faq.items[0].answer }}</p>
+  </div>
+</app-kit-section>

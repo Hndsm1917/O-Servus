@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import type { Unit } from '@o-servus/shared';
 
+import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { UnitsService } from '../units.service';
 
@@ -13,7 +14,7 @@ interface WeekGroup {
 
 @Component({
   selector: 'app-units-page',
-  imports: [RouterLink],
+  imports: [ContentLang, RouterLink],
   templateUrl: './units-page.html',
   styleUrl: './units-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -5,6 +5,10 @@
 //    --fill-accent, etc). Redefined per [data-theme]/[data-contrast], so
 //    switching theme or contrast never requires touching component SCSS.
 
+// The landing and the learning area have their own look: _surfaces.scss
+// redefines the purpose tokens under [data-surface]. Every text/background
+// pair is checked by `pnpm check:contrast` (origins: docs/design-system.md).
+
 :root {
   // Brand red
   --color-red-50: #fce8ea;
@@ -15,6 +19,7 @@
   --color-red-600: #c50017;
   --color-red-700: #a80014;
   --color-red-900: #6e0010;
+  --color-red-950: #3d0a15;
 
   // Graphite neutrals
   --color-graphite-50: #f7f7f8;
@@ -30,6 +35,73 @@
   --color-white: #fff;
   --color-black: #000;
 
+  // Wine — warm neutrals of the landing. Nest's near-black #050303 / #130709
+  // lifted and desaturated, so the page reads warm instead of "terminal".
+  --color-wine-50: #fffafa;
+  --color-wine-100: #f9eff0;
+  --color-wine-200: #e8d6d9;
+  --color-wine-300: #cfb6bb;
+  --color-wine-400: #8f747a;
+  --color-wine-500: #755a60;
+  --color-wine-600: #5c444a;
+  --color-wine-700: #45272f;
+  --color-wine-800: #301820;
+  --color-wine-900: #220f15;
+  --color-wine-950: #170a0e;
+
+  // Dusty rose — supporting tint only (washes, soft borders, one gradient
+  // stop), never a CTA, badge or active state. Angular's
+  // oklch(69.02% .277 332.77) at under a third of its chroma; hue 350 because
+  // 330–340 turns lilac next to the warm wine neutrals.
+  --color-rose: oklch(75% 0.085 350deg);
+
+  // Slate — learning neutrals. 50/200/600/900 are the FinanzOnline (Bootstrap)
+  // grays, 100 is its panel tint; 400/500 are darkened to pass AA on 100.
+  --color-slate-50: #f8f9fa;
+  --color-slate-100: #f2f4f7;
+  --color-slate-200: #dee2e6;
+  --color-slate-300: #adb5bd;
+  --color-slate-400: #6c757d;
+  --color-slate-500: #5c656e;
+  --color-slate-600: #495057;
+  --color-slate-700: #3d444b;
+  --color-slate-800: #2b3035;
+  --color-slate-900: #212529;
+  --color-slate-950: #16191c;
+
+  // Petrol — the one interactive colour of the learning area. 700 is the
+  // FinanzOnline link colour; the rest of the ramp is derived from it.
+  --color-petrol-50: #e7f0f6;
+  --color-petrol-100: #cde0ec;
+  --color-petrol-200: #b0d5ec;
+  --color-petrol-300: #86c0e2;
+  --color-petrol-500: #0b6396;
+  --color-petrol-700: #00436b;
+  --color-petrol-800: #003352;
+  --color-petrol-900: #00263d;
+
+  // Drawings on the landing (app-picture): the colours of a tomato or a tram, not
+  // of the interface. Nothing is said by them alone.
+  --art-red: #d92332;
+  --art-red-deep: #a80f20;
+  --art-leaf: #4a8a57;
+  --art-gold: #eab458;
+  --art-gold-deep: #c68a33;
+  --art-orange: #f39a3d;
+  --art-orange-deep: #d97a22;
+  --art-peach: #ffcf8f;
+  --art-earth: #c79a68;
+  --art-earth-deep: #9a6d3f;
+  --art-paper: #fff7ec;
+  --art-paper-deep: #e6d3bb;
+  --art-ink: #3a2028;
+  --art-sky: #cfe5f1;
+  --art-sky-deep: #5b9cc0;
+  --art-glow: var(--color-white);
+  --art-ridge: var(--color-wine-950);
+  --art-moon: var(--color-rose);
+  --art-flag: var(--color-red-500);
+
   // Heritage gold accent — reserve for rare premium accents, not for UI chrome.
   --color-gold-500: #c9a227;
 }
@@ -38,10 +110,11 @@
 :root {
   --color-surface: var(--color-white);
   --color-surface-sunken: var(--color-graphite-50);
+  --color-surface-panel: var(--color-graphite-50);
   --color-surface-inverse: var(--color-graphite-900);
   --color-text-primary: var(--color-graphite-900);
   --color-text-secondary: var(--color-graphite-600);
-  --color-text-muted: var(--color-graphite-400);
+  --color-text-muted: var(--color-graphite-500);
   --color-text-inverse: var(--color-white);
 
   // Text for surfaces that stay dark in every theme (landing hero/signup/
@@ -52,6 +125,10 @@
   --color-text-on-dark-error: var(--color-red-200);
   --color-border-on-dark: rgb(255 255 255 / 55%);
   --color-border: var(--color-graphite-200);
+
+  // --color-border is decorative. The edge of an input, a checkbox or an
+  // unselected option must be findable: 3:1 against the surface (WCAG 1.4.11).
+  --color-border-control: var(--color-graphite-500);
   --border-width: 0.0625em;
 
   // Accent (brand red), split fill/tint per the CDS bg-vs-fill convention:
@@ -65,14 +142,31 @@
   --text-accent: var(--color-red-600);
   --bg-accent: var(--color-red-50);
   --border-accent: var(--color-red-500);
+  --text-link: var(--text-accent);
+
+  // Pressed toggle / chosen option.
+  --bg-selected: var(--bg-accent);
+  --text-selected: var(--text-accent);
+  --border-selected: var(--border-accent);
+
+  // A tag that names a thing ("Austrian") and does not judge it.
+  --bg-label: var(--bg-accent);
+  --text-label: var(--text-accent);
 
   // Status
-  --text-success: #1e8e5a;
+  --text-success: #17744a;
   --bg-success: rgb(30 142 90 / 12%);
-  --text-warning: #8a5a03;
+  --border-success: var(--text-success);
+  --text-warning: #7d5203;
   --bg-warning: rgb(217 142 4 / 14%);
+  --border-warning: var(--text-warning);
   --text-danger: var(--text-accent);
   --bg-danger: var(--bg-accent);
+  --border-danger: var(--border-accent);
+
+  // Rose tint. Plain outside the landing, so shared components may use it.
+  --wash-rose: var(--color-surface-sunken);
+  --border-rose: var(--color-border);
 
   // Focus ring (WCAG 2.4.7) — always visible, thickens in high-contrast mode.
   --color-focus-ring: var(--border-accent);
@@ -90,6 +184,17 @@
   --glass-text: var(--color-text-inverse);
   --glass-text-secondary: rgb(255 255 255 / 80%);
 
+  // Stage — the landing's gradient panel (mixins.stage-surface). Flat unless
+  // the landing surface lights it.
+  --stage-base: var(--color-surface-inverse);
+  --stage-glow: var(--stage-base);
+  --stage-glow-rose: var(--stage-base);
+  --stage-glow-low: var(--stage-base);
+  --stage-shadow: 0 1.5em 4em rgb(23 10 14 / 45%);
+  --stage-action: var(--color-surface);
+  --stage-action-hover: var(--color-surface);
+  --on-stage-action: var(--color-text-primary);
+
   // Typography
   --font-family-base:
     -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, helvetica, arial, sans-serif;
@@ -103,6 +208,15 @@
   --fs-h2: 2.5em;
   --fs-h1: 3em;
   --fs-display: 4em;
+  --fw-display: 700;
+  --fw-heading: 600;
+  --lh-body: 1.4;
+  --lh-heading: 1.2;
+  --lh-display: 1.05;
+  --tracking-display: -0.02em;
+
+  // Line length of running text.
+  --measure: 65ch;
 
   // Spacing
   --space-3xs: 0.25em;
@@ -118,11 +232,21 @@
   // приложения такие отступы не нужны.
   --space-3xl: 6em;
 
+  // Macro spacing: --space-* is for the inside of components, these two are
+  // for the distance between sections and for the padding of a panel.
+  --section-space: var(--space-xl);
+  --panel-space: var(--space-md);
+
   // Radius
   --radius-sm: 0.25em;
   --radius-md: 0.5em;
   --radius-lg: 1em;
   --radius-pill: 999em;
+
+  // By role, so a surface can be rounder without touching the scale above.
+  --radius-control: var(--radius-md);
+  --radius-panel: var(--radius-lg);
+  --radius-stage: var(--radius-lg);
 
   // Shadow (flat elevation, distinct from the glass mixin's blur)
   --shadow-sm: 0 0.125em 0.5em rgb(23 23 24 / 8%);
@@ -134,18 +258,19 @@
 :root[data-theme='dark'] {
   --color-surface: var(--color-graphite-900);
   --color-surface-sunken: var(--color-graphite-800);
+  --color-surface-panel: var(--color-graphite-800);
   --color-surface-inverse: var(--color-white);
   --color-text-primary: var(--color-graphite-50);
   --color-text-secondary: var(--color-graphite-300);
-  --color-text-muted: var(--color-graphite-500);
+  --color-text-muted: var(--color-graphite-300);
   --color-text-inverse: var(--color-graphite-900);
   --color-border: var(--color-graphite-700);
+  --color-border-control: var(--color-graphite-400);
 
   // Lighter red reads better against a dark surface than the light-theme
   // red-500/red-600 text pairing, which was tuned for contrast on white.
-  --fill-accent-hover: var(--color-red-300);
-  --fill-accent-active: var(--color-red-200);
-  --text-accent: var(--color-red-300);
+  // Fills keep the light-theme reds: white text fails on red-300/200.
+  --text-accent: var(--color-red-200);
   --bg-accent: rgb(226 81 94 / 16%);
   --border-accent: var(--color-red-300);
   --text-success: #4ade95;
@@ -167,7 +292,9 @@
 // deliberately-washed-out tone (WCAG 2.1 AA needs >=4.5:1 for body text).
 :root[data-contrast='high'] {
   --color-text-secondary: var(--color-text-primary);
+  --color-text-muted: var(--color-text-primary);
   --color-border: var(--color-text-primary);
+  --color-border-control: var(--color-text-primary);
   --border-width: 0.125em;
   --focus-ring-width: 0.1875em;
   --gradient-hero: var(--color-surface-inverse);
@@ -194,7 +321,9 @@
   --color-surface: var(--color-black);
   --color-surface-sunken: var(--color-graphite-800);
   --color-text-primary: var(--color-white);
-  --fill-accent: var(--color-red-300);
+  --fill-accent: var(--color-red-200);
+  --fill-accent-hover: var(--color-red-100);
+  --fill-accent-active: var(--color-red-100);
   --on-accent: var(--color-black);
   --text-accent: var(--color-red-200);
   --border-accent: var(--color-red-200);

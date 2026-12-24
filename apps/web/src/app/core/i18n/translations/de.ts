@@ -1,17 +1,19 @@
-import { en } from './en';
 import type { Translations } from './types';
 
 export const de: Translations = {
-  header: {
-    navHome: 'Startseite'
-  },
   footer: {
-    languagesHeading: 'Sprachen der Seite:',
-    tagline: 'Ein Deutschtrainer für die ÖIF- und ÖSD-Prüfungen — mit österreichischem Sprachgebrauch.',
-    madeIn: 'Gemacht in Linz',
+    tagline: 'Deutsch für das Leben in Österreich.',
+    madeIn: 'Gemacht in Oberösterreich',
     projectName: 'Ö-Servus'
   },
+  legal: {
+    navLabel: 'Rechtliches',
+    imprint: 'Impressum',
+    privacy: 'Datenschutz',
+    germanOnly: 'Diese Seite gibt es nur auf Deutsch.'
+  },
   aside: {
+    menu: 'Menü',
     navLexicon: 'Lexikon',
     navTrainer: 'Trainer',
     navPlaylists: 'Wortlisten',
@@ -20,16 +22,11 @@ export const de: Translations = {
     navRoadmap: 'Roadmap'
   },
   themeToggle: {
-    light: 'Hell',
     dark: 'Dunkel',
     contrast: 'Kontrast'
   },
   languageSwitcher: {
     ariaLabel: 'Sprachauswahl'
-  },
-  landingPage: {
-    title: 'Über das Produkt',
-    text: 'unser Produkt kann dies und das'
   },
   unitsPage: {
     title: 'Einheiten',
@@ -55,6 +52,13 @@ export const de: Translations = {
     check: 'Prüfen',
     allCorrect: 'Alles richtig!',
     incorrectHint: 'Es gibt Fehler — korrigieren Sie die markierten Antworten und prüfen Sie erneut.',
+    emptyHint: 'Einige Antworten fehlen noch. Ergänzen Sie sie und prüfen Sie noch einmal.',
+    correctLabel: 'Richtig: ',
+    verdictCorrect: 'Richtig',
+    verdictIncorrect: 'Noch nicht ganz',
+    verdictEmpty: 'Noch keine Antwort',
+    checklistMissing: 'Haken Sie zuerst alle Punkte ab.',
+    sentencesMissing: 'Schreiben Sie zuerst noch ein paar Sätze.',
     showSamples: 'Beispiele anzeigen',
     hideSamples: 'Beispiele ausblenden',
     checklistHeading: 'Selbstkontrolle',
@@ -87,10 +91,7 @@ export const de: Translations = {
     skillsHeading: 'Das können Sie danach',
     daysHeading: 'Tage zum Thema',
     noDays: 'Für dieses Thema sind noch keine Tage geplant.',
-    exercisesLabel: 'Übungen',
-    openDay: 'Öffnen',
-    close: 'Schließen',
-    detailHint: 'Wählen Sie ein Thema auf der Karte, um Details zu sehen.'
+    exercisesLabel: 'Übungen'
   },
   trainerPage: {
     title: 'Trainer'
@@ -106,7 +107,6 @@ export const de: Translations = {
     lead: 'Wörter und fertige Wendungen für Ihr Niveau. Tippen Sie einen Eintrag an für Formen und ein Beispiel.',
     levelLabel: 'Niveau',
     allLevels: 'Alle freigeschalteten',
-    lockedHint: 'Wird auf höherem Niveau freigeschaltet',
     yourLevel: 'Ihr Niveau:',
     kindLabel: 'Art des Eintrags',
     tabWords: 'Wörter',
@@ -115,8 +115,6 @@ export const de: Translations = {
     empty: 'Für dieses Niveau ist hier noch nichts.',
     austrian: 'Österreichisch',
     close: 'Schließen',
-    imagePlaceholder: 'Bild folgt später',
-    audioPlaceholder: 'Audio folgt später',
     standardVariant: 'Standarddeutsch:',
     formsHeading: 'Formen',
     article: 'Artikel',
@@ -156,12 +154,12 @@ export const de: Translations = {
     modePlural: 'Plural',
     modeGroup: 'Trainer-Modus',
     pluralPrompt: 'Pluralform',
+    pluralMissing: 'Geben Sie zuerst die Pluralform ein.',
     umlautsLabel: 'Umlaut einfügen',
     check: 'Prüfen',
     incorrect: 'Falsch',
     noWordsForMode: 'Für diesen Modus gibt es keine passenden Wörter.',
     correct: 'Richtig',
-    incorrectPrefix: 'Falsch — ',
     next: 'Weiter',
     showTranslation: 'Übersetzung anzeigen',
     knewIt: 'Wusste es',
@@ -209,7 +207,7 @@ export const de: Translations = {
     colTranslation: 'Übersetzung',
     termPlaceholder: 'neues Wort',
     addRow: 'Wort hinzufügen',
-    addHint: 'Neue Zeile: die Taste + oder der Knopf.',
+    addHint: 'Neue Zeile: „Wort hinzufügen“ oder einfach die Taste „+“.',
     articleHint: 'Artikel und Plural sind nötig, damit das Wort in diesen beiden Modi vorkommt.',
     addExistingHeading: 'Aus dem Wortschatz wählen',
     searchLabel: 'Nach Wort oder Übersetzung suchen',
@@ -217,32 +215,257 @@ export const de: Translations = {
     removeAria: 'Wort entfernen ',
     deletePlaylist: 'Liste löschen'
   },
-  // TODO: übersetzen — die Landingpage ist vorerst nur auf Englisch.
-  landing: en.landing,
+  landing: {
+    siteTitle: 'das Deutsch, das Sie in Österreich hören',
+    cta: 'Auf die Liste',
+    hero: {
+      eyebrow: 'Früher Zugang · gebaut in Oberösterreich',
+      title: 'Das Deutsch, das Sie in Österreich wirklich hören',
+      lead: 'Wörter aus dem Alltag, kurze tägliche Übungen und ein klarer Weg zur ÖIF\u2011Prüfung.'
+    },
+    quiz: {
+      label: 'Drei Sätze aus einem ganz normalen Tag',
+      stepLabel: 'Satz',
+      rounds: [
+        {
+          place: 'An der Kassa',
+          question: 'Was werden Sie gefragt?',
+          answer: 'Brauchen Sie eine Tüte?',
+          wrong: ['Sammeln Sie Punkte?', 'Möchten Sie den Beleg?'],
+          meaning: 'eine kleine Tragetasche'
+        },
+        {
+          place: 'In der Arbeit',
+          question: 'Was schlägt die Kollegin vor?',
+          answer: 'Eine Kleinigkeit essen',
+          wrong: ['Nach Hause gehen', 'Eine Besprechung beginnen'],
+          meaning: 'eine Kleinigkeit zu essen'
+        },
+        {
+          place: 'An der Haltestelle',
+          question: 'Was hat die Nachbarin gerade gesagt?',
+          answer: 'Tschüss, bis morgen!',
+          wrong: ['Papa kommt morgen!', 'Guten Morgen, Baby!'],
+          meaning: 'ein Gruß zum Abschied'
+        }
+      ],
+      right: 'Genau!',
+      wrong: 'Diesmal nicht.',
+      germanyLabel: 'In Deutschland',
+      next: 'Nächster Satz',
+      finish: 'Fertig',
+      doneTitle: 'Sie haben gerade drei österreichische Wörter gelernt.',
+      again: 'Noch einmal'
+    },
+    words: {
+      heading: 'Gleiche Sache, anderes Wort',
+      lead: 'Beide Wörter sind richtig. Das große ist österreichisch.',
+      germanyLabel: 'In Deutschland',
+      meanings: {
+        apricot: 'orangefarbene Steinfrucht',
+        bag: 'Tragetasche',
+        calendar: 'erster Monat im Jahr',
+        potato: 'essbare Knolle',
+        roll: 'kleines rundes Gebäck',
+        tomato: 'rotes Fruchtgemüse'
+      }
+    },
+    day: {
+      heading: 'Jeden Tag ein bisschen',
+      items: [
+        {
+          title: 'Jedes Nomen mit Artikel',
+          text: 'Vom ersten Tag an, damit Sie kein Wort doppelt lernen.'
+        },
+        { title: 'Antworten sofort geprüft', text: 'Sie wissen gleich, ob es stimmt.' },
+        { title: 'Ihre eigene Wortliste', text: 'In der Bim gehört? Gleich speichern.' }
+      ],
+      open: 'Trainer öffnen',
+      openNote: 'Ohne Konto. Die Übersetzungen sind vorerst auf Russisch.'
+    },
+    path: {
+      heading: 'Vom ersten „Servus“ bis zur Prüfung',
+      choose: 'Niveau wählen',
+      examLabel: 'Prüfung',
+      levels: [
+        { canDo: 'Sich vorstellen und einfache Fragen stellen.', exam: 'ÖIF oder ÖSD, A1' },
+        { canDo: 'Arzt, Amt, Arbeit und Einkauf meistern.', exam: 'ÖIF-Integrationsprüfung A2' },
+        { canDo: 'Über Vertrautes sprechen und Gründe nennen.', exam: 'ÖIF-Integrationsprüfung B1' },
+        { canDo: 'Über abstrakte Themen diskutieren und klare Texte schreiben.', exam: 'ÖSD-Zertifikat B2' },
+        { canDo: 'Deutsch genau einsetzen, im Beruf und an der Uni.', exam: 'ÖSD-Zertifikat C1' }
+      ]
+    },
+    faq: {
+      heading: 'Gut zu wissen',
+      items: [
+        {
+          question: 'Was funktioniert schon?',
+          answer:
+            'Der Worttrainer, die ersten 15 Lerntage mit Übungen, eigene Wortlisten und die Karte von A1 bis C1. Als Nächstes kommen Hören, Sprechen und ganze Probeprüfungen.'
+        },
+        {
+          question: 'Was kostet es?',
+          answer: 'Im Moment nichts, und wir fragen nicht nach Kartendaten. Spätere Preise stehen noch nicht fest.'
+        },
+        {
+          question: 'In welcher Sprache sind die Erklärungen?',
+          answer:
+            'Die Menüs gibt es auf Deutsch und Englisch. Übersetzungen und Grammatik sind vorerst auf Russisch.'
+        },
+        {
+          question: 'Wann geht es los?',
+          answer: 'Einen Termin gibt es noch nicht. Den Trainer können Sie schon heute ausprobieren.'
+        }
+      ]
+    },
+    signup: {
+      heading: 'Von Anfang an dabei',
+      lead: 'Wir bauen noch. Jeder Name sagt uns: weitermachen.',
+      nameLabel: 'Name',
+      emailLabel: 'E-Mail',
+      messageToggle: 'Wunsch hinzufügen (freiwillig)',
+      messageLabel: 'Was würde Ihnen am meisten helfen?',
+      privacy: 'Eine E-Mail zum Start. Sonst nichts, und nichts an Dritte.',
+      notConnected: 'Vorschau: Dieses Formular ist noch nicht angeschlossen. Ihre Eingaben bleiben in Ihrem Browser.',
+      errorName: 'Bitte geben Sie Ihren Namen an.',
+      errorEmail: 'Bitte geben Sie Ihre E-Mail-Adresse an.',
+      errorEmailFormat: 'Diese E-Mail-Adresse sieht nicht richtig aus.',
+      errorSend: 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.',
+      successHeading: 'Sie stehen auf der Liste.',
+      successText: 'Wir schreiben Ihnen einmal, wenn Ö-Servus startet.',
+      storedHeading: 'Danke fürs Ausprobieren.',
+      storedText:
+        'Das Formular ist noch nicht angeschlossen. Ihr Eintrag liegt nur in diesem Browser, wir haben ihn nicht erhalten.',
+      addAnother: 'Noch jemanden eintragen'
+    }
+  },
+  demoTask: {
+    legend: 'Welcher Artikel passt?',
+    correct: 'Richtig',
+    correctText: 'Nach „mit“ steht der Dativ: der Bus → dem Bus.',
+    incorrect: 'Noch nicht ganz',
+    incorrectText: 'Nach „mit“ steht der Dativ. Welche Form bekommt „der Bus“?',
+    empty: 'Bitte zuerst eine Antwort auswählen.',
+    correctOption: 'richtig',
+    incorrectOption: 'falsch',
+    check: 'Prüfen',
+    again: 'Noch einmal'
+  },
   styleGuide: {
-    lead: 'O-Servus-Komponentenreferenz: Farbe, Typografie und grundlegende UI-Elemente.',
-    colorHeading: 'Farbe',
-    typographyHeading: 'Typografie',
-    typeBodyLargeDesc: 'mittelgroßer Text für Anrisstexte',
-    typeBodyDesc: 'Haupttext der Oberfläche',
-    typeCaptionDesc: 'Beschriftungen und Hilfstext',
-    buttonsHeading: 'Schaltflächen',
-    cardsHeading: 'Karten',
-    flatCardDesc: 'Eine einfache Karte auf weißem Untergrund mit dünnem Rand und weichem Schatten.',
-    glassCardDesc: 'Eine durchscheinende Karte mit Unschärfe über einem Farbverlaufshintergrund.',
-    badgesHeading: 'Badges',
-    fieldsHeading: 'Eingabefelder',
-    nameLabel: 'Name',
-    namePlaceholder: 'Namen eingeben',
-    commentLabel: 'Kommentar',
-    commentPlaceholder: 'Ihr Text',
-    regionLabel: 'Region',
-    sliderHeading: 'Schieberegler',
-    slideAriaLabel: 'Folie'
+    lead: 'Eine Marke, zwei Oberflächen. Die Startseite muss Menschen gewinnen, der Lernbereich darf ihnen nicht im Weg stehen. Zum Vergleichen umschalten: Das Markup bleibt gleich, die Tokens wechseln.',
+    surfaceLabel: 'Oberfläche',
+    surfaceLanding: 'Startseite',
+    surfaceLearning: 'Lernbereich',
+    appearanceLabel: 'Darstellung',
+    landingIntro: 'Startseite: warm, groß, ein wenig Bühne',
+    learningIntro: 'Lernbereich: ruhig, vorhersehbar, sofort verständlich',
+    landingPrinciples: [
+      'Eine ruhige, warme Seite mit wenigen roten Bühnen. Wenn alles leuchtet, leuchtet nichts.',
+      'Das Markenrot gehört der einen Aktion, die wir uns wünschen. Altrosa ist nur Licht: ein Hauch oder eine weiche Kante.',
+      'Die Überschrift wirkt durch Größe, nicht durch Fettung. Einfache Sätze, kein Entwickler-Look.',
+      'Das Produkt zeigen, nicht ein Bild davon: Oben steht ein kleines Spiel.'
+    ],
+    learningPrinciples: [
+      'Eine einzige Aktionsfarbe. Petrol heißt: Hier kann man drücken.',
+      'Grün heißt richtig, Rot heißt falsch. Für anderes stehen beide nicht.',
+      'Jeder Zustand ist auch an einem Symbol, einer Form oder einem Wort erkennbar.',
+      'Keine Verläufe, keine Schatten, keine Bewegung außer dem kurzen Zustandswechsel.'
+    ],
+    foundations: {
+      rolesHeading: 'Farbrollen',
+      rolesLead: 'Komponenten verwenden Rollen, nie rohe Farben. Ein Skript prüft jedes Paar in jedem Modus auf WCAG AA.',
+      paletteHeading: 'Palette',
+      paletteLandingLead: 'Markenrot, warme Weintöne und ein Altrosa.',
+      paletteLearningLead: 'Schiefergrau und Petrol. Das Markenrot bleibt im Logo.',
+      typographyHeading: 'Typografie',
+      typographyLead: 'Manrope auf beiden Oberflächen, mit Umlauten, ß und Kyrillisch. Die Startseite wächst mit dem Fenster, der Lernbereich hat eine kurze, feste Skala.',
+      spacingHeading: 'Abstände',
+      spacingLead: 'Kleine Schritte in der Komponente, große zwischen den Abschnitten. Beides wird nie gemischt.',
+      microLabel: 'In Komponenten',
+      macroLabel: 'Zwischen Abschnitten und in Flächen',
+      shapeHeading: 'Form',
+      shapeLead: 'Ecken nach Rolle: Bedienelement, Fläche, Bühne.'
+    },
+    controls: {
+      buttonsHeading: 'Schaltflächen',
+      buttonsLead: 'Eine Hauptaktion pro Ansicht. Mindestens 44 px hoch, der kleine nur neben anderem Inhalt.',
+      togglesHeading: 'Umschalter',
+      togglesLead: 'Filter und Modi. Der gedrückte Zustand unterscheidet sich in der Helligkeit, nicht nur im Farbton.',
+      badgesHeading: 'Badges',
+      badgesLead: 'Ein Etikett benennt etwas. Grün, Gelb und Rot bewerten es.',
+      badgeLabel: 'Österreichisch',
+      badgeSuccess: 'Richtig',
+      badgeWarning: 'Fast',
+      badgeDanger: 'Falsch',
+      badgeNeutral: 'Nomen',
+      fieldsHeading: 'Eingabefelder',
+      fieldsLead: 'Die Beschriftung bleibt sichtbar, der Rand ist mit 3:1 erkennbar, ein Fehler wird in Worten erklärt.',
+      nameLabel: 'Name',
+      namePlaceholder: 'Namen eingeben',
+      nameHint: 'So, wie Sie begrüßt werden möchten.',
+      emailLabel: 'E-Mail',
+      emailError: 'Nach dem @ fehlt noch etwas.',
+      commentLabel: 'Kommentar',
+      commentPlaceholder: 'Ihr Text',
+      regionLabel: 'Region',
+      cardsHeading: 'Karten',
+      cardsLead: 'Die rosa Karte ist Hintergrundlicht für eine Randnotiz, keine Handlungsaufforderung.',
+      cardTitle: 'Einfache Karte',
+      cardText: 'Eine Fläche, ein dünner Rand, überall derselbe Innenabstand.',
+      cardRoseTitle: 'Rosa Karte',
+      cardRoseText: 'Auf der Startseite ein zarter Farbton, im Lernbereich eine neutrale Tönung.',
+      sliderHeading: 'Regler und Punkte',
+      sliderLead: 'Klein anzusehen, groß genug zum Treffen.',
+      sliderLabel: 'Wörter pro Tag',
+      slideAriaLabel: 'Folie'
+    },
+    landing: {
+      stageHeading: 'Bühne',
+      stageLead: 'Die Fläche ganz oben. Weißer Text bleibt auch auf dem hellsten Rot lesbar. Das Spiel rechts funktioniert und bringt seine eigene Oberfläche mit.',
+      pairsHeading: 'Wortpaare',
+      pairsLead: 'Die Zeichnung sagt, was es ist, zuerst kommt das österreichische Wort. Beides ist richtiges Deutsch, deshalb ist nichts durchgestrichen.',
+      germanyLabel: 'In Deutschland',
+      longPairNote: 'Beilage aus Erdäpfeln',
+      growHeading: 'Wachsende Bühne',
+      growLead: 'Wird beim Scrollen etwas breiter. Bei reduzierter Bewegung, am Handy oder in älteren Browsern hat sie einfach die volle Breite.',
+      growTitle: 'In kleinen Schritten bis zur Prüfung',
+      offsetHeading: 'Versetztes Raster',
+      offsetLead: 'Für Nebenabschnitte wie den Early Access. Auf kleinen Bildschirmen einfach untereinander.'
+    },
+    learning: {
+      taskHeading: 'Übung',
+      taskLead: 'Eine Frage, eine Aktion, die Rückmeldung genau dort, wo man hinsieht. Auch nur mit der Tastatur bedienbar.',
+      progressLabel: 'Heute erledigte Übungen',
+      panelHeading: 'Fläche mit Zeilen',
+      panelLead: 'Ein getönter Abschnitt, weiße Zeilen. Links die Bezeichnung, rechts der Wert, immer an derselben Stelle.',
+      wordTitle: 'Zu diesem Wort',
+      wordArticle: 'Artikel',
+      wordPlural: 'Plural',
+      wordMeaning: 'Bedeutung',
+      wordMeaningValue: 'kleine Tragetasche',
+      noticesHeading: 'Hinweise',
+      noticesLead: 'Symbol, Ergebnis, nächster Schritt.',
+      noticeInfoTitle: 'Neues Thema',
+      noticeInfoText: 'Heute geht es um den Dativ nach Präpositionen.',
+      noticeSuccessTitle: 'Alles richtig',
+      noticeSuccessText: 'Weiter geht es mit der nächsten Übung.',
+      noticeWarningTitle: 'Fast',
+      noticeWarningText: 'Nomen beginnen mit einem Großbuchstaben.',
+      noticeDangerTitle: 'Zwei Antworten sind falsch',
+      noticeDangerText: 'Bitte die markierten Antworten korrigieren und noch einmal prüfen.',
+      linkText: 'Regel noch einmal lesen',
+      choicesHeading: 'Antwortmöglichkeiten',
+      choicesLead: 'Eine Antwort oder mehrere. Kurze Optionen stehen nebeneinander, anklickbar ist die ganze Zeile.',
+      choicesArticle: 'Welchen Artikel hat „Sackerl“?',
+      choicesCheck: 'Vor dem Sprechen',
+      choicesCheckItems: ['Verb an zweiter Stelle', 'Artikel im Dativ'],
+      drawerHeading: 'Seitenleiste',
+      drawerLead: 'Details, ohne die Seite zu verlassen. Esc schließt sie, der Fokus kehrt zum Button zurück.',
+      drawerOpen: 'Leiste öffnen'
+    }
   },
   a11y: {
     skipToContent: 'Zum Inhalt springen',
-    headerNavLabel: 'Hauptnavigation',
     asideNavLabel: 'Navigation der Lernbereiche'
   }
 };

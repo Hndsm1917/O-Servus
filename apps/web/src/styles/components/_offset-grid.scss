@@ -1,0 +1,34 @@
+// Landing. The broken grid, for secondary sections only (questions, status) and
+// never for the sign-up itself. DOM order is reading order; below 60em it is a
+// plain stack.
+.offset-grid {
+  display: grid;
+  gap: 2em;
+
+  &__lead,
+  &__body {
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+  }
+
+  @media (width >= 60em) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+
+    &__lead {
+      grid-column: 1 / span 4;
+    }
+
+    // Starts below the heading's line, not level with it.
+    &__body {
+      grid-column: 6 / -1;
+      margin-top: 2.5em;
+    }
+  }
+}

@@ -1,0 +1,39 @@
+:host {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--section-space);
+}
+
+.kit-controls {
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em;
+    align-items: center;
+  }
+
+  &__fields,
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr));
+    gap: 1.5em;
+    align-items: start;
+  }
+
+  &__cards {
+    gap: 1em;
+    align-items: stretch;
+  }
+
+  &__pair {
+    display: grid;
+    gap: var(--section-space) 3em;
+  }
+
+  @media (width >= 60em) {
+    &__pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

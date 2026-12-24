@@ -119,7 +119,8 @@ export class DecksService {
         if (!unit) return null;
         return {
           ref,
-          title: `${this.locale.t().unitsPage.dayPrefix} ${unit.day} · ${unit.title}`,
+          title: `${this.locale.t().unitsPage.dayPrefix} ${unit.day}`,
+          topic: unit.title,
           words: this.index.resolve(unit.wordIds),
           editable: false
         };

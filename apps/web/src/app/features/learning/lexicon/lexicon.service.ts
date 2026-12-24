@@ -1,18 +1,17 @@
-import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { switchMap } from 'rxjs';
 import { isUnlocked, type Lexeme, type LexiconResponse } from '@o-servus/shared';
 
+import { ContentSource } from '../../../core/api/content-source';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { UserLevelService } from './user-level.service';
 
 /**
  * Loads the lexicon.
  *
- * Reads the static snapshot in public/data/lexicon.json, which stands in for
- * `GET /api/lexicon` until the backend exists — the shape is identical, so the
- * swap is a change of URL.
+ * Reads `GET /api/lexicon` when an API is configured, otherwise the static
+ * snapshot in public/data/lexicon.json (ContentSource decides; shapes match).
  *
  * The request is keyed on the interface locale on purpose: translations are
  * resolved server-side (see docs/lexicon-data-model.md §5), so switching the
@@ -20,14 +19,18 @@ import { UserLevelService } from './user-level.service';
  */
 @Injectable({ providedIn: 'root' })
 export class LexiconService {
-  private readonly http = inject(HttpClient);
+  private readonly content = inject(ContentSource);
   private readonly locale = inject(LocaleService);
   private readonly userLevel = inject(UserLevelService);
 
   private readonly response = toSignal(
     toObservable(this.locale.locale).pipe(
       switchMap((locale) =>
-        this.http.get<LexiconResponse>('data/lexicon.json', { params: { locale } })
+        this.content.get<LexiconResponse>({
+          apiPath: 'lexicon',
+          staticPath: 'data/lexicon.json',
+          params: { locale }
+        })
       )
     ),
     { initialValue: null }
@@ -47,15 +50,6 @@ export class LexiconService {
   readonly phrases = computed(() => this.unlocked().filter((lexeme) => lexeme.kind === 'phrase'));
 
   readonly byId = computed(() => new Map(this.all().map((lexeme) => [lexeme.id, lexeme])));
-
-  /** Counts per level, including locked ones — the picker shows what is ahead. */
-  readonly countsByLevel = computed(() => {
-    const counts = new Map<string, number>();
-    for (const lexeme of this.all()) {
-      counts.set(lexeme.level, (counts.get(lexeme.level) ?? 0) + 1);
-    }
-    return counts;
-  });
 
   find(id: string): Lexeme | undefined {
     return this.byId().get(id);

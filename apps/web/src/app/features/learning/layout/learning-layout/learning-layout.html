@@ -1,7 +1,13 @@
-<div class="learning-layout">
+<div class="learning-layout" data-surface="learning">
   <app-aside class="learning-layout__aside"></app-aside>
 
-  <main id="main-content" class="learning-layout__main">
-    <router-outlet />
-  </main>
+  <div class="learning-layout__content">
+    <main id="main-content" class="learning-layout__main" tabindex="-1">
+      <router-outlet />
+    </main>
+
+    <footer class="learning-layout__footer">
+      <app-legal-links class="learning-layout__legal" />
+    </footer>
+  </div>
 </div>

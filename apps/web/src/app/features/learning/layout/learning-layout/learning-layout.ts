@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { LegalLinks } from '../../../../core/layout/legal-links/legal-links';
 import { Aside } from '../aside/aside';
 
 @Component({
   selector: 'app-learning-layout',
-  imports: [Aside, RouterOutlet],
+  imports: [Aside, LegalLinks, RouterOutlet],
   templateUrl: './learning-layout.html',
   styleUrl: './learning-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

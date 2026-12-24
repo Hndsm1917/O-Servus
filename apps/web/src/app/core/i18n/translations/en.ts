@@ -1,16 +1,19 @@
 import type { Translations } from './types';
 
 export const en: Translations = {
-  header: {
-    navHome: 'Home'
-  },
   footer: {
-    languagesHeading: 'Site languages:',
-    tagline: 'A German trainer for the ÖIF and ÖSD exams — built on Austrian usage, not textbook German.',
-    madeIn: 'Made in Linz',
+    tagline: 'German for life in Austria.',
+    madeIn: 'Made in Upper Austria',
     projectName: 'Ö-Servus'
   },
+  legal: {
+    navLabel: 'Legal',
+    imprint: 'Impressum',
+    privacy: 'Privacy',
+    germanOnly: 'This page is in German only.'
+  },
   aside: {
+    menu: 'Menu',
     navLexicon: 'Lexicon',
     navTrainer: 'Trainer',
     navPlaylists: 'Playlists',
@@ -19,16 +22,11 @@ export const en: Translations = {
     navRoadmap: 'Roadmap'
   },
   themeToggle: {
-    light: 'Light',
     dark: 'Dark',
     contrast: 'Contrast'
   },
   languageSwitcher: {
     ariaLabel: 'Language selection'
-  },
-  landingPage: {
-    title: 'About the product',
-    text: 'our product can do this and that'
   },
   unitsPage: {
     title: 'Units',
@@ -54,6 +52,13 @@ export const en: Translations = {
     check: 'Check',
     allCorrect: 'All correct!',
     incorrectHint: 'There are mistakes — fix the marked answers and check again.',
+    emptyHint: 'Some answers are still missing. Fill them in and check again.',
+    correctLabel: 'Correct: ',
+    verdictCorrect: 'Correct',
+    verdictIncorrect: 'Not quite',
+    verdictEmpty: 'No answer yet',
+    checklistMissing: 'Tick every point first.',
+    sentencesMissing: 'Write a few more sentences first.',
     showSamples: 'Show samples',
     hideSamples: 'Hide samples',
     checklistHeading: 'Check yourself',
@@ -86,10 +91,7 @@ export const en: Translations = {
     skillsHeading: 'What you will be able to do',
     daysHeading: 'Days for this topic',
     noDays: 'Days for this topic have not been planned yet.',
-    exercisesLabel: 'exercises',
-    openDay: 'Open',
-    close: 'Close',
-    detailHint: 'Pick a topic on the map to see details.'
+    exercisesLabel: 'exercises'
   },
   trainerPage: {
     title: 'Trainer'
@@ -105,7 +107,6 @@ export const en: Translations = {
     lead: 'Words and ready-made phrases for your level. Pick any entry to see its forms and an example.',
     levelLabel: 'Level',
     allLevels: 'All unlocked',
-    lockedHint: 'Opens at a higher level',
     yourLevel: 'Your level:',
     kindLabel: 'Entry type',
     tabWords: 'Words',
@@ -114,8 +115,6 @@ export const en: Translations = {
     empty: 'Nothing here for this level yet.',
     austrian: 'Austrian',
     close: 'Close',
-    imagePlaceholder: 'Image coming later',
-    audioPlaceholder: 'Audio coming later',
     standardVariant: 'Standard German:',
     formsHeading: 'Forms',
     article: 'Article',
@@ -155,12 +154,12 @@ export const en: Translations = {
     modePlural: 'Plural',
     modeGroup: 'Trainer mode',
     pluralPrompt: 'Plural form',
+    pluralMissing: 'Type the plural form first.',
     umlautsLabel: 'Insert umlaut',
     check: 'Check',
     incorrect: 'Wrong',
     noWordsForMode: 'No words fit this mode.',
     correct: 'Correct',
-    incorrectPrefix: 'Incorrect — ',
     next: 'Next',
     showTranslation: 'Show translation',
     knewIt: 'Knew it',
@@ -208,7 +207,7 @@ export const en: Translations = {
     colTranslation: 'Translation',
     termPlaceholder: 'neues Wort',
     addRow: 'Add a word',
-    addHint: 'New row: the + button, or just press "+".',
+    addHint: 'New row: “Add a word”, or just press “+”.',
     articleHint: 'The article and plural are what let a word appear in those two trainer modes.',
     addExistingHeading: 'Take from the dictionary',
     searchLabel: 'Search by word or translation',
@@ -217,133 +216,251 @@ export const en: Translations = {
     deletePlaylist: 'Delete playlist'
   },
   landing: {
-    ctaInterested: "I'm interested",
-    ctaSecondary: "See what we're building",
+    siteTitle: 'the German you hear in Austria',
+    cta: 'Join the list',
     hero: {
-      eyebrow: 'Early access · built in Linz',
-      title: 'Learn the German that Austria actually speaks',
-      lead: 'Ö-Servus is a study companion for the ÖIF and ÖSD exams: vocabulary drills that know gender and plural, day-by-day units, and a full A1 to C1 roadmap — built around Austrian usage, not textbook German.',
-      note: "We're still building. Adding your name tells us to keep going."
+      eyebrow: 'Early access · built in Upper Austria',
+      title: 'The German you actually hear in Austria',
+      lead: 'Everyday words, short daily exercises and a clear path to the ÖIF exam.'
     },
-    features: {
-      eyebrow: 'What it does',
-      heading: "What we're building",
-      lead: 'Four pieces, already taking shape.',
+    quiz: {
+      label: 'Three phrases from an ordinary day',
+      stepLabel: 'Phrase',
+      rounds: [
+        {
+          place: 'At the checkout',
+          question: 'What are you being asked?',
+          answer: 'Do you need a bag?',
+          wrong: ['Do you collect points?', 'Would you like the receipt?'],
+          meaning: 'a bag'
+        },
+        {
+          place: 'At work',
+          question: 'What does your colleague suggest?',
+          answer: 'Time for a snack',
+          wrong: ['Time to go home', 'Time for a meeting'],
+          meaning: 'a snack between meals'
+        },
+        {
+          place: 'At the tram stop',
+          question: 'What did your neighbour just say?',
+          answer: 'Bye, see you tomorrow!',
+          wrong: ['Dad is coming tomorrow!', 'Good morning, baby!'],
+          meaning: 'bye'
+        }
+      ],
+      right: 'Exactly!',
+      wrong: 'Not this time.',
+      germanyLabel: 'In Germany',
+      next: 'Next phrase',
+      finish: 'Finish',
+      doneTitle: 'You just learned three Austrian words.',
+      again: 'Play again'
+    },
+    words: {
+      heading: 'Same thing, different word',
+      lead: 'Both words are correct. The big one is Austrian.',
+      germanyLabel: 'In Germany',
+      meanings: {
+        apricot: 'apricot',
+        bag: 'bag',
+        calendar: 'January',
+        potato: 'potato',
+        roll: 'bread roll',
+        tomato: 'tomato'
+      }
+    },
+    day: {
+      heading: 'A little every day',
       items: [
         {
-          title: 'A trainer that knows gender and plural',
-          text: 'Der, die, das and the plural form get their own drills, because those are the two things that never stick on their own.'
+          title: 'Every noun with its article',
+          text: 'From the first day, so you never learn a word twice.'
         },
-        {
-          title: 'Day-by-day units',
-          text: 'Grammar, vocabulary and exercises grouped the way a course actually runs, so you always know what today\u2019s work is.'
-        },
-        {
-          title: 'A roadmap from A1 to C1',
-          text: 'Every topic on one map, with the ÖIF exam at the end of each level, so progress is something you can see.'
-        },
-        {
-          title: 'Your own word lists',
-          text: 'Heard a word on the tram? Write it down in a playlist and drill it alongside everything else.'
-        }
+        { title: 'Answers checked right away', text: 'You know at once if it was right.' },
+        { title: 'Your own word list', text: 'Heard it on the tram? Save it.' }
+      ],
+      open: 'Open the trainer',
+      openNote: 'No account needed. Translations are in Russian for now.'
+    },
+    path: {
+      heading: 'From the first “Servus” to the exam',
+      choose: 'Choose a level',
+      examLabel: 'Exam',
+      levels: [
+        { canDo: 'Introduce yourself and ask simple questions.', exam: 'ÖIF or ÖSD, A1' },
+        { canDo: 'Manage the doctor, the office, work and shopping.', exam: 'ÖIF integration exam A2' },
+        { canDo: 'Talk about familiar topics and make your case.', exam: 'ÖIF integration exam B1' },
+        { canDo: 'Discuss abstract topics and write clear texts.', exam: 'ÖSD certificate B2' },
+        { canDo: 'Use German precisely, at work and at university.', exam: 'ÖSD certificate C1' }
       ]
     },
-    austria: {
-      eyebrow: 'Austrian, not German',
-      heading: 'Made for Austria, not for Germany',
-      lead: 'A standard German course will not teach you the words you actually hear at the Amt, in the Greißler or on an ÖBB platform. Ö-Servus marks the Austrian variant everywhere it matters.',
-      pairs: [
-        { austrian: 'Jänner', german: 'Januar', meaning: 'January' },
-        { austrian: 'Erdapfel', german: 'Kartoffel', meaning: 'potato' },
-        { austrian: 'Sackerl', german: 'Tüte', meaning: 'bag' },
-        { austrian: 'Paradeiser', german: 'Tomate', meaning: 'tomato' }
-      ],
-      note: 'The exam track follows the ÖIF modules, Werte- und Orientierungswissen included.'
-    },
-    status: {
-      eyebrow: 'Where we stand',
-      heading: "We're early. That's exactly why we're asking.",
-      lead: 'Ö-Servus is in active development. There is no launch date yet, and nothing to pay.',
-      body: 'What we do have is a decision to make about what to build first — and the list of people who want this is how we make it. Every name on it tells the team this is worth finishing. Leave a note with yours and it goes straight into the planning.',
-      builtHeading: 'Already working',
-      built: [
-        'Vocabulary trainer with gender and plural modes',
-        'Daily units with exercises',
-        'A1 to C1 roadmap',
-        'Personal word playlists'
-      ],
-      nextHeading: 'Coming next',
-      next: [
-        'Listening and speaking practice',
-        'Full exam simulations',
-        'Progress that follows you across devices'
-      ]
-    },
-    perks: {
-      eyebrow: 'Early access',
-      heading: 'For signing early',
-      lead: 'Three things that only exist for the people who were here before launch.',
+    faq: {
+      heading: 'Good to know',
       items: [
         {
-          title: 'One of the first',
-          text: 'A permanent badge on your profile. It never expires, and it cannot be bought later.'
+          question: 'What already works?',
+          answer:
+            'The word trainer, the first 15 days of lessons with exercises, your own word lists and the map from A1 to C1. Listening, speaking and full practice exams come next.'
         },
         {
-          title: 'A launch discount',
-          text: 'A unique code, reserved for the people who signed before we opened.'
+          question: 'What does it cost?',
+          answer: 'Nothing right now, and we do not ask for card details. Later prices are not decided yet.'
         },
         {
-          title: 'A say in what gets built',
-          text: 'Your suggestions reach the team directly and shape what we work on first.'
-        }
+          question: 'Which language are the explanations in?',
+          answer: 'The menus are in English and German. Word translations and grammar notes are in Russian for now.'
+        },
+        { question: 'When does it open?', answer: 'There is no date yet. You can try the trainer today.' }
       ]
     },
     signup: {
-      eyebrow: 'Two fields, one minute',
-      heading: 'Add your name',
-      lead: 'A name and an email is all we need. The note is optional, and it is the part we read most carefully.',
+      heading: 'Be one of the first',
+      lead: 'We are still building. Every name tells us to keep going.',
       nameLabel: 'Name',
-      namePlaceholder: 'Anna Berger',
       emailLabel: 'Email',
-      emailPlaceholder: 'anna@example.com',
-      messageLabel: 'Anything you want us to build?',
-      messageOptional: 'optional',
-      messagePlaceholder: 'The one thing that would make this useful for me is…',
-      submit: 'Count me in',
-      privacy: 'One email when Ö-Servus opens. Nothing else, and nothing shared with anyone.',
+      messageToggle: 'Add a wish (optional)',
+      messageLabel: 'What would help you most?',
+      privacy: 'One email when we open. Nothing else, shared with no one.',
+      notConnected: 'Preview: this form is not connected yet. What you enter stays in your browser.',
       errorName: 'Please add your name.',
       errorEmail: 'Please add your email.',
       errorEmailFormat: "That email address doesn't look right.",
-      successBadge: 'One of the first',
-      successHeading: "You're on the list.",
-      successText: 'Welcome to the first. We will write once — when Ö-Servus opens — with your discount code.',
+      errorSend: 'That did not go through. Please try again.',
+      successHeading: 'You are on the list.',
+      successText: 'We will write to you once, when Ö-Servus opens.',
+      storedHeading: 'Thank you for trying the form.',
+      storedText: 'It is not connected yet, so your entry is saved only in this browser. We have not received it.',
       addAnother: 'Add someone else'
     }
   },
+  demoTask: {
+    legend: 'Choose the right article.',
+    correct: 'Correct',
+    correctText: 'After “mit” comes the dative: der Bus → dem Bus.',
+    incorrect: 'Not quite',
+    incorrectText: 'After “mit” comes the dative. Which form does “der Bus” take?',
+    empty: 'Choose an answer first.',
+    correctOption: 'correct',
+    incorrectOption: 'wrong',
+    check: 'Check',
+    again: 'Try again'
+  },
   styleGuide: {
-    lead: 'O-Servus component reference: color, typography, and basic UI elements.',
-    colorHeading: 'Color',
-    typographyHeading: 'Typography',
-    typeBodyLargeDesc: 'medium-size text for leads',
-    typeBodyDesc: 'main interface text',
-    typeCaptionDesc: 'captions and auxiliary text',
-    buttonsHeading: 'Buttons',
-    cardsHeading: 'Cards',
-    flatCardDesc: 'A plain card on a white surface with a thin border and a soft shadow.',
-    glassCardDesc: 'A translucent card with blur over a gradient background.',
-    badgesHeading: 'Badges',
-    fieldsHeading: 'Input fields',
-    nameLabel: 'Name',
-    namePlaceholder: 'Enter your name',
-    commentLabel: 'Comment',
-    commentPlaceholder: 'Your text',
-    regionLabel: 'Region',
-    sliderHeading: 'Slider',
-    slideAriaLabel: 'Slide'
+    lead: 'One brand, two surfaces. The landing has to win people over, the learning area has to stay out of their way. Switch between them: the markup is the same, the tokens change.',
+    surfaceLabel: 'Surface',
+    surfaceLanding: 'Landing',
+    surfaceLearning: 'Learning',
+    appearanceLabel: 'Appearance',
+    landingIntro: 'Landing: warm, large, a little theatrical',
+    learningIntro: 'Learning: quiet, predictable, nothing to figure out',
+    landingPrinciples: [
+      'A calm warm page with a few red stage panels. If everything glows, nothing does.',
+      'The brand red is for the one action we want. Dusty rose is only light: a wash or a soft edge.',
+      'Size carries the headline, not weight. Plain sentences, no developer look.',
+      'Show the product, not a picture of it: the first screen is a small game.'
+    ],
+    learningPrinciples: [
+      'One interactive colour. Petrol means you can press it.',
+      'Green means right, red means wrong. Neither is used for anything else.',
+      'Every state is also said with an icon, a shape or a word.',
+      'No gradients, no shadows, no motion beyond a quick state change.'
+    ],
+    foundations: {
+      rolesHeading: 'Colour roles',
+      rolesLead: 'Components use roles, never raw colours. Each pair is checked for WCAG AA in every theme by a script.',
+      paletteHeading: 'Palette',
+      paletteLandingLead: 'Brand red, warm wine neutrals and one dusty rose.',
+      paletteLearningLead: 'Slate neutrals and petrol. The brand red stays in the logo.',
+      typographyHeading: 'Typography',
+      typographyLead: 'Manrope on both surfaces, with umlauts, ß and Cyrillic. The landing scales with the window, learning keeps one short scale.',
+      spacingHeading: 'Spacing',
+      spacingLead: 'Small steps inside a component, large ones between sections. The two never mix.',
+      microLabel: 'Inside components',
+      macroLabel: 'Between sections and in panels',
+      shapeHeading: 'Shape',
+      shapeLead: 'Corners by role: control, panel, stage.'
+    },
+    controls: {
+      buttonsHeading: 'Buttons',
+      buttonsLead: 'One primary action per view. At least 44 px high, the small one only next to other content.',
+      togglesHeading: 'Toggles',
+      togglesLead: 'Filters and modes. The pressed state differs in lightness, not only in hue.',
+      badgesHeading: 'Badges',
+      badgesLead: 'A label names a thing. Green, yellow and red judge it.',
+      badgeLabel: 'Austrian',
+      badgeSuccess: 'Correct',
+      badgeWarning: 'Almost',
+      badgeDanger: 'Wrong',
+      badgeNeutral: 'Noun',
+      fieldsHeading: 'Input fields',
+      fieldsLead: 'The label stays visible, the edge is findable at 3:1, an error comes with words.',
+      nameLabel: 'Name',
+      namePlaceholder: 'Enter your name',
+      nameHint: 'The way you want to be greeted.',
+      emailLabel: 'Email',
+      emailError: 'Something is missing after the @.',
+      commentLabel: 'Comment',
+      commentPlaceholder: 'Your text',
+      regionLabel: 'Region',
+      cardsHeading: 'Cards',
+      cardsLead: 'The rose card is background light for a side note, not a call to act.',
+      cardTitle: 'Plain card',
+      cardText: 'A surface, a thin edge, the same inner spacing everywhere.',
+      cardRoseTitle: 'Rose card',
+      cardRoseText: 'A soft wash on the landing. In the learning area it is a plain tint.',
+      sliderHeading: 'Slider and dots',
+      sliderLead: 'Small to look at, large enough to hit.',
+      sliderLabel: 'Words per day',
+      slideAriaLabel: 'Slide'
+    },
+    landing: {
+      stageHeading: 'Stage',
+      stageLead: 'The hero panel. White text stays readable on its brightest red. The game on the right is live and brings its own surface.',
+      pairsHeading: 'Word pairs',
+      pairsLead: 'The drawing says what it is, the Austrian word comes first. Both words are correct German, so nothing is crossed out.',
+      germanyLabel: 'In Germany',
+      longPairNote: 'mashed potatoes',
+      growHeading: 'Growing stage',
+      growLead: 'Widens a little as it scrolls into view. With reduced motion, on a phone or in an older browser it is simply full width.',
+      growTitle: 'Small steps, all the way to the exam',
+      offsetHeading: 'Offset grid',
+      offsetLead: 'For secondary sections such as early access. On a small screen it is a plain stack.'
+    },
+    learning: {
+      taskHeading: 'Exercise',
+      taskLead: 'One question, one action, the answer right where you look. Works with the keyboard alone.',
+      progressLabel: 'Exercises done today',
+      panelHeading: 'Panel with rows',
+      panelLead: 'A tinted section, white rows. The label on the left, the value on the right, always in the same place.',
+      wordTitle: 'About this word',
+      wordArticle: 'Article',
+      wordPlural: 'Plural',
+      wordMeaning: 'Meaning',
+      wordMeaningValue: 'bag',
+      noticesHeading: 'Notices',
+      noticesLead: 'Icon, verdict, what to do next.',
+      noticeInfoTitle: 'New topic',
+      noticeInfoText: 'Today is about the dative after prepositions.',
+      noticeSuccessTitle: 'All correct',
+      noticeSuccessText: 'You can move on to the next exercise.',
+      noticeWarningTitle: 'Almost',
+      noticeWarningText: 'Nouns start with a capital letter.',
+      noticeDangerTitle: 'Two answers are wrong',
+      noticeDangerText: 'Correct the marked ones and check again.',
+      linkText: 'Read the rule again',
+      choicesHeading: 'Answer options',
+      choicesLead: 'One answer or several. Short options stand side by side, the whole row is clickable.',
+      choicesArticle: 'Which article has “Sackerl”?',
+      choicesCheck: 'Before you speak',
+      choicesCheckItems: ['Verb in second position', 'Article in the dative'],
+      drawerHeading: 'Side panel',
+      drawerLead: 'Details without leaving the page. Esc closes it, focus returns to the button.',
+      drawerOpen: 'Open the panel'
+    }
   },
   a11y: {
     skipToContent: 'Skip to content',
-    headerNavLabel: 'Main navigation',
     asideNavLabel: 'Learning section navigation'
   }
 };

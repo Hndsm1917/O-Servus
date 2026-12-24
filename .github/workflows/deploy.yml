@@ -17,6 +17,8 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/ci.yml
+    with:
+      skip_api: true
 
   build:
     needs: verify
@@ -50,6 +52,9 @@ jobs:
         run: |
           cd apps/web/dist/o-servus/browser
           cp index.html 404.html
+          # Opened directly, these must answer 200, not the 404 of the fallback.
+          cp index.html impressum.html
+          cp index.html datenschutz.html
           touch .nojekyll
 
       - uses: actions/upload-pages-artifact@v3

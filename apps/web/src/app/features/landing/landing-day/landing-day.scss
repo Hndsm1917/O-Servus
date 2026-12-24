@@ -1,0 +1,169 @@
+@use '../../../../styles/mixins' as mixins;
+
+:host {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2em;
+}
+
+.day {
+  display: grid;
+  gap: 1em;
+
+  &__item {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: 1em 1em 1.5em;
+  }
+
+  // The still comes first and is the larger part; the words only name it.
+  &__still {
+    display: grid;
+    min-height: 10em;
+    flex: 1;
+    padding: 1.5em;
+    border-radius: 0.875em;
+    margin-bottom: 1.25em;
+    place-content: center;
+
+    &--word {
+      gap: 1.5em 2.5em;
+      align-items: center;
+    }
+
+    &--list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5em;
+      padding-inline: 0.5em;
+    }
+  }
+
+  &__title {
+    font-size: var(--fs-h4);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
+  }
+
+  &__text {
+    margin-top: 0.375em;
+    color: var(--color-text-secondary);
+  }
+
+  &__picture {
+    width: min(17em, 100%);
+    justify-self: center;
+  }
+
+  &__word {
+    display: grid;
+    gap: 0.75em;
+  }
+
+  &__term {
+    font-size: 2.75em;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  &__genders {
+    display: flex;
+    gap: 0.5em;
+  }
+
+  &__gender {
+    display: inline-flex;
+    min-width: 3.75em;
+    min-height: 2.75em;
+    padding-inline: 0.75em;
+    gap: 0.375em;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-control);
+
+    &--right {
+      border-color: var(--border-success);
+      color: var(--text-success);
+      font-weight: 700;
+      background: var(--bg-success);
+
+      &::after {
+        @include mixins.icon('check');
+      }
+    }
+  }
+
+  &__plural {
+    color: var(--color-text-secondary);
+    font-size: var(--fs-h3);
+
+    &::before {
+      content: '2 × ';
+    }
+  }
+
+  &__sentence {
+    font-size: 1.5em;
+    font-weight: 700;
+    line-height: 1.6;
+    text-wrap: balance;
+  }
+
+  &__gap {
+    display: inline-flex;
+    gap: 0.25em;
+    align-items: center;
+    padding: 0 0.375em;
+    border-radius: 0.375em;
+    color: var(--text-success);
+    background: var(--bg-success);
+
+    &::after {
+      @include mixins.icon('check');
+
+      width: 0.875em;
+      height: 0.875em;
+    }
+  }
+
+  &__own {
+    padding: 0.5em 0.875em;
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-pill);
+    font-size: 1.125em;
+    font-weight: 700;
+
+    &--add {
+      border-style: dashed;
+      color: var(--text-accent);
+    }
+  }
+
+  &__open {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em 1.25em;
+    align-items: center;
+  }
+
+  &__note {
+    color: var(--color-text-secondary);
+  }
+
+  // One large tile and two beside it: the first is the point.
+  @media (width >= 60em) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+
+    &__item--main {
+      grid-row: span 2;
+    }
+
+    &__still--word {
+      grid-template-columns: minmax(0, 17em) auto;
+    }
+  }
+}

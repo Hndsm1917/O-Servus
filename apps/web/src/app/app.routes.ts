@@ -12,6 +12,7 @@ export const routes: Routes = [
   },
   {
     path: 'style-guide',
+    title: 'style-guide',
     loadComponent: () => import('./features/style-guide/style-guide').then((m) => m.StyleGuide)
   }
 ];

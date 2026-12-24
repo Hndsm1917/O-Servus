@@ -5,6 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { catchError, map, of, switchMap } from 'rxjs';
 import type { Exercise, Unit } from '@o-servus/shared';
 
+import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { WordIndexService } from '../../words/word-index.service';
 import { WordsTrainer } from '../../words/words-trainer/words-trainer';
@@ -16,7 +17,7 @@ import { UnitsService } from '../units.service';
 
 @Component({
   selector: 'app-unit-page',
-  imports: [ExerciseFreeProduction, ExerciseItems, ExerciseSpeaking, RouterLink, WordsTrainer],
+  imports: [ContentLang, ExerciseFreeProduction, ExerciseItems, ExerciseSpeaking, RouterLink, WordsTrainer],
   templateUrl: './unit-page.html',
   styleUrl: './unit-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

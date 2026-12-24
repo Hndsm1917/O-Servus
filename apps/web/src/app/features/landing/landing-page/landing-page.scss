@@ -1,218 +1,44 @@
+// Three red stages (hero, path, sign-up) on a calm page. --landing-* come from
+// the landing layout.
 .landing {
-  --landing-measure: 62em;
-
   display: flex;
   flex-direction: column;
+  gap: var(--section-space);
+  padding: var(--landing-gutter) 0;
 
-  &__cta {
-    padding: 0.9em 2.5em;
-    font-size: var(--fs-h6);
-  }
-}
-
-.landing-section {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xl);
-  align-items: flex-start;
-  padding: var(--space-3xl) var(--space-lg);
-
-  // Липкая шапка перекрыла бы заголовок секции, к которой мы проскроллили.
-  scroll-margin-top: 5em;
-
-  &:focus {
-    outline: none;
+  &__stage {
+    margin-inline: var(--landing-gutter);
+    scroll-margin-top: var(--landing-gutter);
   }
 
-  > * {
+  &__section {
+    display: flex;
     width: 100%;
-    max-width: var(--landing-measure);
+    max-width: var(--landing-width);
+    flex-direction: column;
+    gap: 2.5em;
     margin-inline: auto;
-  }
-
-  &--sunken {
-    background: var(--color-surface-sunken);
+    padding-inline: var(--landing-edge);
   }
 
   &__head {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  &__eyebrow {
-    margin: 0;
-    color: var(--text-accent);
-    font-size: var(--fs-body);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
+    gap: 1em;
   }
 
   &__title {
-    margin: 0;
-    max-width: 16em;
+    max-width: 18em;
     font-size: var(--fs-h1);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    font-weight: var(--fw-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
   }
 
-  &__lead,
-  &__body {
-    margin: 0;
-    max-width: 40em;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-h6);
-    line-height: 1.6;
-  }
-
-  &__body {
-    font-size: var(--fs-body-lg);
-  }
-
-  // Кнопка не должна растягиваться на всю колонку — обёртка держит её
-  // по левому краю текстовой колонки.
-  &__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-xs);
-  }
-}
-
-.landing-grid {
-  display: grid;
-
-  // Ровно две колонки, а не auto-fit: четыре карточки должны лечь 2×2 и на
-  // планшете, и на десктопе, иначе получается ряд из трёх и одинокая внизу.
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-md);
-  padding: 0;
-  list-style: none;
-
-  &--perks {
-    grid-template-columns: repeat(auto-fit, minmax(min(17em, 100%), 1fr));
-  }
-}
-
-.landing-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  padding: var(--space-lg);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  transition:
-    border-color 0.15s ease,
-    transform 0.15s ease;
-
-  &:hover {
-    border-color: var(--border-accent);
-    transform: translateY(-0.15em);
-  }
-
-  &__number {
-    display: flex;
-    width: 2.2em;
-    height: 2.2em;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: var(--space-2xs);
-    border-radius: 50%;
-    color: var(--on-accent);
-    font-size: var(--fs-body);
-    font-weight: 700;
-    background: var(--fill-accent);
-  }
-
-  &__title {
-    margin: 0;
-    font-size: var(--fs-h5);
-    font-weight: 700;
-    line-height: 1.2;
-  }
-
-  &__text {
-    margin: 0;
+  &__lead {
+    max-width: 38em;
     color: var(--color-text-secondary);
     font-size: var(--fs-body-lg);
-    line-height: 1.6;
-  }
-
-  &--perk {
-    border-color: var(--border-accent);
-  }
-}
-
-.landing-status {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(17em, 100%), 1fr));
-  gap: var(--space-lg);
-
-  &__heading {
-    margin: 0 0 var(--space-sm);
-    color: var(--color-text-secondary);
-    font-size: var(--fs-body);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-
-    &--done {
-      color: var(--text-success);
-    }
-  }
-
-  &__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-    margin: 0;
-    padding: 0;
-    font-size: var(--fs-body-lg);
-    list-style: none;
-
-    > li {
-      padding-left: 1.7em;
-      background-repeat: no-repeat;
-      background-position: 0 0.2em;
-      background-size: 1.1em 1.1em;
-
-      // Галочка для готового: отдельная иконка вместо маркера списка,
-      // чтобы статус читался без цвета.
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%231e8e5a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.5 3.5L13 5'/%3E%3C/svg%3E");
-    }
-
-    &--next > li {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238e8e96' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='5.5' stroke-dasharray='2.5 2.5'/%3E%3C/svg%3E");
-    }
-  }
-}
-
-@media (width < 48em) {
-  .landing-section {
-    gap: var(--space-lg);
-    padding: var(--space-2xl) var(--space-md);
-  }
-
-  .landing-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .landing-section__title {
-    font-size: var(--fs-h2);
-  }
-
-  .landing-card {
-    padding: var(--space-md);
-  }
-
-  .landing__cta {
-    text-align: center;
-  }
-
-  .landing-section__actions {
-    align-items: stretch;
-    flex-direction: column;
   }
 }

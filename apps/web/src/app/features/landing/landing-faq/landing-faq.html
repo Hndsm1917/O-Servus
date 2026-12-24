@@ -1,0 +1,12 @@
+<div class="offset-grid">
+  <h2 class="offset-grid__lead offset-grid__title">{{ locale.t().landing.faq.heading }}</h2>
+
+  <div class="offset-grid__body">
+    @for (item of locale.t().landing.faq.items; track item.question) {
+      <details class="faq">
+        <summary class="faq__question">{{ item.question }}</summary>
+        <p class="faq__answer">{{ item.answer }}</p>
+      </details>
+    }
+  </div>
+</div>

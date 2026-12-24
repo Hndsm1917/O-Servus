@@ -12,6 +12,12 @@
   border: 0;
 }
 
+// Target of the skip link: takes focus to move the reading position, it is not a
+// control and shows no ring.
+#main-content:focus {
+  outline: none;
+}
+
 // Off-screen until keyboard-focused, then slides into view at the top —
 // lets keyboard/screen-reader users jump past repeated nav straight to content.
 .skip-link {

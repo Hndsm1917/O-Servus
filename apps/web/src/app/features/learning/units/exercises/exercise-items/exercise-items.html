@@ -1,93 +1,133 @@
-<div class="exercise-items">
-  @if (multipleChoice(); as mc) {
-    <ol class="exercise-items__list">
+<form class="exercise-items" (submit)="$event.preventDefault(); check()">
+  <ol class="exercise-items__list">
+    @if (multipleChoice(); as mc) {
       @for (item of mc.items; track $index; let i = $index) {
-        <li
-          class="exercise-items__item"
-          [class.exercise-items__item--correct]="results()[i] === 'correct'"
-          [class.exercise-items__item--incorrect]="results()[i] === 'incorrect'"
-        >
-          <span class="exercise-items__stimulus" lang="de">{{ item.prompt }}</span>
+        <li class="exercise-items__item">
+          <div class="exercise-items__content">
+            <fieldset class="choices choices--row" [attr.aria-describedby]="results()[i] ? id(i, 'verdict') : null">
+              <legend class="choices__legend exercise-items__prompt" lang="de">{{ item.prompt }}</legend>
 
-          <span class="exercise-items__options" role="group" [attr.aria-label]="item.prompt">
-            @for (option of item.options; track $index; let j = $index) {
-              <button
-                class="toggle"
-                type="button"
-                lang="de"
-                [class.toggle--active]="selections()[i] === j"
-                [attr.aria-pressed]="selections()[i] === j"
-                (click)="select(i, j)"
-              >
-                {{ option }}
-              </button>
-            }
-          </span>
+              @for (option of item.options; track $index; let j = $index) {
+                <label
+                  class="choice"
+                  [class.choice--correct]="results()[i] === 'correct' && selections()[i] === j"
+                  [class.choice--incorrect]="results()[i] === 'incorrect' && selections()[i] === j"
+                >
+                  <input
+                    class="choice__input"
+                    type="radio"
+                    [name]="id(i, 'option')"
+                    [checked]="selections()[i] === j"
+                    [disabled]="allCorrect()"
+                    (change)="select(i, j)"
+                  />
+                  <span class="choice__text" lang="de">{{ option }}</span>
+                </label>
+              }
+            </fieldset>
+
+            <ng-container [ngTemplateOutlet]="verdict" [ngTemplateOutletContext]="{ $implicit: i }" />
+          </div>
         </li>
       }
-    </ol>
-  } @else if (gapFill(); as gf) {
-    <ol class="exercise-items__list">
+    } @else if (gapFill(); as gf) {
       @for (item of gf.items; track $index; let i = $index) {
-        <li
-          class="exercise-items__item"
-          [class.exercise-items__item--correct]="results()[i] === 'correct'"
-          [class.exercise-items__item--incorrect]="results()[i] === 'incorrect'"
-        >
-          <span class="exercise-items__sentence" lang="de">
-            {{ item.textBefore }}
-            <input
-              class="field__input exercise-items__input"
-              type="text"
-              [placeholder]="locale.t().exercises.answerPlaceholder"
-              [value]="answers()[i]"
-              [disabled]="allCorrect()"
-              (input)="setAnswer(i, $event)"
-            />
-            {{ item.textAfter }}
-          </span>
-          <span class="exercise-items__hint">({{ item.hint }})</span>
+        <li class="exercise-items__item exercise-items__item--field">
+          <div class="exercise-items__content">
+            <!-- The hint explains the gap in the language of the course. -->
+            <p class="exercise-items__sentence">
+              <span lang="de">{{ item.textBefore }}</span>
+              <input
+                #answer
+                class="field__input exercise-items__input"
+                type="text"
+                lang="de"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                [attr.aria-label]="item.textBefore + ' … ' + item.textAfter"
+                [attr.aria-describedby]="id(i, 'hint') + (results()[i] ? ' ' + id(i, 'verdict') : '')"
+                [attr.aria-invalid]="results()[i] === 'incorrect' ? 'true' : null"
+                [value]="answers()[i]"
+                [disabled]="allCorrect()"
+                (input)="setAnswer(i, answer.value)"
+              />
+              <span lang="de">{{ item.textAfter }}</span>
+              <span class="exercise-items__hint" appContentLang [id]="id(i, 'hint')">({{ item.hint }})</span>
+            </p>
+
+            <ng-container [ngTemplateOutlet]="verdict" [ngTemplateOutletContext]="{ $implicit: i }" />
+          </div>
         </li>
       }
-    </ol>
-  } @else if (transform(); as tr) {
-    <ol class="exercise-items__list">
+    } @else if (transform(); as tr) {
       @for (item of tr.items; track $index; let i = $index) {
-        <li
-          class="exercise-items__item"
-          [class.exercise-items__item--correct]="results()[i] === 'correct'"
-          [class.exercise-items__item--incorrect]="results()[i] === 'incorrect'"
-        >
-          <label class="exercise-items__row">
-            <span class="exercise-items__stimulus" lang="de">{{ item.stimulus }} →</span>
-            <input
-              class="field__input exercise-items__input"
-              type="text"
-              lang="de"
-              [placeholder]="locale.t().exercises.answerPlaceholder"
-              [value]="answers()[i]"
-              [disabled]="allCorrect()"
-              (input)="setAnswer(i, $event)"
-            />
-          </label>
+        <li class="exercise-items__item exercise-items__item--field">
+          <div class="exercise-items__content">
+            <label class="exercise-items__row">
+              <span class="exercise-items__prompt" lang="de">{{ item.stimulus }}</span>
+              <input
+                #answer
+                class="field__input exercise-items__input"
+                type="text"
+                lang="de"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                [placeholder]="locale.t().exercises.answerPlaceholder"
+                [attr.aria-describedby]="results()[i] ? id(i, 'verdict') : null"
+                [attr.aria-invalid]="results()[i] === 'incorrect' ? 'true' : null"
+                [value]="answers()[i]"
+                [disabled]="allCorrect()"
+                (input)="setAnswer(i, answer.value)"
+              />
+            </label>
+
+            <ng-container [ngTemplateOutlet]="verdict" [ngTemplateOutletContext]="{ $implicit: i }" />
+          </div>
         </li>
       }
-    </ol>
-  }
+    }
+  </ol>
 
   <div class="exercise-items__footer">
     @if (allCorrect()) {
-      <span class="badge badge--success">{{ locale.t().exercises.allCorrect }}</span>
+      <div class="notice notice--success" appFocusOnRender>
+        <p class="notice__title">{{ locale.t().exercises.allCorrect }}</p>
+      </div>
     } @else {
-      <button class="btn btn--primary" type="button" (click)="check()">
-        {{ locale.t().exercises.check }}
-      </button>
+      <!-- Stays in the DOM while empty: a live region only announces changes. -->
+      <div class="exercise-items__result" aria-live="polite">
+        @if (lastCheck(); as summary) {
+          <!-- Rendered anew on every check: the same result again is announced again. -->
+          @for (last of [summary]; track last) {
+            <div class="notice notice--warning">
+              <p class="notice__title">
+                {{ locale.t().exercises.correctLabel }}{{ last.correct }} / {{ last.total }}
+              </p>
+              <p class="notice__text">
+                {{ last.incorrect > 0 ? locale.t().exercises.incorrectHint : locale.t().exercises.emptyHint }}
+              </p>
+            </div>
+          }
+        }
+      </div>
 
-      @if (checkedOnce() && hasIncorrect()) {
-        <p class="exercise-items__hint-text" aria-live="polite">
-          {{ locale.t().exercises.incorrectHint }}
-        </p>
-      }
+      <button class="btn btn--primary" type="submit">{{ locale.t().exercises.check }}</button>
     }
   </div>
-</div>
+</form>
+
+<ng-template #verdict let-i>
+  @if (results()[i]; as result) {
+    <p
+      class="exercise-items__verdict"
+      [class.exercise-items__verdict--correct]="result === 'correct'"
+      [class.exercise-items__verdict--incorrect]="result === 'incorrect'"
+      [class.exercise-items__verdict--empty]="result === 'empty'"
+      [id]="id(i, 'verdict')"
+    >
+      {{ verdictLabel(result) }}
+    </p>
+  }
+</ng-template>

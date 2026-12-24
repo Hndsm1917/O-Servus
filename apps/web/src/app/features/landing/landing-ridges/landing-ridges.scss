@@ -1,68 +1,42 @@
-// Hosts tune the layer through these; the defaults suit a full dark band.
 :host {
-  --ridge-far-opacity: 0.32;
-  --ridge-mid-opacity: 0.55;
-  --ridge-near-opacity: 0.82;
-  --ridge-height: 62%;
-  --ridge-sun-size: 26em;
-  --ridge-sun-opacity: 0.16;
-
   position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
+  inset: auto 0 0;
+  height: 46%;
   pointer-events: none;
 }
 
-.ridges {
-  // Мягкое свечение, а не плотный круг: диск с чёткой границей читался как
-  // случайное пятно, дымка — как воздух за хребтами.
-  &__sun {
-    position: absolute;
-    top: 6%;
-    right: 6%;
-    width: var(--ridge-sun-size);
-    height: var(--ridge-sun-size);
-    background: radial-gradient(
-      circle,
-      rgb(255 255 255 / calc(var(--ridge-sun-opacity) * 100%)) 0%,
-      transparent 66%
-    );
-    transform: translate3d(0, calc(var(--parallax-far, 0) * -0.4%), 0);
+// Darker than the stage, so white text on top only gains contrast.
+.ridges__ridge {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  fill: var(--art-ridge);
+
+  &--far {
+    height: 100%;
+    opacity: 0.24;
   }
 
-  &__ridge {
-    position: absolute;
-    right: 0;
-    bottom: -6%;
-    left: 0;
-    width: 100%;
-    height: var(--ridge-height);
-    fill: var(--color-graphite-900);
+  &--mid {
+    height: 78%;
+    opacity: 0.4;
+  }
 
-    &--far {
-      bottom: 4%;
-      height: calc(var(--ridge-height) - 8%);
-      opacity: var(--ridge-far-opacity);
-      transform: translate3d(0, calc(var(--parallax-far, 0) * 1%), 0);
-    }
-
-    &--mid {
-      bottom: -2%;
-      height: calc(var(--ridge-height) - 4%);
-      opacity: var(--ridge-mid-opacity);
-      transform: translate3d(0, calc(var(--parallax-mid, 0) * 1%), 0);
-    }
-
-    &--near {
-      opacity: var(--ridge-near-opacity);
-      transform: translate3d(0, calc(var(--parallax-near, 0) * 1%), 0);
-    }
+  &--near {
+    height: 52%;
+    opacity: 0.6;
   }
 }
 
-// Decoration built out of low-opacity fills is exactly what a high-contrast
-// request asks us to drop; the host keeps its flat surface underneath.
+// Low-opacity decoration is what a contrast request asks us to drop.
 :host-context([data-contrast='high']) {
   display: none;
+}
+
+// In one column the form covers them, only stray peaks would show.
+@media (forced-colors: active), (width < 60em) {
+  :host {
+    display: none;
+  }
 }

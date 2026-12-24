@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { LanguageSwitcher } from '../../../../core/i18n/language-switcher/language-switcher';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { LegalLinks } from '../../../../core/layout/legal-links/legal-links';
 
 @Component({
   selector: 'app-footer',
-  imports: [LanguageSwitcher],
+  imports: [LegalLinks],
   templateUrl: './footer.html',
   styleUrl: './footer.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

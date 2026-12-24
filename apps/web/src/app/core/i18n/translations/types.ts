@@ -8,16 +8,19 @@ export type PluralForms = Partial<Record<Intl.LDMLPluralRule, string>> & { other
  * blank text.
  */
 export interface Translations {
-  header: {
-    navHome: string;
-  };
   footer: {
-    languagesHeading: string;
     tagline: string;
     madeIn: string;
     projectName: string;
   };
+  legal: {
+    navLabel: string;
+    imprint: string;
+    privacy: string;
+    germanOnly: string;
+  };
   aside: {
+    menu: string;
     navLexicon: string;
     navTrainer: string;
     navPlaylists: string;
@@ -26,16 +29,11 @@ export interface Translations {
     navRoadmap: string;
   };
   themeToggle: {
-    light: string;
     dark: string;
     contrast: string;
   };
   languageSwitcher: {
     ariaLabel: string;
-  };
-  landingPage: {
-    title: string;
-    text: string;
   };
   unitsPage: {
     title: string;
@@ -61,6 +59,13 @@ export interface Translations {
     check: string;
     allCorrect: string;
     incorrectHint: string;
+    emptyHint: string;
+    correctLabel: string;
+    verdictCorrect: string;
+    verdictIncorrect: string;
+    verdictEmpty: string;
+    checklistMissing: string;
+    sentencesMissing: string;
     showSamples: string;
     hideSamples: string;
     checklistHeading: string;
@@ -94,9 +99,6 @@ export interface Translations {
     daysHeading: string;
     noDays: string;
     exercisesLabel: string;
-    openDay: string;
-    close: string;
-    detailHint: string;
   };
   trainerPage: {
     title: string;
@@ -112,7 +114,6 @@ export interface Translations {
     lead: string;
     levelLabel: string;
     allLevels: string;
-    lockedHint: string;
     yourLevel: string;
     kindLabel: string;
     tabWords: string;
@@ -121,8 +122,6 @@ export interface Translations {
     empty: string;
     austrian: string;
     close: string;
-    imagePlaceholder: string;
-    audioPlaceholder: string;
     standardVariant: string;
     formsHeading: string;
     article: string;
@@ -162,12 +161,12 @@ export interface Translations {
     modePlural: string;
     modeGroup: string;
     pluralPrompt: string;
+    pluralMissing: string;
     umlautsLabel: string;
     check: string;
     incorrect: string;
     noWordsForMode: string;
     correct: string;
-    incorrectPrefix: string;
     next: string;
     showTranslation: string;
     knewIt: string;
@@ -214,89 +213,198 @@ export interface Translations {
     deletePlaylist: string;
   };
   landing: {
-    ctaInterested: string;
-    ctaSecondary: string;
+    /** After the name of the site in the browser tab. */
+    siteTitle: string;
+    cta: string;
     hero: {
       eyebrow: string;
       title: string;
       lead: string;
-      note: string;
     };
-    features: {
-      eyebrow: string;
+    quiz: {
+      label: string;
+      stepLabel: string;
+      rounds: {
+        place: string;
+        question: string;
+        answer: string;
+        wrong: [string, string];
+        meaning: string;
+      }[];
+      right: string;
+      wrong: string;
+      germanyLabel: string;
+      next: string;
+      finish: string;
+      doneTitle: string;
+      again: string;
+    };
+    words: {
       heading: string;
       lead: string;
+      germanyLabel: string;
+      meanings: {
+        apricot: string;
+        bag: string;
+        calendar: string;
+        potato: string;
+        roll: string;
+        tomato: string;
+      };
+    };
+    day: {
+      heading: string;
       items: { title: string; text: string }[];
+      open: string;
+      openNote: string;
     };
-    austria: {
-      eyebrow: string;
+    path: {
       heading: string;
-      lead: string;
-      pairs: { austrian: string; german: string; meaning: string }[];
-      note: string;
+      choose: string;
+      examLabel: string;
+      levels: { canDo: string; exam: string }[];
     };
-    status: {
-      eyebrow: string;
+    faq: {
       heading: string;
-      lead: string;
-      body: string;
-      builtHeading: string;
-      built: string[];
-      nextHeading: string;
-      next: string[];
-    };
-    perks: {
-      eyebrow: string;
-      heading: string;
-      lead: string;
-      items: { title: string; text: string }[];
+      items: { question: string; answer: string }[];
     };
     signup: {
-      eyebrow: string;
       heading: string;
       lead: string;
       nameLabel: string;
-      namePlaceholder: string;
       emailLabel: string;
-      emailPlaceholder: string;
+      messageToggle: string;
       messageLabel: string;
-      messageOptional: string;
-      messagePlaceholder: string;
-      submit: string;
       privacy: string;
+      notConnected: string;
       errorName: string;
       errorEmail: string;
       errorEmailFormat: string;
-      successBadge: string;
+      errorSend: string;
       successHeading: string;
       successText: string;
+      storedHeading: string;
+      storedText: string;
       addAnother: string;
     };
   };
+  demoTask: {
+    legend: string;
+    correct: string;
+    correctText: string;
+    incorrect: string;
+    incorrectText: string;
+    empty: string;
+    correctOption: string;
+    incorrectOption: string;
+    check: string;
+    again: string;
+  };
   styleGuide: {
     lead: string;
-    colorHeading: string;
-    typographyHeading: string;
-    typeBodyLargeDesc: string;
-    typeBodyDesc: string;
-    typeCaptionDesc: string;
-    buttonsHeading: string;
-    cardsHeading: string;
-    flatCardDesc: string;
-    glassCardDesc: string;
-    badgesHeading: string;
-    fieldsHeading: string;
-    nameLabel: string;
-    namePlaceholder: string;
-    commentLabel: string;
-    commentPlaceholder: string;
-    regionLabel: string;
-    sliderHeading: string;
-    slideAriaLabel: string;
+    surfaceLabel: string;
+    surfaceLanding: string;
+    surfaceLearning: string;
+    appearanceLabel: string;
+    landingIntro: string;
+    learningIntro: string;
+    landingPrinciples: string[];
+    learningPrinciples: string[];
+    foundations: {
+      rolesHeading: string;
+      rolesLead: string;
+      paletteHeading: string;
+      paletteLandingLead: string;
+      paletteLearningLead: string;
+      typographyHeading: string;
+      typographyLead: string;
+      spacingHeading: string;
+      spacingLead: string;
+      microLabel: string;
+      macroLabel: string;
+      shapeHeading: string;
+      shapeLead: string;
+    };
+    controls: {
+      buttonsHeading: string;
+      buttonsLead: string;
+      togglesHeading: string;
+      togglesLead: string;
+      badgesHeading: string;
+      badgesLead: string;
+      badgeLabel: string;
+      badgeSuccess: string;
+      badgeWarning: string;
+      badgeDanger: string;
+      badgeNeutral: string;
+      fieldsHeading: string;
+      fieldsLead: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      nameHint: string;
+      emailLabel: string;
+      emailError: string;
+      commentLabel: string;
+      commentPlaceholder: string;
+      regionLabel: string;
+      cardsHeading: string;
+      cardsLead: string;
+      cardTitle: string;
+      cardText: string;
+      cardRoseTitle: string;
+      cardRoseText: string;
+      sliderHeading: string;
+      sliderLead: string;
+      sliderLabel: string;
+      slideAriaLabel: string;
+    };
+    landing: {
+      stageHeading: string;
+      stageLead: string;
+      pairsHeading: string;
+      pairsLead: string;
+      germanyLabel: string;
+      longPairNote: string;
+      growHeading: string;
+      growLead: string;
+      growTitle: string;
+      offsetHeading: string;
+      offsetLead: string;
+    };
+    learning: {
+      taskHeading: string;
+      taskLead: string;
+      progressLabel: string;
+      panelHeading: string;
+      panelLead: string;
+      wordTitle: string;
+      wordArticle: string;
+      wordPlural: string;
+      wordMeaning: string;
+      wordMeaningValue: string;
+      noticesHeading: string;
+      noticesLead: string;
+      noticeInfoTitle: string;
+      noticeInfoText: string;
+      noticeSuccessTitle: string;
+      noticeSuccessText: string;
+      noticeWarningTitle: string;
+      noticeWarningText: string;
+      noticeDangerTitle: string;
+      noticeDangerText: string;
+      linkText: string;
+      choicesHeading: string;
+      choicesLead: string;
+      choicesArticle: string;
+      choicesCheck: string;
+      choicesCheckItems: string[];
+      drawerHeading: string;
+      drawerLead: string;
+      drawerOpen: string;
+    };
   };
   a11y: {
     skipToContent: string;
-    headerNavLabel: string;
     asideNavLabel: string;
   };
 }

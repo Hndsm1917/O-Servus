@@ -1,16 +1,9 @@
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  input,
-  output
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { displayHeadword, type Lexeme, type PartOfSpeech } from '@o-servus/shared';
 
+import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { Drawer } from '../../layout/drawer/drawer';
 
 /** Present-tense rows, in the order a German textbook prints them. */
 const PRESENT_PERSONS = [
@@ -24,20 +17,12 @@ const PRESENT_PERSONS = [
 
 @Component({
   selector: 'app-lexeme-detail',
+  imports: [ContentLang, Drawer],
   templateUrl: './lexeme-detail.html',
   styleUrl: './lexeme-detail.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'lexeme-detail',
-    role: 'dialog',
-    'aria-modal': 'true',
-    'aria-labelledby': 'lexeme-detail-title',
-    tabindex: '-1'
-  }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LexemeDetail {
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-
   protected readonly locale = inject(LocaleService);
 
   readonly lexeme = input.required<Lexeme>();
@@ -51,10 +36,6 @@ export class LexemeDetail {
 
     return PRESENT_PERSONS.map(({ key, pronoun }) => ({ pronoun, form: verb.present[key] }));
   });
-
-  constructor() {
-    afterNextRender(() => this.host.nativeElement.focus());
-  }
 
   protected partOfSpeechLabel(part: PartOfSpeech | null): string {
     if (!part) return '';

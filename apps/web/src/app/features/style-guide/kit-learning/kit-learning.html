@@ -1,0 +1,120 @@
+<div class="kit-learning__pair">
+  <app-kit-section
+    [heading]="locale.t().styleGuide.learning.taskHeading"
+    [lead]="locale.t().styleGuide.learning.taskLead"
+  >
+    <div class="progress">
+      <p class="progress__head">
+        <span id="kit-learning-progress">{{ locale.t().styleGuide.learning.progressLabel }}</span>
+        <span class="progress__value">{{ done() }} / {{ total }}</span>
+      </p>
+      <progress
+        class="progress__bar"
+        aria-labelledby="kit-learning-progress"
+        [max]="total"
+        [value]="done()"
+      ></progress>
+    </div>
+
+    <app-demo-task name="kit-learning-task" (solved)="onSolved()" />
+  </app-kit-section>
+
+  <app-kit-section
+    [heading]="locale.t().styleGuide.learning.panelHeading"
+    [lead]="locale.t().styleGuide.learning.panelLead"
+  >
+    <div class="panel">
+      <div class="panel__head">
+        <h3 class="panel__title" lang="de">Sackerl</h3>
+        <span class="badge badge--label">{{ locale.t().styleGuide.controls.badgeLabel }}</span>
+      </div>
+      <p class="panel__text">{{ locale.t().styleGuide.learning.wordTitle }}</p>
+
+      <dl class="panel__rows">
+        <div class="panel__row">
+          <dt>{{ locale.t().styleGuide.learning.wordArticle }}</dt>
+          <dd class="panel__value" lang="de">das</dd>
+        </div>
+        <div class="panel__row">
+          <dt>{{ locale.t().styleGuide.learning.wordPlural }}</dt>
+          <dd class="panel__value" lang="de">die Sackerl</dd>
+        </div>
+        <div class="panel__row">
+          <dt>{{ locale.t().styleGuide.learning.wordMeaning }}</dt>
+          <dd class="panel__value">{{ locale.t().styleGuide.learning.wordMeaningValue }}</dd>
+        </div>
+      </dl>
+    </div>
+  </app-kit-section>
+</div>
+
+<app-kit-section
+  [heading]="locale.t().styleGuide.learning.noticesHeading"
+  [lead]="locale.t().styleGuide.learning.noticesLead"
+>
+  <div class="kit-learning__notices">
+    <div class="notice">
+      <p class="notice__title">{{ locale.t().styleGuide.learning.noticeInfoTitle }}</p>
+      <p class="notice__text">
+        {{ locale.t().styleGuide.learning.noticeInfoText }}
+        <a class="link" routerLink="/learning/units/11">{{ locale.t().styleGuide.learning.linkText }}</a>
+      </p>
+    </div>
+    <div class="notice notice--success">
+      <p class="notice__title">{{ locale.t().styleGuide.learning.noticeSuccessTitle }}</p>
+      <p class="notice__text">{{ locale.t().styleGuide.learning.noticeSuccessText }}</p>
+    </div>
+    <div class="notice notice--warning">
+      <p class="notice__title">{{ locale.t().styleGuide.learning.noticeWarningTitle }}</p>
+      <p class="notice__text">{{ locale.t().styleGuide.learning.noticeWarningText }}</p>
+    </div>
+    <div class="notice notice--danger">
+      <p class="notice__title">{{ locale.t().styleGuide.learning.noticeDangerTitle }}</p>
+      <p class="notice__text">{{ locale.t().styleGuide.learning.noticeDangerText }}</p>
+    </div>
+  </div>
+</app-kit-section>
+
+<div class="kit-learning__pair">
+  <app-kit-section
+    [heading]="locale.t().styleGuide.learning.choicesHeading"
+    [lead]="locale.t().styleGuide.learning.choicesLead"
+  >
+    <fieldset class="choices choices--row">
+      <legend class="choices__legend">{{ locale.t().styleGuide.learning.choicesArticle }}</legend>
+      @for (gender of genders; track gender) {
+        <label class="choice">
+          <input class="choice__input" type="radio" name="kit-learning-article" />
+          <span class="choice__text" lang="de">{{ gender }}</span>
+        </label>
+      }
+    </fieldset>
+
+    <fieldset class="choices">
+      <legend class="choices__legend">{{ locale.t().styleGuide.learning.choicesCheck }}</legend>
+      @for (item of locale.t().styleGuide.learning.choicesCheckItems; track item) {
+        <label class="choice">
+          <input class="choice__input" type="checkbox" />
+          <span class="choice__text">{{ item }}</span>
+        </label>
+      }
+    </fieldset>
+  </app-kit-section>
+
+  <app-kit-section
+    [heading]="locale.t().styleGuide.learning.drawerHeading"
+    [lead]="locale.t().styleGuide.learning.drawerLead"
+  >
+    <div>
+      <button class="btn btn--secondary" type="button" aria-haspopup="dialog" (click)="drawerOpen.set(true)">
+        {{ locale.t().styleGuide.learning.drawerOpen }}
+      </button>
+    </div>
+
+    @if (drawerOpen()) {
+      <app-drawer heading="Sackerl" headingLang="de" (closed)="drawerOpen.set(false)">
+        <p>{{ locale.t().styleGuide.learning.wordMeaningValue }}</p>
+      </app-drawer>
+    }
+  </app-kit-section>
+</div>

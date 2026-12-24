@@ -18,8 +18,21 @@
     background: var(--bg-warning);
   }
 
+  // A label that is not a verdict ("Austrian", "new"). Plain .badge is the
+  // danger pair and in the learning area reads as "wrong".
+  &--label {
+    color: var(--text-label);
+    background: var(--bg-label);
+  }
+
   &--neutral {
     color: var(--color-text-secondary);
-    background: var(--color-surface-sunken);
+    background: var(--color-surface-panel);
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
   }
+}
+
+// Tints are gone in high contrast, the shape has to stay.
+:root[data-contrast='high'] .badge {
+  outline: 0.0625em solid currentcolor;
 }

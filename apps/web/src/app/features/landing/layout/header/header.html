@@ -5,23 +5,10 @@
       <span class="header__logo-text">Servus</span>
     </a>
 
-    <nav class="header__nav" [attr.aria-label]="locale.t().a11y.headerNavLabel">
-      @for (link of links(); track link.path) {
-        <a
-          class="header__link"
-          routerLinkActive="header__link--active"
-          #rla="routerLinkActive"
-          [attr.aria-current]="rla.isActive ? 'page' : null"
-          [routerLinkActiveOptions]="{ exact: link.path === '/' }"
-          [routerLink]="link.path"
-        >
-          {{ link.label }}
-        </a>
-      }
+    <div class="header__actions">
+      <app-language-switcher />
 
-      <a class="btn btn--primary header__cta" href="#signup" appScrollTo="signup">
-        {{ locale.t().landing.ctaInterested }}
-      </a>
-    </nav>
+      <a class="btn btn--primary header__cta" href="#signup" appScrollTo="signup">{{ locale.t().landing.cta }}</a>
+    </div>
   </div>
 </header>

@@ -1,151 +1,70 @@
-<main id="main-content" class="style-guide">
-  <header class="style-guide__intro">
-    <h1 class="style-guide__title">UI Kit</h1>
-    <p class="style-guide__lead">{{ locale.t().styleGuide.lead }}</p>
-  </header>
+<main id="main-content" class="style-guide" tabindex="-1" [attr.data-surface]="surface()">
+  <div class="style-guide__inner">
+    <header class="style-guide__intro">
+      <h1 class="style-guide__title">UI Kit</h1>
+      <p class="style-guide__lead">{{ locale.t().styleGuide.lead }}</p>
 
-  <section class="style-guide__section">
-    <h2 class="style-guide__heading">{{ locale.t().styleGuide.colorHeading }}</h2>
-    <div class="style-guide__row">
-      <div class="style-guide__group">
-        <h3 class="style-guide__subheading">Red</h3>
-        <div class="style-guide__swatches">
-          @for (swatch of redSwatches; track swatch.token) {
-            <div class="style-guide__swatch" [style.background]="'var(' + swatch.token + ')'">
-              <span class="style-guide__swatch-label" [class.style-guide__swatch-label--light]="swatch.dark">{{
-                swatch.label
-              }}</span>
-            </div>
+      <div class="style-guide__switches">
+        <div class="style-guide__switch" role="group" [attr.aria-label]="locale.t().styleGuide.surfaceLabel">
+          @for (item of surfaces(); track item.value) {
+            <button
+              class="toggle"
+              type="button"
+              [class.toggle--active]="surface() === item.value"
+              [attr.aria-pressed]="surface() === item.value"
+              (click)="surface.set(item.value)"
+            >
+              {{ item.label }}
+            </button>
           }
         </div>
-      </div>
 
-      <div class="style-guide__group">
-        <h3 class="style-guide__subheading">Graphite</h3>
-        <div class="style-guide__swatches">
-          @for (swatch of graphiteSwatches; track swatch.token) {
-            <div class="style-guide__swatch" [style.background]="'var(' + swatch.token + ')'">
-              <span class="style-guide__swatch-label" [class.style-guide__swatch-label--light]="swatch.dark">{{
-                swatch.label
-              }}</span>
-            </div>
-          }
+        <div class="style-guide__switch" role="group" [attr.aria-label]="locale.t().styleGuide.appearanceLabel">
+          <button
+            class="toggle"
+            type="button"
+            [class.toggle--active]="theme.theme() === 'dark'"
+            [attr.aria-pressed]="theme.theme() === 'dark'"
+            (click)="theme.toggleTheme()"
+          >
+            {{ locale.t().themeToggle.dark }}
+          </button>
+          <button
+            class="toggle"
+            type="button"
+            [class.toggle--active]="theme.contrast() === 'high'"
+            [attr.aria-pressed]="theme.contrast() === 'high'"
+            (click)="theme.toggleContrast()"
+          >
+            {{ locale.t().themeToggle.contrast }}
+          </button>
         </div>
+
+        <app-language-switcher />
       </div>
+    </header>
 
-      <div class="style-guide__group">
-        <h3 class="style-guide__subheading">Semantic</h3>
-        <div class="style-guide__swatches">
-          @for (swatch of semanticSwatches; track swatch.token) {
-            <div class="style-guide__swatch" [style.background]="'var(' + swatch.token + ')'">
-              <span class="style-guide__swatch-label" [class.style-guide__swatch-label--light]="swatch.dark">{{
-                swatch.label
-              }}</span>
-            </div>
-          }
-        </div>
-      </div>
-    </div>
-  </section>
+    <section class="style-guide__principles" aria-labelledby="style-guide-principles">
+      <h2 class="style-guide__heading" id="style-guide-principles">{{ intro().heading }}</h2>
+      <ul class="style-guide__list">
+        @for (principle of intro().principles; track principle) {
+          <li>{{ principle }}</li>
+        }
+      </ul>
+    </section>
 
-  <section class="style-guide__section">
-    <h2 class="style-guide__heading">{{ locale.t().styleGuide.typographyHeading }}</h2>
-    <p class="style-guide__type" style="font-size: var(--fs-display)">Display</p>
-    <p class="style-guide__type" style="font-size: var(--fs-h1)">Heading 1</p>
-    <p class="style-guide__type" style="font-size: var(--fs-h2)">Heading 2</p>
-    <p class="style-guide__type" style="font-size: var(--fs-h3)">Heading 3</p>
-    <p class="style-guide__type" style="font-size: var(--fs-h4)">Heading 4</p>
-    <p class="style-guide__type" style="font-size: var(--fs-h5)">Heading 5</p>
-    <p class="style-guide__type" style="font-size: var(--fs-h6)">Heading 6</p>
-    <p class="style-guide__type" style="font-size: var(--fs-body-lg)">
-      Body large — {{ locale.t().styleGuide.typeBodyLargeDesc }}.
-    </p>
-    <p class="style-guide__type" style="font-size: var(--fs-body)">
-      Body — {{ locale.t().styleGuide.typeBodyDesc }}.
-    </p>
-    <p class="style-guide__type" style="font-size: var(--fs-caption)">
-      Caption — {{ locale.t().styleGuide.typeCaptionDesc }}.
-    </p>
-  </section>
+    <!-- The surface's own components first: they show what the look is for. -->
+    @if (surface() === 'landing') {
+      <app-kit-landing />
+    } @else {
+      <app-kit-learning />
+    }
 
-  <section class="style-guide__section">
-    <h2 class="style-guide__heading">{{ locale.t().styleGuide.buttonsHeading }}</h2>
-    <div class="style-guide__row">
-      <button class="btn btn--primary" type="button">Primary</button>
-      <button class="btn btn--secondary" type="button">Secondary</button>
-      <button class="btn btn--ghost" type="button">Ghost</button>
-      <button class="btn btn--primary" type="button" disabled>Disabled</button>
-    </div>
-  </section>
+    <app-kit-controls />
+    <app-kit-foundations [surface]="surface()" />
 
-  <section class="style-guide__section style-guide__section--hero">
-    <h2 class="style-guide__heading style-guide__heading--inverse">{{ locale.t().styleGuide.cardsHeading }}</h2>
-    <div class="style-guide__row">
-      <div class="card">
-        <h3 class="card__title">Flat card</h3>
-        <p class="card__text">{{ locale.t().styleGuide.flatCardDesc }}</p>
-      </div>
-      <div class="card card--glass">
-        <h3 class="card__title">Glass card</h3>
-        <p class="card__text">{{ locale.t().styleGuide.glassCardDesc }}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="style-guide__section">
-    <h2 class="style-guide__heading">{{ locale.t().styleGuide.badgesHeading }}</h2>
-    <div class="style-guide__row">
-      <span class="badge">New</span>
-      <span class="badge badge--success">Active</span>
-      <span class="badge badge--warning">Pending</span>
-      <span class="badge badge--neutral">Draft</span>
-    </div>
-  </section>
-
-  <section class="style-guide__section">
-    <h2 class="style-guide__heading">{{ locale.t().styleGuide.fieldsHeading }}</h2>
-    <div class="style-guide__row">
-      <label class="field">
-        <span class="field__label">{{ locale.t().styleGuide.nameLabel }}</span>
-        <input class="field__input" type="text" [placeholder]="locale.t().styleGuide.namePlaceholder" />
-      </label>
-      <label class="field">
-        <span class="field__label">{{ locale.t().styleGuide.commentLabel }}</span>
-        <textarea class="field__textarea" [placeholder]="locale.t().styleGuide.commentPlaceholder"></textarea>
-      </label>
-      <label class="field">
-        <span class="field__label">{{ locale.t().styleGuide.regionLabel }}</span>
-        <select class="field__select">
-          <option>Wien</option>
-          <option>Graz</option>
-          <option>Salzburg</option>
-        </select>
-      </label>
-    </div>
-  </section>
-
-  <section class="style-guide__section">
-    <h2 class="style-guide__heading">{{ locale.t().styleGuide.sliderHeading }}</h2>
-    <input
-      class="range"
-      type="range"
-      min="0"
-      max="100"
-      [value]="sliderValue()"
-      (input)="onSliderInput($event)"
-    />
-    <p class="style-guide__caption">{{ sliderValue() }}</p>
-
-    <div class="slider-dots">
-      @for (dot of dots; track dot) {
-        <button
-          class="slider-dots__dot"
-          [class.slider-dots__dot--active]="dot === activeDot()"
-          type="button"
-          [attr.aria-label]="locale.t().styleGuide.slideAriaLabel + ' ' + (dot + 1)"
-          (click)="setActiveDot(dot)"
-        ></button>
-      }
-    </div>
-  </section>
+    <footer>
+      <app-legal-links />
+    </footer>
+  </div>
 </main>

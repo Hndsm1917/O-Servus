@@ -1,133 +1,126 @@
 @if (lexeme(); as item) {
-  <header class="lexeme-detail__head">
-    <span class="lexeme-detail__level">{{ item.level }}</span>
+  <app-drawer [heading]="title()" headingLang="de" [eyebrow]="item.level" (closed)="closed.emit()">
+    <p class="lexeme-detail__translation" appContentLang>{{ item.translation }}</p>
 
-    <h2 class="lexeme-detail__title" id="lexeme-detail-title" lang="de">{{ title() }}</h2>
-
-    <p class="lexeme-detail__translation">{{ item.translation }}</p>
-
-    <button class="btn btn--ghost lexeme-detail__close" type="button" (click)="closed.emit()">
-      {{ locale.t().lexicon.close }}
-    </button>
-  </header>
-
-  <div class="lexeme-detail__media">
-    @if (item.imageUrl) {
-      <img class="lexeme-detail__image" [src]="item.imageUrl" [alt]="item.headword" />
-    } @else {
-      <div class="lexeme-detail__image-placeholder">
-        <span>{{ locale.t().lexicon.imagePlaceholder }}</span>
-      </div>
-    }
-
-    <div class="lexeme-detail__audio">
-      @if (item.audioUrl) {
-        <audio controls [src]="item.audioUrl"></audio>
-      } @else {
-        <p class="lexeme-detail__audio-placeholder">{{ locale.t().lexicon.audioPlaceholder }}</p>
+    <div class="lexeme-detail__badges">
+      @if (item.partOfSpeech) {
+        <span class="badge badge--neutral">{{ partOfSpeechLabel(item.partOfSpeech) }}</span>
+      }
+      @if (item.isAustrian) {
+        <span class="badge badge--label">{{ locale.t().lexicon.austrian }}</span>
+      }
+      @if (item.verb?.irregular) {
+        <span class="badge badge--neutral">{{ locale.t().lexicon.irregular }}</span>
+      }
+      @if (item.verb?.separable) {
+        <span class="badge badge--neutral">{{ locale.t().lexicon.separable }}</span>
       }
     </div>
-  </div>
 
-  <div class="lexeme-detail__badges">
-    @if (item.partOfSpeech) {
-      <span class="badge badge--neutral">{{ partOfSpeechLabel(item.partOfSpeech) }}</span>
-    }
-
-    @if (item.isAustrian) {
-      <span class="badge">{{ locale.t().lexicon.austrian }}</span>
-    }
-  </div>
-
-  @if (item.standardVariant) {
-    <p class="lexeme-detail__variant">
-      {{ locale.t().lexicon.standardVariant }}
-      <span lang="de">{{ item.standardVariant }}</span>
-    </p>
-  }
-
-  @if (item.noun; as noun) {
-    <section class="lexeme-detail__section">
-      <h3 class="lexeme-detail__heading">{{ locale.t().lexicon.formsHeading }}</h3>
-
-      <dl class="lexeme-detail__pairs">
-        <dt>{{ locale.t().lexicon.article }}</dt>
-        <dd lang="de">{{ noun.article }}</dd>
-
-        <dt>{{ locale.t().lexicon.plural }}</dt>
-        <dd lang="de">{{ noun.plural ?? locale.t().lexicon.noPlural }}</dd>
-
-        @if (noun.genitive) {
-          <dt>{{ locale.t().lexicon.genitive }}</dt>
-          <dd lang="de">{{ noun.genitive }}</dd>
-        }
-      </dl>
-    </section>
-  }
-
-  @if (item.verb; as verb) {
-    <section class="lexeme-detail__section">
-      <h3 class="lexeme-detail__heading">{{ locale.t().lexicon.presentHeading }}</h3>
-
-      <table class="lexeme-detail__table">
-        <caption class="sr-only">{{ locale.t().lexicon.presentHeading }}</caption>
-        <tbody>
-          @for (row of presentForms(); track row.pronoun) {
-            <tr>
-              <th scope="row" lang="de">{{ row.pronoun }}</th>
-              <td lang="de">{{ row.form }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-
-      <dl class="lexeme-detail__pairs">
-        <dt>{{ locale.t().lexicon.praeteritum }}</dt>
-        <dd lang="de">{{ verb.praeteritum }}</dd>
-
-        <dt>{{ locale.t().lexicon.perfekt }}</dt>
-        <dd lang="de">{{ verb.auxiliary }} {{ verb.partizip2 }}</dd>
-      </dl>
-
-      <p class="lexeme-detail__flags">
-        @if (verb.irregular) {
-          <span class="badge badge--warning">{{ locale.t().lexicon.irregular }}</span>
-        }
-        @if (verb.separable) {
-          <span class="badge badge--neutral">{{ locale.t().lexicon.separable }}</span>
-        }
+    @if (item.standardVariant) {
+      <p>
+        {{ locale.t().lexicon.standardVariant }}
+        <strong lang="de">{{ item.standardVariant }}</strong>
       </p>
-    </section>
-  }
-
-  @if (item.adjective; as adjective) {
-    <section class="lexeme-detail__section">
-      <h3 class="lexeme-detail__heading">{{ locale.t().lexicon.degreesHeading }}</h3>
-
-      <dl class="lexeme-detail__pairs">
-        <dt>{{ locale.t().lexicon.comparative }}</dt>
-        <dd lang="de">{{ adjective.comparative ?? '—' }}</dd>
-
-        <dt>{{ locale.t().lexicon.superlative }}</dt>
-        <dd lang="de">{{ adjective.superlative ?? '—' }}</dd>
-      </dl>
-    </section>
-  }
-
-  <section class="lexeme-detail__section">
-    <h3 class="lexeme-detail__heading">{{ locale.t().lexicon.examplesHeading }}</h3>
-
-    @if (item.examples.length === 0) {
-      <p class="lexeme-detail__empty">{{ locale.t().lexicon.noExamples }}</p>
-    } @else {
-      <ul class="lexeme-detail__examples">
-        @for (example of item.examples; track example.id) {
-          <li class="lexeme-detail__example">
-            <p class="lexeme-detail__example-text" lang="de">{{ example.text }}</p>
-            <p class="lexeme-detail__example-translation">{{ example.translation }}</p>
-          </li>
-        }
-      </ul>
     }
-  </section>
+
+    @if (item.imageUrl) {
+      <img class="lexeme-detail__image" [src]="item.imageUrl" [alt]="item.headword" />
+    }
+
+    @if (item.audioUrl) {
+      <audio controls [src]="item.audioUrl"></audio>
+    }
+
+    @if (item.noun; as noun) {
+      <section class="panel">
+        <h3 class="panel__title">{{ locale.t().lexicon.formsHeading }}</h3>
+
+        <dl class="panel__rows">
+          <div class="panel__row">
+            <dt>{{ locale.t().lexicon.article }}</dt>
+            <dd class="panel__value" lang="de">{{ noun.article }}</dd>
+          </div>
+          <div class="panel__row">
+            <dt>{{ locale.t().lexicon.plural }}</dt>
+            @if (noun.plural) {
+              <dd class="panel__value" lang="de">{{ noun.plural }}</dd>
+            } @else {
+              <dd class="panel__value">{{ locale.t().lexicon.noPlural }}</dd>
+            }
+          </div>
+          @if (noun.genitive) {
+            <div class="panel__row">
+              <dt>{{ locale.t().lexicon.genitive }}</dt>
+              <dd class="panel__value" lang="de">{{ noun.genitive }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+
+    @if (item.verb; as verb) {
+      <section class="panel">
+        <h3 class="panel__title">{{ locale.t().lexicon.presentHeading }}</h3>
+
+        <dl class="panel__rows">
+          @for (row of presentForms(); track row.pronoun) {
+            <div class="panel__row">
+              <dt lang="de">{{ row.pronoun }}</dt>
+              <dd class="panel__value" lang="de">{{ row.form }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="panel">
+        <h3 class="panel__title">{{ locale.t().lexicon.formsHeading }}</h3>
+
+        <dl class="panel__rows">
+          <div class="panel__row">
+            <dt>{{ locale.t().lexicon.praeteritum }}</dt>
+            <dd class="panel__value" lang="de">{{ verb.praeteritum }}</dd>
+          </div>
+          <div class="panel__row">
+            <dt>{{ locale.t().lexicon.perfekt }}</dt>
+            <dd class="panel__value" lang="de">{{ verb.auxiliary }} {{ verb.partizip2 }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+
+    @if (item.adjective; as adjective) {
+      <section class="panel">
+        <h3 class="panel__title">{{ locale.t().lexicon.degreesHeading }}</h3>
+
+        <dl class="panel__rows">
+          <div class="panel__row">
+            <dt>{{ locale.t().lexicon.comparative }}</dt>
+            <dd class="panel__value" lang="de">{{ adjective.comparative ?? '—' }}</dd>
+          </div>
+          <div class="panel__row">
+            <dt>{{ locale.t().lexicon.superlative }}</dt>
+            <dd class="panel__value" lang="de">{{ adjective.superlative ?? '—' }}</dd>
+          </div>
+        </dl>
+      </section>
+    }
+
+    <section class="lexeme-detail__examples">
+      <h3 class="panel__title">{{ locale.t().lexicon.examplesHeading }}</h3>
+
+      @if (item.examples.length === 0) {
+        <p class="page__empty">{{ locale.t().lexicon.noExamples }}</p>
+      } @else {
+        <ul class="lexeme-detail__list">
+          @for (example of item.examples; track example.id) {
+            <li class="lexeme-detail__example">
+              <p lang="de">{{ example.text }}</p>
+              <p class="lexeme-detail__example-translation" appContentLang>{{ example.translation }}</p>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </app-drawer>
 }

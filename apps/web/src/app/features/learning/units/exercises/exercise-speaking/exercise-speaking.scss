@@ -1,49 +1,29 @@
 .speaking {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: 1.25em;
 
   &__block {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2xs);
+    gap: 0.5em;
   }
 
-  &__subheading {
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-    text-transform: uppercase;
+  &__heading {
+    margin-bottom: 0.5em;
+    font-size: var(--fs-body);
+    font-weight: 700;
   }
 
-  &__prompts {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-    padding: var(--space-sm) var(--space-md);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-sunken);
-    font-size: var(--fs-body-lg);
-    list-style: disc;
-    list-style-position: inside;
+  &__foot {
+    display: grid;
   }
 
-  &__checklist {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
+  &__hint:not(:empty) {
+    margin-bottom: 1em;
   }
 
-  &__check {
-    display: flex;
-    gap: var(--space-2xs);
-    align-items: center;
-    cursor: pointer;
-  }
-
-  &__badge,
   &__done-btn {
-    align-self: flex-start;
+    justify-self: start;
   }
 }

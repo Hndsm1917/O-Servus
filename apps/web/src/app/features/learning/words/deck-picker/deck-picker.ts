@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, model, output } from '@angular/core';
 import type { DeckRef, TrainerMode } from '@o-servus/shared';
 
+import { CONTENT_LANG } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { DecksService } from '../decks.service';
 
@@ -24,6 +25,7 @@ export class DeckPicker {
   private readonly decks = inject(DecksService);
 
   protected readonly locale = inject(LocaleService);
+  protected readonly contentLang = CONTENT_LANG;
 
   readonly picked = output<DeckPick>();
   readonly createPlaylist = output<void>();

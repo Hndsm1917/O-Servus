@@ -1,0 +1,10 @@
+// A link inside text is underlined, not only coloured (WCAG 1.4.1).
+.link {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+
+  &:hover {
+    text-decoration-thickness: 0.125em;
+  }
+}

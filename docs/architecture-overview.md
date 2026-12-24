@@ -58,7 +58,7 @@ flowchart TB
         end
 
         %% --- Бэкенд ---
-        subgraph ApiApp["apps/api (@o-servus/api — Hono / Fastify)"]
+        subgraph ApiApp["apps/api (@o-servus/api — NestJS + Kysely + PostgreSQL; реализован только API контента, остальное — план)"]
             direction TB
             Auth["🔐 Auth & Multi-Tenancy\n• Изоляция по tenant_id (Row-Level Security)\n• RBAC: superadmin, hr_admin, trainee, b2c"]
             VoiceEngine["🎙️ Core Voice Engine\n• WebSockets / WebRTC потоковый пайплайн\n• STT → LLM (Claude) → TTS (Австрийские голоса)\n• Целевая задержка < 1.5 сек"]
@@ -105,12 +105,13 @@ flowchart TB
 | **Lexicon** | `src/app/features/learning/lexicon/` | Интерактивный словарь: фильтры по уровням A1–C1, парадигмы склонения и спряжения. Подробнее в [[lexicon-data-model]]. |
 | **Units & Exercises** | `src/app/features/learning/units/` | Пошаговое обучение по дням курса. Архитектура раннеров описана в [[exercises-architecture]]. |
 | **Roadmap** | `src/app/features/learning/roadmap/` | Карта тем подготовки к языковым сертификатам (ÖIF/Goethe). |
-| **Core** | `src/app/core/` | Инфраструктурные сервисы: локализация (`LocaleService`), темы (`ThemeService`), масштабирование (`ResizerService`), хранилище (`core/storage`: `persistedSignal` — единственная точка доступа к `localStorage`). |
+| **Legal** | `src/app/features/legal/` | `/impressum` и `/datenschutz` на немецком. Данные владельца только в `legal.config.ts`; `scripts/legal-pages.test.mjs` сверяет текст с ключами `localStorage` и с `signupsEndpoint`. |
+| **Core** | `src/app/core/` | Инфраструктурные сервисы: локализация (`LocaleService`), темы (`ThemeService`), масштабирование (`ResizerService`), названия страниц и фокус при навигации (`PageTitleStrategy`, `PageNavigation`), хранилище (`core/storage`: `persistedSignal` — единственная точка доступа к `localStorage`). |
 
 ---
 
 ### 2.3. `apps/api` (`@o-servus/api`)
-Бэкенд-сервер платформы (минималистичный **Hono** или **Fastify** + **PostgreSQL**).
+Бэкенд-сервер платформы: **NestJS 12 + Kysely + PostgreSQL**. Сейчас реализован API контента (лексикон, юниты, упражнения; см. [`apps/api/README.md`](../apps/api/README.md)); перечисленные ниже возможности — план, их в коде нет.
 
 * **Multi-Tenancy & RLS:** изоляция данных корпоративных клиентов на уровне СУБД по `tenant_id`.
 * **Voice Streaming Engine:** потоковый аудио-пайплайн поверх WebSockets (Speech-to-Text → LLM-генерация реплики → Text-to-Speech с австрийским выговором).

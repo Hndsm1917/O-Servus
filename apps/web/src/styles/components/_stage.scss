@@ -1,0 +1,87 @@
+@use '../mixins' as mixins;
+
+// Landing. The red gradient panel: hero, one highlight in the middle of the
+// page, sign-up. Everything around it stays calm — that is why it works.
+.stage {
+  @include mixins.stage-surface;
+
+  // The page's focus colour is red and would vanish here.
+  --color-focus-ring: var(--color-text-on-dark);
+
+  // The side padding also covers what --grow cuts off before it is wide.
+  padding: clamp(2.5em, 1.5em + 4vw, 5.5em) max(6%, 1.25em);
+  border-radius: var(--radius-stage);
+
+  &__inner {
+    display: grid;
+    max-width: 72em;
+    gap: 2.5em 4em;
+    align-items: center;
+    margin-inline: auto;
+  }
+
+  &__text {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1.25em;
+    align-items: flex-start;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-display);
+    font-weight: var(--fw-display);
+    line-height: var(--lh-display);
+    letter-spacing: var(--tracking-display);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+
+    &--section {
+      font-size: var(--fs-h1);
+    }
+  }
+
+  &__lead {
+    max-width: 34em;
+    margin: 0;
+    color: var(--color-text-on-dark-secondary);
+    font-size: var(--fs-body-lg);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em;
+    margin-top: 0.5em;
+  }
+
+  @media (width >= 60em) {
+    &--split &__inner {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+  }
+
+  // Widens while it scrolls into view. clip-path only: the text is laid out
+  // once at full width and never reflows. Without scroll timelines, with
+  // reduced motion or on a phone the panel is simply full width.
+  @media (width >= 48em) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      &--grow {
+        animation: stage-grow linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+    }
+  }
+}
+
+@keyframes stage-grow {
+  from {
+    clip-path: inset(0 4.5% round var(--radius-stage));
+  }
+
+  to {
+    clip-path: inset(0 0% round var(--radius-stage));
+  }
+}

@@ -1,126 +1,88 @@
 .unit-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-lg);
-  max-width: 48em;
-  padding: var(--space-lg);
-
   &__back {
     align-self: flex-start;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-
-    &:hover {
-      color: var(--color-text-primary);
-    }
-  }
-
-  &__header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-  }
-
-  &__meta {
-    color: var(--text-accent);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-
-  &__title {
-    margin: 0;
-    font-size: var(--fs-h2);
-    font-weight: 600;
+    margin-bottom: -1em;
   }
 
   &__progress {
-    margin: 0;
+    max-width: 24em;
+    margin-top: 0.5em;
+  }
+
+  &__paragraph {
+    max-width: var(--measure);
+  }
+
+  &__example {
+    max-width: var(--measure);
+    padding: 0.75em 1em;
+    border-left: 0.25em solid var(--border-accent);
+    background: var(--color-surface-panel);
+  }
+
+  &__words-summary {
+    display: flex;
+    gap: 0.75em;
+    align-items: center;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // Chevron: points right when folded, down when open.
+    &::before {
+      width: 0.5em;
+      height: 0.5em;
+      flex: none;
+      border: solid currentcolor;
+      border-width: 0 0.125em 0.125em 0;
+      margin-inline: 0.25em;
+      content: '';
+      transform: rotate(-45deg);
+    }
+  }
+
+  &__words[open] > &__words-summary::before {
+    transform: rotate(45deg);
+  }
+
+  &__words-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(14em, 100%), 1fr));
+    gap: 0 1.5em;
+    margin-top: 1em;
+  }
+
+  &__word {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5em 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  &__term {
+    font-weight: 700;
+    overflow-wrap: break-word;
+  }
+
+  &__translation {
     color: var(--color-text-secondary);
     font-size: var(--fs-caption);
   }
 
-  &__section {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  &__heading {
-    margin: 0;
-    font-size: var(--fs-h4);
-    font-weight: 600;
-  }
-
-  &__paragraph {
-    margin: 0;
-  }
-
-  &__example {
-    margin: 0;
-    padding: var(--space-xs) var(--space-sm);
-    border-left: 0.25em solid var(--border-accent);
-    border-radius: 0;
-    background: var(--color-surface-sunken);
-  }
-
-  &__words {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-  }
-
   &__exercise {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
+    gap: 1.25em;
   }
 
-  &__exercise-header {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2xs);
-    align-items: center;
+  &__exercise-head {
     justify-content: space-between;
   }
 
-  &__exercise-title {
-    margin: 0;
-    font-size: var(--fs-body-lg);
-    font-weight: 600;
-  }
-
-  &__drill-done {
-    align-self: flex-start;
-  }
-
-  &__summary-text {
-    margin: 0;
-    padding: var(--space-sm);
-    border-radius: var(--radius-md);
-    background: var(--bg-success);
-    color: var(--text-success);
-    font-weight: 600;
-  }
-
-  &__load-error {
-    margin: 0;
-    color: var(--text-danger);
-  }
-
-  &__coming-soon,
-  &__unsupported {
-    margin: 0;
-    color: var(--color-text-secondary);
-  }
-
+  &__drill-done,
   &__reset {
     align-self: flex-start;
-  }
-
-  &__not-found {
-    margin: 0;
-    color: var(--color-text-secondary);
   }
 }

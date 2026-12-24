@@ -1,3 +1,4 @@
+// Shared: same markup on both surfaces, the tokens change the look.
 @forward 'components/button';
 @forward 'components/card';
 @forward 'components/badge';
@@ -5,4 +6,17 @@
 @forward 'components/range';
 @forward 'components/slider-dots';
 @forward 'components/toggle';
-@forward 'components/page-section';
+@forward 'components/link';
+@forward 'components/page';
+
+// Landing only.
+@forward 'components/stage';
+@forward 'components/eyebrow';
+@forward 'components/word-pair';
+@forward 'components/offset-grid';
+
+// Learning only.
+@forward 'components/panel';
+@forward 'components/choice';
+@forward 'components/notice';
+@forward 'components/progress';

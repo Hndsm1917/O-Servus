@@ -1,24 +1,24 @@
-<section class="page-section">
-  <h1 class="page-section__title">{{ locale.t().profilePage.title }}</h1>
+<section class="page page--narrow">
+  <header class="page__head">
+    <h1 class="page__title">{{ locale.t().profilePage.title }}</h1>
+    <p class="page__lead">{{ locale.t().profilePage.text }}</p>
+  </header>
 
-  <p class="page-section__text">{{ locale.t().profilePage.text }}</p>
+  <fieldset class="choices choices--row" aria-describedby="profile-level-hint">
+    <legend class="choices__legend">{{ locale.t().profilePage.levelHeading }}</legend>
+    <p class="page__lead" id="profile-level-hint">{{ locale.t().profilePage.levelHint }}</p>
 
-  <div class="profile-level">
-    <h2 class="profile-level__title">{{ locale.t().profilePage.levelHeading }}</h2>
-    <p class="profile-level__hint">{{ locale.t().profilePage.levelHint }}</p>
-
-    <div class="profile-level__options" role="group" [attr.aria-label]="locale.t().profilePage.levelHeading">
-      @for (level of levels; track level) {
-        <button
-          class="toggle"
-          type="button"
-          [class.toggle--active]="userLevel.level() === level"
-          [attr.aria-pressed]="userLevel.level() === level"
-          (click)="setLevel(level)"
-        >
-          {{ level }}
-        </button>
-      }
-    </div>
-  </div>
+    @for (level of levels; track level) {
+      <label class="choice">
+        <input
+          class="choice__input"
+          type="radio"
+          name="profile-level"
+          [checked]="userLevel.level() === level"
+          (change)="setLevel(level)"
+        />
+        <span class="choice__text">{{ level }}</span>
+      </label>
+    }
+  </fieldset>
 </section>

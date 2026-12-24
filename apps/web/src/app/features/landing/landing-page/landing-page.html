@@ -1,86 +1,41 @@
 <article class="landing">
-  <app-landing-hero />
+  <app-landing-hero class="landing__stage" />
 
-  <section class="landing-section" id="features" tabindex="-1">
-    <header class="landing-section__head">
-      <p class="landing-section__eyebrow">{{ locale.t().landing.features.eyebrow }}</p>
-      <h2 class="landing-section__title">{{ locale.t().landing.features.heading }}</h2>
-      <p class="landing-section__lead">{{ locale.t().landing.features.lead }}</p>
+  <section class="landing__section">
+    <header class="landing__head">
+      <h2 class="landing__title">{{ locale.t().landing.words.heading }}</h2>
+      <p class="landing__lead">{{ locale.t().landing.words.lead }}</p>
     </header>
 
-    <ul class="landing-grid">
-      @for (item of locale.t().landing.features.items; track item.title) {
-        <li class="landing-card">
-          <h3 class="landing-card__title">{{ item.title }}</h3>
-          <p class="landing-card__text">{{ item.text }}</p>
+    <ul class="word-pairs">
+      @for (pair of pairs; track pair.austrian) {
+        <li class="word-pair">
+          <app-picture
+            class="word-pair__picture"
+            [name]="pair.picture"
+            [label]="locale.t().landing.words.meanings[pair.picture]"
+          />
+          <p class="word-pair__term" lang="de">{{ pair.austrian }}</p>
+          <p class="word-pair__other">
+            {{ locale.t().landing.words.germanyLabel }}:
+            <span class="word-pair__standard" lang="de">{{ pair.german }}</span>
+          </p>
         </li>
       }
     </ul>
-
-    <div class="landing-section__actions">
-      <a class="btn btn--primary landing__cta" href="#signup" appScrollTo="signup">
-        {{ locale.t().landing.ctaInterested }}
-      </a>
-    </div>
   </section>
 
-  <app-landing-parallax />
-
-  <section class="landing-section landing-section--sunken">
-    <header class="landing-section__head">
-      <p class="landing-section__eyebrow">{{ locale.t().landing.status.eyebrow }}</p>
-      <h2 class="landing-section__title">{{ locale.t().landing.status.heading }}</h2>
-      <p class="landing-section__lead">{{ locale.t().landing.status.lead }}</p>
+  <section class="landing__section">
+    <header class="landing__head">
+      <h2 class="landing__title">{{ locale.t().landing.day.heading }}</h2>
     </header>
 
-    <p class="landing-section__body">{{ locale.t().landing.status.body }}</p>
-
-    <div class="landing-status">
-      <div class="landing-status__column">
-        <h3 class="landing-status__heading landing-status__heading--done">
-          {{ locale.t().landing.status.builtHeading }}
-        </h3>
-        <ul class="landing-status__list">
-          @for (item of locale.t().landing.status.built; track item) {
-            <li>{{ item }}</li>
-          }
-        </ul>
-      </div>
-
-      <div class="landing-status__column">
-        <h3 class="landing-status__heading">{{ locale.t().landing.status.nextHeading }}</h3>
-        <ul class="landing-status__list landing-status__list--next">
-          @for (item of locale.t().landing.status.next; track item) {
-            <li>{{ item }}</li>
-          }
-        </ul>
-      </div>
-    </div>
-
-    <div class="landing-section__actions">
-      <a class="btn btn--primary landing__cta" href="#signup" appScrollTo="signup">
-        {{ locale.t().landing.ctaInterested }}
-      </a>
-    </div>
+    <app-landing-day />
   </section>
 
-  <section class="landing-section">
-    <header class="landing-section__head">
-      <p class="landing-section__eyebrow">{{ locale.t().landing.perks.eyebrow }}</p>
-      <h2 class="landing-section__title">{{ locale.t().landing.perks.heading }}</h2>
-      <p class="landing-section__lead">{{ locale.t().landing.perks.lead }}</p>
-    </header>
+  <app-landing-path class="landing__stage" />
 
-    <ol class="landing-grid landing-grid--perks">
-      @for (item of locale.t().landing.perks.items; track item.title; let i = $index) {
-        <li class="landing-card landing-card--perk">
-          <span class="landing-card__number" aria-hidden="true">{{ i + 1 }}</span>
-          <h3 class="landing-card__title">{{ item.title }}</h3>
-          <p class="landing-card__text">{{ item.text }}</p>
-        </li>
-      }
-    </ol>
-  </section>
+  <app-landing-faq class="landing__section" />
 
-  <app-landing-signup />
+  <app-landing-signup class="landing__stage" />
 </article>

@@ -1,0 +1,23 @@
+<dialog
+  #dialog
+  class="drawer"
+  [attr.aria-labelledby]="titleId"
+  (close)="closed.emit()"
+>
+  <div class="drawer__panel">
+    <header class="drawer__head">
+      <div>
+        @if (eyebrow()) {
+          <p class="drawer__eyebrow" [attr.lang]="eyebrowLang()">{{ eyebrow() }}</p>
+        }
+        <h2 class="drawer__title" [id]="titleId" [attr.lang]="headingLang()">{{ heading() }}</h2>
+      </div>
+
+      <button class="btn btn--secondary btn--sm drawer__close" type="button" (click)="close()">
+        {{ locale.t().lexicon.close }}
+      </button>
+    </header>
+
+    <ng-content />
+  </div>
+</dialog>

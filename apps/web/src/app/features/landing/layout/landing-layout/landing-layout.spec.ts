@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { axeViolations } from '../../../../../testing/axe';
 import { LandingLayout } from './landing-layout';
 
 describe('LandingLayout', () => {
@@ -20,5 +21,13 @@ describe('LandingLayout', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should put the whole page on the landing surface', async () => {
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('[data-surface="landing"] app-header')).not.toBeNull();
+    expect(host.querySelector('[data-surface="landing"] app-footer')).not.toBeNull();
+    expect(await axeViolations(host)).toEqual([]);
   });
 });

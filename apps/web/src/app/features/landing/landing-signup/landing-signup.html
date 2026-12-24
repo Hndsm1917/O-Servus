@@ -1,13 +1,14 @@
-<app-landing-ridges />
+<div class="stage stage--split signup">
+  <app-landing-ridges />
 
-<div class="landing-signup__inner">
-  <header class="landing-signup__head">
-    <p class="landing-signup__eyebrow">{{ locale.t().landing.signup.eyebrow }}</p>
-    <h2 class="landing-signup__title">{{ locale.t().landing.signup.heading }}</h2>
-    <p class="landing-signup__lead">{{ locale.t().landing.signup.lead }}</p>
-  </header>
+  <div class="stage__inner signup__inner">
+    <div class="stage__text">
+      <h2 class="stage__title stage__title--section">{{ locale.t().landing.signup.heading }}</h2>
+      <p class="stage__lead">{{ locale.t().landing.signup.lead }}</p>
+    </div>
 
-  <div class="landing-signup__panel">
-    <app-signup-form />
+    <div class="signup__panel" data-surface="landing">
+      <app-signup-form />
+    </div>
   </div>
 </div>

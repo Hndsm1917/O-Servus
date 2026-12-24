@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.demo-task {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  padding: 1.25em;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+
+  &__sentence {
+    padding: 0.25em 0 0.5em;
+    font-size: var(--fs-h2);
+    font-weight: 600;
+    line-height: var(--lh-heading);
+  }
+
+  &__foot {
+    display: grid;
+  }
+
+  &__notice {
+    margin-bottom: 1em;
+  }
+
+  &__action {
+    justify-self: start;
+  }
+}

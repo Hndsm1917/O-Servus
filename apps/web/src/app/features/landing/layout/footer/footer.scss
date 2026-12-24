@@ -1,11 +1,11 @@
 .app-footer {
-  padding: var(--space-2xl) var(--space-lg) var(--space-lg);
+  padding: var(--space-2xl) var(--landing-edge) var(--space-lg);
   border-top: var(--border-width) solid var(--color-border);
   background: var(--color-surface-sunken);
 
   &__inner {
     display: flex;
-    max-width: 62em;
+    max-width: 72em;
     flex-wrap: wrap;
     gap: var(--space-xl);
     align-items: flex-start;
@@ -35,7 +35,7 @@
     height: 1.6em;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-md);
+    border-radius: 0.5em;
     color: var(--on-accent);
     font-size: 0.8em;
     background: var(--fill-accent);
@@ -45,26 +45,10 @@
     margin: 0;
     color: var(--color-text-secondary);
     font-size: var(--fs-body-lg);
-    line-height: 1.6;
-  }
-
-  &__langs {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xs);
-  }
-
-  &__heading {
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-body);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   &__legal {
-    max-width: 62em;
+    max-width: 72em;
     margin: var(--space-xl) auto 0;
     padding-top: var(--space-md);
     border-top: var(--border-width) solid var(--color-border);
@@ -75,7 +59,7 @@
 
 @media (width < 48em) {
   .app-footer {
-    padding: var(--space-xl) var(--space-md) var(--space-md);
+    padding-block: var(--space-xl) var(--space-md);
 
     &__inner {
       gap: var(--space-lg);

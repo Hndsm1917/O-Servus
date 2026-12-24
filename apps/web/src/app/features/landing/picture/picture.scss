@@ -1,0 +1,95 @@
+:host {
+  display: block;
+}
+
+// Colours of things, not of the interface: tokens --art-* in _tokens.scss.
+.picture {
+  &__red {
+    fill: var(--art-red);
+  }
+
+  &__red-deep {
+    fill: var(--art-red-deep);
+  }
+
+  &__leaf {
+    fill: var(--art-leaf);
+  }
+
+  &__gold {
+    fill: var(--art-gold);
+  }
+
+  &__gold-deep {
+    fill: var(--art-gold-deep);
+  }
+
+  &__orange {
+    fill: var(--art-orange);
+  }
+
+  &__orange-deep {
+    fill: var(--art-orange-deep);
+  }
+
+  &__peach {
+    fill: var(--art-peach);
+  }
+
+  &__earth {
+    fill: var(--art-earth);
+  }
+
+  &__earth-deep {
+    fill: var(--art-earth-deep);
+  }
+
+  &__paper {
+    fill: var(--art-paper);
+  }
+
+  &__paper-deep {
+    fill: var(--art-paper-deep);
+  }
+
+  &__ink {
+    fill: var(--art-ink);
+  }
+
+  &__sky {
+    fill: var(--art-sky);
+  }
+
+  &__glow {
+    fill: var(--art-glow);
+    opacity: 0.45;
+  }
+
+  &__shade {
+    fill: var(--art-ink);
+    opacity: 0.12;
+  }
+
+  &__line-paper-deep,
+  &__line-gold-deep,
+  &__line-ink,
+  &__line-sky {
+    fill: none;
+  }
+
+  &__line-paper-deep {
+    stroke: var(--art-paper-deep);
+  }
+
+  &__line-gold-deep {
+    stroke: var(--art-gold-deep);
+  }
+
+  &__line-ink {
+    stroke: var(--art-ink);
+  }
+
+  &__line-sky {
+    stroke: var(--art-sky-deep);
+  }
+}

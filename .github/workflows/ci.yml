@@ -5,6 +5,11 @@ on:
     branches: [main, dev]
   pull_request:
   workflow_call:
+    inputs:
+      skip_api:
+        description: Skip the api job (the Pages deploy does not need it)
+        type: boolean
+        default: false
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -55,3 +60,130 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+  # Tiny, parallel probe: job-level `if` cannot use hashFiles() (no checkout yet),
+  # so a sparse checkout reports whether apps/api exists. Skipped `api` jobs count
+  # as success for callers (deploy.yml), so nothing changes until lane H merges.
+  detect-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      present: ${{ steps.probe.outputs.present }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: apps/api/package.json
+          sparse-checkout-cone-mode: false
+
+      - id: probe
+        run: |
+          if [ -f apps/api/package.json ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Backend: build, migrate, seed, e2e against a throwaway Postgres, then
+  # build the Docker image and smoke test it. Nothing is pushed or deployed.
+  api:
+    needs: detect-api
+    if: ${{ !inputs.skip_api && needs.detect-api.outputs.present == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # CI-only throwaway credentials for the service container below.
+      DATABASE_URL: postgres://osservus:osservus_ci@localhost:5432/o_servus_test
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: osservus
+          POSTGRES_PASSWORD: osservus_ci
+          POSTGRES_DB: o_servus_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U osservus -d o_servus_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          # No pnpm cache here: the filtered install would share verify's cache
+          # key and could save a store without the web dependencies.
+
+      - name: Install
+        run: pnpm install --frozen-lockfile --filter @o-servus/api...
+
+      - name: Build API
+        run: pnpm build:api
+
+      - name: Migrate
+        run: pnpm db:migrate
+
+      - name: Seed
+        run: pnpm db:seed
+
+      # CI=true (set by GitHub) lets e2e run; the DB name also contains "test".
+      - name: E2E tests
+        run: pnpm test:e2e
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          load: true
+          tags: o-servus-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Host networking lets the container reach the service Postgres on
+      # localhost:5432. Per apps/api/Dockerfile, migrations never run on start:
+      # they are one-off commands in the runtime image (node, no pnpm). e2e leaves
+      # the schema migrated but the content tables empty (unseeded.e2e.ts), so the
+      # in-image seed is required for the content endpoints; migrate is idempotent.
+      - name: Smoke test image
+        env:
+          PORT: '3000'
+          CORS_ORIGINS: http://localhost:4200
+        run: |
+          set -u
+          docker run --rm --network host -e DATABASE_URL --entrypoint sh \
+            o-servus-api:ci -c "node dist/database/cli.js up"
+          docker run --rm --network host -e DATABASE_URL --entrypoint sh \
+            o-servus-api:ci -c "node dist/seed/cli.js"
+          docker run -d --name api-smoke --network host \
+            -e DATABASE_URL -e PORT -e CORS_ORIGINS o-servus-api:ci
+          for i in $(seq 1 30); do
+            if [ "$(docker inspect -f '{{.State.Running}}' api-smoke)" != "true" ]; then
+              echo "API container exited early" >&2
+              docker logs api-smoke || true
+              exit 1
+            fi
+            if curl -fsS "http://localhost:${PORT}/api/health"; then
+              echo
+              echo "API healthy after ${i} attempt(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become healthy within 60s" >&2
+          exit 1
+
+      - name: Dump container logs
+        if: failure()
+        run: docker logs api-smoke || true
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f api-smoke || true

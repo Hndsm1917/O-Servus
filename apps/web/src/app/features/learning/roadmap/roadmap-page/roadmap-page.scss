@@ -1,356 +1,138 @@
+@use '../../../../../styles/mixins' as mixins;
+
 .roadmap {
   display: flex;
   flex-direction: column;
-  gap: var(--space-xl);
-  padding: var(--space-lg);
+  gap: 0.75em;
 
-  &__intro {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-    max-width: 44em;
-  }
+  &__summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.5em 0.75em;
+    align-items: center;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    list-style: none;
 
-  &__title {
-    margin: 0;
-    font-size: var(--fs-h2);
-    font-weight: 600;
-  }
-
-  &__lead {
-    margin: 0;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-body-lg);
-  }
-
-  &__note {
-    margin: 0;
-    padding: var(--space-2xs) var(--space-xs);
-    border-left: 0.1875em solid var(--text-warning);
-    border-radius: 0;
-    background: var(--bg-warning);
-    color: var(--color-text-secondary);
-    font-size: var(--fs-caption);
-  }
-
-  // Уровень: полупрозрачная подложка, насыщенность растёт от A1 к C1 —
-  // прогрессия читается цветом, не выходя за пределы палитры.
-  &__level {
-    --level-strength: 6%;
-
-    position: relative;
-    padding: var(--space-lg);
-    border-radius: var(--radius-lg);
-    background: color-mix(in srgb, var(--fill-accent) var(--level-strength), transparent);
-
-    &[data-level='A1'] {
-      --level-strength: 5%;
+    &::-webkit-details-marker {
+      display: none;
     }
 
-    &[data-level='A2'] {
-      --level-strength: 8%;
-    }
-
-    &[data-level='B1'] {
-      --level-strength: 11%;
-    }
-
-    &[data-level='B2'] {
-      --level-strength: 14%;
-    }
-
-    &[data-level='C1'] {
-      --level-strength: 17%;
+    // Chevron: points right when folded, down when open.
+    &::before {
+      width: 0.5em;
+      height: 0.5em;
+      border: solid currentcolor;
+      border-width: 0 0.125em 0.125em 0;
+      margin-inline: 0.25em;
+      content: '';
+      transform: rotate(-45deg);
     }
   }
 
-  // Гигантская буква уровня: sticky и без места в потоке, поэтому висит
-  // позади узлов и остаётся видна, пока листаешь весь уровень.
-  &__backdrop {
-    position: sticky;
-    top: 0;
-    z-index: 0;
-    display: flex;
-    justify-content: center;
-    height: 0;
-    pointer-events: none;
+  &__level[open] > &__summary::before {
+    transform: rotate(45deg);
   }
 
-  &__backdrop-id {
-    color: var(--fill-accent);
-    font-size: 14em;
-    font-weight: 700;
-    line-height: 1;
-    opacity: 0.08;
-    transform: translateY(0.15em);
-  }
-
-  &__level-head {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3xs);
-    max-width: 34em;
-  }
-
-  &__level-title {
-    margin: 0;
-    font-size: var(--fs-h3);
-    font-weight: 600;
-  }
-
-  &__level-subtitle {
-    margin: 0;
-    color: var(--text-accent);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-
-  &__level-goal {
-    margin: 0;
-    color: var(--color-text-secondary);
-  }
-
-  &__label {
-    font-weight: 600;
-  }
-
-  &__level-progress {
-    margin: var(--space-2xs) 0 0;
+  &__count {
     color: var(--color-text-secondary);
     font-size: var(--fs-caption);
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__subtitle {
+    grid-column: 2 / -1;
+    color: var(--color-text-secondary);
   }
 
   &__bar {
-    width: 100%;
-    max-width: 20em;
-    height: 0.5em;
-    overflow: hidden;
-    border-radius: var(--radius-pill);
-    background: var(--color-surface);
+    grid-column: 2 / -1;
   }
 
-  &__bar-fill {
-    display: block;
-    height: 100%;
-    border-radius: var(--radius-pill);
-    background: var(--fill-accent);
-    transition: width 0.2s ease;
-  }
-
-  // Дорожка с центральной «спиной», по обе стороны которой висят узлы.
-  &__track {
-    position: relative;
-    z-index: 1;
+  &__body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-md);
-    padding: var(--space-xl) 0;
-
-    &::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 50%;
-      width: 0.125em;
-      background: var(--color-border);
-      transform: translateX(-50%);
-    }
+    gap: 1em;
+    margin-top: 1em;
   }
 
-  &__row {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: var(--space-sm);
-    align-items: center;
+  &__topics {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+  }
 
-    // Короткая перемычка от узла к спине.
-    &::before {
-      content: '';
-      position: absolute;
-      top: 50%;
-      right: 50%;
-      width: var(--space-md);
-      height: 0.125em;
-      background: var(--color-border);
+  &__note {
+    max-width: var(--measure);
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  @media (width < 40em) {
+    &__summary {
+      grid-template-columns: auto minmax(0, 1fr);
     }
 
-    > :first-child {
-      grid-column: 1;
-      justify-self: end;
-    }
-
-    > :last-child {
+    &__count {
       grid-column: 2;
     }
-
-    &--right {
-      &::before {
-        right: auto;
-        left: 50%;
-      }
-
-      > :first-child {
-        grid-column: 3;
-        justify-self: start;
-      }
-    }
-  }
-
-  &__dot {
-    z-index: 1;
-    width: 0.875em;
-    height: 0.875em;
-    border: 0.1875em solid var(--color-surface);
-    border-radius: 50%;
-    background: var(--color-text-muted);
-
-    &[data-status='done'] {
-      background: var(--text-success);
-    }
-
-    &[data-status='in-progress'] {
-      background: var(--fill-accent);
-    }
-  }
-
-  &__exam-wrap {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xs);
-    align-items: center;
-  }
-
-  &__arrow {
-    width: 0;
-    height: 0;
-    border-right: 0.5em solid transparent;
-    border-left: 0.5em solid transparent;
-    border-top: 0.6em solid var(--color-border);
   }
 }
 
 .roadmap-node {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-3xs);
   width: 100%;
-  max-width: 18em;
-  padding: var(--space-xs) var(--space-sm);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text-primary);
-  background: var(--color-surface);
-  font-family: var(--font-family-base);
-  font-size: var(--fs-body);
+  min-height: 3em;
+  flex-wrap: wrap;
+  gap: 0 1em;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625em 1em;
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  color: inherit;
+  font: inherit;
   text-align: left;
+  background: var(--color-surface);
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    transform 0.1s ease;
 
   &:hover {
-    border-color: var(--border-accent);
-  }
-
-  &:active {
-    transform: scale(0.99);
+    border-color: var(--border-selected);
   }
 
   &__title {
-    font-weight: 600;
+    font-weight: 700;
+    overflow-wrap: anywhere;
   }
 
   &__status {
+    display: flex;
+    gap: 0.375em;
+    align-items: center;
     color: var(--color-text-secondary);
     font-size: var(--fs-caption);
   }
 
-  &__count {
-    color: var(--text-accent);
-    font-size: var(--fs-caption);
-    font-weight: 600;
+  // Status is in words; the shape only makes the list quicker to scan.
+  &[data-status='done'] &__status {
+    color: var(--text-success);
+
+    &::before {
+      @include mixins.icon('check');
+    }
   }
 
-  &[data-status='done'] {
-    border-color: var(--text-success);
+  &[data-status='in-progress'] {
+    border-color: var(--border-selected);
+    box-shadow: inset 0 0 0 var(--border-width) var(--border-selected);
   }
 
   &[data-status='planned'] {
     border-style: dashed;
-    color: var(--color-text-secondary);
   }
 
-  &--selected {
-    border-color: var(--border-accent);
-    box-shadow: 0 0 0 0.125em var(--bg-accent);
-  }
-}
-
-.roadmap-exam {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3xs);
-  align-items: center;
-  max-width: 28em;
-  padding: var(--space-sm) var(--space-lg);
-  border: 0.125em solid var(--border-accent);
-  border-radius: var(--radius-lg);
-  color: var(--color-text-primary);
-  background: var(--color-surface);
-  font-family: var(--font-family-base);
-  font-size: var(--fs-body);
-  text-align: center;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-
-  &:hover {
+  &--exam {
+    border-color: var(--border-selected);
     background: var(--bg-accent);
-  }
-
-  &__label {
-    color: var(--text-accent);
-    font-size: var(--fs-caption);
-    font-weight: 600;
-    text-transform: uppercase;
-  }
-
-  &__title {
-    font-weight: 600;
-  }
-
-  &--selected {
-    background: var(--bg-accent);
-  }
-}
-
-.roadmap__scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 199;
-  border: none;
-  background: rgb(0 0 0 / 40%);
-  cursor: pointer;
-}
-
-// В режиме повышенной контрастности заливка уровня и полупрозрачная буква
-// мешают читаемости — плоские поверхности с явной границей вместо них.
-// Именно :host-context, а не :root[...]: при эмулируемой инкапсуляции Angular
-// дописывает атрибут скоупа к первому селектору, и :root[_ngcontent-…] не
-// совпадает никогда, потому что у <html> такого атрибута нет.
-:host-context([data-contrast='high']) {
-  .roadmap__level {
-    border: var(--border-width) solid var(--color-border);
-    background: var(--color-surface);
-  }
-
-  .roadmap__backdrop-id {
-    display: none;
   }
 }

@@ -1,24 +1,36 @@
-<section class="trainer-page">
-  <h1 class="trainer-page__title">{{ locale.t().trainerPage.title }}</h1>
+<section class="page">
+  <h1 #pageTitle class="page__title" tabindex="-1">{{ locale.t().trainerPage.title }}</h1>
 
   @if (deck(); as current) {
-    <div class="trainer-page__deck-bar">
-      <span class="trainer-page__deck-name">{{ current.title }}</span>
+    <div class="trainer-page__session">
+      <div class="trainer-page__deck">
+        <h2 class="page__heading">
+          {{ current.title }}
+          @if (current.topic) {
+            · <span appContentLang>{{ current.topic }}</span>
+          }
+        </h2>
 
-      <span class="trainer-page__deck-actions">
-        @if (current.editable) {
-          <button class="btn btn--ghost" type="button" (click)="editPlaylist(current.ref.id)">
-            {{ locale.t().decks.edit }}
+        <div class="trainer-page__actions">
+          @if (current.editable) {
+            <button
+              class="btn btn--ghost btn--sm"
+              type="button"
+              aria-haspopup="dialog"
+              (click)="editPlaylist(current.ref.id)"
+            >
+              {{ locale.t().decks.edit }}
+            </button>
+          }
+
+          <button class="btn btn--secondary btn--sm" type="button" (click)="leaveSession()">
+            {{ locale.t().decks.changeDeck }}
           </button>
-        }
+        </div>
+      </div>
 
-        <button class="btn btn--ghost" type="button" (click)="leaveSession()">
-          {{ locale.t().decks.changeDeck }}
-        </button>
-      </span>
+      <app-words-trainer [wordIds]="deckWordIds()" [initialMode]="sessionMode()" />
     </div>
-
-    <app-words-trainer [wordIds]="deckWordIds()" [initialMode]="sessionMode()" />
   } @else {
     <app-deck-picker
       [(mode)]="sessionMode"
@@ -30,12 +42,5 @@
 </section>
 
 @if (editingPlaylistId(); as playlistId) {
-  <button
-    class="trainer-page__scrim"
-    type="button"
-    [attr.aria-label]="locale.t().lexicon.close"
-    (click)="closeEditor()"
-  ></button>
-
   <app-playlist-editor [playlistId]="playlistId" (closed)="closeEditor()" />
 }

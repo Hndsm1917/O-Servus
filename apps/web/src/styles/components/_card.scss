@@ -1,9 +1,9 @@
 @use '../mixins' as mixins;
 
 .card {
-  padding: var(--space-md);
+  padding: var(--panel-space);
   border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-panel);
   color: var(--color-text-primary);
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
@@ -11,13 +11,21 @@
   &__title {
     margin: 0 0 0.5em;
     font-size: var(--fs-h6);
-    font-weight: 600;
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
   }
 
   &__text {
     margin: 0;
     color: var(--color-text-secondary);
     font-size: var(--fs-body);
+  }
+
+  // Dusty rose as background light: a wash and a soft edge, no accent.
+  &--rose {
+    border-color: var(--border-rose);
+    background: var(--wash-rose);
+    box-shadow: none;
   }
 
   &--glass {

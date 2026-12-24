@@ -1,17 +1,19 @@
-<section class="units-page">
-  <h1 class="units-page__title">{{ locale.t().unitsPage.title }}</h1>
-  <p class="units-page__lead">{{ locale.t().unitsPage.text }}</p>
+<section class="page">
+  <header class="page__head">
+    <h1 class="page__title">{{ locale.t().unitsPage.title }}</h1>
+    <p class="page__lead">{{ locale.t().unitsPage.text }}</p>
+  </header>
 
   @for (group of weeks(); track group.week) {
-    <section class="units-page__week">
-      <h2 class="units-page__week-title">{{ locale.t().unitsPage.weekPrefix }} {{ group.week }}</h2>
+    <section class="page__section">
+      <h2 class="page__heading">{{ locale.t().unitsPage.weekPrefix }} {{ group.week }}</h2>
 
-      <ul class="units-page__list">
+      <ul class="units">
         @for (unit of group.units; track unit.id) {
           <li>
-            <a class="card units-page__card" [routerLink]="[unit.day]">
-              <span class="units-page__day">{{ locale.t().unitsPage.dayPrefix }} {{ unit.day }}</span>
-              <span class="units-page__unit-title">{{ unit.title }}</span>
+            <a class="units__card" [routerLink]="[unit.day]">
+              <span class="units__day">{{ locale.t().unitsPage.dayPrefix }} {{ unit.day }}</span>
+              <span class="units__title" appContentLang>{{ unit.title }}</span>
             </a>
           </li>
         }
