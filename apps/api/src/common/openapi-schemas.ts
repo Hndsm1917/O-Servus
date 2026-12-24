@@ -1,6 +1,6 @@
 import type { ApiResponseOptions } from '@nestjs/swagger';
 
-type SchemaObject = NonNullable<Extract<ApiResponseOptions, { schema: unknown }>['schema']>;
+export type SchemaObject = NonNullable<Extract<ApiResponseOptions, { schema: unknown }>['schema']>;
 
 /** Hand-written OpenAPI schemas; the TS models live in @o-servus/shared (type-only import). */
 const nullableString = { type: 'string', nullable: true };

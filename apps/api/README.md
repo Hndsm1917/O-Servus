@@ -28,7 +28,9 @@ The api reads `.env` from the repo root via `node --env-file-if-exists=../../.en
 | `PORT` | 3000 | |
 | `CORS_ORIGINS` | empty (CORS off) | comma-separated browser origins |
 | `DB_CONNECTION_TIMEOUT_MS` | 5000 | wait for a DB connection before failing fast (503) |
-| `CONTENT_DATA_DIR` | `apps/web/public/data` | seed source directory (also: `node dist/seed/cli.js <dir>`) |
+| `CONTENT_DATA_DIR` | `apps/web/public/data` | directory the seed reads and the export writes (also: `node dist/seed/cli.js <dir>`, `node dist/admin/export.cli.js <dir>`) |
+| `ADMIN_ENABLED` | `false` | `true` adds `/api/admin`; the API then listens on `127.0.0.1` only and refuses to start with `NODE_ENV=production`, because there is no login yet |
+| `ADMIN_ORIGIN` | `http://localhost:4300` | the only page allowed to call `/api/admin` |
 
 ## Endpoints
 
@@ -38,6 +40,25 @@ The api reads `.env` from the repo root via `node --env-file-if-exists=../../.en
 | `GET /api/lexicon?locale=` | `LexiconResponse` = `lexicon.json` |
 | `GET /api/units` | `Unit[]` = `units.json`, file order |
 | `GET /api/units/:unitId/exercises` | `Exercise[]` = `exercises/<unitId>.json`; 404 for an unknown unit **and** for a unit without exercises (the web unit page shows "coming soon" on 404); 400 for a malformed id |
+
+### Admin (`/api/admin`, off by default)
+
+Words are written here and reach the site as a **release**; the design is in [`docs/admin-design.md`](../../docs/admin-design.md).
+
+| Route | |
+|---|---|
+| `GET /lexemes`, `GET /lexemes/:id` | every word as the editor sees it: draft on top of the ready word, plus `issues` (errors and gaps) |
+| `POST /lexemes` | new word as a draft, may be incomplete |
+| `PUT /lexemes/:id/draft` | save; `version` is the one that was read (`null` for the first draft of a ready word), 409 if somebody saved in between |
+| `DELETE /lexemes/:id/draft?version=` | drop the draft; a word that was never ready disappears |
+| `POST /lexemes/:id/ready` | the draft moves into the word tables; 422 with `issues` while the word has errors |
+| `GET /releases`, `GET /releases/preview`, `POST /releases` | past releases, what the next one would change, publish |
+
+- **Learners see releases only.** Once there is a release, `/api/lexicon` and `/api/units` answer from it and not from the tables, so a word that is ready waits for the next release. Before the first release the seeded tables are the content.
+- `pnpm content:export` writes the current release into `lexicon.json` and `units.json`; the static site gets it with the next commit and deploy.
+- **The rules for a complete word** are in one file, `src/admin/lexeme-rules.ts`. `scripts/validate-data.mjs` loads the same file, so it may import types only.
+- **The seed steps aside.** It deletes what the files do not have, so after the first change in the admin (marker `content.editedAt` in `content_meta`) it refuses to run. `db:reset` and `db:migrate:down` refuse too, unless called with `--force`.
+- **Without a login** the protection is: off by default, this computer only, a check of `Origin` and `Host` against other pages in the same browser (`admin-access.guard.ts`), not in production.
 
 `locale` is a **hint**. The web app sends its UI language (`en`/`de`) while content exists in one language. If translations exist for the value they are used (a lexeme without one falls back to the content locale); otherwise the content locale is served with 200 and `body.locale` says which one. Only a syntactically invalid value (not `/^[a-z]{2}(-[A-Z]{2})?$/`) is a 400, because the web client falls back to static files only on network errors / 5xx, never on 4xx. `userLevel` comes from the seed source (`content_meta`) until users exist.
 
@@ -54,8 +75,9 @@ Database trouble (connection errors, SQLSTATE 3D000/28P01/57P01/57P03/53300, cla
 | `typecheck`, `lint` | tsc, ESLint (`no-explicit-any` = error) |
 | `test` | unit tests, no database |
 | `test:e2e` | HTTP + DB tests against `DATABASE_URL`: migrate -> seed a small course from `test/fixtures/data` -> endpoints equal its JSON, 404/400, idempotent seed, migrate down/up |
-| `db:migrate` / `db:migrate:down` / `db:reset` | latest / one step back / down to zero then latest (dev only) |
-| `db:seed` | idempotent, one transaction |
+| `db:migrate` / `db:migrate:down` / `db:reset` | latest / one step back / down to zero then latest (dev only); the last two need `--force` when there is work from the admin |
+| `db:seed` | idempotent, one transaction; refuses once words were edited in the admin |
+| `content:export` | the current release -> `lexicon.json`, `units.json` |
 | `db:codegen` | regenerate `src/database/db.generated.ts` (commit it) |
 
 `test:e2e` rolls **every migration back**. It refuses to run unless the database name contains `test` (or `CI=true` / `E2E_ALLOW_ANY_DB=1`):
@@ -73,6 +95,7 @@ src/
   config/        zod-validated env, fail fast
   database/      Kysely<DB> provider (pg Pool, destroyed on shutdown), Migrator, migrations/, db.generated.ts
   health/ lexicon/ units/                one module each: thin controller -> (service) -> repository + pure mapper
+  admin/         drafts, releases, export; loaded only with ADMIN_ENABLED
   common/        parameter pipes, 503 filter
   seed/          source reader + SeedRepository + CLI
 test/            e2e

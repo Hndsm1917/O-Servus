@@ -143,8 +143,8 @@ describe('migrations and seed', () => {
     const full = await userTables(ctx.db);
     await migrateDownOne(ctx.db);
     const afterDown = await userTables(ctx.db);
-    expect(afterDown).not.toContain('lexemes');
-    expect(afterDown).toContain('units');
+    expect(afterDown).not.toContain('lexeme_drafts');
+    expect(afterDown).toContain('lexemes');
     await migrateToLatest(ctx.db);
     expect(await userTables(ctx.db)).toEqual(full);
   });

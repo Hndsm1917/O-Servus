@@ -28,6 +28,15 @@ export interface ContentMeta {
   value: string;
 }
 
+export interface ContentReleases {
+  created_at: Generated<Timestamp>;
+  id: Generated<number>;
+  is_current: Generated<boolean>;
+  lexicon: Json;
+  note: Generated<string>;
+  units: Json;
+}
+
 export interface Exercises {
   id: string;
   payload: Json;
@@ -40,6 +49,14 @@ export interface LexemeAdjectives {
   comparative: string | null;
   lexeme_id: string;
   superlative: string | null;
+}
+
+export interface LexemeDrafts {
+  content: Json;
+  created_at: Generated<Timestamp>;
+  lexeme_id: string;
+  updated_at: Generated<Timestamp>;
+  version: Generated<number>;
 }
 
 export interface LexemeExamples {
@@ -116,8 +133,10 @@ export interface Units {
 
 export interface DB {
   content_meta: ContentMeta;
+  content_releases: ContentReleases;
   exercises: Exercises;
   lexeme_adjectives: LexemeAdjectives;
+  lexeme_drafts: LexemeDrafts;
   lexeme_example_translations: LexemeExampleTranslations;
   lexeme_examples: LexemeExamples;
   lexeme_nouns: LexemeNouns;
