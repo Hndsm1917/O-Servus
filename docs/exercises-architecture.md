@@ -87,15 +87,15 @@ type Exercise =
       mode: 'gender' | 'translation'; wordIds: string[] };
 
 // Прогресс — расширение существующего паттерна WordsProgressService:
-// localStorage, ключ o-servus-exercise-progress,
+// localStorage, ключ o-servus-exercise-progress-en (у каждого курса свой ключ: id упражнений повторяются),
 // Record<exerciseId, { completedAt: string; score?: number }>
 ```
 
 Принципы:
 - немецкий контент в данных помечается на рендере `lang="de"` (уже принятый
   в проекте a11y-паттерн);
-- `wordIds` ссылаются на реальные id страниц Notion из words.json — слова
-  не дублируются в юнитах;
+- `wordIds` ссылаются на id слов из `lexicon.json`, слова не дублируются
+  в юнитах;
 - один файл упражнений на юнит → ленивая загрузка, маленькие диффы при
   регенерации.
 

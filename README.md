@@ -157,7 +157,7 @@ OpenAPI UI: `http://localhost:3000/api/docs` (JSON: `/api/docs-json`) when the A
 | Route | Response |
 |---|---|
 | `GET /api/health` | 200 `{status:'ok',db:'up'}`; 503 when the database is down |
-| `GET /api/lexicon?locale=` | the lexicon (`lexicon.json` without its file-only `note`); `locale` is a hint, only a malformed value is a 400 |
+| `GET /api/lexicon?locale=` | the lexicon (`lexicon.json`); `locale` is a hint, only a malformed value is a 400 |
 | `GET /api/units` | all units, in the order of `units.json` |
 | `GET /api/units/:unitId/exercises` | exercises of one unit; 404 for an unknown unit or a unit without exercises, 400 for a malformed id |
 

@@ -7,6 +7,7 @@ import type { Exercise, Unit } from '@o-servus/shared';
 
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { CourseEmpty } from '../../layout/course-empty/course-empty';
 import { WordIndexService } from '../../words/word-index.service';
 import { WordsTrainer } from '../../words/words-trainer/words-trainer';
 import { ExerciseFreeProduction } from '../exercises/exercise-free-production/exercise-free-production';
@@ -17,7 +18,15 @@ import { UnitsService } from '../units.service';
 
 @Component({
   selector: 'app-unit-page',
-  imports: [ContentLang, ExerciseFreeProduction, ExerciseItems, ExerciseSpeaking, RouterLink, WordsTrainer],
+  imports: [
+    ContentLang,
+    CourseEmpty,
+    ExerciseFreeProduction,
+    ExerciseItems,
+    ExerciseSpeaking,
+    RouterLink,
+    WordsTrainer
+  ],
   templateUrl: './unit-page.html',
   styleUrl: './unit-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -39,6 +48,7 @@ export class UnitPage {
   private readonly words = this.wordIndex.all;
 
   protected readonly loaded = computed(() => this.units() !== null);
+  protected readonly courseEmpty = computed(() => this.units()?.length === 0);
 
   protected readonly unit = computed<Unit | null>(
     () => this.units()?.find((unit) => unit.day === this.day()) ?? null
