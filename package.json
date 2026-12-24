@@ -13,14 +13,11 @@
     "test": "pnpm -r --if-present test",
     "lint": "pnpm -r --if-present lint",
     "lint:styles": "pnpm --filter @o-servus/web lint:styles",
-    "sync:words": "node --env-file=.env scripts/sync-notion-words.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
-    "build:lexicon": "node scripts/build-lexicon.mjs",
     "validate:data": "node scripts/validate-data.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "gen:exercises": "node --env-file-if-exists=.env scripts/generate-exercises.mjs",
-    "sync:units": "node --env-file=.env scripts/sync-notion-units.mjs",
     "api:start": "pnpm --filter @o-servus/api start:dev",
     "build:api": "pnpm --filter @o-servus/api build",
     "db:migrate": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:migrate",
@@ -30,7 +27,6 @@
     "db:reset": "pnpm --filter @o-servus/api build && pnpm --filter @o-servus/api db:reset"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^0.109.0",
-    "@notionhq/client": "^5.22.0"
+    "@anthropic-ai/sdk": "^0.109.0"
   }
 }

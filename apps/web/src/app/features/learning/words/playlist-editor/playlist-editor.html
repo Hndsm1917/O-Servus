@@ -117,35 +117,37 @@
       }
     </section>
 
-    <section class="playlist-editor__section">
-      <h3 class="playlist-editor__heading">{{ locale.t().playlistEditor.addExistingHeading }}</h3>
+    @if (!catalogEmpty()) {
+      <section class="playlist-editor__section">
+        <h3 class="playlist-editor__heading">{{ locale.t().playlistEditor.addExistingHeading }}</h3>
 
-      <div class="field">
-        <label class="field__label" for="dict-search">{{ locale.t().playlistEditor.searchLabel }}</label>
-        <input
-          #query
-          class="field__input"
-          id="dict-search"
-          type="search"
-          autocomplete="off"
-          [value]="search()"
-          (input)="search.set(query.value)"
-        />
-      </div>
+        <div class="field">
+          <label class="field__label" for="dict-search">{{ locale.t().playlistEditor.searchLabel }}</label>
+          <input
+            #query
+            class="field__input"
+            id="dict-search"
+            type="search"
+            autocomplete="off"
+            [value]="search()"
+            (input)="search.set(query.value)"
+          />
+        </div>
 
-      @if (suggestions().length > 0) {
-        <ul class="playlist-editor__suggestions">
-          @for (word of suggestions(); track word.id) {
-            <li>
-              <button class="playlist-editor__suggestion" type="button" (click)="addExisting(word.id); query.focus()">
-                <span lang="de">{{ word.gender ? word.gender + ' ' : '' }}{{ word.term }}</span>
-                <span class="playlist-editor__suggestion-translation" appContentLang>{{ word.translation }}</span>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </section>
+        @if (suggestions().length > 0) {
+          <ul class="playlist-editor__suggestions">
+            @for (word of suggestions(); track word.id) {
+              <li>
+                <button class="playlist-editor__suggestion" type="button" (click)="addExisting(word.id); query.focus()">
+                  <span lang="de">{{ word.gender ? word.gender + ' ' : '' }}{{ word.term }}</span>
+                  <span class="playlist-editor__suggestion-translation" appContentLang>{{ word.translation }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
 
     <button class="btn btn--secondary playlist-editor__delete" type="button" (click)="deletePlaylist()">
       {{ locale.t().playlistEditor.deletePlaylist }}

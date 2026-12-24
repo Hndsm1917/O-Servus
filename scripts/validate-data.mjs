@@ -1,4 +1,4 @@
-// Validates apps/web/public/data: units.json, exercises/<unit.id>.json, words.json.
+// Validates apps/web/public/data: units.json, exercises/<unit.id>.json, lexicon.json.
 // Shapes mirror packages/shared/src/models/unit.model.ts (keep in sync).
 // Usage: pnpm validate:data [--strict]   (exit 1 on errors; --strict also fails on warnings)
 import { readFile, readdir } from 'node:fs/promises';
@@ -186,7 +186,7 @@ export function validateUnit(unit, where = 'unit') {
  * Checks one exercises file. `seenIds` (Map id -> file) is shared across files to enforce
  * global id uniqueness and is updated in place.
  */
-export function validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, seenIds }) {
+export function validateExerciseFile(file, exercises, { lexemeIdSet, seenIds }) {
   const errors = [];
   if (!Array.isArray(exercises)) return [`exercises/${file}.json: must contain an array`];
   exercises.forEach((exercise, i) => {
@@ -200,8 +200,7 @@ export function validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, 
     }
     if (exercise.type === 'word-drill' && Array.isArray(exercise.wordIds)) {
       for (const id of exercise.wordIds) {
-        if (!wordIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in words.json`);
-        else if (!lexemeIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in lexicon.json (run pnpm build:lexicon)`);
+        if (!lexemeIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in lexicon.json`);
       }
     }
   });
@@ -213,14 +212,11 @@ export function validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, 
  * Returns { errors, warnings }. A unit without an exercises file is only a warning
  * (it is "not generated yet").
  */
-export function validateDataset({ units, exercisesByFile, words, lexicon }) {
+export function validateDataset({ units, exercisesByFile, lexicon }) {
   const errors = [];
   const warnings = [];
   if (!Array.isArray(units)) return { errors: ['units.json: must contain an array'], warnings };
-  if (!Array.isArray(words)) return { errors: ['words.json: must contain an array'], warnings };
-  const wordIdSet = new Set(words.filter(isObject).map((w) => w.id));
-  // The app resolves wordIds through the lexicon (WordIndexService), so they must exist
-  // there too; words.json stays the upstream source (pnpm build:lexicon bridges them).
+  // The app resolves wordIds through the lexicon (WordIndexService), so they must exist there.
   const lexemes = isObject(lexicon) && Array.isArray(lexicon.lexemes) ? lexicon.lexemes : null;
   if (!lexemes) return { errors: ['lexicon.json: must contain {"lexemes": [...]}'], warnings };
   const lexemeIdSet = new Set();
@@ -238,9 +234,6 @@ export function validateDataset({ units, exercisesByFile, words, lexicon }) {
     }
     if (!isNonEmptyString(lexeme.translation)) errors.push(`${where} "${lexeme.id}": "translation" must be a non-empty string`);
   });
-  for (const word of words.filter(isObject)) {
-    if (!lexemeIdSet.has(word.id)) errors.push(`words.json: word ${word.id} (${word.term}) has no lexeme in lexicon.json (run pnpm build:lexicon)`);
-  }
 
   const seenDays = new Map();
   const seenUnitIds = new Set();
@@ -254,8 +247,7 @@ export function validateDataset({ units, exercisesByFile, words, lexicon }) {
     if (seenDays.has(unit.day)) errors.push(`${label}: day ${unit.day} already used by "${seenDays.get(unit.day)}"`);
     else seenDays.set(unit.day, unit.id);
     for (const id of Array.isArray(unit.wordIds) ? unit.wordIds : []) {
-      if (!wordIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in words.json`);
-      else if (!lexemeIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in lexicon.json (run pnpm build:lexicon)`);
+      if (!lexemeIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in lexicon.json`);
     }
     if (!(unit.id in exercisesByFile)) warnings.push(`unit "${unit.id}": no exercises/${unit.id}.json yet (not generated)`);
   });
@@ -263,7 +255,7 @@ export function validateDataset({ units, exercisesByFile, words, lexicon }) {
   const seenIds = new Map();
   for (const [file, exercises] of Object.entries(exercisesByFile)) {
     if (!seenUnitIds.has(file)) errors.push(`exercises/${file}.json: no unit "${file}" in units.json`);
-    errors.push(...validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, seenIds }));
+    errors.push(...validateExerciseFile(file, exercises, { lexemeIdSet, seenIds }));
   }
   return { errors, warnings };
 }
@@ -279,13 +271,17 @@ export async function loadDataset(dataDir = DATA_DIR) {
     }
   };
   const units = await readJson('units.json');
-  const words = await readJson('words.json');
   const lexicon = await readJson('lexicon.json');
   const exercisesByFile = {};
-  for (const file of (await readdir(path.join(dataDir, 'exercises'))).sort()) {
+  // git keeps no empty folder: without exercises there is none.
+  const files = await readdir(path.join(dataDir, 'exercises')).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  for (const file of files.sort()) {
     if (file.endsWith('.json')) exercisesByFile[file.slice(0, -5)] = await readJson('exercises', file);
   }
-  return { units, words, lexicon, exercisesByFile };
+  return { units, lexicon, exercisesByFile };
 }
 
 export async function validateDataDir(dataDir = DATA_DIR) {
@@ -309,7 +305,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       0
     );
     console.log(
-      `OK: ${dataset.units.length} units, ${exerciseCount} exercises, ${dataset.words.length} words, ${dataset.lexicon.lexemes.length} lexemes validated` +
+      `OK: ${dataset.units.length} units, ${exerciseCount} exercises, ${dataset.lexicon.lexemes.length} lexemes validated` +
         (warnings.length ? ` (${warnings.length} warning(s)).` : '.')
     );
   } catch (error) {

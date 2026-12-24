@@ -1,10 +1,9 @@
 import type { Word, WordGender } from './word.model';
 
-/** Prefix keeps user-authored ids from ever colliding with Notion uuids, so a
- * re-run of `pnpm sync:words` can't overwrite or orphan them. */
+/** Keeps the learner's own ids from ever colliding with those of the course. */
 export const OWN_WORD_PREFIX = 'own-';
 
-/** A word the user typed in themselves rather than pulling from Notion. */
+/** A word the user typed in themselves rather than picking from the course. */
 export interface OwnWord {
   id: string;
   term: string;
@@ -19,7 +18,7 @@ export interface OwnWord {
 export interface Playlist {
   id: string;
   title: string;
-  /** Ids of both Notion words (picked from the dictionary) and own words. */
+  /** Ids of both course words (picked from the dictionary) and own words. */
   wordIds: string[];
   createdAt: string;
 }
@@ -41,7 +40,7 @@ export function emptyDocument(): PlaylistsDocument {
 }
 
 /**
- * Own words join the same index as the Notion ones so every consumer — the
+ * Own words join the same index as the course words so every consumer — the
  * table, the trainer, the deck resolver — works with a single Word type.
  */
 export function ownWordToWord(own: OwnWord): Word {

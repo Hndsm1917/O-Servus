@@ -5,7 +5,7 @@ import { Directive } from '@angular/core';
  * instructions, the roadmap. It is not the language of the menus. Change it here
  * when the course texts change.
  */
-export const CONTENT_LANG = 'ru';
+export const CONTENT_LANG = 'en';
 
 /**
  * Marks course text with its language, so a screen reader does not read it with

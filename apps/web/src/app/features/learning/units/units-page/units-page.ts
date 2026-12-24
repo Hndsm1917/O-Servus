@@ -5,6 +5,7 @@ import type { Unit } from '@o-servus/shared';
 
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { CourseEmpty } from '../../layout/course-empty/course-empty';
 import { UnitsService } from '../units.service';
 
 interface WeekGroup {
@@ -14,7 +15,7 @@ interface WeekGroup {
 
 @Component({
   selector: 'app-units-page',
-  imports: [ContentLang, RouterLink],
+  imports: [ContentLang, CourseEmpty, RouterLink],
   templateUrl: './units-page.html',
   styleUrl: './units-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -23,12 +24,12 @@ export class UnitsPage {
   private readonly unitsService = inject(UnitsService);
 
   protected readonly locale = inject(LocaleService);
-  protected readonly units = toSignal(this.unitsService.getUnits(), { initialValue: [] });
+  protected readonly units = toSignal(this.unitsService.getUnits(), { initialValue: null });
 
   protected readonly weeks = computed<WeekGroup[]>(() => {
     const groups = new Map<number, Unit[]>();
 
-    for (const unit of this.units()) {
+    for (const unit of this.units() ?? []) {
       const group = groups.get(unit.week) ?? [];
       group.push(unit);
       groups.set(unit.week, group);

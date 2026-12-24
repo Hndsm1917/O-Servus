@@ -191,7 +191,6 @@ services:
     environment:
       DATABASE_URL: postgres://oservus:${DB_PASSWORD}@db:5432/oservus
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
-      NOTION_TOKEN: ${NOTION_TOKEN}
     depends_on: [db]
     # портов наружу нет — только Caddy знает про api:3000
 

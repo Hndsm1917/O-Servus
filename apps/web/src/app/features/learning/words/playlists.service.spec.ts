@@ -51,10 +51,10 @@ describe('PlaylistsService', () => {
 
   it('adds a dictionary word once, however many times it is asked', () => {
     const id = service.createPlaylist('Test');
-    service.addExistingWord(id, 'notion-uuid');
-    service.addExistingWord(id, 'notion-uuid');
+    service.addExistingWord(id, 'course-word');
+    service.addExistingWord(id, 'course-word');
 
-    expect(service.playlist(id)?.wordIds).toEqual(['notion-uuid']);
+    expect(service.playlist(id)?.wordIds).toEqual(['course-word']);
   });
 
   it('drops an own word once nothing references it any more', () => {

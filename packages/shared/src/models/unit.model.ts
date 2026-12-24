@@ -1,8 +1,7 @@
 /**
  * Shapes for public/data/units.json and public/data/exercises/day-N.json —
- * see docs/exercises-architecture.md. Units will later come from a Notion
- * Units DB via a sync script; exercises from an AI generation script. Both
- * are hand-authored for the Day 15 prototype.
+ * see docs/exercises-architecture.md. Exercises come from the AI generation
+ * script, words and days from the admin (docs/admin-design.md).
  */
 
 export interface TheoryBlock {

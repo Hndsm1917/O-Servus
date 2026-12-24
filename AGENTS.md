@@ -14,8 +14,6 @@ pnpm build          # production build → dist/
 pnpm test           # Vitest unit tests
 pnpm lint           # ESLint (TypeScript + Angular)
 pnpm lint:styles    # Stylelint (SCSS/BEM)
-pnpm sync:words     # синк слов из Notion (требует .env с токенами)
-pnpm build:lexicon  # words.json + scripts/lexicon-seeds.json → lexicon.json
 pnpm typecheck && pnpm validate:data && pnpm test:scripts   # типы, данные, тесты скриптов
 
 # Бэкенд (PostgreSQL + DATABASE_URL, подробности в apps/api/README.md)
@@ -40,7 +38,7 @@ apps/
 │   ├── src/app/
 │   │   ├── core/       # i18n, layout, resizer, storage, theme
 │   │   └── features/   # landing, learning (words, lexicon, units, roadmap), legal, style-guide
-│   └── public/data/    # words.json, units.json, lexicon.json, exercises/
+│   └── public/data/    # lexicon.json, units.json, roadmap.json, exercises/
 └── api/                # Бэкенд (NestJS 12 + Kysely + PostgreSQL): config, database/migrations, seed, health, lexicon, units
 
 packages/
@@ -55,7 +53,7 @@ packages/
 - **Прогресс:** localStorage только через `persistedSignal` (`core/storage`). Ключ `o-servus-*`. Схема проектируется с прицелом на переезд на API.
 - **i18n:** немецкий контент всегда `lang="de"` в шаблоне.
 - **Бэкенд:** правила в [`.claude/rules/backend.md`](./.claude/rules/backend.md). DI через конструктор с `private readonly` (исключение из правила `inject()`, которое относится к Angular), SQL только в репозиториях, миграции Kysely только скриптами и с `down`, e2e-защита от запуска на не-тестовой БД, env через zod, секреты только из окружения.
-- **Notion:** только офлайн-синк через `scripts/sync-notion-*.mjs` → `public/data/*.json`. Из браузера к Notion не обращаемся.
+- **Контент:** `apps/web/public/data/*.json`; слова и дни вводятся через админку ([`docs/admin-design.md`](./docs/admin-design.md)), от Notion отказались.
 
 ---
 
@@ -83,7 +81,7 @@ Developer-роль разделена на агентов с **непересе�
 | Агент | Роль | Пишет только в |
 |---|---|---|
 | `exercise-dev` | Developer | `features/learning/units/**` (кроме `*-progress.service.ts` и его spec), i18n-ключи `exercises`, `unitPage`, `unitsPage` |
-| `data-pipeline` | Developer | `scripts/**` (включая `lexicon-seeds.json`), `scripts` в корневом `package.json`, `.env.example`, `apps/web/public/data/lexicon.json` (только как вывод `pnpm build:lexicon`; записано по линии F) |
+| `data-pipeline` | Developer | `scripts/**`, `scripts` в корневом `package.json`, `.env.example` |
 | `api-dev` | Developer | `apps/api/**`, `docker-compose.yml`, переменные API/БД в `.env.example` (только добавление), корневые скрипты `api:*` / `db:*` / `test:e2e` |
 | `platform` | Developer | `.github/**`, deploy-опции в `apps/web/angular.json` |
 | `quality` | Developer | `core/storage/**`, `core/theme/**`, `locale.service.ts`, все `*.service.ts` в words / lexicon / landing и `*-progress.service.ts` (вместе со spec-файлами); для замены DOM-доступа — `playlist-editor/**`, `roadmap-page/**`, `lexicon-page/**`; в Wave 3 (линия I) — `core/api/**`, environments, serve/build-конфигурации `api` в `angular.json`, `proxy.conf.json`, `units/units.service.ts`, `roadmap/roadmap.service.ts`; в Wave 2 (линия G) — стили лендинга, `styles/_tokens.scss`, `styles/_mixins.scss`, `styles/components/_card.scss`, `style-guide.scss`, `app.ts` |
@@ -114,13 +112,13 @@ Developer-роль разделена на агентов с **непересе�
 1. Авторизация + прогресс на нескольких устройствах
 2. AI-проверка свободных ответов в рантайме (Anthropic ключ нельзя в браузер)
 3. Аудио-упражнения Hören
-4. Живые данные из Notion без пересборки
+4. Правка контента без пересборки (админка)
 
 **Где мы сейчас.** По решению владельца в Wave 3 построен задел: `apps/api` отдаёт контент (`/api/lexicon`, `/api/units`, `/api/units/:unitId/exercises`) из PostgreSQL, равный как JSON-значения статическим файлам (порядок ключей может отличаться из-за jsonb). Это не закрывает ни один из четырёх критериев:
 
 - (1) auth (email + пароль, JWT) и серверный прогресс — **не сделаны**;
 - (2) AI-проверка в рантайме (`POST /api/exercises/:id/check`) — **не сделана**;
 - (3) аудио — **не сделано**;
-- (4) живой Notion — **не сделан**, синк остаётся офлайн-скриптом.
+- (4) админка — **в работе**, проект в [`docs/admin-design.md`](./docs/admin-design.md). Notion из проекта убран.
 
 API нигде не развёрнут; по умолчанию фронт и демо на Pages работают на статике + localStorage, API включается явно (`pnpm start:api`).

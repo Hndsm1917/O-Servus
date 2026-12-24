@@ -20,7 +20,7 @@ export class LexiconController {
   @ApiQuery({
     name: 'locale',
     required: false,
-    example: 'ru',
+    example: 'en',
     description:
       'Preferred translation language. A hint: unknown but well-formed locales fall back to the content locale (200, body.locale says which).',
   })

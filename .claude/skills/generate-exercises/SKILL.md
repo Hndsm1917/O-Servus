@@ -13,7 +13,7 @@ description: Генерирует JSON-упражнения для юнита (�
 
 - `.env` содержит `ANTHROPIC_API_KEY`
 - `public/data/units.json` содержит нужный юнит
-- `public/data/words.json` содержит все `wordIds` юнита
+- `public/data/lexicon.json` содержит все `wordIds` юнита
 
 ## Пайплайн
 
@@ -21,7 +21,7 @@ description: Генерирует JSON-упражнения для юнита (�
 
 Прочитай нужный юнит из `units.json`:
 - `grammarSummary` — теория дня
-- `wordIds` — список слов, найди их в `words.json`
+- `wordIds` — список слов, найди их в `lexicon.json`
 
 ### Шаг 2: Запусти генерацию
 
@@ -39,7 +39,7 @@ pnpm gen:exercises -- --day N [--dry-run] [--force]
 ### Шаг 3: Автоматическая валидация
 
 Скрипт сам валидирует новый день перед записью. После генерации запусти `pnpm validate:data` и проверь:
-- [ ] Все `wordIds` существуют в `words.json` и `lexicon.json`
+- [ ] Все `wordIds` существуют в `lexicon.json`
 - [ ] Поля `answer` / `options` непустые
 - [ ] `type` — один из: `transform | gap-fill | multiple-choice | free-production | speaking | word-drill`
 - [ ] JSON валиден (`JSON.parse` без ошибок)

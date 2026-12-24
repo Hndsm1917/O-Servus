@@ -2,10 +2,8 @@ export type WordGender = 'der' | 'die' | 'das' | null;
 export type WordArticle = 'der' | 'die' | 'das' | null;
 
 /**
- * Flattened shape written by scripts/sync-notion-words.mjs into
- * public/data/words.json — the Notion property parsing happens once at
- * sync time, not in the browser, so this is just plain JSON on the wire.
- * Field names mirror the source wortschatz.csv columns.
+ * One flat word for the trainer, the decks and the word lists: made from a
+ * lexeme of the lexicon or from a word of the learner's own.
  */
 export interface Word {
   id: string;

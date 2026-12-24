@@ -17,13 +17,14 @@ import { isComplete, isOwnWord, type OwnWord, type Word, type WordGender } from 
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { Drawer } from '../../layout/drawer/drawer';
+import { LexiconService } from '../../lexicon/lexicon.service';
 import { PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
 
 const MAX_SUGGESTIONS = 8;
 
 /** A row is either a word the user owns and can edit, or a read-only one
- * borrowed from the synced dictionary. */
+ * borrowed from the course dictionary. */
 export type PlaylistRow =
   | { kind: 'own'; id: string; word: OwnWord; complete: boolean }
   | { kind: 'dictionary'; id: string; word: Word };
@@ -47,6 +48,8 @@ export class PlaylistEditor {
   private readonly injector = inject(Injector);
 
   protected readonly locale = inject(LocaleService);
+  /** Without course words there is nothing to search in. */
+  protected readonly catalogEmpty = inject(LexiconService).empty;
 
   readonly playlistId = input.required<string>();
   readonly closed = output<void>();

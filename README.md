@@ -3,11 +3,13 @@
 [![CI](https://github.com/Hndsm1917/O-Servus/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Hndsm1917/O-Servus/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
-O-Servus (Austrian German for a casual "hello / goodbye") is a study companion for the Austrian German exams (ÖIF / ÖSD). It teaches Austrian usage rather than only "textbook" German, and offers an A1 course organised day by day: theory, vocabulary, and six kinds of exercises per day, plus a vocabulary trainer, a CEFR-gated lexicon and an A1–C1 roadmap. By default it is a static Angular app (JSON files and `localStorage`); a NestJS + PostgreSQL content API in `apps/api` can serve the same content instead, and is not deployed anywhere yet. The repository doubles as a showcase of a multi-agent development workflow, described in [`docs/ai-workflow.md`](./docs/ai-workflow.md).
+O-Servus (Austrian German for a casual "hello / goodbye") is a study companion for the Austrian German exams (ÖIF / ÖSD). It teaches Austrian usage rather than only "textbook" German, and is built around a course organised day by day (theory, vocabulary and six kinds of exercises), a vocabulary trainer, a CEFR-gated lexicon and an A1–C1 roadmap. The first course, written for Russian speakers, has been taken out; a new one in English is entered through an admin app that is being built ([design, in Russian](./docs/admin-design.md)). By default it is a static Angular app (JSON files and `localStorage`); a NestJS + PostgreSQL content API in `apps/api` can serve the same content instead, and is not deployed anywhere yet. The repository doubles as a showcase of a multi-agent development workflow, described in [`docs/ai-workflow.md`](./docs/ai-workflow.md).
 
 **Live demo:** <https://hndsm1917.github.io/O-Servus/> (deployed from `main`).
 
 ## Screenshots
+
+Taken with the previous course, as released in `v0.2.0`.
 
 | | |
 |---|---|
@@ -21,20 +23,21 @@ O-Servus (Austrian German for a casual "hello / goodbye") is a study companion f
 - **Landing page** (English, German) that shows rather than tells: a three-phrase quiz in the first screen, illustrated Austrian and German word pairs and a clickable trail from A1 to C1. The theme (light, dark, high contrast) follows the system and is switched in the learning area.
 - **Lexicon** with CEFR level gating (words above your level stay locked).
 - **Word trainer** with translation, gender (der/die/das) and plural modes; decks by course day, level or playlist; your own playlists with custom words.
-- **15-day A1 course** (`/learning/units`, `/learning/units/:day`) with 6 exercise types: transform, gap-fill, multiple-choice, speaking and free-production (self-check against a checklist), and word-drill. Per-day progress, day summary and a "reset day" button.
+- **Course days** (`/learning/units`, `/learning/units/:day`) with 6 exercise types: transform, gap-fill, multiple-choice, speaking and free-production (self-check against a checklist), and word-drill. Per-day progress, day summary and a "reset day" button.
 - **A1–C1 roadmap** with topics and exams per level.
 - **i18n** (English, German) via a typed dictionary.
 - **Accessibility:** skip link, `lang="de"` on German text, `aria-live` regions, `prefers-reduced-motion`, a high-contrast theme.
 - **Impressum and privacy page** (`/impressum`, `/datenschutz`, German), linked from the footer of every page. The owner's details live in one file, `features/legal/legal.config.ts`. A test fails when the code stores something in the browser that the privacy page does not list.
 - **UI kit** (`/style-guide`) with two surfaces, an expressive one for the landing page and a quiet one for learning, built from the same components. `pnpm check:contrast` checks every text/background token pair against WCAG AA and runs in CI. See [`docs/design-system.md`](./docs/design-system.md).
-- **Content pipeline:** Notion sync for words and units, a Claude structured-output exercise generator, a lexicon builder (`pnpm build:lexicon`: `words.json` plus hand-written seeds in `scripts/lexicon-seeds.json` become `lexicon.json`), and a data validator that checks units, exercises, words and lexicon (not `roadmap.json`); see [Data pipeline](#data-pipeline).
+- **Content pipeline:** a Claude structured-output exercise generator and a data validator that checks units, exercises and lexicon (not `roadmap.json`); see [Data pipeline](#data-pipeline).
 - **Content API** (`apps/api`, NestJS 12 + Kysely + PostgreSQL): `GET /api/lexicon`, `/api/units`, `/api/units/:unitId/exercises`, `/api/health`, OpenAPI docs, idempotent seed from the JSON files, 503 when the database is down or content is not loaded, Dockerfile and `docker-compose.yml`. Responses equal the static files as JSON values. See [API endpoints](#api-endpoints). The web app reads content from it when `apiBaseUrl` is set (`pnpm start:api`) and falls back once to the static files on a network error, 5xx or timeout.
 - **CI** (lint, styles, typecheck, tests, data validation, build) gating a GitHub Pages deploy; a separate `api` job runs migrate, seed and e2e tests against Postgres 17 and builds and smoke-tests the Docker image (the Pages deploy skips it).
 
 ### In progress / planned
 
 - Backend beyond content: the API is groundwork. The remaining launch criteria are in [`AGENTS.md`](./AGENTS.md) and the design is in [`docs/backend-architecture.md`](./docs/backend-architecture.md).
-- Course days 16–28 (the data covers days 1–15).
+- **Admin app for the content** (words first, then the word lists of the days): drafts, checks and publication into the JSON files. Design: [`docs/admin-design.md`](./docs/admin-design.md).
+- **The course in English:** `lexicon.json`, `units.json` and `roadmap.json` are empty until the words are entered; the pages say so and offer your own word lists.
 
 ### Not built yet
 
@@ -51,11 +54,11 @@ Described in [`docs/prd.md`](./docs/prd.md) as the product vision:
 - Audio / listening (Hören) exercises and a voice pipeline.
 - B2B: multi-tenant workspaces, company glossaries and onboarding simulations for staff.
 
-> **Content language.** The course content is currently written for Russian-speaking learners: unit theory in `units.json`, exercise instructions in `exercises/day-N.json`, word translations (lexicon locale `ru`) and the roadmap topics in `roadmap.json`. The UI itself is available in English and German. The course will move to English (plan in [`progress.md`](./progress.md)).
+> **Content language.** The interface is in English and German. The course will be explained in English; other languages come later. One constant, `CONTENT_LANG`, marks its texts for screen readers.
 
 ## Tech stack
 
-Web: Angular 22 (standalone components, signals, `OnPush`, lazy routes) · TypeScript 6 · SCSS with BEM and design tokens · Vitest · ESLint + Stylelint. API: NestJS 12 (ESM, built with swc) · Kysely + `pg` (no ORM) · PostgreSQL (CI uses 17) · zod for env validation · helmet · OpenAPI via `@nestjs/swagger` · Vitest + supertest. Tooling: pnpm workspaces · Docker · GitHub Actions. Data scripts use Node's built-in test runner, `@notionhq/client` and `@anthropic-ai/sdk`.
+Web: Angular 22 (standalone components, signals, `OnPush`, lazy routes) · TypeScript 6 · SCSS with BEM and design tokens · Vitest · ESLint + Stylelint. API: NestJS 12 (ESM, built with swc) · Kysely + `pg` (no ORM) · PostgreSQL (CI uses 17) · zod for env validation · helmet · OpenAPI via `@nestjs/swagger` · Vitest + supertest. Tooling: pnpm workspaces · Docker · GitHub Actions. Data scripts use Node's built-in test runner and `@anthropic-ai/sdk`.
 
 Notable design choices:
 
@@ -68,22 +71,21 @@ Notable design choices:
 
 ```mermaid
 flowchart LR
-  N[(Notion databases)] -->|pnpm sync:words / sync:units| J[apps/web/public/data JSON]
+  D[Admin app, planned] -.->|publish and export| J[lexicon.json, units.json]
   C[Claude API] -->|pnpm gen:exercises| E[exercises/day-N.json]
+  J --> C
   E --> V{{pnpm validate:data}}
   J --> V
-  V --> J
-  J -->|pnpm build:lexicon| L[lexicon.json]
-  L --> V
+  E -->|HttpClient, default| S
+  E -->|pnpm db:seed| P
   J -->|HttpClient, default| S[Angular services]
-  L -->|HttpClient, default| S
   J -->|pnpm db:seed| P[(PostgreSQL)]
   P --> A[apps/api]
   A -->|"/api, when apiBaseUrl is set"| S
   S --> U[UI + localStorage progress]
 ```
 
-The API path is optional: the JSON files stay the source of truth and the database is filled from them. Notion is only used offline by scripts; the token never reaches the browser bundle. The generator asks Claude for schema-constrained JSON, validates it against the real word ids, and writes the file only if validation passes; a human reviews the `git diff` before committing.
+The API path is optional: the JSON files stay the source of truth and the database is filled from them. The generator asks Claude for schema-constrained JSON, validates it against the real word ids, and writes the file only if validation passes; a human reviews the `git diff` before committing.
 
 ## Getting started
 
@@ -105,16 +107,13 @@ pnpm lint:styles      # Stylelint (SCSS / BEM)
 pnpm typecheck        # tsc for the web app, shared and api (templates are additionally checked by `ng build`)
 pnpm test             # Vitest (web, shared and api unit tests; no database needed)
 pnpm test:scripts     # node:test for the data scripts
-pnpm validate:data    # integrity of units, exercises, words and lexicon JSON
+pnpm validate:data    # integrity of units, exercises and lexicon JSON
 pnpm build            # production build of apps/web
 ```
 
-Content scripts need a `.env` (copy [`.env.example`](./.env.example)); they are not needed to run the app:
+The exercise generator needs the day in `units.json` and, for a real call, a `.env` (copy [`.env.example`](./.env.example)); it is not needed to run the app:
 
 ```bash
-pnpm sync:words                               # Notion -> words.json
-pnpm build:lexicon                            # words.json + scripts/lexicon-seeds.json -> lexicon.json (run after sync:words)
-pnpm sync:units                               # Notion -> units.json
 pnpm gen:exercises -- --day 15 --dry-run      # print prompt and schema, no API key needed
 pnpm gen:exercises -- --day 15                # call Claude (needs ANTHROPIC_API_KEY; ANTHROPIC_MODEL optional)
 ```
@@ -158,7 +157,7 @@ OpenAPI UI: `http://localhost:3000/api/docs` (JSON: `/api/docs-json`) when the A
 | Route | Response |
 |---|---|
 | `GET /api/health` | 200 `{status:'ok',db:'up'}`; 503 when the database is down |
-| `GET /api/lexicon?locale=` | the lexicon (`lexicon.json` without its file-only `note`); `locale` is a hint, only a malformed value is a 400 |
+| `GET /api/lexicon?locale=` | the lexicon (`lexicon.json`); `locale` is a hint, only a malformed value is a 400 |
 | `GET /api/units` | all units, in the order of `units.json` |
 | `GET /api/units/:unitId/exercises` | exercises of one unit; 404 for an unknown unit or a unit without exercises, 400 for a malformed id |
 
@@ -171,13 +170,13 @@ apps/
   web/                 Angular app (@o-servus/web)
     src/app/core/      api (content source), i18n, layout, resizer, storage, theme
     src/app/features/  landing, learning (words incl. playlists, lexicon, units, roadmap, profile), legal, style-guide
-    public/data/       words.json, units.json, lexicon.json, roadmap.json, exercises/day-N.json
+    public/data/       lexicon.json, units.json, roadmap.json, exercises/day-N.json
   api/                 NestJS content API (@o-servus/api)
     src/               config, database (Kysely, migrations), seed, health, lexicon, units, common
-    test/              e2e tests (need PostgreSQL)
+    test/              e2e tests (need PostgreSQL) with a small course of their own
 packages/
   shared/              @o-servus/shared: domain models
-scripts/               Notion sync, lexicon builder (build-lexicon), exercise generator, data validator (+ node:test suites)
+scripts/               exercise generator, data validator, contrast check (+ node:test suites)
 docker-compose.yml     local Postgres + API
 docs/                  product and architecture docs, ai-workflow.md
 .claude/               agent definitions, rules and skills

@@ -5,7 +5,7 @@ tags:
   - index
   - architecture
   - docs
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # 🗺️ O-Servus Knowledge Map
@@ -40,6 +40,7 @@ updated: 2026-12-23
   * Таксономия форматов (`transform`, `gap-fill`, `multiple-choice`, `free-production`, `speaking`, `word-drill`)
   * Модель данных `Exercise` (discriminated union)
   * Пайплайн пакетной AI-генерации упражнений по дням курса
+* **[[admin-design]]** — Админка контента (в работе): слова, черновики, публикация, выгрузка в JSON вместо Notion
 * **[[design-system]]** — Дизайн-система: две поверхности (лендинг и обучение), роли цвета, происхождение токенов, правила доступности
 * **[[lexicon-data-model]]** — Модель данных лексикона:
   * Единый ствол лексем (`lexemes`) вместо разделения на слова и фразы

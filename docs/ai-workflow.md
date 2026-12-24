@@ -91,10 +91,10 @@ Lesser findings (deploy not gated on CI, over-broad workflow permissions, no `@d
 
 ## Guard rails
 
-- **Instructions.** [`CLAUDE.md`](../CLAUDE.md) and [`.claude/rules/`](../.claude/rules) define the code style (standalone components, signals, `inject()`, BEM, design tokens, no `any`, no hard-coded UI strings). [`.claude/skills/`](../.claude/skills) hold repeatable procedures (sync Notion, generate exercises, add an exercise type, new component).
+- **Instructions.** [`CLAUDE.md`](../CLAUDE.md) and [`.claude/rules/`](../.claude/rules) define the code style (standalone components, signals, `inject()`, BEM, design tokens, no `any`, no hard-coded UI strings). [`.claude/skills/`](../.claude/skills) hold repeatable procedures (generate exercises, add an exercise type, new component).
 - **Linters.** ESLint (recursive: `apps/web` with Angular templates, and `apps/api`) and Stylelint with a BEM pattern check.
 - **Types.** `pnpm typecheck` runs `tsc` for the app (including specs), for `@o-servus/shared` and for `apps/api`, and `ng build` additionally checks the templates; domain models exist once, in `@o-servus/shared`.
-- **Data validator.** `pnpm validate:data` checks units, exercises, words and lexicon (schema, unknown keys, `wordIds` that must exist). The generator refuses to write a file that fails validation.
+- **Data validator.** `pnpm validate:data` checks units, exercises and lexicon (schema, unknown keys, `wordIds` that must exist). The generator refuses to write a file that fails validation.
 - **CI.** [`ci.yml`](../.github/workflows/ci.yml) runs lint, styles, typecheck, tests, data validation, script tests and build on pushes and pull requests; a separate `api` job runs migrate, seed and e2e against Postgres 17, then builds the Docker image and smoke-tests it (the Pages deploy skips it via `skip_api`). [`deploy.yml`](../.github/workflows/deploy.yml) reuses it as a required job before publishing to GitHub Pages ([`e9363d7`](https://github.com/Hndsm1917/O-Servus/commit/e9363d7)).
 - **Review.** Independent reviewer per branch, with a write-restricted role.
 
@@ -128,7 +128,7 @@ One caveat about the evidence: the reviewer cited commits `706fae4`, `c1a1acb`, 
 
 ## Human versus agents
 
-The human sets the goals and priorities, decides the product direction and what ships, supplies credentials and external setup (Notion, Anthropic key, enabling GitHub Pages), and gives the final say on merges. Agents plan within a lane, write code and tests, review each other's work, and keep `progress.md` current. No agent can approve its own work.
+The human sets the goals and priorities, decides the product direction and what ships, supplies credentials and external setup (Anthropic key, enabling GitHub Pages), and gives the final say on merges. Agents plan within a lane, write code and tests, review each other's work, and keep `progress.md` current. No agent can approve its own work.
 
 ## Limitations and lessons
 

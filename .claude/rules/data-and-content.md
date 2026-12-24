@@ -8,17 +8,15 @@ trigger: always_on
 
 ## Работа с JSON-данными
 
-- Не редактируй `public/data/words.json` вручную — источник истины: Notion → `pnpm sync:words`.
+- `lexicon.json` и `units.json` руками не наполняем: слова и дни вводятся через админку (проект — `docs/admin-design.md`), она выгружает эти файлы.
 - `public/data/exercises/day-N.json` генерируется через `pnpm gen:exercises -- --day N`. Не редактируй вручную.
-- `lexicon.json` — только через `pnpm build:lexicon` (из `words.json` и `scripts/lexicon-seeds.json`; запускай после `pnpm sync:words`). Руками правятся только seeds.
-- `units.json` — только через `pnpm sync:units`.
-- После любого изменения данных — обязательно `pnpm validate:data` (units, exercises, words, lexicon; `roadmap.json` не проверяется).
+- После любого изменения данных — обязательно `pnpm validate:data` (units, exercises, lexicon; `roadmap.json` не проверяется). Пустой курс — допустимое состояние.
 
 ## Схемы данных
 
 - Типы данных зафиксированы в `docs/exercises-architecture.md` (Exercise) и `docs/lexicon-data-model.md` (LexemeView).
 - Не добавляй поля в JSON без обновления TypeScript-интерфейсов.
-- `wordIds` в упражнениях — ссылки на `id` из `words.json`, которые должны существовать и в `lexicon.json` (приложение резолвит их через лексикон). Проверяет `pnpm validate:data`.
+- `wordIds` в упражнениях — ссылки на `id` из `lexicon.json`. Проверяет `pnpm validate:data`.
 - Схемы в `scripts/` (JSON Schema генератора, валидатор) не импортируют `@o-servus/shared`, а зеркалят её модели — при изменении модели обновляй их вручную.
 
 ## AI-генерация (scripts/)
@@ -31,6 +29,6 @@ trigger: always_on
 
 ## Уязвимости
 
-- Ключ Notion (`NOTION_TOKEN`) и ключ Anthropic (`ANTHROPIC_API_KEY`) — только в `.env`, в `.gitignore`.
+- Ключ Anthropic (`ANTHROPIC_API_KEY`) — только в `.env`, в `.gitignore`.
 - Никогда не логируй значения переменных окружения.
 - `.env.example` обновляй при добавлении новых переменных.

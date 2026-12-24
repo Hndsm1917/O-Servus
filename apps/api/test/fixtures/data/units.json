@@ -1,0 +1,66 @@
+[
+  {
+    "id": "day-1",
+    "day": 1,
+    "week": 1,
+    "title": "First words",
+    "grammarSummary": [
+      {
+        "type": "paragraph",
+        "text": "Say hello."
+      },
+      {
+        "type": "example",
+        "text": "Servus!"
+      }
+    ],
+    "wordIds": [
+      "tram",
+      "please"
+    ]
+  },
+  {
+    "id": "day-2",
+    "day": 2,
+    "week": 1,
+    "title": "Verbs",
+    "grammarSummary": [
+      {
+        "type": "paragraph",
+        "text": "The verb comes second."
+      }
+    ],
+    "wordIds": [
+      "milk",
+      "go"
+    ]
+  },
+  {
+    "id": "day-3",
+    "day": 3,
+    "week": 1,
+    "title": "Adjectives",
+    "grammarSummary": [],
+    "wordIds": [
+      "good",
+      "bag"
+    ]
+  },
+  {
+    "id": "day-4",
+    "day": 4,
+    "week": 2,
+    "title": "Review",
+    "grammarSummary": [
+      {
+        "type": "paragraph",
+        "text": "No new grammar."
+      }
+    ],
+    "wordIds": [
+      "bag",
+      "tram",
+      "go"
+    ]
+  }
+]

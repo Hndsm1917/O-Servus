@@ -152,6 +152,12 @@ export interface Translations {
       expression: string;
     };
   };
+  /** In place of course content while there is none. */
+  courseEmpty: {
+    title: string;
+    text: string;
+    link: string;
+  };
   wordsShared: {
     noWordsYet: string;
   };

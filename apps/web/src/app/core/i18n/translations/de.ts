@@ -145,8 +145,13 @@ export const de: Translations = {
       expression: 'Wendung'
     }
   },
+  courseEmpty: {
+    title: 'Wir bauen den Kurs neu auf.',
+    text: 'Neue Wörter und Lektionen mit Erklärungen auf Englisch sind in Arbeit. Bis dahin können Sie mit eigenen Wörtern üben.',
+    link: 'Wortliste anlegen'
+  },
   wordsShared: {
-    noWordsYet: 'Noch keine Wörter — Notion-Synchronisierung ausführen.'
+    noWordsYet: 'Noch keine Wörter.'
   },
   wordsTrainer: {
     modeTranslation: 'Übersetzung',
@@ -281,7 +286,7 @@ export const de: Translations = {
         { title: 'Ihre eigene Wortliste', text: 'In der Bim gehört? Gleich speichern.' }
       ],
       open: 'Trainer öffnen',
-      openNote: 'Ohne Konto. Die Übersetzungen sind vorerst auf Russisch.'
+      openNote: 'Ohne Konto. Üben Sie mit eigenen Wörtern, unsere kommen bald.'
     },
     path: {
       heading: 'Vom ersten „Servus“ bis zur Prüfung',
@@ -301,7 +306,7 @@ export const de: Translations = {
         {
           question: 'Was funktioniert schon?',
           answer:
-            'Der Worttrainer, die ersten 15 Lerntage mit Übungen, eigene Wortlisten und die Karte von A1 bis C1. Als Nächstes kommen Hören, Sprechen und ganze Probeprüfungen.'
+            'Der Worttrainer mit eigenen Wortlisten. Den Kurs bauen wir neu auf: Wörter, tägliche Lektionen und die Karte von A1 bis C1 kommen Schritt für Schritt zurück.'
         },
         {
           question: 'Was kostet es?',
@@ -310,7 +315,7 @@ export const de: Translations = {
         {
           question: 'In welcher Sprache sind die Erklärungen?',
           answer:
-            'Die Menüs gibt es auf Deutsch und Englisch. Übersetzungen und Grammatik sind vorerst auf Russisch.'
+            'Die Menüs gibt es auf Deutsch und Englisch. Der neue Kurs erklärt auf Englisch, weitere Sprachen folgen später.'
         },
         {
           question: 'Wann geht es los?',
