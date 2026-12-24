@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { axeViolations } from '../../../testing/axe';
+import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../testing/axe';
 import { StyleGuide } from './style-guide';
 
 describe('StyleGuide', () => {
@@ -40,7 +40,7 @@ describe('StyleGuide', () => {
   });
 
   it('should keep the exercise on the landing in the learning surface', () => {
-    expect(host.querySelector('.stage .kit-task')?.getAttribute('data-surface')).toBe('learning');
+    expect(host.querySelector('.stage .demo-task')?.getAttribute('data-surface')).toBe('learning');
   });
 
   it('should have no WCAG 2.2 AA violations axe can see, on either surface', async () => {
@@ -50,5 +50,5 @@ describe('StyleGuide', () => {
     fixture.detectChanges();
 
     expect(await axeViolations(host)).toEqual([]);
-  });
+  }, AXE_PAGE_TIMEOUT);
 });

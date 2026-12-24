@@ -219,6 +219,18 @@ export const de: Translations = {
   },
   // TODO: übersetzen — die Landingpage ist vorerst nur auf Englisch.
   landing: en.landing,
+  demoTask: {
+    legend: 'Welcher Artikel passt?',
+    correct: 'Richtig',
+    correctText: 'Nach „mit“ steht der Dativ: der Bus → dem Bus.',
+    incorrect: 'Noch nicht ganz',
+    incorrectText: 'Nach „mit“ steht der Dativ. Welche Form bekommt „der Bus“?',
+    empty: 'Bitte zuerst eine Antwort auswählen.',
+    correctOption: 'richtig',
+    incorrectOption: 'falsch',
+    check: 'Prüfen',
+    again: 'Noch einmal'
+  },
   styleGuide: {
     lead: 'Eine Marke, zwei Oberflächen. Die Startseite muss Menschen gewinnen, der Lernbereich darf ihnen nicht im Weg stehen. Zum Vergleichen umschalten: Das Markup bleibt gleich, die Tokens wechseln.',
     surfaceLabel: 'Oberfläche',
@@ -328,18 +340,6 @@ export const de: Translations = {
       noticeDangerTitle: 'Zwei Antworten sind falsch',
       noticeDangerText: 'Bitte die markierten Antworten korrigieren und noch einmal prüfen.',
       linkText: 'Regel noch einmal lesen'
-    },
-    task: {
-      legend: 'Welcher Artikel passt?',
-      correct: 'Richtig',
-      correctText: 'Nach „mit“ steht der Dativ: der Bus → dem Bus.',
-      incorrect: 'Noch nicht ganz',
-      incorrectText: 'Nach „mit“ steht der Dativ. Welche Form bekommt „der Bus“?',
-      empty: 'Bitte zuerst eine Antwort auswählen.',
-      correctOption: 'richtig',
-      incorrectOption: 'falsch',
-      check: 'Prüfen',
-      again: 'Noch einmal'
     }
   },
   a11y: {

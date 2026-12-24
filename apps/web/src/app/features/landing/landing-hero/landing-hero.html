@@ -1,22 +1,22 @@
-<app-landing-ridges />
+<div class="stage stage--split">
+  <div class="stage__inner">
+    <div class="stage__text">
+      <p class="eyebrow">{{ locale.t().landing.hero.eyebrow }}</p>
+      <h1 class="stage__title">{{ locale.t().landing.hero.title }}</h1>
+      <p class="stage__lead">{{ locale.t().landing.hero.lead }}</p>
 
-<div class="hero__inner">
-  <p class="hero__eyebrow">
-    <span class="hero__dot" aria-hidden="true"></span>
-    {{ locale.t().landing.hero.eyebrow }}
-  </p>
+      <div class="stage__actions">
+        <a class="btn btn--stage btn--lg" href="#signup" appScrollTo="signup">
+          {{ locale.t().landing.ctaInterested }}
+        </a>
+        <a class="btn btn--stage-outline btn--lg" href="#features" appScrollTo="features">
+          {{ locale.t().landing.ctaSecondary }}
+        </a>
+      </div>
 
-  <h1 class="hero__title">{{ locale.t().landing.hero.title }}</h1>
-  <p class="hero__lead">{{ locale.t().landing.hero.lead }}</p>
+      <p class="hero__note">{{ locale.t().landing.hero.note }}</p>
+    </div>
 
-  <div class="hero__actions">
-    <a class="btn btn--primary hero__cta" href="#signup" appScrollTo="signup">
-      {{ locale.t().landing.ctaInterested }}
-    </a>
-    <a class="btn hero__cta hero__cta--ghost" href="#features" appScrollTo="features">
-      {{ locale.t().landing.ctaSecondary }}
-    </a>
+    <app-demo-task name="hero-task" />
   </div>
-
-  <p class="hero__note">{{ locale.t().landing.hero.note }}</p>
 </div>

@@ -1,86 +1,89 @@
 <article class="landing">
-  <app-landing-hero />
+  <app-landing-hero class="landing__stage" />
 
-  <section class="landing-section" id="features" tabindex="-1">
-    <header class="landing-section__head">
-      <p class="landing-section__eyebrow">{{ locale.t().landing.features.eyebrow }}</p>
-      <h2 class="landing-section__title">{{ locale.t().landing.features.heading }}</h2>
-      <p class="landing-section__lead">{{ locale.t().landing.features.lead }}</p>
+  <section class="landing__section">
+    <header class="landing__head">
+      <p class="eyebrow">{{ locale.t().landing.austria.eyebrow }}</p>
+      <h2 class="landing__title">{{ locale.t().landing.austria.heading }}</h2>
+      <p class="landing__lead">{{ locale.t().landing.austria.lead }}</p>
     </header>
 
-    <ul class="landing-grid">
-      @for (item of locale.t().landing.features.items; track item.title) {
-        <li class="landing-card">
-          <h3 class="landing-card__title">{{ item.title }}</h3>
-          <p class="landing-card__text">{{ item.text }}</p>
+    <ul class="word-pairs">
+      @for (pair of locale.t().landing.austria.pairs; track pair.austrian) {
+        <li class="word-pair">
+          <p class="word-pair__side">
+            <span class="word-pair__label">{{ locale.t().landing.austria.austriaLabel }}</span>
+            <span class="word-pair__term" lang="de">{{ pair.austrian }}</span>
+          </p>
+          <p class="word-pair__side">
+            <span class="word-pair__label">{{ locale.t().landing.austria.germanyLabel }}</span>
+            <span class="word-pair__term word-pair__term--standard" lang="de">{{ pair.german }}</span>
+          </p>
+          <p class="word-pair__note">{{ pair.meaning }}</p>
         </li>
       }
     </ul>
 
-    <div class="landing-section__actions">
-      <a class="btn btn--primary landing__cta" href="#signup" appScrollTo="signup">
-        {{ locale.t().landing.ctaInterested }}
-      </a>
-    </div>
+    <p class="landing__note">{{ locale.t().landing.austria.note }}</p>
   </section>
 
-  <app-landing-parallax />
-
-  <section class="landing-section landing-section--sunken">
-    <header class="landing-section__head">
-      <p class="landing-section__eyebrow">{{ locale.t().landing.status.eyebrow }}</p>
-      <h2 class="landing-section__title">{{ locale.t().landing.status.heading }}</h2>
-      <p class="landing-section__lead">{{ locale.t().landing.status.lead }}</p>
+  <section class="landing__section" id="features" tabindex="-1">
+    <header class="landing__head">
+      <p class="eyebrow">{{ locale.t().landing.features.eyebrow }}</p>
+      <h2 class="landing__title">{{ locale.t().landing.features.heading }}</h2>
+      <p class="landing__lead">{{ locale.t().landing.features.lead }}</p>
     </header>
 
-    <p class="landing-section__body">{{ locale.t().landing.status.body }}</p>
+    <app-landing-features />
+  </section>
 
-    <div class="landing-status">
-      <div class="landing-status__column">
-        <h3 class="landing-status__heading landing-status__heading--done">
-          {{ locale.t().landing.status.builtHeading }}
-        </h3>
-        <ul class="landing-status__list">
-          @for (item of locale.t().landing.status.built; track item) {
-            <li>{{ item }}</li>
-          }
-        </ul>
+  <section class="landing__stage stage stage--split stage--grow">
+    <div class="stage__inner">
+      <div class="stage__text">
+        <h2 class="stage__title stage__title--section">{{ locale.t().landing.path.heading }}</h2>
+        <p class="stage__lead">{{ locale.t().landing.path.lead }}</p>
       </div>
 
-      <div class="landing-status__column">
-        <h3 class="landing-status__heading">{{ locale.t().landing.status.nextHeading }}</h3>
-        <ul class="landing-status__list landing-status__list--next">
-          @for (item of locale.t().landing.status.next; track item) {
-            <li>{{ item }}</li>
-          }
-        </ul>
-      </div>
-    </div>
-
-    <div class="landing-section__actions">
-      <a class="btn btn--primary landing__cta" href="#signup" appScrollTo="signup">
-        {{ locale.t().landing.ctaInterested }}
-      </a>
+      <dl class="stats stats--lead">
+        @for (stat of locale.t().landing.path.stats; track stat.label) {
+          <div class="stat">
+            <dt class="stat__label">{{ stat.label }}</dt>
+            <dd class="stat__value">{{ stat.value }}</dd>
+          </div>
+        }
+      </dl>
     </div>
   </section>
 
-  <section class="landing-section">
-    <header class="landing-section__head">
-      <p class="landing-section__eyebrow">{{ locale.t().landing.perks.eyebrow }}</p>
-      <h2 class="landing-section__title">{{ locale.t().landing.perks.heading }}</h2>
-      <p class="landing-section__lead">{{ locale.t().landing.perks.lead }}</p>
-    </header>
+  <section class="landing__section">
+    <div class="offset-grid">
+      <header class="offset-grid__lead">
+        <p class="eyebrow">{{ locale.t().landing.status.eyebrow }}</p>
+        <h2 class="offset-grid__title">{{ locale.t().landing.status.heading }}</h2>
+        <p class="offset-grid__text">{{ locale.t().landing.status.lead }}</p>
+        <p class="offset-grid__text">{{ locale.t().landing.status.body }}</p>
+      </header>
+      <div class="offset-grid__action">
+        <a class="btn btn--primary btn--lg" href="#signup" appScrollTo="signup">
+          {{ locale.t().landing.ctaInterested }}
+        </a>
+      </div>
 
-    <ol class="landing-grid landing-grid--perks">
-      @for (item of locale.t().landing.perks.items; track item.title; let i = $index) {
-        <li class="landing-card landing-card--perk">
-          <span class="landing-card__number" aria-hidden="true">{{ i + 1 }}</span>
-          <h3 class="landing-card__title">{{ item.title }}</h3>
-          <p class="landing-card__text">{{ item.text }}</p>
-        </li>
-      }
-    </ol>
+      <h3 class="offset-grid__label">{{ locale.t().landing.status.builtHeading }}</h3>
+      <ul class="offset-grid__items">
+        @for (item of locale.t().landing.status.built; track item) {
+          <li class="offset-grid__item offset-grid__item--done">{{ item }}</li>
+        }
+      </ul>
+
+      <h3 class="offset-grid__label">{{ locale.t().landing.status.nextHeading }}</h3>
+      <ul class="offset-grid__items">
+        @for (item of locale.t().landing.status.next; track item) {
+          <li class="offset-grid__item">{{ item }}</li>
+        }
+      </ul>
+    </div>
   </section>
 
-  <app-landing-signup />
+  <app-landing-signup class="landing__stage" />
 </article>

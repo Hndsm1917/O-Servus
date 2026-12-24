@@ -49,6 +49,11 @@
     font-size: var(--fs-caption);
   }
 
+  // Live region for the error. Empty, it gives back the gap it would take.
+  &__live:empty {
+    margin-top: -0.5em;
+  }
+
   &__error {
     display: flex;
     gap: 0.5em;

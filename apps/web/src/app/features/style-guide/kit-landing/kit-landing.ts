@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { KitSection } from '../kit-section/kit-section';
-import { KitTask } from '../kit-task/kit-task';
+import { DemoTask } from '../../landing/demo-task/demo-task';
 
 @Component({
   selector: 'app-kit-landing',
-  imports: [KitSection, KitTask],
+  imports: [KitSection, DemoTask],
   templateUrl: './kit-landing.html',
   styleUrl: './kit-landing.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

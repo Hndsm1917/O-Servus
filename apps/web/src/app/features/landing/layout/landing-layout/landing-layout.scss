@@ -1,4 +1,10 @@
 .landing-layout {
+  // One text edge for header, sections, stages and footer: the gap around a
+  // stage plus the stage's own side padding.
+  --landing-gutter: clamp(0.5em, 1.5vw, 1.5em);
+  --landing-edge: calc(var(--landing-gutter) + max(6%, 1.25em));
+  --landing-width: calc(72em + 2 * var(--landing-edge));
+
   display: flex;
   flex-direction: column;
   min-height: 100vh;

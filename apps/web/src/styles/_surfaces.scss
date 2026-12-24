@@ -51,6 +51,9 @@
   --bg-label: var(--color-wine-200);
   --text-label: var(--color-wine-700);
 
+  // Again, because a .stage turns it white and the sign-up panel is inside one.
+  --color-focus-ring: var(--border-accent);
+
   // Mixed in srgb: on a near-white page oklch pulls the hue to peach
   // (see docs/design-system.md), and the pink stop below loses contrast.
   --wash-rose: color-mix(in srgb, var(--color-rose) 18%, var(--color-surface));

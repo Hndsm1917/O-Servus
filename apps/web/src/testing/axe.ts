@@ -2,6 +2,9 @@ import axe from 'axe-core';
 
 const WCAG_22_AA = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+/** For whole pages: axe walks every node, and a busy machine or CI needs more than Vitest's 5 s. */
+export const AXE_PAGE_TIMEOUT = 30_000;
+
 /**
  * Runs axe on a rendered host and returns "rule: selector" for every WCAG 2.2 AA
  * violation, so a failing test names the element. Tests only.
