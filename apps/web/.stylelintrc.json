@@ -1,11 +1,4 @@
 {
-  "extends": ["stylelint-config-standard-scss"],
-  "plugins": ["stylelint-selector-bem-pattern"],
-  "rules": {
-    "plugin/selector-bem-pattern": {
-      "preset": "bem"
-    },
-    "selector-class-pattern": null
-  },
+  "extends": ["@o-servus/styles/.stylelintrc.json"],
   "ignoreFiles": ["node_modules/**", "dist/**", ".angular/**"]
 }

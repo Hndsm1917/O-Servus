@@ -9,10 +9,12 @@
   "scripts": {
     "start": "pnpm --filter @o-servus/web start",
     "start:api": "pnpm --filter @o-servus/web start:api",
+    "start:admin": "ADMIN_ENABLED=true pnpm --parallel --filter @o-servus/api --filter @o-servus/admin start:dev",
     "build": "pnpm --filter @o-servus/web build",
+    "build:admin": "pnpm --filter @o-servus/admin build",
     "test": "pnpm -r --if-present test",
     "lint": "pnpm -r --if-present lint",
-    "lint:styles": "pnpm --filter @o-servus/web lint:styles",
+    "lint:styles": "pnpm -r --if-present lint:styles",
     "typecheck": "pnpm -r --if-present typecheck",
     "validate:data": "node scripts/validate-data.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",

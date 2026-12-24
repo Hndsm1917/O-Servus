@@ -1,0 +1,21 @@
+<div class="field">
+  <label class="field__label" [for]="id">{{ label() }}</label>
+  <select
+    #control
+    class="field__select"
+    [id]="id"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="error() ? id + '-error' : null"
+    (change)="value.set(control.value)"
+  >
+    @if (empty(); as text) {
+      <option value="" [selected]="value() === ''">{{ text }}</option>
+    }
+    @for (option of options(); track option.value) {
+      <option [value]="option.value" [selected]="value() === option.value">{{ option.label }}</option>
+    }
+  </select>
+  @if (error(); as message) {
+    <p class="field__error" [id]="id + '-error'">{{ message }}</p>
+  }
+</div>

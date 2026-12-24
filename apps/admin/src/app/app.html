@@ -1,0 +1,31 @@
+<div class="shell" data-surface="learning">
+  <a class="skip-link" href="#main-content" (click)="pageFocus.toMain($event)">{{ texts.skip }}</a>
+
+  <!-- Stays in the DOM while empty: a live region only announces changes. -->
+  <p class="sr-only" aria-live="polite">{{ pageFocus.announcement() }}</p>
+
+  <header class="shell__bar">
+    <span class="shell__logo">{{ texts.name }}</span>
+
+    <nav class="shell__nav" [attr.aria-label]="texts.navLabel">
+      <a
+        class="shell__link"
+        routerLink="/words"
+        routerLinkActive="shell__link--active"
+        ariaCurrentWhenActive="page"
+        >{{ texts.words }}</a
+      >
+      <a
+        class="shell__link"
+        routerLink="/publish"
+        routerLinkActive="shell__link--active"
+        ariaCurrentWhenActive="page"
+        >{{ texts.publish }}</a
+      >
+    </nav>
+  </header>
+
+  <main id="main-content" class="shell__main" tabindex="-1">
+    <router-outlet />
+  </main>
+</div>

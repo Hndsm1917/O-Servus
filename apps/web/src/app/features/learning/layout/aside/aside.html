@@ -20,8 +20,7 @@
         <a
           class="aside__link"
           routerLinkActive="aside__link--active"
-          #rla="routerLinkActive"
-          [attr.aria-current]="rla.isActive ? 'page' : null"
+          ariaCurrentWhenActive="page"
           [routerLink]="link.path"
           (click)="menuOpen.set(false)"
           >{{ link.label }}</a

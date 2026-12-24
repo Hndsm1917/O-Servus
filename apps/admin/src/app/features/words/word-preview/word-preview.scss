@@ -1,0 +1,88 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: 1.25em;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+
+  &__label {
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 600;
+  }
+
+  &__level {
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+    font-weight: 700;
+  }
+
+  &__word {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
+    overflow-wrap: anywhere;
+  }
+
+  &__translation {
+    font-size: var(--fs-h3);
+    overflow-wrap: anywhere;
+  }
+
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+  }
+
+  &__image {
+    width: 100%;
+    max-height: 14em;
+    border-radius: var(--radius-control);
+    object-fit: cover;
+  }
+
+  &__heading {
+    font-size: var(--fs-body);
+    font-weight: 700;
+  }
+
+  &__rows {
+    margin: 0;
+  }
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1em;
+    justify-content: space-between;
+    padding: 0.375em 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+
+    dd {
+      margin: 0;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__examples {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+  }
+
+  &__example {
+    padding: 0.75em 1em;
+    border-left: 0.25em solid var(--border-accent);
+    overflow-wrap: anywhere;
+    background: var(--color-surface-panel);
+  }
+
+  &__example-translation {
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+}

@@ -10,7 +10,9 @@
 
 ```bash
 pnpm start          # dev → http://localhost:4200
+pnpm start:admin    # админка → http://localhost:4300 вместе с API (нужна БД)
 pnpm build          # production → dist/
+pnpm build:admin    # production-сборка админки
 pnpm test           # Vitest
 pnpm lint           # ESLint (TS + Angular templates)
 pnpm lint:styles    # Stylelint (SCSS/BEM)
@@ -35,12 +37,14 @@ apps/
 │   │   ├── core/        # i18n (LocaleService), layout (DevNav), resizer, storage (persistedSignal), theme
 │   │   └── features/    # landing, learning (words, lexicon, units, roadmap), legal, style-guide
 │   └── public/data/     # lexicon.json, units.json, roadmap.json, exercises/
+├── admin/               # Админка контента (@o-servus/admin): слова, публикация
 └── api/                 # Бэкенд (@o-servus/api): NestJS, Kysely, PostgreSQL
     ├── src/             # config, database (миграции), seed, health, lexicon, units, common
     └── test/            # e2e (нужна БД)
 
 packages/
-└── shared/              # Общие модели (@o-servus/shared): Word, Unit, Exercise, Lexeme
+├── shared/              # Общие модели (@o-servus/shared): Word, Unit, Exercise, Lexeme
+└── styles/              # Дизайн-система (@o-servus/styles): токены, поверхности, компоненты, шрифты
 ```
 
 ---
@@ -90,7 +94,7 @@ effect(() => {
 
 ## Инъекция зависимостей
 
-В Angular-коде (`apps/web`) только `inject()`. Никогда не используй конструктор для DI.
+В Angular-коде (`apps/web`, `apps/admin`) только `inject()`. Никогда не используй конструктор для DI.
 Исключение — `apps/api`: в NestJS DI идёт через конструктор с `private readonly` (см. [`.claude/rules/backend.md`](./.claude/rules/backend.md)).
 
 ```typescript
@@ -184,7 +188,7 @@ readonly t = computed(() => DICTIONARIES[this.locale()]);
 
 Две поверхности: `data-surface="landing"` (яркая) и `data-surface="learning"` (спокойная), см. [`docs/design-system.md`](./docs/design-system.md) и живую страницу `/style-guide`. Поверхность задают `landing-layout` и `learning-layout`.
 
-Все токены — CSS custom properties из `src/styles/_tokens.scss`:
+Все токены — CSS custom properties из `packages/styles/_tokens.scss`:
 
 ```scss
 // Пространство:
@@ -236,12 +240,13 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 ```
 
 Не хардкодь строки в шаблонах. Добавляй ключи в `src/app/core/i18n/translations/de.ts` и `en.ts`.
+В админке язык один, английский: её тексты лежат в `apps/admin/src/app/core/texts.ts`.
 
 ---
 
 ## Данные
 
-- Курс сейчас пуст: старый (переводы на русском) снят, новый на английском вводится через админку ([`docs/admin-design.md`](./docs/admin-design.md); API `/api/admin` готово, интерфейса ещё нет). Пустые страницы показывают `app-course-empty`
+- Курс сейчас пуст: старый (переводы на русском) снят, новый на английском вводится через админку ([`docs/admin-design.md`](./docs/admin-design.md); запуск — `pnpm start:admin`). Пустые страницы показывают `app-course-empty`
 - `lexicon.json` и `units.json` — источник слов и дней, руками не наполняем: их пишет `pnpm content:export` из текущего выпуска
 - `exercises/day-N.json` — только через `pnpm gen:exercises -- --day N` (`scripts/generate-exercises.mjs`)
 - `UnitsService.getUnits()` через `core/api/content-source` — паттерн для новых сервисов данных
