@@ -37,11 +37,31 @@
     </ul>
   }
 
-  <button class="btn btn--primary playlists__create" type="button" aria-haspopup="dialog" (click)="create()">
-    {{ locale.t().decks.createPlaylist }}
-  </button>
+  <div>
+    <!-- Stays in the DOM while empty: a live region only announces changes. -->
+    <div class="playlists__status" role="status">
+      @if (loaded(); as list) {
+        <div class="notice notice--success">
+          <p class="notice__title">{{ locale.t().playlistsPage.loaded }} {{ list.title }}</p>
+          <p class="notice__text">{{ list.count }} {{ locale.plural(list.count, locale.t().decks.wordsLabel) }}</p>
+        </div>
+      }
+    </div>
+
+    <div class="playlists__actions">
+      <button class="btn btn--primary playlists__create" type="button" aria-haspopup="dialog" (click)="create()">
+        {{ locale.t().decks.createPlaylist }}
+      </button>
+      <button class="btn btn--secondary playlists__load" type="button" aria-haspopup="dialog" (click)="load()">
+        {{ locale.t().playlistsPage.load }}
+      </button>
+    </div>
+  </div>
 </section>
 
 @if (editingId(); as playlistId) {
   <app-playlist-editor [playlistId]="playlistId" (closed)="closeEditor()" />
+}
+@if (loading()) {
+  <app-word-list-import (loaded)="loaded.set($event)" (closed)="loading.set(false)" />
 }

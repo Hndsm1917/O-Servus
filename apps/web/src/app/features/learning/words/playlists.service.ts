@@ -5,20 +5,14 @@ import {
   OWN_WORD_PREFIX,
   type OwnWord,
   type Playlist,
-  type PlaylistsDocument,
-  type WordGender
+  type PlaylistsDocument
 } from '@o-servus/shared';
 
-import { persistedSignal } from '../../../core/storage';
+import { persistedSignal, writeStorage } from '../../../core/storage';
 
 const STORAGE_KEY = 'o-servus-playlists';
 
-export interface OwnWordDraft {
-  term: string;
-  translation: string;
-  article: WordGender;
-  plural: string | null;
-}
+export type OwnWordDraft = Omit<OwnWord, 'id' | 'createdAt'>;
 
 /**
  * Owns everything the user authored: their playlists and the words they typed
@@ -49,16 +43,27 @@ export class PlaylistsService {
   }
 
   createPlaylist(title: string): string {
-    const id = `pl-${crypto.randomUUID()}`;
-    const playlist: Playlist = {
-      id,
-      title: title.trim() || 'Neue Liste',
-      wordIds: [],
-      createdAt: new Date().toISOString()
-    };
-
+    const playlist = this.newPlaylist(title, []);
     this.commit({ ...this.doc(), playlists: [...this.doc().playlists, playlist] });
-    return id;
+    return playlist.id;
+  }
+
+  /**
+   * A new list with all its words at once, as it comes from a file. The lists
+   * that are there already stay as they are. Returns false and adds nothing when
+   * the browser has no room: the list would be gone after the next reload.
+   */
+  addList(title: string, drafts: readonly OwnWordDraft[]): boolean {
+    const words = drafts.map((draft) => this.newWord(draft));
+    const doc: PlaylistsDocument = {
+      ...this.doc(),
+      ownWords: [...this.doc().ownWords, ...words],
+      playlists: [...this.doc().playlists, this.newPlaylist(title, words.map(({ id }) => id))]
+    };
+    if (!writeStorage(STORAGE_KEY, JSON.stringify(doc))) return false;
+
+    this.commit(doc);
+    return true;
   }
 
   renamePlaylist(id: string, title: string): void {
@@ -88,15 +93,7 @@ export class PlaylistsService {
    * in, and a half-typed row must survive until they finish it.
    */
   addOwnWord(playlistId: string, draft: Partial<OwnWordDraft> = {}): string {
-    const word: OwnWord = {
-      id: `${OWN_WORD_PREFIX}${crypto.randomUUID()}`,
-      term: draft.term?.trim() ?? '',
-      translation: draft.translation?.trim() ?? '',
-      article: draft.article ?? null,
-      plural: draft.plural?.trim() || null,
-      createdAt: new Date().toISOString()
-    };
-
+    const word = this.newWord(draft);
     const doc = this.doc();
     this.commit({
       ...doc,
@@ -150,19 +147,6 @@ export class PlaylistsService {
     return JSON.stringify(this.doc(), null, 2);
   }
 
-  /** Replaces the whole document. Returns false when the JSON isn't ours. */
-  importJson(raw: string): boolean {
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (!this.isDocument(parsed)) return false;
-
-      this.commit(parsed);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
   /**
    * An own word only exists to be in a playlist, so once the last reference to
    * it goes the word goes too — otherwise the document accumulates invisible
@@ -171,6 +155,27 @@ export class PlaylistsService {
   private pruneOwnWords(ownWords: OwnWord[], playlists: Playlist[]): OwnWord[] {
     const referenced = new Set(playlists.flatMap((list) => list.wordIds));
     return ownWords.filter((word) => referenced.has(word.id));
+  }
+
+  private newPlaylist(title: string, wordIds: string[]): Playlist {
+    return {
+      id: `pl-${crypto.randomUUID()}`,
+      title: title.trim() || 'Neue Liste',
+      wordIds,
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  private newWord(draft: Partial<OwnWordDraft>): OwnWord {
+    return {
+      ...draft,
+      id: `${OWN_WORD_PREFIX}${crypto.randomUUID()}`,
+      term: draft.term?.trim() ?? '',
+      translation: draft.translation?.trim() ?? '',
+      article: draft.article ?? null,
+      plural: draft.plural?.trim() || null,
+      createdAt: new Date().toISOString()
+    };
   }
 
   private commit(doc: PlaylistsDocument): void {

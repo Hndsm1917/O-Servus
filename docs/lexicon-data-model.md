@@ -40,7 +40,7 @@ What is worth knowing:
 
 ## 3. Playlists and own words (design)
 
-Today both live in the browser as one document (`PlaylistsDocument`). On the server:
+Today both live in the browser as one document (`PlaylistsDocument`). An own word has a German word and a translation, and if known the article, the plural, one example with its translation and the Austrian mark. On the server:
 
 - A word of the learner's own is a row in `lexemes` with `owner_user_id`; `NULL` means the common catalogue. A playlist item then always points to a lexeme, whoever wrote it.
 - `playlists (id, user_id, title)` and `playlist_items (playlist_id, lexeme_id, position)`.

@@ -108,6 +108,34 @@ export interface Translations {
     lead: string;
     empty: string;
     train: string;
+    load: string;
+    loaded: string;
+  };
+  wordListImport: {
+    title: string;
+    lead: string;
+    required: string;
+    requiredColumns: string;
+    optional: string;
+    optionalColumns: string;
+    excelHint: string;
+    privacy: string;
+    choose: string;
+    sample: string;
+    row: string;
+    problems: string;
+    problemsHeading: string;
+    encoding: string;
+    unused: string;
+    preview: string;
+    more: string;
+    add: string;
+    noRoom: string;
+    fileProblems: Record<
+      'too-big' | 'workbook' | 'unreadable' | 'empty' | 'columns' | 'open-quote' | 'json' | 'too-many',
+      string
+    >;
+    rowProblems: Record<'term' | 'translation' | 'too-long' | 'duplicate' | 'article', string>;
   };
   lexicon: {
     title: string;

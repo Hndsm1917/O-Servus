@@ -13,6 +13,7 @@ import { LocaleService } from '../../../../core/i18n/locale.service';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
+import { type LoadedList, WordListImport } from '../word-list-import/word-list-import';
 
 /**
  * Playlists on their own route. They started as a way to drill words from the
@@ -25,7 +26,7 @@ import { WordIndexService } from '../word-index.service';
  */
 @Component({
   selector: 'app-playlists-page',
-  imports: [PlaylistEditor, RouterLink],
+  imports: [PlaylistEditor, RouterLink, WordListImport],
   templateUrl: './playlists-page.html',
   styleUrl: './playlists-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -38,6 +39,9 @@ export class PlaylistsPage {
 
   protected readonly locale = inject(LocaleService);
   protected readonly editingId = signal<string | null>(null);
+  protected readonly loading = signal(false);
+  /** The list that has just come from a file. */
+  protected readonly loaded = signal<LoadedList | null>(null);
 
   protected readonly items = computed(() =>
     this.playlists.playlists().map((list) => ({
@@ -47,7 +51,13 @@ export class PlaylistsPage {
     }))
   );
 
+  protected load(): void {
+    this.loaded.set(null);
+    this.loading.set(true);
+  }
+
   protected create(): void {
+    this.loaded.set(null);
     this.editingId.set(this.playlists.createPlaylist(this.locale.t().playlistEditor.newPlaylistName));
   }
 

@@ -100,7 +100,47 @@ export const de: Translations = {
     title: 'Wortlisten',
     lead: 'Eigene Listen — Wörter aus dem Lexikon und jede Wendung, die Ihnen begegnet ist.',
     empty: 'Noch keine Listen. Legen Sie eine an und sammeln Sie, was Sie behalten wollen.',
-    train: 'Üben'
+    train: 'Üben',
+    load: 'Aus Datei laden',
+    loaded: 'Liste hinzugefügt:'
+  },
+  wordListImport: {
+    title: 'Wortliste aus einer Datei',
+    lead: 'Speichern Sie Ihre Tabelle als CSV, das geht in Excel, Google Sheets und LibreOffice. Die erste Zeile enthält die Namen der Spalten.',
+    required: 'Nötig:',
+    requiredColumns: 'Wort, Übersetzung',
+    optional: 'Falls vorhanden:',
+    optionalColumns: 'Artikel, Plural, Beispiel, Übersetzung des Beispiels, Österreichisch (ja)',
+    excelHint: 'Wählen Sie in Excel beim Speichern „CSV UTF-8“. Andere CSV-Arten können Buchstaben verlieren.',
+    privacy: 'Die Datei wird in Ihrem Browser gelesen und nirgendwohin gesendet.',
+    choose: 'Datei auswählen',
+    sample: 'Beispieldatei herunterladen',
+    row: 'Zeile',
+    problems: 'Zeilen zum Prüfen:',
+    problemsHeading: 'Zeilen zum Prüfen',
+    encoding: 'Diese Datei ist nicht in UTF-8 gespeichert. Wenn Buchstaben unten falsch aussehen, speichern Sie sie noch einmal als „CSV UTF-8“.',
+    unused: 'Nicht verwendete Spalten:',
+    preview: 'Das wird hinzugefügt',
+    more: 'Weitere Wörter:',
+    add: 'Liste hinzufügen',
+    noRoom: 'Ihr Browser hat keinen Platz für diese Liste. Löschen Sie eine alte Liste oder laden Sie eine kleinere Datei.',
+    fileProblems: {
+      'too-big': 'Die Datei ist größer als 2 MB.',
+      workbook: 'Das ist eine ganze Arbeitsmappe. Speichern Sie die Tabelle als „CSV UTF-8“ und wählen Sie diese Datei.',
+      unreadable: 'Diese Datei ist keine Tabelle in Textform.',
+      empty: 'Die Datei ist leer.',
+      columns: 'Die Spalten „Wort“ und „Übersetzung“ wurden nicht gefunden. Ihre Namen gehören in die erste Zeile.',
+      'open-quote': 'Ein Anführungszeichen wird geöffnet und nie geschlossen.',
+      json: 'Das sieht nach JSON aus, enthält aber einen Fehler.',
+      'too-many': 'Die Datei hat mehr als 2000 Wörter. Teilen Sie sie auf mehrere Listen auf.'
+    },
+    rowProblems: {
+      term: 'übersprungen, das Wort fehlt',
+      translation: 'übersprungen, die Übersetzung fehlt',
+      'too-long': 'übersprungen, einer der Texte ist zu lang',
+      duplicate: 'übersprungen, dasselbe Wort steht schon da',
+      article: 'ohne Artikel hinzugefügt, er ist nicht der, die oder das'
+    }
   },
   lexicon: {
     title: 'Lexikon',

@@ -162,13 +162,17 @@ describe('ContentLang', () => {
   });
 
   it("should not claim a language for the learner's own words", async () => {
-    TestBed.inject(PlaylistsService).importJson(
-      JSON.stringify({
-        version: 1,
-        ownWords: [{ id: 'own-1', term: 'Rucksack', article: 'der', plural: null, translation: 'backpack' }],
-        playlists: [{ id: 'pl-1', title: 'Mine', wordIds: ['own-1'], createdAt: '2026-12-24' }]
-      })
-    );
+    TestBed.inject(PlaylistsService).addList('Mine', [
+      {
+        term: 'Rucksack',
+        article: 'der',
+        plural: null,
+        translation: 'backpack',
+        example: 'Der Rucksack ist schwer.',
+        exampleTranslation: 'The backpack is heavy.',
+        isAustrian: true
+      }
+    ]);
     const { fixture } = await open('/learning/trainer');
     host.querySelector<HTMLElement>('.deck--editable')?.click();
     await fixture.whenStable();
@@ -179,6 +183,11 @@ describe('ContentLang', () => {
     expect(translation?.textContent).toBe('backpack');
     // Nothing between the word and the page itself says otherwise.
     expect(translation?.closest('[lang]')).toBe(document.documentElement);
+    const example = host.querySelector('.trainer__result .trainer__note');
+    expect(example?.textContent).toBe('The backpack is heavy.');
+    expect(example?.closest('[lang]')).toBe(document.documentElement);
+    expect(host.querySelector('.trainer__example')?.textContent).toBe('Der Rucksack ist schwer.');
+    expect(host.querySelector('.trainer .badge')?.textContent).toBe('Austrian');
   });
 
   it('should mark the translations in the playlist editor', async () => {

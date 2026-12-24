@@ -1,0 +1,131 @@
+<app-drawer [heading]="locale.t().wordListImport.title" (closed)="closed.emit()">
+  <section class="word-list-import">
+    <p>{{ locale.t().wordListImport.lead }}</p>
+    <ul class="word-list-import__list">
+      <li>
+        <strong>{{ locale.t().wordListImport.required }}</strong> {{ locale.t().wordListImport.requiredColumns }}
+      </li>
+      <li>
+        <strong>{{ locale.t().wordListImport.optional }}</strong> {{ locale.t().wordListImport.optionalColumns }}
+      </li>
+    </ul>
+    <p class="word-list-import__hint">{{ locale.t().wordListImport.excelHint }}</p>
+    <p class="word-list-import__hint">{{ locale.t().wordListImport.privacy }}</p>
+
+    <div class="word-list-import__actions">
+      <button
+        class="btn btn--sm"
+        type="button"
+        [class.btn--primary]="!list()?.words?.length"
+        [class.btn--secondary]="list()?.words?.length"
+        (click)="file.click()"
+      >
+        {{ locale.t().wordListImport.choose }}
+      </button>
+      <!-- The button stands for it: a native one speaks the language of the browser. -->
+      <input #file type="file" accept=".csv,.tsv,.txt,.json,text/csv" hidden (change)="choose(file)" />
+      <a class="link" href="samples/word-list.csv" download>{{ locale.t().wordListImport.sample }}</a>
+    </div>
+  </section>
+
+  <!-- Stays in the DOM while empty: a live region only announces changes. -->
+  <div role="status">
+    @if (failure(); as problem) {
+      <div class="notice notice--danger">
+        <p class="notice__title">{{ fileName() }}</p>
+        <p class="notice__text">
+          {{ locale.t().wordListImport.fileProblems[problem.error] }}
+          @if (problem.row) {
+            {{ locale.t().wordListImport.row }} {{ problem.row }}.
+          }
+        </p>
+      </div>
+    } @else if (list(); as found) {
+      <div
+        class="notice"
+        [class.notice--success]="found.words.length > 0 && found.problems.length === 0"
+        [class.notice--warning]="found.words.length === 0 || found.problems.length > 0"
+      >
+        <p class="notice__title">{{ fileName() }}</p>
+        <p class="notice__text">
+          {{ found.words.length }} {{ locale.plural(found.words.length, locale.t().decks.wordsLabel) }}
+          @if (found.problems.length > 0) {
+            · {{ locale.t().wordListImport.problems }} {{ found.problems.length }}
+          }
+        </p>
+      </div>
+    }
+  </div>
+
+  @if (list(); as found) {
+    @if (found.guessedEncoding) {
+      <div class="notice notice--warning">
+        <p class="notice__title">{{ locale.t().wordListImport.encoding }}</p>
+      </div>
+    }
+    @if (found.unused.length > 0) {
+      <p class="word-list-import__hint">{{ locale.t().wordListImport.unused }} {{ found.unused.join(', ') }}</p>
+    }
+
+    @if (found.problems.length > 0) {
+      <section class="word-list-import">
+        <h3 class="word-list-import__heading">{{ locale.t().wordListImport.problemsHeading }}</h3>
+        <ul class="word-list-import__list word-list-import__list--long" tabindex="0">
+          @for (problem of found.problems; track problem.row) {
+            <li>
+              {{ locale.t().wordListImport.row }} {{ problem.row }}:
+              {{ locale.t().wordListImport.rowProblems[problem.code] }}
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (found.words.length > 0) {
+      <section class="word-list-import">
+        <h3 class="word-list-import__heading">{{ locale.t().wordListImport.preview }}</h3>
+        <ul class="word-list-import__words">
+          @for (word of preview(); track $index) {
+            <li>
+              <span lang="de">{{ word.article ? word.article + ' ' : '' }}{{ word.term }}</span>
+              · {{ word.translation }}
+              @if (word.isAustrian) {
+                <span class="badge badge--label">{{ locale.t().lexicon.austrian }}</span>
+              }
+              @if (word.example) {
+                <span class="word-list-import__hint" lang="de">{{ word.example }}</span>
+              }
+            </li>
+          }
+        </ul>
+        @if (more() > 0) {
+          <p class="word-list-import__hint">{{ locale.t().wordListImport.more }} {{ more() }}</p>
+        }
+      </section>
+
+      <form class="word-list-import" (submit)="$event.preventDefault(); add()">
+        <div class="field">
+          <label class="field__label" for="word-list-title">{{ locale.t().playlistEditor.nameLabel }}</label>
+          <input
+            #name
+            class="field__input"
+            id="word-list-title"
+            type="text"
+            autocomplete="off"
+            maxlength="120"
+            [value]="title()"
+            (input)="title.set(name.value)"
+          />
+        </div>
+        <div role="alert">
+          @if (noRoom()) {
+            <p class="field__error">{{ locale.t().wordListImport.noRoom }}</p>
+          }
+        </div>
+        <button class="btn btn--primary word-list-import__add" type="submit">
+          {{ locale.t().wordListImport.add }}
+        </button>
+      </form>
+    }
+  }
+</app-drawer>

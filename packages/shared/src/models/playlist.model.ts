@@ -12,6 +12,10 @@ export interface OwnWord {
   article: WordGender;
   /** Plural form, ideally with its article ("die Tage"), or null if unknown. */
   plural: string | null;
+  /** The next three come from a loaded file; words saved before that do not have them. */
+  example?: string | null;
+  exampleTranslation?: string | null;
+  isAustrian?: boolean;
   createdAt: string;
 }
 
@@ -52,10 +56,10 @@ export function ownWordToWord(own: OwnWord): Word {
     article: own.article,
     partOfSpeech: own.article ? 'Nomen' : null,
     translation: own.translation,
-    example: null,
-    exampleTranslation: null,
+    example: own.example ?? null,
+    exampleTranslation: own.exampleTranslation ?? null,
     unit: null,
-    isAustrian: false
+    isAustrian: own.isAustrian ?? false
   };
 }
 

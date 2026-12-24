@@ -40,12 +40,15 @@
         } @else if (revealed()) {
           @if (mode() === 'translation') {
             <p class="trainer__translation" [attr.lang]="translationLang(word)">{{ word.translation }}</p>
+            @if (word.isAustrian) {
+              <p><span class="badge badge--label">{{ locale.t().lexicon.austrian }}</span></p>
+            }
 
             @if (word.example) {
               <p class="trainer__example" lang="de">{{ word.example }}</p>
             }
             @if (word.example && word.exampleTranslation) {
-              <p class="trainer__note" appContentLang>{{ word.exampleTranslation }}</p>
+              <p class="trainer__note" [attr.lang]="translationLang(word)">{{ word.exampleTranslation }}</p>
             }
           } @else {
             <div

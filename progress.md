@@ -33,8 +33,10 @@ Every agent reads this file at the start and updates its task at the end of a st
 
 Warehouse and dispatch work. The vocabulary itself is not part of this repository.
 
-- [ ] Load an own word list from a file. `PlaylistsService.importJson` exists, the page has no button for it
-- [ ] Keep the example sentence and the Austrian mark for own words; `OwnWord` has neither
+- [x] Load an own word list from a file (`feat/word-list-import`, waits for review): CSV or JSON, with a preview and the rows that cannot be used
+- [x] Keep the example sentence and the Austrian mark for own words, and show both in the trainer
+- [ ] Edit the example and the Austrian mark of an own word on the page. They come from a file only, and stay when the word itself is changed
+- [ ] Save a list to a file from the page. `PlaylistsService.exportJson` exists and its output can be loaded again, but there is no button
 - [ ] A small general word set, so the public demo is not empty
 - [ ] Try the trainer on a phone with one hand and a weak connection
 
