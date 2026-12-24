@@ -1,22 +1,24 @@
 .btn {
   display: inline-flex;
+  min-height: 2.75em;
   align-items: center;
   justify-content: center;
   gap: 0.5em;
   padding: 0.75em 1.5em;
   border: var(--border-width) solid transparent;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   color: var(--color-text-inverse);
   font-family: var(--font-family-base);
   font-size: var(--fs-body);
   font-weight: 600;
+  line-height: 1.4;
   cursor: pointer;
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
     transform 0.1s ease;
 
-  &:active {
+  &:active:not(:disabled) {
     transform: scale(0.98);
   }
 
@@ -33,6 +35,11 @@
     &:hover:not(:disabled) {
       background: var(--fill-accent-hover);
       border-color: var(--fill-accent-hover);
+    }
+
+    &:active:not(:disabled) {
+      background: var(--fill-accent-active);
+      border-color: var(--fill-accent-active);
     }
   }
 
@@ -55,5 +62,36 @@
     &:hover:not(:disabled) {
       background: var(--bg-accent);
     }
+  }
+
+  // On a .stage: the solid white button is the one main action, the outlined
+  // one stands next to it.
+  &--stage {
+    background: var(--stage-action);
+    border-color: var(--stage-action);
+    color: var(--on-stage-action);
+
+    &:hover:not(:disabled) {
+      background: var(--stage-action-hover);
+      border-color: var(--stage-action-hover);
+    }
+  }
+
+  &--stage-outline {
+    background: transparent;
+    border-color: var(--color-border-on-dark);
+    color: var(--color-text-on-dark);
+
+    &:hover:not(:disabled) {
+      border-color: var(--stage-action);
+      background: var(--stage-action);
+      color: var(--on-stage-action);
+    }
+  }
+
+  &--lg {
+    min-height: 3.25em;
+    padding: 0.875em 2em;
+    font-size: var(--fs-body-lg);
   }
 }

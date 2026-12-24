@@ -1,0 +1,59 @@
+@use '../mixins' as mixins;
+
+// Learning. Feedback next to the thing it is about: icon, verdict in words,
+// then what to do. Put it into an aria-live region when it appears on click.
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.25em 0.75em;
+  align-items: center;
+  padding: 0.875em 1em;
+  border: var(--border-width) solid var(--border-accent);
+  border-radius: var(--radius-control);
+  color: var(--text-accent);
+  background: var(--bg-accent);
+
+  &::before {
+    @include mixins.icon('info');
+  }
+
+  &__title {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  &__text {
+    grid-column: 2;
+    margin: 0;
+  }
+
+  &--success {
+    border-color: var(--border-success);
+    color: var(--text-success);
+    background: var(--bg-success);
+
+    &::before {
+      @include mixins.icon('check');
+    }
+  }
+
+  &--warning {
+    border-color: var(--border-warning);
+    color: var(--text-warning);
+    background: var(--bg-warning);
+
+    &::before {
+      @include mixins.icon('warning');
+    }
+  }
+
+  &--danger {
+    border-color: var(--border-danger);
+    color: var(--text-danger);
+    background: var(--bg-danger);
+
+    &::before {
+      @include mixins.icon('cross');
+    }
+  }
+}

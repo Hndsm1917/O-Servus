@@ -1,0 +1,53 @@
+// Learning. Native <progress> with its value in words above it.
+.progress {
+  display: grid;
+  gap: 0.5em;
+
+  &__head {
+    display: flex;
+    gap: 1em;
+    justify-content: space-between;
+    margin: 0;
+    font-size: var(--fs-caption);
+  }
+
+  &__value {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__bar {
+    width: 100%;
+    height: 0.625em;
+    border: var(--border-width) solid var(--color-border-control);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    overflow: hidden;
+    appearance: none;
+
+    &::-webkit-progress-bar {
+      background: var(--color-surface);
+    }
+
+    &::-webkit-progress-value {
+      background: var(--fill-accent);
+    }
+
+    &::-moz-progress-bar {
+      background: var(--fill-accent);
+    }
+  }
+}
+
+// Windows contrast themes drop author backgrounds; system colours stay.
+@media (forced-colors: active) {
+  .progress__bar {
+    &::-webkit-progress-value {
+      background: Highlight;
+    }
+
+    &::-moz-progress-bar {
+      background: Highlight;
+    }
+  }
+}

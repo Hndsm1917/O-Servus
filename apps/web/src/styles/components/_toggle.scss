@@ -3,7 +3,7 @@
   align-items: center;
   gap: 0.375em;
   padding: 0.375em 0.875em;
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-border-control);
   border-radius: var(--radius-pill);
   color: var(--color-text-secondary);
   font-family: var(--font-family-base);
@@ -21,8 +21,19 @@
   }
 
   &--active {
-    border-color: var(--border-accent);
-    color: var(--text-accent);
-    background: var(--bg-accent);
+    border-color: var(--border-selected);
+    color: var(--text-selected);
+    background: var(--bg-selected);
+  }
+}
+
+// Windows contrast themes drop author backgrounds, and the pressed state with
+// them. The browser backplate would hide the text on Highlight, so it is off.
+@media (forced-colors: active) {
+  .toggle--active {
+    border-color: Highlight;
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
   }
 }

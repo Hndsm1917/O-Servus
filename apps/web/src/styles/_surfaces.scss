@@ -1,0 +1,287 @@
+// Surfaces — one brand, two rooms (docs/design-system.md).
+
+// landing   sells to everyone: warm page, red stage panels, large type.
+// learning  gets out of the way: white and slate, one interactive colour,
+//           red and green mean "wrong" and "right" and nothing else.
+
+// Opt in with data-surface="landing|learning" on a layout; surfaces nest, so
+// the landing can show a real learning component in its real style.
+
+// var() resolves on the element that declares a property. When a surface
+// overrides a token that others are defined through (--text-accent →
+// --text-link, …), those have to be repeated here. scripts/check-contrast.mjs
+// resolves tokens the same way and fails when a pair drops below WCAG AA.
+
+[data-surface] {
+  --font-family-base:
+    'Manrope', 'Manrope Fallback', -apple-system, blinkmacsystemfont, 'Segoe UI', roboto, arial,
+    sans-serif;
+
+  // 0.75em is too small for labels and hints that carry meaning.
+  --fs-caption: 0.875em;
+
+  color: var(--color-text-primary);
+  font-family: var(--font-family-base);
+  line-height: var(--lh-body);
+  background: var(--color-surface);
+}
+
+// Native parts (select list, date picker, scrollbars) follow the theme.
+:root[data-theme='dark'] [data-surface] {
+  color-scheme: dark;
+}
+
+// ---- Landing ----
+
+[data-surface='landing'] {
+  --color-surface: var(--color-wine-50);
+  --color-surface-sunken: var(--color-wine-100);
+  --color-surface-panel: var(--color-white);
+  --color-surface-inverse: var(--color-wine-900);
+  --color-text-primary: var(--color-wine-900);
+  --color-text-secondary: var(--color-wine-600);
+  --color-text-muted: var(--color-wine-500);
+  --color-border: var(--color-wine-200);
+  --color-border-control: var(--color-wine-400);
+
+  // Dark, not red: the brand red stays with the one action we want.
+  --bg-selected: var(--color-wine-900);
+  --text-selected: var(--color-wine-50);
+  --border-selected: var(--color-wine-900);
+  --bg-label: var(--color-wine-200);
+  --text-label: var(--color-wine-700);
+
+  // Mixed in srgb: on a near-white page oklch pulls the hue to peach
+  // (see docs/design-system.md), and the pink stop below loses contrast.
+  --wash-rose: color-mix(in srgb, var(--color-rose) 18%, var(--color-surface));
+  --border-rose: color-mix(in srgb, var(--color-rose) 60%, var(--color-surface));
+
+  // Nest runs up to #fa1f44 and #ee316f, where white text drops below 4:1.
+  // These stops are darker, so text is readable at any point of the panel.
+  --stage-base: var(--color-red-950);
+  --stage-glow: var(--color-red-600);
+  --stage-glow-rose: color-mix(in srgb, var(--color-rose) 28%, var(--color-red-600));
+  --stage-glow-low: var(--color-red-900);
+  --stage-action: var(--color-white);
+  --stage-action-hover: var(--color-wine-100);
+  --on-stage-action: var(--color-wine-900);
+  --color-text-on-dark: var(--color-white);
+  --color-text-on-dark-secondary: #ffe9ec;
+  --color-border-on-dark: rgb(255 255 255 / 70%);
+
+  // Large, light, tight headings; the size does the work, not the weight.
+  --fs-display: clamp(2.5em, 1.4em + 4.4vw, 5.25em);
+  --fs-h1: clamp(2.125em, 1.5em + 2.4vw, 3.5em);
+  --fs-h2: clamp(1.75em, 1.4em + 1.4vw, 2.5em);
+  --fs-h3: 1.5em;
+  --fs-h4: 1.25em;
+  --fw-display: 500;
+  --fw-heading: 600;
+  --lh-body: 1.6;
+  --lh-heading: 1.15;
+  --lh-display: 1.04;
+  --tracking-display: -0.03em;
+  --section-space: clamp(4em, 2em + 6vw, 8em);
+  --panel-space: 2em;
+  --radius-control: 1.125em;
+  --radius-panel: 1.5em;
+  --radius-stage: 2em;
+  --shadow-sm: 0 0.125em 0.75em rgb(69 39 47 / 7%);
+  --shadow-md: 0 0.5em 2em rgb(69 39 47 / 14%);
+
+  // 1em is what the Resizer gives: the landing grows with the window. It also
+  // shrinks text on a laptop and when the reader zooms in, so rem (the reader's
+  // own size) is the floor. Above 1.25rem the display heading could no longer
+  // be doubled by zooming (WCAG 1.4.4, measured up to 3840px).
+  font-size: clamp(1rem, 1em, 1.25rem);
+}
+
+:root[data-theme='dark'] [data-surface='landing'] {
+  --color-surface: var(--color-wine-950);
+  --color-surface-sunken: var(--color-wine-900);
+  --color-surface-panel: var(--color-wine-900);
+  --color-surface-inverse: var(--color-wine-50);
+  --color-text-primary: var(--color-wine-50);
+  --color-text-secondary: var(--color-wine-300);
+  --color-text-muted: var(--color-wine-300);
+  --color-border: var(--color-wine-700);
+  --color-border-control: var(--color-wine-400);
+  --bg-selected: var(--color-wine-50);
+  --text-selected: var(--color-wine-900);
+  --border-selected: var(--color-wine-50);
+  --bg-label: var(--color-wine-700);
+  --text-label: var(--color-wine-100);
+
+  // The same rose at half the share: on a dark page a tint glows sooner.
+  --wash-rose: color-mix(in srgb, var(--color-rose) 10%, var(--color-surface));
+  --border-rose: color-mix(in srgb, var(--color-rose) 38%, var(--color-surface));
+  --shadow-sm: none;
+  --shadow-md: 0 0.5em 2em rgb(0 0 0 / 45%);
+}
+
+// ---- Learning ----
+
+[data-surface='learning'] {
+  --color-surface: var(--color-white);
+  --color-surface-sunken: var(--color-slate-50);
+  --color-surface-panel: var(--color-slate-100);
+  --color-surface-inverse: var(--color-slate-900);
+  --color-text-primary: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-600);
+  --color-text-muted: var(--color-slate-500);
+  --color-text-inverse: var(--color-white);
+  --color-border: var(--color-slate-200);
+  --color-border-control: var(--color-slate-400);
+
+  // Not the brand red: next to an answer marked wrong, a red button and a red
+  // "current page" would say "error" too.
+  --fill-accent: var(--color-petrol-700);
+  --fill-accent-hover: var(--color-petrol-800);
+  --fill-accent-active: var(--color-petrol-900);
+  --on-accent: var(--color-white);
+  --text-accent: var(--color-petrol-700);
+  --bg-accent: var(--color-petrol-50);
+  --border-accent: var(--color-petrol-700);
+  --text-link: var(--color-petrol-700);
+  --bg-selected: var(--color-petrol-700);
+  --text-selected: var(--color-white);
+  --border-selected: var(--color-petrol-700);
+  --bg-label: var(--color-petrol-50);
+  --text-label: var(--color-petrol-700);
+  --color-focus-ring: var(--color-petrol-500);
+
+  // Bootstrap's text-emphasis / bg-subtle pairs, as in FinanzOnline.
+  --text-success: #0a3622;
+  --bg-success: #d1e7dd;
+  --border-success: #146c43;
+  --text-warning: #664d03;
+  --bg-warning: #fff3cd;
+  --border-warning: #997404;
+  --text-danger: #58151c;
+  --bg-danger: #f8d7da;
+  --border-danger: #b02a37;
+  --wash-rose: var(--color-surface-panel);
+  --border-rose: var(--color-border);
+
+  // One calm scale: a page title is 2em, everything below is close to body.
+  --fs-display: 2.25em;
+  --fs-h1: 2em;
+  --fs-h2: 1.5em;
+  --fs-h3: 1.25em;
+  --fs-h4: 1.125em;
+  --fs-h5: 1.125em;
+  --fs-h6: 1em;
+  --fw-display: 700;
+  --fw-heading: 700;
+  --lh-body: 1.6;
+  --lh-heading: 1.3;
+  --lh-display: 1.2;
+  --tracking-display: 0;
+  --section-space: 2.5em;
+  --panel-space: 1.25em;
+  --radius-control: 0.5em;
+  --radius-panel: 0.75em;
+  --radius-stage: 0.75em;
+
+  // Borders and tints separate things here, not elevation.
+  --shadow-sm: none;
+  --shadow-md: none;
+
+  // No Resizer here: the reader's own text size, whatever the window.
+  font-size: 1rem;
+}
+
+:root[data-theme='dark'] [data-surface='learning'] {
+  --color-surface: var(--color-slate-950);
+  --color-surface-sunken: var(--color-slate-900);
+  --color-surface-panel: var(--color-slate-900);
+  --color-surface-inverse: var(--color-slate-50);
+  --color-text-primary: var(--color-slate-50);
+  --color-text-secondary: var(--color-slate-300);
+  --color-text-muted: var(--color-slate-300);
+  --color-text-inverse: var(--color-slate-900);
+  --color-border: var(--color-slate-700);
+  --color-border-control: #868e96;
+  --fill-accent: var(--color-petrol-300);
+  --fill-accent-hover: var(--color-petrol-200);
+  --fill-accent-active: var(--color-petrol-100);
+  --on-accent: var(--color-petrol-900);
+  --text-accent: var(--color-petrol-300);
+  --bg-accent: var(--color-petrol-900);
+  --border-accent: var(--color-petrol-300);
+  --text-link: var(--color-petrol-300);
+  --bg-selected: var(--color-petrol-300);
+  --text-selected: var(--color-petrol-900);
+  --border-selected: var(--color-petrol-300);
+  --bg-label: var(--color-petrol-900);
+  --text-label: var(--color-petrol-300);
+  --color-focus-ring: var(--color-petrol-200);
+  --text-success: #a3cfbb;
+  --bg-success: #0b2e1e;
+  --border-success: #479f76;
+  --text-warning: #ffda6a;
+  --bg-warning: #332701;
+  --border-warning: #cc9a06;
+  --text-danger: #f1aeb5;
+  --bg-danger: #3a1115;
+  --border-danger: #e35d6a;
+}
+
+// ---- High contrast ----
+// Both rooms end up in the same black-and-white one: colour stops carrying
+// meaning, so icons, borders and words have to. Dark swaps the first two lines.
+
+:root[data-contrast='high'] [data-surface] {
+  --color-surface: var(--color-white);
+  --color-text-primary: var(--color-black);
+  --color-surface-sunken: var(--color-surface);
+  --color-surface-panel: var(--color-surface);
+  --color-surface-inverse: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-primary);
+  --color-text-muted: var(--color-text-primary);
+  --color-text-inverse: var(--color-surface);
+  --color-border: var(--color-text-primary);
+  --color-border-control: var(--color-text-primary);
+  --fill-accent: var(--color-text-primary);
+  --fill-accent-hover: var(--color-text-primary);
+  --fill-accent-active: var(--color-text-primary);
+  --on-accent: var(--color-surface);
+  --text-accent: var(--color-text-primary);
+  --bg-accent: var(--color-surface);
+  --border-accent: var(--color-text-primary);
+  --text-link: var(--color-text-primary);
+  --bg-selected: var(--color-text-primary);
+  --text-selected: var(--color-surface);
+  --border-selected: var(--color-text-primary);
+  --bg-label: var(--color-surface);
+  --text-label: var(--color-text-primary);
+  --color-focus-ring: var(--color-text-primary);
+  --text-success: var(--color-text-primary);
+  --bg-success: var(--color-surface);
+  --border-success: var(--color-text-primary);
+  --text-warning: var(--color-text-primary);
+  --bg-warning: var(--color-surface);
+  --border-warning: var(--color-text-primary);
+  --text-danger: var(--color-text-primary);
+  --bg-danger: var(--color-surface);
+  --border-danger: var(--color-text-primary);
+  --wash-rose: var(--color-surface);
+  --border-rose: var(--color-text-primary);
+  --stage-base: var(--color-text-primary);
+  --stage-glow: var(--color-text-primary);
+  --stage-glow-rose: var(--color-text-primary);
+  --stage-glow-low: var(--color-text-primary);
+  --stage-action: var(--color-surface);
+  --stage-action-hover: var(--color-surface);
+  --on-stage-action: var(--color-text-primary);
+  --color-text-on-dark: var(--color-surface);
+  --color-text-on-dark-secondary: var(--color-surface);
+  --color-border-on-dark: var(--color-surface);
+  --shadow-sm: none;
+  --shadow-md: none;
+}
+
+:root[data-theme='dark'][data-contrast='high'] [data-surface] {
+  --color-surface: var(--color-black);
+  --color-text-primary: var(--color-white);
+}

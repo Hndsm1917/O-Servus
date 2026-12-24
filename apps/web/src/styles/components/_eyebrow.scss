@@ -1,0 +1,12 @@
+// Landing. A plain line above a heading. Nest's `{ SUPPORT }_` in monospace
+// capitals speaks to developers; a language course should not.
+.eyebrow {
+  margin: 0;
+  color: var(--text-accent);
+  font-size: var(--fs-body);
+  font-weight: 600;
+
+  .stage & {
+    color: var(--color-text-on-dark-secondary);
+  }
+}

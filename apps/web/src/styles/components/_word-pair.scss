@@ -1,0 +1,52 @@
+// Landing. Austrian word, its counterpart in Germany, one short note.
+// Both are correct German: no strike-through, no flags, no red/green.
+.word-pairs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16em, 100%), 1fr));
+  gap: 1em;
+}
+
+.word-pair {
+  // Rows line up across the cards even when one word wraps.
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  gap: 1em;
+  padding: 1.5em;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+
+  &__side,
+  &__note {
+    min-width: 0;
+    margin: 0;
+  }
+
+  &__label {
+    display: block;
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  // Kaffeehausgemütlichkeit has to fit a phone: hyphenate, then break.
+  &__term {
+    display: block;
+    font-size: var(--fs-h3);
+    font-weight: 700;
+    line-height: var(--lh-heading);
+    hyphens: auto;
+    overflow-wrap: anywhere;
+
+    &--standard {
+      font-size: var(--fs-h4);
+      font-weight: 500;
+    }
+  }
+
+  &__note {
+    padding-top: 1em;
+    border-top: var(--border-width) solid var(--color-border);
+    color: var(--color-text-secondary);
+  }
+}

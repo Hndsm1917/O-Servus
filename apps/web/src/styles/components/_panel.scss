@@ -1,0 +1,57 @@
+// Learning. FinanzOnline's nesting: a tinted section, white rows inside it.
+// Tint and hairline do the grouping, there are no shadows.
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+  padding: var(--panel-space);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-panel);
+
+  &__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 0.75em;
+    align-items: center;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heading);
+    line-height: var(--lh-heading);
+  }
+
+  &__text {
+    max-width: var(--measure);
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  &__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    margin: 0;
+  }
+
+  &__row {
+    display: flex;
+    min-height: 3em;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.625em 1em;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+
+  // Works as <dd>, hence the margin.
+  &__value {
+    margin: 0;
+    font-weight: 700;
+  }
+}

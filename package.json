@@ -17,6 +17,7 @@
     "typecheck": "pnpm -r --if-present typecheck",
     "build:lexicon": "node scripts/build-lexicon.mjs",
     "validate:data": "node scripts/validate-data.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\"",
     "gen:exercises": "node --env-file-if-exists=.env scripts/generate-exercises.mjs",
     "sync:units": "node --env-file=.env scripts/sync-notion-units.mjs",
