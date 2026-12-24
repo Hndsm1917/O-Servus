@@ -11,7 +11,8 @@ export function adminWord(
   return {
     id,
     content: { ...EMPTY_DRAFT, level: 'A1', headword: id, partOfSpeech: 'adverb', translation: `${id} (en)`, ...content },
-    draftVersion: null,
+    version: 0,
+    hasDraft: false,
     ready: true,
     dayIds: [1],
     issues: [],

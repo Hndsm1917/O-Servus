@@ -73,8 +73,8 @@ export class WordList {
     return issues.map(({ code }) => TEXTS.gaps[code]).join(', ');
   }
 
-  protected state({ ready, draftVersion }: AdminLexeme): keyof typeof TEXTS.list.states {
+  protected state({ ready, hasDraft }: AdminLexeme): keyof typeof TEXTS.list.states {
     if (!ready) return 'fresh';
-    return draftVersion === null ? 'ready' : 'edited';
+    return hasDraft ? 'edited' : 'ready';
   }
 }

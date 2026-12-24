@@ -36,12 +36,12 @@ export function searchable(text: string): string {
   return long === lower ? strip(lower) : `${strip(lower)}\n${strip(long)}`;
 }
 
-function matchesGap({ issues, draftVersion, ready }: AdminLexeme, gap: Gap): boolean {
+function matchesGap({ issues, hasDraft, ready }: AdminLexeme, gap: Gap): boolean {
   switch (gap) {
     case 'errors':
       return issues.some(({ severity }) => severity === 'error');
     case 'drafts':
-      return draftVersion !== null;
+      return hasDraft;
     case 'not-ready':
       return !ready;
     default:

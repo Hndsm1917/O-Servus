@@ -37,7 +37,7 @@ export function isMediaUrl(url: string | null): boolean {
   return url === null || (URL.canParse(url) && new URL(url).protocol === 'https:');
 }
 
-const folded = (text: string): string => text.trim().toLowerCase();
+const folded = (text: string): string => text.normalize('NFC').trim().toLowerCase();
 
 /** Words that are written the same. With another part of speech that is fine: "essen" and "das Essen". */
 export function findTwins(words: AdminLexeme[], id: string, { headword }: LexemeDraft): AdminLexeme[] {

@@ -100,12 +100,12 @@ export class WordEditor {
   protected readonly state = computed(() => {
     const word = this.word();
     if (!word?.ready) return 'fresh';
-    return word.draftVersion === null ? 'ready' : 'edited';
+    return word.hasDraft ? 'edited' : 'ready';
   });
 
   protected readonly canDiscard = computed(() => {
     const word = this.word();
-    return word !== null && (this.dirty() || word.draftVersion !== null);
+    return word !== null && (this.dirty() || word.hasDraft);
   });
 
   protected readonly noun = computed(() => this.content().noun ?? EMPTY_NOUN);
@@ -234,17 +234,17 @@ export class WordEditor {
   protected markReady(): Promise<void> {
     return this.run(async () => {
       const before = this.word();
-      if (before && !this.dirty() && before.draftVersion === null) return 'unchanged';
+      if (before && !this.dirty() && !before.hasDraft) return 'unchanged';
       if (!this.mediaIsValid()) return 'media';
 
       const word = before && !this.dirty() ? before : await this.persist();
       this.checked.set(true);
-      if (hasErrors(word.issues) || word.draftVersion === null) {
+      if (hasErrors(word.issues)) {
         // The API may know a duplicate that was added since the list was loaded.
         void this.store.load();
         return 'incomplete';
       }
-      this.accept(await this.api.markReady(word.id, word.draftVersion), this.saved());
+      this.accept(await this.api.markReady(word.id, word.version), this.saved());
       this.checked.set(false);
       return 'ready';
     });
@@ -256,7 +256,7 @@ export class WordEditor {
     if (!confirm(question)) return Promise.resolve();
 
     return this.run(async () => {
-      if (word && word.draftVersion !== null) await this.api.discardDraft(word.id, word.draftVersion);
+      if (word?.hasDraft) await this.api.discardDraft(word.id, word.version);
       if (!word?.ready) {
         if (word) this.store.remove(word.id);
         await this.moveTo(['/words']);
@@ -296,7 +296,7 @@ export class WordEditor {
     const sent = this.content();
     const before = this.word();
     const word = before
-      ? await this.api.saveDraft(before.id, before.draftVersion, sent)
+      ? await this.api.saveDraft(before.id, before.version, sent)
       : await this.api.create(sent);
     this.accept(word, sent);
 

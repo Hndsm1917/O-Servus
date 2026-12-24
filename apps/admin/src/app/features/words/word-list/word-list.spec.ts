@@ -19,7 +19,7 @@ describe('WordList', () => {
     }),
     adminWord('neu', { headword: '', translation: '', partOfSpeech: null, level: null }, {
       ready: false,
-      draftVersion: 1,
+      hasDraft: true,
       dayIds: []
     })
   ];

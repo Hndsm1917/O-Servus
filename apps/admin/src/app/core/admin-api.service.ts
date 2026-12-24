@@ -47,7 +47,7 @@ export class AdminApi {
   }
 
   /** `version` is the one that was read, so a save from another tab is not overwritten. */
-  saveDraft(id: string, version: number | null, content: LexemeDraft): Promise<AdminLexeme> {
+  saveDraft(id: string, version: number, content: LexemeDraft): Promise<AdminLexeme> {
     return firstValueFrom(this.http.put<AdminLexeme>(`${this.wordUrl(id)}/draft`, { version, content }));
   }
 

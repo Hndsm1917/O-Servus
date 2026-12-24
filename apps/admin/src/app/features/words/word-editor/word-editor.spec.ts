@@ -66,7 +66,7 @@ describe('WordEditor', () => {
     expect(request.request.method).toBe('POST');
     const content = (request.request.body as { content: LexemeDraft }).content;
     expect(content.headword).toBe('Tram');
-    request.flush({ id: 'abc', content, draftVersion: 1, ready: false, dayIds: [], issues: [] });
+    request.flush({ id: 'abc', content, version: 1, hasDraft: true, ready: false, dayIds: [], issues: [] });
     await settle();
 
     expect(url()).toBe('/words/abc?level=A1');
@@ -75,7 +75,7 @@ describe('WordEditor', () => {
   });
 
   it('sends the version it has read', async () => {
-    const word = { ...SEMMEL, draftVersion: 4 };
+    const word = { ...SEMMEL, version: 4, hasDraft: true };
     await open('/words/semmel', word);
     await type('English translation', 'roll');
     expect(status()).toContain('unsaved');
@@ -83,7 +83,7 @@ describe('WordEditor', () => {
 
     const request = http.expectOne(`${API}/semmel/draft`);
     expect(request.request.body).toEqual({ version: 4, content: { ...word.content, translation: 'roll' } });
-    request.flush({ ...word, draftVersion: 5, content: { ...word.content, translation: 'roll' } });
+    request.flush({ ...word, version: 5, content: { ...word.content, translation: 'roll' } });
     await settle();
     expect(status()).toContain('Draft saved.');
   });
@@ -100,7 +100,8 @@ describe('WordEditor', () => {
     request.flush({
       id: 'abc',
       content,
-      draftVersion: 1,
+      version: 1,
+      hasDraft: true,
       ready: false,
       dayIds: [],
       issues: [{ code: 'level-missing', severity: 'error' }]
@@ -117,14 +118,19 @@ describe('WordEditor', () => {
   });
 
   it('marks a complete draft as ready', async () => {
-    const word = { ...SEMMEL, draftVersion: 2 };
+    const word = { ...SEMMEL, version: 2, hasDraft: true };
     await open('/words/semmel', word);
     await press('Mark as ready');
     const request = http.expectOne(`${API}/semmel/ready`);
     expect(request.request.body).toEqual({ version: 2 });
-    request.flush(SEMMEL);
+    request.flush({ ...SEMMEL, version: 3 });
     await settle();
     expect(status()).toContain('Ready.');
+
+    // The next change starts from the ready word, and says so.
+    await type('English translation', 'roll');
+    await press('Save draft');
+    expect(http.expectOne(`${API}/semmel/draft`).request.body.version).toBe(3);
   });
 
   it('keeps the text on the screen when somebody else was faster', async () => {
@@ -181,7 +187,7 @@ describe('WordEditor', () => {
   });
 
   it('deletes a word that was never ready', async () => {
-    const word = { ...SEMMEL, ready: false, draftVersion: 3 };
+    const word = { ...SEMMEL, ready: false, version: 3, hasDraft: true };
     await open('/words/semmel?q=x', word);
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     await press('Delete draft');
@@ -192,7 +198,7 @@ describe('WordEditor', () => {
   });
 
   it('is accessible as a noun, a verb and with mistakes', { timeout: AXE_PAGE_TIMEOUT }, async () => {
-    await open('/words/semmel', { ...SEMMEL, draftVersion: 1 });
+    await open('/words/semmel', { ...SEMMEL, version: 1, hasDraft: true });
     expect(await axeViolations(host())).toEqual([]);
     await type('Part of speech', 'verb');
     await type('ich', 'gehe');

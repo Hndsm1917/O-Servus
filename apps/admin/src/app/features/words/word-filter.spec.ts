@@ -27,7 +27,7 @@ describe('word filter', () => {
 
   it('selects by what is missing', () => {
     const draft = adminWord('neu', {}, {
-      draftVersion: 1,
+      hasDraft: true,
       ready: false,
       issues: [
         { code: 'translation-missing', severity: 'error' },
