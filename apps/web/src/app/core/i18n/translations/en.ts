@@ -145,8 +145,13 @@ export const en: Translations = {
       expression: 'expression'
     }
   },
+  courseEmpty: {
+    title: 'We are rebuilding the course.',
+    text: 'New words and lessons, explained in English, are on the way. Until then you can practise with your own words.',
+    link: 'Make a word list'
+  },
   wordsShared: {
-    noWordsYet: 'No words yet — run the Notion sync.'
+    noWordsYet: 'No words yet.'
   },
   wordsTrainer: {
     modeTranslation: 'Translation',
@@ -281,7 +286,7 @@ export const en: Translations = {
         { title: 'Your own word list', text: 'Heard it on the tram? Save it.' }
       ],
       open: 'Open the trainer',
-      openNote: 'No account needed. Translations are in Russian for now.'
+      openNote: 'No account needed. Bring your own words, ours are on the way.'
     },
     path: {
       heading: 'From the first “Servus” to the exam',
@@ -301,7 +306,7 @@ export const en: Translations = {
         {
           question: 'What already works?',
           answer:
-            'The word trainer, the first 15 days of lessons with exercises, your own word lists and the map from A1 to C1. Listening, speaking and full practice exams come next.'
+            'The word trainer with your own word lists. We are rebuilding the course: words, daily lessons and the map from A1 to C1 come back step by step.'
         },
         {
           question: 'What does it cost?',
@@ -309,7 +314,7 @@ export const en: Translations = {
         },
         {
           question: 'Which language are the explanations in?',
-          answer: 'The menus are in English and German. Word translations and grammar notes are in Russian for now.'
+          answer: 'The menus are in English and German. The new course will be explained in English, other languages come later.'
         },
         { question: 'When does it open?', answer: 'There is no date yet. You can try the trainer today.' }
       ]

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "day-2-words",
+    "type": "word-drill",
+    "instructions": "Words of the day.",
+    "mode": "translation",
+    "wordIds": [
+      "milk",
+      "go"
+    ]
+  },
+  {
+    "id": "day-2-forms",
+    "type": "transform",
+    "instructions": "Give the form.",
+    "items": [
+      {
+        "stimulus": "ich + gehen",
+        "answer": "gehe"
+      }
+    ]
+  }
+]

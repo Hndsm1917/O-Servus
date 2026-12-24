@@ -35,13 +35,13 @@ export class UnitPage {
     { initialValue: NaN }
   );
 
-  private readonly units = toSignal(this.unitsService.getUnits(), { initialValue: [] });
+  private readonly units = toSignal(this.unitsService.getUnits(), { initialValue: null });
   private readonly words = this.wordIndex.all;
 
-  protected readonly loaded = computed(() => this.units().length > 0);
+  protected readonly loaded = computed(() => this.units() !== null);
 
   protected readonly unit = computed<Unit | null>(
-    () => this.units().find((unit) => unit.day === this.day()) ?? null
+    () => this.units()?.find((unit) => unit.day === this.day()) ?? null
   );
 
   /** Exercises paired with the unit id they were loaded for, so a day switch never shows stale data. */

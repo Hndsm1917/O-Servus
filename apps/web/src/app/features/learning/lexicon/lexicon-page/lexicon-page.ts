@@ -11,6 +11,7 @@ import {
 
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { CourseEmpty } from '../../layout/course-empty/course-empty';
 import { LexemeDetail } from '../lexeme-detail/lexeme-detail';
 import { LexiconService } from '../lexicon.service';
 import { UserLevelService } from '../user-level.service';
@@ -19,7 +20,7 @@ type LevelFilter = LevelId | 'all';
 
 @Component({
   selector: 'app-lexicon-page',
-  imports: [ContentLang, LexemeDetail, RouterLink],
+  imports: [ContentLang, CourseEmpty, LexemeDetail, RouterLink],
   templateUrl: './lexicon-page.html',
   styleUrl: './lexicon-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -37,6 +38,8 @@ export class LexiconPage {
   protected readonly selected = signal<Lexeme | null>(null);
 
   protected readonly loaded = this.lexicon.loaded;
+  /** No words at all, so there is nothing to filter either. */
+  protected readonly catalogEmpty = this.lexicon.empty;
 
   /** Only what the learner can open; the link next to them leads to the level itself. */
   protected readonly openLevels = computed(() =>

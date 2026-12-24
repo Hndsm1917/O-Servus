@@ -1,0 +1,29 @@
+[
+  {
+    "id": "day-1-speaking",
+    "type": "speaking",
+    "instructions": "Say it aloud.",
+    "prompts": [
+      "Servus!"
+    ],
+    "checklist": [
+      "I said it aloud"
+    ]
+  },
+  {
+    "id": "day-1-gap",
+    "type": "gap-fill",
+    "instructions": "Fill in the article.",
+    "items": [
+      {
+        "textBefore": "",
+        "textAfter": "Straßenbahn kommt.",
+        "hint": "the",
+        "answer": "Die",
+        "accepted": [
+          "die"
+        ]
+      }
+    ]
+  }
+]

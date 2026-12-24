@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { AppModule } from '../src/app.module.js';
@@ -8,9 +9,10 @@ import { loadConfig } from '../src/config/app-config.js';
 import { createDb, type Database } from '../src/database/create-db.js';
 import { migrateToLatest, migrateToZero } from '../src/database/migrate.js';
 import { SeedRepository } from '../src/seed/seed.repository.js';
-import { defaultDataDir, readSeedSource, type SeedSource } from '../src/seed/seed-source.js';
+import { readSeedSource, type SeedSource } from '../src/seed/seed-source.js';
 
-export const DATA_DIR = defaultDataDir();
+/** A small course of its own: the real one changes with every edit of the content. */
+export const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures/data');
 
 export async function readData<T>(...segments: string[]): Promise<T> {
   return JSON.parse(await readFile(path.join(DATA_DIR, ...segments), 'utf8')) as T;

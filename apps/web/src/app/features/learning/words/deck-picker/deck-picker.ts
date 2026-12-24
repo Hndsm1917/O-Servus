@@ -3,6 +3,8 @@ import type { DeckRef, TrainerMode } from '@o-servus/shared';
 
 import { CONTENT_LANG } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { CourseEmpty } from '../../layout/course-empty/course-empty';
+import { LexiconService } from '../../lexicon/lexicon.service';
 import { DecksService } from '../decks.service';
 
 export interface DeckPick {
@@ -17,6 +19,7 @@ export interface DeckPick {
  */
 @Component({
   selector: 'app-deck-picker',
+  imports: [CourseEmpty],
   templateUrl: './deck-picker.html',
   styleUrl: './deck-picker.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -35,6 +38,7 @@ export class DeckPicker {
   readonly mode = model<TrainerMode>('translation');
 
   protected readonly groups = computed(() => this.decks.groups(this.mode()));
+  protected readonly catalogEmpty = inject(LexiconService).empty;
 
   protected readonly modes: TrainerMode[] = ['translation', 'gender', 'plural'];
 

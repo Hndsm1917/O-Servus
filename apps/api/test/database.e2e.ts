@@ -1,10 +1,11 @@
 import type { Kysely } from 'kysely';
 import { sql } from 'kysely';
+import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { DB } from '../src/database/db.generated.js';
 import { migrateDownOne, migrateToLatest, migrateToZero } from '../src/database/migrate.js';
 import { SeedRepository } from '../src/seed/seed.repository.js';
-import { prepareDatabase, type TestContext } from './helpers.js';
+import { createApp, prepareDatabase, type TestContext } from './helpers.js';
 
 async function userTables(db: Kysely<DB>): Promise<string[]> {
   const { rows } = await sql<{ table_name: string }>`
@@ -51,7 +52,7 @@ describe('migrations and seed', () => {
 
   it('seeds the expected amount of content', async () => {
     const counts = await repo.counts();
-    expect(counts['units']).toBe(15);
+    expect(counts['units']).toBe(ctx.source.units.length);
     expect(counts['lexemes']).toBe(ctx.source.lexicon.lexemes.length);
     expect(counts['exercises']).toBe(
       [...ctx.source.exercises.values()].reduce((sum, list) => sum + list.length, 0),
@@ -82,14 +83,14 @@ describe('migrations and seed', () => {
   it('renumbering a unit day (same id) re-seeds fine and moves dayIds', async () => {
     const renumbered = {
       ...ctx.source,
-      units: ctx.source.units.map((u) => (u.id === 'day-15' ? { ...u, day: 16 } : u)),
+      units: ctx.source.units.map((u) => (u.id === 'day-4' ? { ...u, day: 16 } : u)),
     };
     await repo.seed(renumbered);
-    const unit = await ctx.db.selectFrom('units').select('day').where('id', '=', 'day-15').executeTakeFirst();
+    const unit = await ctx.db.selectFrom('units').select('day').where('id', '=', 'day-4').executeTakeFirst();
     expect(unit?.day).toBe(16);
     await repo.seed(ctx.source);
-    const back = await ctx.db.selectFrom('units').select('day').where('id', '=', 'day-15').executeTakeFirst();
-    expect(back?.day).toBe(15);
+    const back = await ctx.db.selectFrom('units').select('day').where('id', '=', 'day-4').executeTakeFirst();
+    expect(back?.day).toBe(4);
   });
 
   it('swapping unique values between rows works (unit days, lexeme headwords)', async () => {
@@ -154,6 +155,26 @@ describe('migrations and seed', () => {
     await migrateToLatest(ctx.db);
     expect(await userTables(ctx.db)).toContain('exercises');
     await repo.seed(ctx.source);
-    expect((await repo.counts())['units']).toBe(15);
+    expect((await repo.counts())['units']).toBe(ctx.source.units.length);
+  });
+});
+
+describe('a course without content', () => {
+  it('is loaded and empty, not missing: the committed files while the course is rebuilt', async () => {
+    const ctx = await prepareDatabase();
+    try {
+      const repo = new SeedRepository(ctx.db);
+      await repo.seed({ units: [], exercises: new Map(), lexicon: { locale: 'en', userLevel: 'A2', lexemes: [] } });
+      const app = await createApp();
+      try {
+        const server = app.getHttpServer();
+        await request(server).get('/api/units').expect(200, []);
+        await request(server).get('/api/lexicon').expect(200, { locale: 'en', userLevel: 'A2', lexemes: [] });
+      } finally {
+        await app.close();
+      }
+    } finally {
+      await ctx.db.destroy();
+    }
   });
 });

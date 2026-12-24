@@ -100,7 +100,7 @@ export const lexiconSchema: SchemaObject = {
   type: 'object',
   required: ['locale', 'userLevel', 'lexemes'],
   properties: {
-    locale: { type: 'string', example: 'ru', description: 'Locale actually served.' },
+    locale: { type: 'string', example: 'en', description: 'Locale actually served.' },
     userLevel: { type: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1'] },
     lexemes: { type: 'array', items: lexemeSchema },
   },
