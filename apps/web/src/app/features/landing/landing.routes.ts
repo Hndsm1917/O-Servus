@@ -15,13 +15,13 @@ export const LANDING_ROUTES: Routes = [
       },
       {
         path: 'impressum',
-        title: 'Impressum · Ö-Servus',
+        title: 'imprint',
         loadComponent: legalPage,
         resolve: { document: () => import('../legal/imprint').then((m) => m.IMPRINT) }
       },
       {
         path: 'datenschutz',
-        title: 'Datenschutzerklärung · Ö-Servus',
+        title: 'privacy',
         loadComponent: legalPage,
         resolve: { document: () => import('../legal/privacy').then((m) => m.PRIVACY) }
       }

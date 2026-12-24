@@ -12,6 +12,7 @@ import {
 import type { SpeakingExercise } from '@o-servus/shared';
 
 import { FocusOnRender } from '../../../../../core/a11y/focus-on-render.directive';
+import { ContentLang } from '../../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
 
 /**
@@ -22,7 +23,7 @@ import { LocaleService } from '../../../../../core/i18n/locale.service';
  */
 @Component({
   selector: 'app-exercise-speaking',
-  imports: [FocusOnRender],
+  imports: [ContentLang, FocusOnRender],
   templateUrl: './exercise-speaking.html',
   styleUrl: './exercise-speaking.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

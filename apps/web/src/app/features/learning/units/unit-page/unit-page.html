@@ -7,7 +7,7 @@
         {{ locale.t().unitsPage.weekPrefix }} {{ unit.week }} ·
         {{ locale.t().unitsPage.dayPrefix }} {{ unit.day }}
       </p>
-      <h1 class="page__title">{{ unit.title }}</h1>
+      <h1 class="page__title" appContentLang>{{ unit.title }}</h1>
 
       @if (exercises().length > 0) {
         <div class="progress unit-page__progress">
@@ -32,7 +32,7 @@
         @if (block.type === 'example') {
           <p class="unit-page__example" lang="de">{{ block.text }}</p>
         } @else {
-          <p class="unit-page__paragraph">{{ block.text }}</p>
+          <p class="unit-page__paragraph" appContentLang>{{ block.text }}</p>
         }
       }
     </section>
@@ -49,7 +49,7 @@
           @for (word of unitWords(); track word.id) {
             <li class="unit-page__word">
               <span class="unit-page__term" lang="de">{{ word.gender }} {{ word.term }}</span>
-              <span class="unit-page__translation">{{ word.translation }}</span>
+              <span class="unit-page__translation" appContentLang>{{ word.translation }}</span>
             </li>
           }
         </ul>
@@ -62,7 +62,9 @@
       @for (exercise of exercises(); track exercise.id; let i = $index) {
         <article class="panel unit-page__exercise">
           <header class="panel__head unit-page__exercise-head">
-            <h3 #exerciseTitle class="panel__title" tabindex="-1">{{ i + 1 }}. {{ exercise.instructions }}</h3>
+            <h3 #exerciseTitle class="panel__title" tabindex="-1" appContentLang>
+              {{ i + 1 }}. {{ exercise.instructions }}
+            </h3>
 
             @if (isCompleted(exercise.id)) {
               <span class="badge badge--success">{{ locale.t().unitPage.completed }}</span>

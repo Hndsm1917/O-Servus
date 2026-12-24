@@ -13,6 +13,7 @@ import {
 import type { GapFillExercise, MultipleChoiceExercise, TransformExercise } from '@o-servus/shared';
 
 import { FocusOnRender } from '../../../../../core/a11y/focus-on-render.directive';
+import { ContentLang } from '../../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
 
 type ItemsExercise = TransformExercise | GapFillExercise | MultipleChoiceExercise;
@@ -36,7 +37,7 @@ function normalize(value: string): string {
  */
 @Component({
   selector: 'app-exercise-items',
-  imports: [FocusOnRender, NgTemplateOutlet],
+  imports: [ContentLang, FocusOnRender, NgTemplateOutlet],
   templateUrl: './exercise-items.html',
   styleUrl: './exercise-items.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

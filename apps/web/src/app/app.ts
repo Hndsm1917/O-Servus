@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, isDevMode } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
+import { PageNavigation } from './core/a11y/page-navigation.service';
 import { ScrollTo } from './core/a11y/scroll-to.directive';
 import { DevNav } from './core/layout/dev-nav/dev-nav';
 import { LocaleService } from './core/i18n/locale.service';
@@ -19,6 +20,7 @@ export class App {
   // <html> before the first paint instead of on first interaction.
   private readonly theme = inject(ThemeService);
 
+  protected readonly navigation = inject(PageNavigation);
   protected readonly locale = inject(LocaleService);
   protected readonly isDevMode = isDevMode();
 }

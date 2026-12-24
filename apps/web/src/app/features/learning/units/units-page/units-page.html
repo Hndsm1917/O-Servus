@@ -13,7 +13,7 @@
           <li>
             <a class="units__card" [routerLink]="[unit.day]">
               <span class="units__day">{{ locale.t().unitsPage.dayPrefix }} {{ unit.day }}</span>
-              <span class="units__title">{{ unit.title }}</span>
+              <span class="units__title" appContentLang>{{ unit.title }}</span>
             </a>
           </li>
         }

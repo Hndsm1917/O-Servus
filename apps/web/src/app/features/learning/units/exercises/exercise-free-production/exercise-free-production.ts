@@ -12,6 +12,7 @@ import {
 import type { FreeProductionExercise } from '@o-servus/shared';
 
 import { FocusOnRender } from '../../../../../core/a11y/focus-on-render.directive';
+import { ContentLang } from '../../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../../core/i18n/locale.service';
 
 /**
@@ -23,7 +24,7 @@ import { LocaleService } from '../../../../../core/i18n/locale.service';
  */
 @Component({
   selector: 'app-exercise-free-production',
-  imports: [FocusOnRender],
+  imports: [ContentLang, FocusOnRender],
   templateUrl: './exercise-free-production.html',
   styleUrl: './exercise-free-production.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -216,6 +216,7 @@ export const en: Translations = {
     deletePlaylist: 'Delete playlist'
   },
   landing: {
+    siteTitle: 'the German you hear in Austria',
     cta: 'Join the list',
     hero: {
       eyebrow: 'Early access · built in Upper Austria',

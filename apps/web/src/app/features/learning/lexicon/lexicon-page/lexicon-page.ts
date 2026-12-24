@@ -9,6 +9,7 @@ import {
   type PartOfSpeech
 } from '@o-servus/shared';
 
+import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { LexemeDetail } from '../lexeme-detail/lexeme-detail';
 import { LexiconService } from '../lexicon.service';
@@ -18,7 +19,7 @@ type LevelFilter = LevelId | 'all';
 
 @Component({
   selector: 'app-lexicon-page',
-  imports: [LexemeDetail, RouterLink],
+  imports: [ContentLang, LexemeDetail, RouterLink],
   templateUrl: './lexicon-page.html',
   styleUrl: './lexicon-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

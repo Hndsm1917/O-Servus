@@ -1,18 +1,24 @@
-<app-drawer [heading]="heading()" [eyebrow]="selection().level.title" (closed)="closed.emit()">
+<app-drawer
+  [heading]="heading()"
+  [headingLang]="headingLang()"
+  [eyebrow]="selection().level.title"
+  eyebrowLang="de"
+  (closed)="closed.emit()"
+>
   @if (selection(); as selection) {
     @if (selection.kind === 'topic') {
-      <p>{{ selection.topic.summary }}</p>
+      <p appContentLang>{{ selection.topic.summary }}</p>
 
       <section class="roadmap-detail__section">
         <h3 class="panel__title">{{ locale.t().roadmap.skillsHeading }}</h3>
-        <ul class="roadmap-detail__list">
+        <ul class="roadmap-detail__list" appContentLang>
           @for (skill of selection.topic.skills; track skill) {
             <li>{{ skill }}</li>
           }
         </ul>
       </section>
     } @else {
-      <p>{{ selection.exam.description }}</p>
+      <p appContentLang>{{ selection.exam.description }}</p>
 
       <section class="roadmap-detail__section">
         <h3 class="panel__title">{{ locale.t().roadmap.modulesHeading }}</h3>
@@ -23,7 +29,7 @@
         </ul>
       </section>
 
-      <p class="roadmap-detail__note">{{ selection.exam.note }}</p>
+      <p class="roadmap-detail__note" appContentLang>{{ selection.exam.note }}</p>
     }
   }
 
@@ -38,7 +44,8 @@
           <li class="panel__row">
             <div>
               <a class="link" [routerLink]="['/learning/units', day.day]">
-                {{ locale.t().unitsPage.dayPrefix }} {{ day.day }} · {{ day.title }}
+                {{ locale.t().unitsPage.dayPrefix }} {{ day.day }} ·
+                <span appContentLang>{{ day.title }}</span>
               </a>
               <p class="roadmap-detail__note">
                 {{ day.completed }} / {{ day.total }} {{ locale.t().roadmap.exercisesLabel }}

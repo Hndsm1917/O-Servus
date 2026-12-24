@@ -67,7 +67,7 @@
         <li>
           <button class="lexeme-row" type="button" aria-haspopup="dialog" (click)="selected.set(lexeme)">
             <span class="lexeme-row__term" lang="de">{{ listedForm(lexeme) }}</span>
-            <span class="lexeme-row__translation">{{ lexeme.translation }}</span>
+            <span class="lexeme-row__translation" appContentLang>{{ lexeme.translation }}</span>
 
             <span class="lexeme-row__meta">
               @if (lexeme.isAustrian) {

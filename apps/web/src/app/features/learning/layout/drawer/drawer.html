@@ -8,7 +8,7 @@
     <header class="drawer__head">
       <div>
         @if (eyebrow()) {
-          <p class="drawer__eyebrow">{{ eyebrow() }}</p>
+          <p class="drawer__eyebrow" [attr.lang]="eyebrowLang()">{{ eyebrow() }}</p>
         }
         <h2 class="drawer__title" [id]="titleId" [attr.lang]="headingLang()">{{ heading() }}</h2>
       </div>

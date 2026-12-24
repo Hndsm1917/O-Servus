@@ -14,6 +14,7 @@ import {
 import type { ElementRef } from '@angular/core';
 import { isComplete, isOwnWord, type OwnWord, type Word, type WordGender } from '@o-servus/shared';
 
+import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { Drawer } from '../../layout/drawer/drawer';
 import { PlaylistsService } from '../playlists.service';
@@ -34,7 +35,7 @@ export type PlaylistRow =
  */
 @Component({
   selector: 'app-playlist-editor',
-  imports: [Drawer],
+  imports: [ContentLang, Drawer],
   templateUrl: './playlist-editor.html',
   styleUrl: './playlist-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

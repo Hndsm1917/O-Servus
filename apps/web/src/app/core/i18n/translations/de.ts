@@ -216,6 +216,7 @@ export const de: Translations = {
     deletePlaylist: 'Liste löschen'
   },
   landing: {
+    siteTitle: 'das Deutsch, das Sie in Österreich hören',
     cta: 'Auf die Liste',
     hero: {
       eyebrow: 'Früher Zugang · gebaut in Oberösterreich',

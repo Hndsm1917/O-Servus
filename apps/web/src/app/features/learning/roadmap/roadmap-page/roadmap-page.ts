@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { NodeStatus, RoadmapSelection } from '@o-servus/shared';
 
+import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { RoadmapDetail } from '../roadmap-detail/roadmap-detail';
 import { RoadmapService } from '../roadmap.service';
 
 @Component({
   selector: 'app-roadmap-page',
-  imports: [RoadmapDetail],
+  imports: [ContentLang, RoadmapDetail],
   templateUrl: './roadmap-page.html',
   styleUrl: './roadmap-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

@@ -9,13 +9,14 @@
       <!-- Seventy-five topics at once overwhelm: only the current level starts open. -->
       <details class="panel roadmap__level" [open]="level.id === currentLevel()">
         <summary class="roadmap__summary">
-          <h2 class="panel__title">{{ level.title }}</h2>
+          <h2 class="panel__title" lang="de">{{ level.title }}</h2>
           <span class="roadmap__count">
             {{ locale.t().roadmap.topicsProgress }}{{ level.doneTopics }} / {{ level.topics.length }}
           </span>
-          <span class="roadmap__subtitle">{{ level.subtitle }}</span>
+          <span class="roadmap__subtitle" appContentLang>{{ level.subtitle }}</span>
           <progress
             class="progress__bar roadmap__bar"
+            lang="de"
             [attr.aria-label]="level.title"
             [max]="level.topics.length"
             [value]="level.doneTopics"
@@ -24,7 +25,7 @@
 
         <div class="roadmap__body">
           <p class="panel__text">
-            <strong>{{ locale.t().roadmap.goalLabel }}:</strong> {{ level.goal }}
+            <strong>{{ locale.t().roadmap.goalLabel }}:</strong>&ngsp;<span appContentLang>{{ level.goal }}</span>
           </p>
 
           <ol class="roadmap__topics">
@@ -37,7 +38,7 @@
                   [attr.data-status]="topic.progress.status"
                   (click)="selected.set({ kind: 'topic', level, topic })"
                 >
-                  <span class="roadmap-node__title">{{ topic.title }}</span>
+                  <span class="roadmap-node__title" appContentLang>{{ topic.title }}</span>
                   <span class="roadmap-node__status">
                     {{ statusLabel(topic.progress.status) }}
                     @if (topic.progress.totalExercises > 0) {
@@ -55,7 +56,7 @@
             aria-haspopup="dialog"
             (click)="selected.set({ kind: 'exam', level, exam: level.exam })"
           >
-            <span class="roadmap-node__title">{{ level.exam.title }}</span>
+            <span class="roadmap-node__title" lang="de">{{ level.exam.title }}</span>
             <span class="roadmap-node__status">{{ locale.t().roadmap.examHeading }}</span>
           </button>
         </div>
@@ -64,7 +65,7 @@
   </div>
 
   @if (note()) {
-    <p class="roadmap__note">{{ note() }}</p>
+    <p class="roadmap__note" appContentLang>{{ note() }}</p>
   }
 </section>
 

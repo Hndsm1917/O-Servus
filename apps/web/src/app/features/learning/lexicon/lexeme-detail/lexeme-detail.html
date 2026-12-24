@@ -1,6 +1,6 @@
 @if (lexeme(); as item) {
   <app-drawer [heading]="title()" headingLang="de" [eyebrow]="item.level" (closed)="closed.emit()">
-    <p class="lexeme-detail__translation">{{ item.translation }}</p>
+    <p class="lexeme-detail__translation" appContentLang>{{ item.translation }}</p>
 
     <div class="lexeme-detail__badges">
       @if (item.partOfSpeech) {
@@ -116,7 +116,7 @@
           @for (example of item.examples; track example.id) {
             <li class="lexeme-detail__example">
               <p lang="de">{{ example.text }}</p>
-              <p class="lexeme-detail__example-translation">{{ example.translation }}</p>
+              <p class="lexeme-detail__example-translation" appContentLang>{{ example.translation }}</p>
             </li>
           }
         </ul>

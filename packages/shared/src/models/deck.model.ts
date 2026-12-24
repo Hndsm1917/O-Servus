@@ -32,6 +32,8 @@ export interface DeckGroup {
 export interface Deck {
   ref: DeckRef;
   title: string;
+  /** Course text (the topic of a day), so in the language of the course. */
+  topic?: string;
   words: Word[];
   editable: boolean;
 }

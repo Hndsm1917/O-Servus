@@ -1,6 +1,9 @@
 <app-resizer>
   <a class="skip-link" href="#main-content" appScrollTo="main-content">{{ locale.t().a11y.skipToContent }}</a>
 
+  <!-- Stays in the DOM while empty: a live region only announces changes. -->
+  <p class="sr-only" aria-live="polite">{{ navigation.announcement() }}</p>
+
   @if (isDevMode) {
     <app-dev-nav />
   }

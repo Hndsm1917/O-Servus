@@ -39,6 +39,7 @@ export class Drawer {
   /** Set when the heading is not in the UI language. */
   readonly headingLang = input<string | null>(null);
   readonly eyebrow = input('');
+  readonly eyebrowLang = input<string | null>(null);
   readonly closed = output<void>();
 
   constructor() {
