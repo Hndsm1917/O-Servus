@@ -16,7 +16,9 @@ export const TEXTS = {
     conflict: 'Somebody saved this in the meantime, maybe you in another tab. Your changes were not saved.',
     gone: 'This word no longer exists.',
     disabled: 'The API runs without the admin. Stop it and start everything with "pnpm start:admin".',
-    refused: 'The API did not accept this. Nothing was saved.',
+    foreign: 'The API answers only the admin itself. Open http://localhost:4300.',
+    refused: 'The API did not accept this.',
+    empty: 'The database has no course yet. Run "pnpm db:seed".',
     offline: 'The API or its database is not available. Start everything with "pnpm start:admin" and check that PostgreSQL is running.',
     unknown: 'Something went wrong. Please try again.'
   } satisfies Record<Reason, string>,
@@ -124,6 +126,7 @@ export const TEXTS = {
     headword: 'German word or phrase',
     headwordHint: 'Without the article.',
     duplicate: 'Already there:',
+    renaming: 'is being renamed, but is still ready under this spelling',
     kind: 'Kind',
     kinds: { word: 'Word', phrase: 'Phrase' },
     translation: 'English translation',
@@ -186,7 +189,7 @@ export const TEXTS = {
       ready: 'Ready for the next release.'
     },
     unsaved: 'There are unsaved changes.',
-    saving: 'Saving …',
+    busy: 'One moment …',
     outcomes: {
       saved: 'Draft saved.',
       ready: 'Ready. It goes out with the next release.',
@@ -230,7 +233,7 @@ export const TEXTS = {
     done: (id: number) => `Release ${id} is published.`,
     doneHint: 'To bring it to the public site, run "pnpm content:export", check the git diff, commit and deploy.',
     conflict: 'There was nothing new to publish.',
-    outdated: 'Something has changed since you opened this page. Nothing was published. Look at the list again.',
+    outdated: 'Something has changed since you opened this page, so nothing was published from here. Look again.',
     history: 'Releases',
     noHistory: 'Nothing has been published yet.',
     columns: { id: 'Release', date: 'Published', note: 'Note', words: 'Words', days: 'Days' },

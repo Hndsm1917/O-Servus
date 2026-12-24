@@ -9,6 +9,10 @@ import { describeUnit, describeWord } from '../describe-change';
 
 const DATE = new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
+/** All that a release would do. The number of drafts is only a remark. */
+const listOf = (preview: ReleasePreview | null): string =>
+  JSON.stringify([preview?.lexemes, preview?.units, preview?.blocked]);
+
 @Component({
   selector: 'app-release-page',
   imports: [RouterLink, TextField],
@@ -79,7 +83,7 @@ export class ReleasePage {
       // A release takes every word that is ready, and there is no way back yet: publish
       // only what this page shows, not what another tab has added in the meantime.
       const current = await this.api.preview();
-      if (JSON.stringify(current) !== JSON.stringify(this.preview())) {
+      if (listOf(current) !== listOf(this.preview())) {
         await this.load();
         this.outdated.set(true);
         return;

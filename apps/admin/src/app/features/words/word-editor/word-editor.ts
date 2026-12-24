@@ -14,7 +14,6 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { hasErrors } from '@o-servus/lexeme-rules';
 import {
   type AdminLexeme,
   type GermanArticle,
@@ -28,7 +27,7 @@ import {
   type VerbDraft
 } from '@o-servus/shared';
 
-import { AdminApi, type Failure, failureOf } from '../../../core/admin-api.service';
+import { AdminApi, type Failure, failureOf, issuesIn } from '../../../core/admin-api.service';
 import { SelectField } from '../../../core/select-field/select-field';
 import { TextField } from '../../../core/text-field/text-field';
 import { TEXTS } from '../../../core/texts';
@@ -117,15 +116,13 @@ export class WordEditor {
 
   /** The word of the API about what is on the screen; it says nothing about unsaved text. */
   private readonly answered = computed(() => (this.dirty() ? [] : (this.word()?.issues ?? [])));
-  protected readonly twins = computed(() => {
-    const words = this.store.words() ?? [];
-    const twins = findTwins(words, this.id(), this.content());
-    // A ready word that is being renamed in a draft still holds its old spelling, which only the API knows.
-    const named = words.filter(
-      (word) => !twins.includes(word) && this.answered().some(({ lexemeId }) => lexemeId === word.id)
-    );
-    return [...twins, ...named];
-  });
+  protected readonly twins = computed(() => findTwins(this.store.words() ?? [], this.id(), this.content()));
+  /** A ready word that is being renamed in a draft still holds its old spelling, which only the API knows. */
+  protected readonly renaming = computed(() =>
+    (this.store.words() ?? []).filter(
+      (word) => !this.twins().includes(word) && this.answered().some(({ lexemeId }) => lexemeId === word.id)
+    )
+  );
   private readonly issues = computed(() => {
     const own = issuesOf(this.content(), this.word()?.dayIds ?? [], this.twins());
     const missed = this.answered().filter(
@@ -260,14 +257,18 @@ export class WordEditor {
       }
       if (!this.mediaIsValid()) return 'media';
 
-      const word = before && !this.dirty() ? await this.recheck(before) : await this.persist();
+      const word = before && !this.dirty() ? before : await this.persist();
       this.checked.set(true);
-      if (hasErrors(word.issues)) {
-        // The API may know a duplicate that was added since the list was loaded.
+      try {
+        this.accept(await this.api.markReady(word.id, word.version), this.saved());
+      } catch (error) {
+        const issues = issuesIn(error);
+        if (!issues) throw error;
+        // Only the API knows every word: a duplicate may have come from another tab.
+        this.accept({ ...word, issues }, this.saved());
         void this.store.load();
-        return 'incomplete';
+        return this.dirty() ? null : 'incomplete';
       }
-      this.accept(await this.api.markReady(word.id, word.version), this.saved());
       this.checked.set(false);
       return this.dirty() ? null : 'ready';
     });
@@ -317,16 +318,6 @@ export class WordEditor {
     } finally {
       this.busy.set(false);
     }
-  }
-
-  /** Mistakes the API found before may be corrected by now: the duplicate was renamed, for example. */
-  private async recheck(word: AdminLexeme): Promise<AdminLexeme> {
-    if (!hasErrors(word.issues)) return word;
-    const now = await this.api.word(word.id);
-    // Changed elsewhere: the old version makes the API answer with a conflict.
-    if (now.version !== word.version) return { ...word, issues: [] };
-    this.accept(now, this.saved());
-    return now;
   }
 
   private async persist(): Promise<AdminLexeme> {

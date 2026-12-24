@@ -49,7 +49,7 @@
           />
 
           <div aria-live="polite">
-            @if (twins().length > 0) {
+            @if (twins().length + renaming().length > 0) {
               <p class="word-editor__twins">
                 {{ texts.editor.duplicate }}
                 @for (twin of twins(); track twin.id) {
@@ -59,6 +59,12 @@
                       ({{ texts.partsOfSpeech[part] }})
                     }
                   </a>
+                }
+                @for (word of renaming(); track word.id) {
+                  <a class="link" [routerLink]="['/words', word.id]" queryParamsHandling="preserve" lang="de">{{
+                    displayTitle(word.content)
+                  }}</a>
+                  {{ texts.editor.renaming }}
                 }
               </p>
             }
@@ -395,7 +401,7 @@
                 }
               </div>
             } @else if (busy()) {
-              <p class="word-editor__unsaved">{{ texts.editor.saving }}</p>
+              <p class="word-editor__unsaved">{{ texts.editor.busy }}</p>
             } @else if (dirty()) {
               <p class="word-editor__unsaved">{{ texts.editor.unsaved }}</p>
             }

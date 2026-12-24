@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import type { AdminLexeme, LexemeDraft } from '@o-servus/shared';
+import type { AdminLexeme, LexemeDraft, LexemeIssue } from '@o-servus/shared';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../testing/axe';
 import { settle as settled } from '../../../../testing/settle';
@@ -53,6 +53,15 @@ describe('WordEditor', () => {
     await settle();
   }
 
+  /** The API decides whether a word is ready, and says why not. */
+  async function refuse(id: string, issues: LexemeIssue[]): Promise<void> {
+    http.expectOne(`${API}/${id}/ready`).flush(
+      { statusCode: 422, message: 'The word is not complete', issues },
+      { status: 422, statusText: 'Unprocessable Entity' }
+    );
+    await settle();
+  }
+
   afterEach(() => {
     vi.restoreAllMocks();
     http.verify();
@@ -61,6 +70,7 @@ describe('WordEditor', () => {
   it('creates a word with the first save and stays on it under its own address', async () => {
     await open('/words/new?level=A1', null);
     await type('German word or phrase', 'Tram');
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate');
     await press('Save draft');
 
     const request = http.expectOne(API);
@@ -71,6 +81,8 @@ describe('WordEditor', () => {
     await settle();
 
     expect(url()).toBe('/words/abc?level=A1');
+    // The page stays where it is. Tests do not scroll, so only the wish can be checked.
+    expect(navigate).toHaveBeenCalledWith(['/words', 'abc'], expect.objectContaining({ scroll: 'manual' }));
     expect(status()).toContain('Draft saved.');
     expect(field('German word or phrase').value).toBe('Tram');
   });
@@ -108,6 +120,7 @@ describe('WordEditor', () => {
       issues: [{ code: 'level-missing', severity: 'error' }]
     });
     await settle();
+    await refuse('abc', [{ code: 'level-missing', severity: 'error' }]);
     http.expectOne(API).flush([]);
     await settle();
 
@@ -236,34 +249,45 @@ describe('WordEditor', () => {
     expect(host().querySelector('a[href="/words/semmel"]')?.textContent).toContain('die Weckerl');
   });
 
-  it('explains a duplicate only the API can see, and checks it again', async () => {
+  it('explains a duplicate only the API can see, until the word is changed or free', async () => {
     // Ready as "Semmel", and just being renamed: the list shows the new spelling.
     const renamed = { ...SEMMEL, hasDraft: true, content: { ...SEMMEL.content, headword: 'Weckerl' } };
-    await open('/words/new', null, [renamed]);
-    await type('German word or phrase', 'Semmel');
+    // Nothing was wrong when it was opened: the other word came from another tab.
+    const word = adminWord('abc', SEMMEL.content, { version: 1, ready: false, hasDraft: true });
+    await open('/words/abc', word, [word]);
     await press('Mark as ready');
-    const request = http.expectOne(API);
-    const word: AdminLexeme = {
-      ...adminWord('abc', SEMMEL.content),
-      version: 1,
-      ready: false,
-      hasDraft: true,
-      content: request.request.body.content,
-      issues: [{ code: 'duplicate', severity: 'error', lexemeId: 'semmel' }]
-    };
-    request.flush(word);
-    await settle();
+    await refuse('abc', [{ code: 'duplicate', severity: 'error', lexemeId: 'semmel' }]);
     http.expectOne(API).flush([renamed, word]);
     await settle();
+    const other = (): string | undefined => host().querySelector('.word-editor__twins')?.textContent ?? undefined;
     expect(status()).toContain('This word already exists with the same part of speech.');
-    expect(host().querySelector('a[href="/words/semmel"]')?.textContent).toContain('die Weckerl');
+    expect(document.activeElement).toBe(host().querySelector('[role=status]'));
+    expect(other()).toMatch(/die Weckerl\s+is being renamed/);
+
+    // What the API said was about the old text.
+    await type('German word or phrase', 'Kornspitz');
+    expect(other()).toBeUndefined();
+    expect(field('German word or phrase').hasAttribute('aria-invalid')).toBe(false);
+    await type('German word or phrase', 'Semmel');
+    expect(other()).toBeDefined();
 
     await press('Mark as ready');
-    http.expectOne(`${API}/abc`).flush({ ...word, issues: [] });
-    await settle();
-    http.expectOne(`${API}/abc/ready`).flush({ ...word, version: 2, ready: true, hasDraft: false, issues: [] });
+    http.expectOne(`${API}/abc/ready`).flush({ ...word, version: 2, ready: true, hasDraft: false });
     await settle();
     expect(status()).toContain('Ready.');
+  });
+
+  it('does not take the focus from somebody who types while the answer comes', async () => {
+    const word = adminWord('abc', SEMMEL.content, { version: 1, ready: false, hasDraft: true });
+    await open('/words/abc', word);
+    await press('Mark as ready');
+    field('English translation').focus();
+    await type('English translation', 'roll');
+    await refuse('abc', [{ code: 'duplicate', severity: 'error', lexemeId: 'semmel' }]);
+    http.expectOne(API).flush([word]);
+    await settle();
+    expect(document.activeElement).toBe(field('English translation'));
+    expect(status()).toContain('unsaved');
   });
 
   it('keeps what is typed while the word is being made ready', async () => {
@@ -298,8 +322,13 @@ describe('WordEditor', () => {
 
   it('turns a pasted tab into a space', async () => {
     await open('/words/new', null);
-    await type('German word or phrase', 'Kassa\tdie Kassen');
-    expect(field('German word or phrase').value).toBe('Kassa die Kassen');
+    const headword = field('German word or phrase');
+    headword.value = 'Kassa\tdie Kassen';
+    headword.setSelectionRange(6, 6);
+    headword.dispatchEvent(new Event('input'));
+    await settle();
+    expect(headword.value).toBe('Kassa die Kassen');
+    expect(headword.selectionStart).toBe(6);
     await press('Save draft');
     const request = http.expectOne(API);
     expect(request.request.body.content.headword).toBe('Kassa die Kassen');

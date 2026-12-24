@@ -80,7 +80,8 @@ describe('ReleasePage', () => {
       host().querySelector('form')?.dispatchEvent(new Event('submit', { cancelable: true }));
     }
 
-    http.expectOne('/api/admin/releases/preview').flush({ ...NOTHING, lexemes: { ...NONE, added: [SEMMEL] } });
+    // A draft saved in another tab changes nothing about the release.
+    http.expectOne('/api/admin/releases/preview').flush({ ...NOTHING, lexemes: { ...NONE, added: [SEMMEL] }, drafts: 1 });
     await settle(fixture);
     const request = http.expectOne({ method: 'POST', url: '/api/admin/releases' });
     expect(request.request.body).toEqual({ note: 'Bakery' });
@@ -102,7 +103,7 @@ describe('ReleasePage', () => {
     await settle(fixture);
     http.expectNone({ method: 'POST' });
     await answer(grown);
-    expect(host().querySelector('[role=alert]')?.textContent).toContain('Nothing was published.');
+    expect(host().querySelector('[role=alert]')?.textContent).toContain('nothing was published');
     expect(host().textContent).toContain('New words: 2');
   });
 

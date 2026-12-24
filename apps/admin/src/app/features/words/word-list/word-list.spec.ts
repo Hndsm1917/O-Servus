@@ -105,7 +105,10 @@ describe('WordList', () => {
 
   it.each([
     [404, { message: 'Cannot GET /api/admin/lexemes' }, 'The API runs without the admin.'],
-    [503, { message: 'Content not loaded (run db:seed)' }, 'run db:seed']
+    [503, { message: 'Content not loaded (run db:seed)' }, 'Run "pnpm db:seed".'],
+    [403, { message: 'The admin answers only its own page' }, 'Open http://localhost:4300.'],
+    [500, { message: 'Internal server error' }, 'Something went wrong.'],
+    [500, 'Error occurred while trying to proxy', 'pnpm start:admin']
   ])('says what to do about an answer %i', async (code, body, text) => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: 'words', component: WordList }])]
