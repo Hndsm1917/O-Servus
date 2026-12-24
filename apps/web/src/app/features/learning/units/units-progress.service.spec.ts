@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { UnitsProgressService } from './units-progress.service';
 
-const STORAGE_KEY = 'o-servus-exercise-progress';
+const STORAGE_KEY = 'o-servus-exercise-progress-en';
 
 describe('UnitsProgressService', () => {
   const create = (): UnitsProgressService => {

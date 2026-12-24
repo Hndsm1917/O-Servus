@@ -47,7 +47,7 @@ export const PRIVACY: LegalDocument = {
         'o-servus-words-known-translation, o-servus-words-known-gender, o-servus-words-known-plural: Gewusste Wörter im Trainer',
         'o-servus-words-missed-translation, o-servus-words-missed-gender, o-servus-words-missed-plural: Schwierige Wörter im Trainer',
         'o-servus-playlists: Eigene Wortlisten',
-        'o-servus-exercise-progress: Erledigte Übungen',
+        'o-servus-exercise-progress-en: Erledigte Übungen',
         'o-servus-user-level: Gewähltes Sprachniveau',
         'o-servus-signups: Eingaben im Anmeldeformular, dazu Zeitpunkt und Sprache der Seite'
       ]

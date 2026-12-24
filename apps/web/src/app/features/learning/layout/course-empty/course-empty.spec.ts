@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
-import { provideLearningData } from '../../../../../testing/learning-data';
+import { NO_ANSWER_YET, provideLearningData } from '../../../../../testing/learning-data';
 import { routes } from '../../../../app.routes';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { PlaylistsService } from '../../words/playlists.service';
@@ -47,8 +47,25 @@ describe('CourseEmpty', () => {
   it('should say that a day does not exist instead of staying blank', async () => {
     const { host } = await open('/learning/units/1');
 
-    expect(host.querySelector('.page__empty')?.textContent).toBe('Unit not found.');
+    expect(host.querySelector('h1')?.textContent).toBe('Unit not found.');
+    expect(host.querySelectorAll('.course-empty')).toHaveLength(1);
   });
+
+  it.each(['lexicon', 'trainer', 'units', 'units/1', 'roadmap'])(
+    'should not call the course empty while /learning/%s is still loading',
+    async (page) => {
+      const pending = Object.fromEntries(Object.keys(EMPTY).map((file) => [file, NO_ANSWER_YET]));
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter(routes), provideLearningData(pending)] });
+      const { fixture } = await RouterTestingHarness.create(`/learning/${page}`);
+      fixture.detectChanges();
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.querySelector('.page')).not.toBeNull();
+      expect(host.querySelector('.course-empty')).toBeNull();
+      expect(host.textContent).not.toContain('Unit not found');
+    }
+  );
 
   it('should offer no search in an empty dictionary when a list is edited', async () => {
     const { host, settle } = await open('/learning/trainer');
