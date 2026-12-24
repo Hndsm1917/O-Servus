@@ -276,7 +276,7 @@ export const de: Translations = {
           title: 'Jedes Nomen mit Artikel',
           text: 'Vom ersten Tag an, damit Sie kein Wort doppelt lernen.'
         },
-        { title: 'Antworten sofort geprüft', text: 'Sie sehen gleich, was richtig war.' },
+        { title: 'Antworten sofort geprüft', text: 'Sie wissen gleich, ob es stimmt.' },
         { title: 'Ihre eigene Wortliste', text: 'In der Bim gehört? Gleich speichern.' }
       ],
       open: 'Trainer öffnen',
@@ -362,7 +362,7 @@ export const de: Translations = {
       'Eine ruhige, warme Seite mit wenigen roten Bühnen. Wenn alles leuchtet, leuchtet nichts.',
       'Das Markenrot gehört der einen Aktion, die wir uns wünschen. Altrosa ist nur Licht: ein Hauch oder eine weiche Kante.',
       'Die Überschrift wirkt durch Größe, nicht durch Fettung. Einfache Sätze, kein Entwickler-Look.',
-      'Das Produkt zeigen, nicht ein Bild davon: Oben steht eine echte Übung.'
+      'Das Produkt zeigen, nicht ein Bild davon: Oben steht ein kleines Spiel.'
     ],
     learningPrinciples: [
       'Eine einzige Aktionsfarbe. Petrol heißt: Hier kann man drücken.',

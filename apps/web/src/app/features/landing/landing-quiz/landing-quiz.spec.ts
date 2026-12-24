@@ -55,6 +55,24 @@ describe('LandingQuiz', () => {
     expect(await axeViolations(host)).toEqual([]);
   });
 
+  it('should keep the verdict when the language changes', async () => {
+    await press(texts().rounds[0].answer);
+    TestBed.inject(LocaleService).setLocale('de');
+    await fixture.whenStable();
+
+    expect(result()).toContain(texts().right);
+    expect(result()).not.toContain(texts().wrong);
+  });
+
+  it('should announce the verdict and mark the German parts', async () => {
+    expect(host.querySelector('.quiz__result')?.getAttribute('aria-live')).toBe('polite');
+    await press(texts().rounds[0].answer);
+
+    for (const part of ['.quiz__bubble', '.quiz__term', '.quiz__other span']) {
+      expect(host.querySelector<HTMLElement>(part)?.lang).toBe('de');
+    }
+  });
+
   it('should explain the word after a wrong answer too', async () => {
     await press(texts().rounds[0].wrong[0]);
 

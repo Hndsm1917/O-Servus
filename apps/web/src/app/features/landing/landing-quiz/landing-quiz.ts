@@ -71,7 +71,8 @@ export class LandingQuiz {
   protected readonly phrases = PHRASES;
 
   protected readonly index = signal(0);
-  protected readonly picked = signal<string | null>(null);
+  /** The place of the chosen option, not its text: the language may change meanwhile. */
+  protected readonly picked = signal<number | null>(null);
 
   protected readonly round = computed(() => {
     const phrase = PHRASES[this.index()];
@@ -83,7 +84,7 @@ export class LandingQuiz {
     return { ...phrase, ...text, options };
   });
 
-  protected readonly correct = computed(() => this.picked() === this.round()?.answer);
+  protected readonly correct = computed(() => this.picked() === this.round()?.position);
   protected readonly isLast = computed(() => this.index() === PHRASES.length - 1);
 
   /** Focus moves on by itself, so a held Enter would click through the whole game. */
@@ -91,8 +92,8 @@ export class LandingQuiz {
     if (event.key === 'Enter' && event.repeat) event.preventDefault();
   }
 
-  protected pick(option: string): void {
-    this.picked.set(option);
+  protected pick(place: number): void {
+    this.picked.set(place);
     this.focusAction();
   }
 

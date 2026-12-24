@@ -36,8 +36,8 @@
     @if (picked() === null) {
       <div class="quiz__ask" role="group" aria-labelledby="quiz-question" aria-describedby="quiz-phrase">
         <p class="quiz__question" id="quiz-question">{{ round.question }}</p>
-        @for (option of round.options; track option) {
-          <button #action class="choice quiz__option" type="button" (click)="pick(option)">{{ option }}</button>
+        @for (option of round.options; track option; let place = $index) {
+          <button #action class="choice quiz__option" type="button" (click)="pick(place)">{{ option }}</button>
         }
       </div>
     } @else {

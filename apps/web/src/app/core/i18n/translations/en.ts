@@ -276,7 +276,7 @@ export const en: Translations = {
           title: 'Every noun with its article',
           text: 'From the first day, so you never learn a word twice.'
         },
-        { title: 'Answers checked right away', text: 'You always see what was right.' },
+        { title: 'Answers checked right away', text: 'You know at once if it was right.' },
         { title: 'Your own word list', text: 'Heard it on the tram? Save it.' }
       ],
       open: 'Open the trainer',
@@ -357,7 +357,7 @@ export const en: Translations = {
       'A calm warm page with a few red stage panels. If everything glows, nothing does.',
       'The brand red is for the one action we want. Dusty rose is only light: a wash or a soft edge.',
       'Size carries the headline, not weight. Plain sentences, no developer look.',
-      'Show the product, not a picture of it: the hero holds a real exercise.'
+      'Show the product, not a picture of it: the first screen is a small game.'
     ],
     learningPrinciples: [
       'One interactive colour. Petrol means you can press it.',

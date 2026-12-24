@@ -2,8 +2,9 @@ import type { LegalDocument } from './legal-document';
 import { LEGAL } from './legal.config';
 
 /**
- * Describes what the code does today. `scripts/legal-pages.test.mjs` fails when a
- * storage key is missing here or when the sign-up form gets an endpoint.
+ * Describes what the code does today. `scripts/legal-pages.test.mjs` fails when
+ * the code stores something else, loads something from another host or connects
+ * the sign-up form.
  */
 export const PRIVACY: LegalDocument = {
   // A soft hyphen: on a phone the word breaks between its two parts.
@@ -36,7 +37,7 @@ export const PRIVACY: LegalDocument = {
       heading: 'Speicherung in Ihrem Browser',
       paragraphs: [
         'Damit Einstellungen und Lernstand beim nächsten Besuch noch da sind, legt die Website Einträge im lokalen Speicher Ihres Browsers ab (localStorage). Ein Eintrag entsteht erst, wenn Sie die Funktion benutzen. Die Einträge werden weder an mich noch an Dritte übermittelt.',
-        'Die Speicherung ist für die Funktionen erforderlich, die Sie selbst benutzen (§ 165 Abs. 3 TKG 2021). Die Einträge bleiben, bis Sie die Websitedaten in den Einstellungen Ihres Browsers löschen. Damit löschen Sie auch Ihren Lernstand und Ihre Wortlisten.',
+        'Die Speicherung ist für die Funktionen erforderlich, die Sie selbst benutzen (§ 165 Abs. 3 TKG 2021). Die Einträge bleiben, bis Sie die Websitedaten in den Einstellungen Ihres Browsers löschen; damit löschen Sie auch Ihren Lernstand und Ihre Wortlisten. Manche Browser entfernen solche Einträge von selbst, wenn Sie die Website länger nicht besuchen.',
         'Diese Einträge gibt es:'
       ],
       items: [
@@ -48,13 +49,13 @@ export const PRIVACY: LegalDocument = {
         'o-servus-playlists: Eigene Wortlisten',
         'o-servus-exercise-progress: Erledigte Übungen',
         'o-servus-user-level: Gewähltes Sprachniveau',
-        'o-servus-signups: Eingaben im Anmeldeformular'
+        'o-servus-signups: Eingaben im Anmeldeformular, dazu Zeitpunkt und Sprache der Seite'
       ]
     },
     {
       heading: 'Anmeldeformular',
       paragraphs: [
-        'Das Formular auf der Startseite ist noch nicht angeschlossen. Name, E-Mail-Adresse und Wunsch bleiben in Ihrem Browser. Ich erhalte sie nicht und verschicke keine E-Mails an diese Adressen.',
+        'Das Formular auf der Startseite ist noch nicht angeschlossen. Name, E-Mail-Adresse, Wunsch, Zeitpunkt und Sprache der Seite bleiben in Ihrem Browser. Ich erhalte sie nicht und verschicke keine E-Mails an diese Adressen.',
         'Bevor sich das ändert, ergänze ich hier Zweck, Empfänger und Speicherdauer und bitte Sie im Formular um Ihre Einwilligung.'
       ]
     },

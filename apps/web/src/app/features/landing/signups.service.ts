@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { persistedSignal } from '../../core/storage';
@@ -12,8 +12,12 @@ import {
 } from './models/signup.model';
 
 const STORAGE_KEY = 'o-servus-signups';
+/** A silent server must end in "try again", not in a button that does nothing. */
+const SEND_TIMEOUT_MS = 10_000;
 
 export type SubmitResult = 'stored-locally' | 'sent' | 'failed';
+
+const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 /**
  * Collects landing sign-ups.
@@ -45,26 +49,35 @@ export class SignupsService {
   readonly hasRemoteEndpoint = environment.signupsEndpoint.length > 0;
 
   async submit(draft: SignupDraft, locale: string): Promise<SubmitResult> {
+    const name = draft.name.trim();
+    const email = draft.email.trim();
+    const entries = this.doc().signups;
+
+    // The same person again (another try after a failure, or a second visit)
+    // updates their entry and keeps its first date. Two people may share an
+    // address, so the name counts too.
+    const known = entries.find((entry) => same(entry.email, email) && same(entry.name, name));
     const signup: Signup = {
-      id: `signup-${crypto.randomUUID()}`,
-      name: draft.name.trim(),
-      email: draft.email.trim(),
+      id: known?.id ?? `signup-${crypto.randomUUID()}`,
+      name,
+      email,
       message: draft.message.trim(),
-      createdAt: new Date().toISOString(),
+      createdAt: known?.createdAt ?? new Date().toISOString(),
       locale
     };
 
     // Store first either way: a failed request must never lose what someone
     // just typed, and a local copy is the only record while there's no API.
     // A failed write is swallowed by the storage helper: the in-memory copy stays.
-    // Trying again after a failure replaces the entry instead of adding a second one.
-    const others = this.doc().signups.filter(({ email }) => email !== signup.email);
+    const others = entries.filter((entry) => entry !== known);
     this.doc.set({ ...this.doc(), signups: [...others, signup] });
 
     if (!this.hasRemoteEndpoint) return 'stored-locally';
 
     try {
-      await firstValueFrom(this.http.post(environment.signupsEndpoint, signup));
+      await firstValueFrom(
+        this.http.post(environment.signupsEndpoint, signup).pipe(timeout(SEND_TIMEOUT_MS))
+      );
       return 'sent';
     } catch {
       return 'failed';

@@ -31,6 +31,7 @@ describe('LandingPath', () => {
   it('should tell what the chosen level is good for', async () => {
     const levels = TestBed.inject(LocaleService).t().landing.path.levels;
     expect(detail()).toContain(levels[0].canDo);
+    expect(host.querySelector('.path__detail')?.getAttribute('aria-live')).toBe('polite');
 
     stops()[2].click();
     fixture.detectChanges();
