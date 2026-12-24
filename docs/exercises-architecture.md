@@ -1,217 +1,65 @@
-# Упражнения по юнитам — архитектура
+# Exercises
 
-Статус (2026-12-24): реализовано — раннеры шести типов, юниты `/learning/units`, генератор (`scripts/generate-exercises.mjs`) и валидатор (`pnpm validate:data`). Прежние 15 дней сняты, новый курс на английском вводится через админку ([`admin-design.md`](./admin-design.md)). От Notion отказались: всё, что ниже сказано о нём, о `words.json` и о sync-скриптах, — история. Не реализовано: AI-проверка свободных ответов в рантайме, аудио. Ниже — исходный проект; где он расходится с кодом, прав код.
-Дата: 2026-07-06.
+> **Status:** six types, runners, generator and validator are built; the course has no exercises until its words are entered · **Updated:** 2026-12-24
 
-## 1. Что мы имеем (анализ учебного материала)
+A **unit** is one day of the course: theory, a list of words and a set of exercises. Days are grouped into weeks. The types live in [`unit.model.ts`](../packages/shared/src/models/unit.model.ts).
 
-### В Notion (видно интеграции)
+## Exercise types
 
-```
-Deutch (корневая страница)
-├── Grammatik            — страницы по темам (Nomen, Verben, Adjektive, Artikel,
-│                          Kasus, Zahlen/Datum/Zeit, Präpositionen)
-├── wortschatz.csv       — база слов (208 шт., колонки Wort/Genus/Übersetzung/
-│                          Lektion 1–12/Wortart/Beispiel/Österreichisch) → уже
-│                          синхронизируется в public/data/words.json
-├── Wortschatz - legacy  — старая база слов
-├── Ressourcen
-├── Austriazismen
-└── A1-Prüfung — Roadmap & Checkliste
-    ├── чек-листы грамматики (to-do) по областям
-    ├── темы лексики, австрийский слой, экзаменационные умения
-    └── таблица «Неделя курса → тема экзамена» (4 недели:
-        W1 базовая грамматика · W2 падежи/Satzbau · W3 Perfekt/Schreiben ·
-        W4 придаточные/Sprechen)
-```
+`Exercise` is a discriminated union on `type`. Every exercise has an `id` and `instructions`.
 
-### Вне Notion
-
-Детальные дневные планы («День 15 — Perfekt Teil 1» и т.д.) интеграции не видны —
-они существуют отдельно. Структура дня (по прототипу):
-
-1. **Грамматика** — короткая теория с примерами.
-2. **🗣️ Говорение** — главное задание (произнести N предложений).
-3. **📇 Слова** — список слов дня, ссылающийся на базу слов (с пометками 🔴).
-4. **Упражнения** — 2–4 конкретных задания (дрилл форм, построение
-   предложений, микро-дрилл рода).
-
-Вывод: **юнит = день**, дни группируются в недели, недели — в план подготовки
-к экзамену. Каждый день ссылается на подмножество слов из уже существующей
-базы. Это и есть костяк модели данных.
-
-## 2. Форматы упражнений (таксономия)
-
-Разбор «Дня 15» даёт пять типов, которые покрывают и остальные дни плана:
-
-| Тип | Пример из Дня 15 | Проверка |
-|---|---|---|
-| `transform` | «Образуйте Partizip II: machen → ?» | автоматическая (нормализация: trim/lowercase, допустимые варианты) |
-| `gap-fill` | «Ich habe heute Deutsch ___ (lernen)» | автоматическая |
-| `multiple-choice` | «reservieren → ge-reserviert или reserviert?» | автоматическая |
-| `free-production` | «Постройте 6 предложений в Perfekt о своём дне» | MVP: самооценка + образцы ответов; этап 2: AI-проверка |
-| `speaking` | «Расскажите вслух 5 предложений: Heute habe ich…» | самооценка по чек-листу (V2 haben? Partizip в конце?), таймер |
-| `word-drill` | «5 минут der/die/das на существительных базы» | **уже реализовано** — WordsTrainer, нужен только фильтр по списку слов юнита |
-
-Ключевое переиспользование: микро-дрилл рода/перевода — это существующий
-тренажёр с параметром «пул слов = слова юнита». Новый код нужен только для
-первых пяти типов, и они все — вариации «стимул → ответ → проверка», т.е.
-ложатся в один discriminated union и один компонент-раннер.
-
-## 3. Модель данных
-
-```ts
-// Юнит (день). Источник: Notion Units DB → sync-скрипт → public/data/units.json
-interface Unit {
-  id: string;            // notion page id
-  day: number;           // 15
-  week: number;          // 3
-  title: string;         // "Perfekt Teil 1: haben + правильные глаголы"
-  grammarSummary: TheoryBlock[]; // параграфы/списки/примеры из тела страницы
-  wordIds: string[];     // ссылки на Word.id из words.json
-}
-
-// Упражнения юнита. Источник: AI-генерация → public/data/exercises/day-15.json
-type Exercise =
-  | { id: string; type: 'transform'; instructions: string;
-      items: { stimulus: string; answer: string; accepted?: string[] }[] }
-  | { id: string; type: 'gap-fill'; instructions: string;
-      items: { textBefore: string; textAfter: string; hint: string; answer: string }[] }
-  | { id: string; type: 'multiple-choice'; instructions: string;
-      items: { prompt: string; options: string[]; correctIndex: number }[] }
-  | { id: string; type: 'free-production'; instructions: string;
-      minSentences: number; sampleAnswers: string[]; checklist: string[] }
-  | { id: string; type: 'speaking'; instructions: string;
-      prompts: string[]; checklist: string[]; minSeconds?: number }
-  | { id: string; type: 'word-drill'; instructions: string;
-      mode: 'gender' | 'translation'; wordIds: string[] };
-
-// Прогресс — расширение существующего паттерна WordsProgressService:
-// localStorage, ключ o-servus-exercise-progress-en (у каждого курса свой ключ: id упражнений повторяются),
-// Record<exerciseId, { completedAt: string; score?: number }>
-```
-
-Принципы:
-- немецкий контент в данных помечается на рендере `lang="de"` (уже принятый
-  в проекте a11y-паттерн);
-- `wordIds` ссылаются на id слов из `lexicon.json`, слова не дублируются
-  в юнитах;
-- один файл упражнений на юнит → ленивая загрузка, маленькие диффы при
-  регенерации.
-
-## 4. Где хранить (сравнение сред)
-
-| Вариант | Плюсы | Минусы | Вердикт |
+| Type | The learner | Completed when | Runner |
 |---|---|---|---|
-| **A. Статичные JSON в репо** (расширение текущего паттерна words.json) | нулевая инфраструктура; версионирование и ревью через git; офлайн; типы проверяются валидатором в CI | нет живого редактирования; прогресс только в localStorage | ✅ **MVP — да** |
-| **B. Notion как CMS** (Units DB + sync-скрипт) | теория и метаданные юнитов редактируются там же, где весь учебный материал; консистентно с words-пайплайном | структурированные упражнения (варианты, ответы) в таблицах Notion неудобны — пришлось бы хранить JSON в текстовых полях | ✅ **частично: юниты/теория — да, упражнения — нет** |
-| **C. Полноценный бэкенд** (Nest/Express + Postgres, либо BaaS типа Supabase) | авторизация, синхронизация прогресса между устройствами, рантайм-AI (генерация и проверка ответов), аудио для Hören | инфраструктура, хостинг, стоимость; для single-user MVP преждевременно | ⏳ **этап 2** |
+| `transform` | turns a stimulus into another form: *machen → gemacht* | every answer is correct | `ExerciseItems` |
+| `gap-fill` | fills the gap in a sentence, with a hint | every answer is correct | `ExerciseItems` |
+| `multiple-choice` | picks one option | every answer is correct | `ExerciseItems` |
+| `speaking` | says sentences aloud and ticks a checklist | the whole checklist is ticked | `ExerciseSpeaking` |
+| `free-production` | writes sentences and compares them with samples | there are at least `minSentences` | `ExerciseFreeProduction` |
+| `word-drill` | trains gender or translation of the words of the day | the learner marks it as done | `WordsTrainer` |
 
-### Рекомендация: гибрид A+B, бэкенд по критериям
+The first three are checked by the code. Answers are compared without regard to case and extra spaces, and `accepted[]` holds further correct answers. Speaking and free production are a self-check: nothing judges them.
 
-```
-Notion Units DB ──(sync-скрипт)──► public/data/units.json ─┐
-wortschatz.csv ──(уже есть)─────► public/data/words.json ──┼─► Angular (learning)
-теория+слова ──(AI-генерация)──► public/data/exercises/*.json ┘
-```
+## Data
 
-- **Юниты**: завести в Notion базу «Units» (колонки: Day, Woche, Titel,
-  Grammatik-Thema, Status; тело страницы — теория дня). Скрипт
-  `sync-notion-units.mjs` по образцу существующего words-скрипта (маппинг
-  блоков тела страницы в `TheoryBlock[]` — внутри скрипта).
-- **Упражнения**: генерируются AI-скриптом (см. §5) и коммитятся как JSON.
-  Ревью = git diff. Notion их не хранит.
-- **Прогресс**: localStorage (паттерн WordsProgressService), ключи по id
-  упражнения. Схема прогресса проектируется так, чтобы позже переехать на
-  API без изменения компонентов (сервис-абстракция уже в стиле проекта).
-
-### Когда действительно понадобится бэкенд (критерии для этапа 2)
-
-Поднимать сервер стоит, когда наступит **хотя бы одно** из:
-1. авторизация в Learning (в планах) и прогресс на нескольких устройствах;
-2. AI-проверка свободных ответов в рантайме (ключ Anthropic нельзя держать
-   в браузере — нужен прокси, хотя бы serverless-функция);
-3. аудио-упражнения Hören (хранение/стриминг файлов);
-4. живые данные из Notion без пересборки (серверный прокси к Notion API).
-
-Форма: не обязательно «полноценный» сервер — Supabase (Postgres + auth + RLS)
-или пара serverless-функций закрывают 1–2 без ops-нагрузки. Существующие
-JSON-схемы станут контрактом API, компоненты не меняются.
-
-## 5. AI-генерация упражнений (ресерч, без деталей реализации)
-
-### Почему офлайн-генерация, а не рантайм
-
-Тот же аргумент, что и с Notion-токеном: ключ Anthropic не может жить в
-браузере. Рантайм-генерация требует бэкенда (этап 2). Для MVP — скрипт по
-образцу `sync-notion-words.mjs`: запускается вручную, ключ в `.env`.
-
-### Пайплайн
-
-```
-вход:  теория юнита (units.json) + слова юнита (words.json)
-  │
-  ▼
-scripts/generate-exercises.mjs
-  │  Claude API (@anthropic-ai/sdk — уже в devDependencies)
-  │  • модель: из `ANTHROPIC_MODEL` (см. `.env.example` и `scripts/generate-exercises.mjs`)
-  │  • structured outputs: output_config.format c JSON-схемой Exercise[]
-  │    → гарантированно валидный JSON, невалидную структуру отдать не может
-  │  • массовая генерация всех ~28 дней: Batch API (−50% к цене,
-  │    обычно < 1 часа)
-  ▼
-public/data/exercises/day-N.json
-  │
-  ▼
-валидатор (скрипт: wordIds существуют, ответы непустые, схема сходится)
-  │
-  ▼
-git diff = человеческое ревью → commit
-```
-
-### Оценка стоимости (порядок величин)
-
-Один юнит ≈ 2–4K токенов входа (теория + слова + схема) и 2–3K выхода.
-Один юнит укладывается в несколько тысяч токенов входа и выхода, поэтому генерация всего курса стоит единицы долларов; актуальные цены — в прайсе Anthropic для выбранной модели. Можно регенерировать сколько угодно раз.
-
-### Контроль качества
-
-- structured outputs снимает проблему «сломанного JSON» полностью;
-- валидатор ловит ссылочные ошибки (несуществующие wordIds);
-- языковую корректность (правильные Partizip-формы и т.п.) проверяет
-  человек по git diff — на A1-объёмах это минуты;
-- опционально: второй проход «модель проверяет упражнения модели»
-  (self-review) перед записью — дёшево, но на MVP избыточно.
-
-### Что оставить на этап 2 (рантайм-AI через бэкенд)
-
-- проверка free-production ответов («мои 6 предложений в Perfekt») с
-  фидбеком по ошибкам;
-- адаптивная генерация (упражнения из слов, которые пользователь заваливает
-  в тренажёре — данные для этого уже копятся в WordsProgressService);
-- в перспективе — оценка говорения (Web Speech API → текст → проверка).
-
-## 6. Прототип: «День 15» в этой модели
-
-| Блок дня | Тип | Откуда данные |
+| File | Content | Written by |
 |---|---|---|
-| Теория Perfekt | `grammarSummary` юнита | Notion Units DB (тело страницы) |
-| 🗣️ 5 предложений вслух | `speaking` | AI-генерация (промпты + чек-лист: «haben на 2-м месте?», «Partizip в конце?») |
-| Partizip II от 8 глаголов | `transform` | AI-генерация из слов юнита (geben→gegeben, zeigen→gezeigt…) |
-| 6 предложений о своём дне | `free-production` | AI-генерация (образцы + чек-лист), проверка — самооценка |
-| Микро-дрилл рода 5 мин | `word-drill` | **готовый WordsTrainer** + `wordIds` юнита (die Stunde, …) |
+| `units.json` | days: `id`, `day`, `week`, `title`, `grammarSummary`, `wordIds` | `pnpm content:export` |
+| `exercises/<unit id>.json` | the exercises of one day | `pnpm gen:exercises` |
 
-UI: роут `/learning/units` = список недель/дней со статусом прохождения →
-`/learning/units/:day` = страница юнита (теория → говорение → упражнения по
-порядку, прогресс-бар). Слова дня — ссылка в таблицу слов с фильтром.
+- `wordIds` point to ids in `lexicon.json`. Words are never copied into a unit.
+- One file per day keeps loading lazy and diffs small.
+- A day without a file is valid. The page then says that the exercises are coming.
+- Exercise ids are unique across the course and start with the id of the unit.
 
-## 7. Порядок реализации (когда дойдём до кода)
+In the database an exercise is a row with `unit_id`, `position`, `type` and `payload jsonb`, which holds everything except `id` and `type`.
 
-1. Notion Units DB + `sync-notion-units.mjs` + модель Unit + страница юнита
-   с теорией и списком слов (без упражнений).
-2. Раннеры упражнений: `transform` / `gap-fill` / `multiple-choice`
-   (один компонент, три режима) + `word-drill` через существующий тренажёр.
-3. `speaking` и `free-production` с самооценкой + прогресс юнитов.
-4. `generate-exercises.mjs` + валидатор + генерация Дня 15 как эталона.
-5. (этап 2, по критериям §4) бэкенд: auth, серверный прогресс,
-   AI-проверка свободных ответов.
+## Progress
+
+`UnitsProgressService` keeps the ids of completed exercises in `localStorage` under `o-servus-exercise-progress-en`. Every course has its own key, because exercise ids repeat between courses.
+
+## Generator
+
+```bash
+pnpm gen:exercises -- --day 3 --dry-run   # print prompt and schema, no key needed
+pnpm gen:exercises -- --day 3             # needs ANTHROPIC_API_KEY in .env
+pnpm gen:exercises -- --day 3 --force     # overwrite an existing file
+```
+
+[`generate-exercises.mjs`](../scripts/generate-exercises.mjs) sends the theory and the words of one day to the Claude API with a JSON schema of the union, validates the answer and writes the file only if it is valid. The model comes from `ANTHROPIC_MODEL`. Structured outputs guarantee the shape and the validator the references. The German is checked by a person who reads the diff.
+
+The schema in the script mirrors the shared model and is kept in step by hand.
+
+## Validator
+
+`pnpm validate:data` checks the shape of every unit and exercise, unknown keys, unique ids, the pairing of units and files, and that every word id exists. A unit without exercises is a warning, and an error with `--strict`. Words are checked by the same rules as in the admin ([`lexeme-rules.ts`](../apps/api/src/admin/lexeme-rules.ts)).
+
+## Adding a type
+
+A new type touches the model, both schemas in `scripts/`, the database constraint, a runner and the switch in `unit-page.html`. The steps are in the skill [`add-exercise-type`](../.claude/skills/add-exercise-type/SKILL.md).
+
+## Not built yet
+
+- AI feedback on free production; the design is in [architecture](./architecture.md#not-built-yet).
+- Listening exercises and speech recognition.
+- Showing the correct answer after a mistake.
+- Exercises built from the words a learner gets wrong.

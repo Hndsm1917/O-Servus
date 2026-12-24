@@ -1,179 +1,118 @@
-# O-Servus — Workflow Progress
+# Progress
 
-**Последнее обновление:** 2026-12-24
-**Обновил:** Orchestrator (Claude Code). `v0.2.0` выпущен, прежний курс снят и API админки в `dev`; интерфейс админки готов в ветке `feat/admin-app`, ждёт ревью.
-**Текущая фаза:** 🟡 Спринт до `v0.3.0`: пустой курс и админка контента
+> **Updated:** 2026-12-24 by the Orchestrator · **Now:** sprint to `v0.3.0`, an empty course and the content admin
 
----
+Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
-## 📊 Общий статус (сверено с кодом 2026-12-23)
+## State
 
-| Компонент | Статус | Заметки |
+| Part | State | Notes |
 |---|---|---|
-| Монорепо (pnpm workspaces) | ✅ | `apps/web` + `packages/shared`. Модели только в `@o-servus/shared`, у пакета свои typecheck и тесты |
-| Тренажёр слов, плейлисты, деки | ✅ | `features/learning/words` |
-| Лексикон, уровни CEFR | ✅ | `features/learning/lexicon` |
-| Роадмап A1–C1 | ✅ | `features/learning/roadmap` |
-| Раннеры упражнений (6 типов) | ✅ | `ExerciseItems` (transform / gap-fill / multiple-choice), `ExerciseSpeaking`, `ExerciseFreeProduction`, word-drill через `WordsTrainer` |
-| Юниты `/learning/units`, `/learning/units/:day` | ✅ | Прогресс в localStorage (`o-servus-exercise-progress-en`) |
-| Данные курса | 🔴 | Сняты 2026-12-24: лексикон, дни, упражнения и роадмап пусты до ввода через админку. Прежний курс — в `v0.2.0` |
-| Дизайн-система, UI Kit | ✅ | Две поверхности, `/style-guide`; лендинг и обучение переведены |
-| Лендинг | 🟡 | EN и DE, переделан в Wave 4 V. Форма записи не подключена (`signupsEndpoint` пуст) |
-| Impressum, Datenschutz | ✅ | `/impressum`, `/datenschutz`, на открытом демо отвечают 200 |
-| Валидатор данных, генератор | ✅ | `pnpm validate:data`, `gen:exercises`; читают `lexicon.json` |
-| Типобезопасность раннеров и тесты | ✅ | В units нет `$any`; спеки раннеров и страницы юнита; сброс дня, 404 → «скоро» |
-| localStorage-хелпер и тесты сервисов | ✅ | `core/storage/persistedSignal`, 7 сервисов, нет `document.querySelector` |
-| CI и демо-деплой | ✅ | CI на `dev`/`main`, деплой Pages из `main` |
-| README (EN), `docs/ai-workflow.md` | ✅ | Скриншоты в `docs/assets/screenshots/`, ревью E — дважды |
-| Бэкенд `apps/api` | 🟡 | Wave 3: NestJS + Kysely + PostgreSQL, API контента |
+| Word trainer, decks, playlists, lexicon, roadmap | done | `apps/web/src/app/features/learning` |
+| Course days and runners for six exercise types | done | progress in `localStorage` |
+| Course data | empty | removed on 2026-12-24, entered again through the admin; the previous course is in the tag `v0.2.0` |
+| Landing page | partly | English and German; the sign-up form is not connected (`signupsEndpoint` is empty) |
+| Impressum, Datenschutz | done | describe a private, non-commercial project |
+| Design system, accessibility | done | two surfaces, WCAG 2.2 AA as the target; VoiceOver and Safari not checked |
+| Content API and admin API | done | not deployed |
+| Admin app | done | needs the API and a local database; no login yet |
+| Validator, exercise generator | done | the generator has not been reviewed against the real API |
+| CI, demo on GitHub Pages | done | deploys from `main` |
+| Documentation | done | in English and in one form |
 
----
+## Sprint to v0.3.0
 
-## 🧭 Как идёт работа
+- [x] **0. Content reset.** The previous course and Notion are gone; empty pages explain themselves and lead to own word lists.
+- [x] **1. Admin API.** Drafts, rules, releases, preview, export; seed and reset do not erase the editor's work.
+- [x] **2. Admin app.** Word list with "what is missing" selections, editor with live preview, releases with a comparison. Styles moved to `packages/styles`. Tried in Chrome with the previous course of 210 words, from a new word to a release.
+- [x] **Documentation for open source.** Every `.md` file in English and in one form ([rule](./.claude/rules/documentation.md)), checked against the code.
+- [ ] **3. Course days,** archive, return to an earlier release. Before that: a way to load only exercises into the database, because after the first edit the seed does not run at all.
+- [ ] **4. Enter words and days,** then merge into `main` and tag `v0.3.0`.
 
-Orchestrator — основная сессия. Developer-агенты (`.claude/agents/*.md`) работают **параллельно**, каждый в своём git worktree и ветке и **только в своих файлах** (таблица владения — в `AGENTS.md`). Каждая ветка до мержа в `dev` проходит через агента `reviewer`, вердикт записывается в `drafts/checks.md`. Порядок мержа: **C → D → A → B**, затем **E**.
+## Next: prototype for one occupation
 
----
+Warehouse and dispatch work. The vocabulary itself is not part of this repository.
 
-## 🗂️ Фазы
+- [ ] Load an own word list from a file. `PlaylistsService.importJson` exists, the page has no button for it
+- [ ] Keep the example sentence and the Austrian mark for own words; `OwnWord` has neither
+- [ ] A small general word set, so the public demo is not empty
+- [ ] Try the trainer on a phone with one hand and a weak connection
 
-### ✅ Phase 0: Инфраструктура агентов (2026-11-22)
-`AGENTS.md`, `.claude/rules/` (4 правила), `.claude/skills/` (4 навыка), `progress.md`, `drafts/checks.md`.
+## Next: accounts
 
-### ✅ Phase 1: Юниты и раннеры упражнений (до 2026-12-10)
-- [x] Модель `Unit` / `Exercise` (discriminated union)
-- [x] Раннеры transform / gap-fill / multiple-choice / speaking / free-production / word-drill
-- [x] Страницы `/learning/units` и `/learning/units/:day`, прогресс юнита
-- [x] Данные дней 1–15
+Login and progress of a single learner belong here. Tenants, company roles, glossaries and reports are built in a private repository ([product requirements](./docs/prd.md#stages)).
 
-### ✅ Phase 2.1: Монорепозиторий (2026-11-24)
+- [ ] Login with email and password (JWT), move progress from `localStorage` to the API
+- [ ] Connect the sign-up form. First: purpose, recipient and storage period in `privacy.ts`, and a consent checkbox (§ 174 TKG 2021)
+- [ ] `POST /api/exercises/:id/check`: AI feedback on free answers
 
-### ✅ Wave 0: фундамент перед параллельной работой (2026-12-23, Orchestrator)
-- [x] Закоммичены `pnpm-workspace.yaml`, `apps/web/package.json`, `packages/shared`: чистый клон снова устанавливается и собирается
-- [x] `apps/web` переведён на `@o-servus/shared`, дубли моделей удалены; у shared есть `typecheck` и Vitest
-- [x] Удалён неиспользуемый `core/notion` (Notion только через офлайн-синк в `scripts/`)
-- [x] Бизнес-ресерч вынесен из репозитория (`drafts/.local/`, в `.gitignore`), `.obsidian/` больше не отслеживается
-- [x] Определения агентов в `.claude/agents/`, таблица владения файлами в `AGENTS.md`
+## Blockers
 
-### ✅ Wave 1: параллельные линии (смержено 2026-12-23)
-
-Итог: тестов в web стало 109 (было 24), в shared 5, у скриптов 22. Ревьюер нашёл 3 реальных бага, которые тесты авторов не ловили: сброс дня не возвращал раннеры в исходное состояние, генератор попадал в замкнутый круг на неготовых днях, relation из Notion обрезался до 25. Все исправлены авторами до мержа. Записей ревью Wave 1: 6.
-
-#### A · `exercise-dev`, ветка `feat/exercise-runners-hardening`
-- [x] A1 Убрать `$any()` из `unit-page.html` и `exercise-items.html`: типизированные инпуты раннеров, сужение union в TS
-- [x] A2 Тесты раннеров: нормализация, `accepted[]`, multiple-choice, одно событие `completed`
-- [x] A3 Итог дня и кнопка «сбросить день» на странице юнита
-
-#### B · `data-pipeline`, ветка `feat/content-pipeline`
-- [x] B1 `scripts/validate-data.mjs` → `pnpm validate:data`
-- [x] B2 `scripts/generate-exercises.mjs` → `pnpm gen:exercises -- --day N [--dry-run]`
-- [x] B3 `scripts/sync-notion-units.mjs` → `pnpm sync:units`
-
-#### C · `platform`, ветка `chore/ci-and-deploy`
-- [x] C1 GitHub Actions CI: lint, lint:styles, typecheck, test, build (+ validate:data и test:scripts после B1). Смержено 2026-12-23
-- [x] C2 Деплой демо на GitHub Pages (SPA-fallback `404.html`), запускается только после зелёного CI. Смержено 2026-12-23
-- [ ] C3 (опц., нужна новая зависимость, отложено) Playwright smoke: лендинг, `/learning/units/15`, одно упражнение
-
-#### D · `quality`, ветка `refactor/storage-and-tests`
-- [x] D1 `core/storage`: `persistedSignal` с `try/catch`, на него переведены все сервисы с localStorage
-- [x] D2 Тесты `UnitsProgressService`, `WordsProgressService`, `WordIndexService`, `DecksService`, `LexiconService`, `UserLevelService`
-- [x] D3 Заменить `document.querySelector` (playlist-editor, roadmap-page, lexicon-page) на template refs
-
-### ✅ Wave 2: исправления по скриншотам, документация, релиз
-- [x] F  `data-pipeline`: `lexicon.json` собирается из `words.json` и `units.json` + `scripts/lexicon-seeds.json` (`pnpm build:lexicon`), регрессия `ddc849b` исправлена. Смержено
-- [x] G  `quality`: on-dark токены (лендинг в тёмной и контрастной теме), OnPush в корневом `App`. Смержено
-- [x] `typecheck` для `apps/web` (01a879c)
-- [x] R  `reviewer` проверил каждую ветку Wave 1 (A и B — дважды), записи в `drafts/checks.md`
-- [x] E1 `docs-writer`: README на английском (демо, бейдж CI, Implemented / In progress / Vision)
-- [x] E2 `docs-writer`: `docs/ai-workflow.md` со ссылками на реальные PR и ревью
-- [x] E3 `docs-writer`: сверить docs с кодом, убрать противоречия между `CLAUDE.md`, `AGENTS.md` и `.claude/rules`
-- [x] `docs/prd.md`: коммерческие цифры убраны по решению владельца (e71c2fe)
-- [ ] (опц., нужен `ANTHROPIC_API_KEY`) `content-generator`: дни 16–28
-- [x] M  Мерж `dev` → `main`, тег `v0.1.0` (4851ecc); GitHub Pages включены, демо: https://hndsm1917.github.io/O-Servus/
-
-### ✅ Wave 3: бэкенд (NestJS + Kysely + PostgreSQL)
-
-Решения владельца (2026-12-23): Kysely без ORM; первая волна — каркас и API контента; auth позже (email + пароль, JWT); деплой API пока не делаем (демо на Pages остаётся на статике).
-Контракт: `GET /api/lexicon?locale=`, `GET /api/units`, `GET /api/units/:unitId/exercises` отдают ровно то же, что `lexicon.json`, `units.json`, `exercises/<unitId>.json`.
-
-- [x] H  `api-dev`: `apps/api` — NestJS, конфиг из env, Kysely, миграции схемы контента (`docs/lexicon-data-model.md` + units + exercises), идемпотентный сид из JSON, `/api/health`, три GET-эндпоинта, OpenAPI, unit + e2e тесты, Dockerfile, `docker-compose.yml`. Смержено (три ревью)
-- [x] I  `quality`: фронт читает контент из API, если задан `apiBaseUrl` (dev-прокси `/api`), иначе статика; при сетевой ошибке, 5xx или таймауте — фолбэк на статику. Смержено (заодно исправлен пустой roadmap при юните без упражнений)
-- [x] K  `platform`: job `api` в CI — Postgres 17 service, migrate → seed → e2e, проверка сборки Docker-образа; Pages не ждёт job `api` (`skip_api`). Смержено
-- [x] L  `docs-writer`: README, `CLAUDE.md`, `AGENTS.md`, `docs/backend-architecture.md` (Kysely вместо Prisma), `.claude/rules/backend.md`
-- [x] R  `reviewer`: ревью каждой ветки (I — 1, H — 3, K — 2, L — 1)
-
-### 🟡 Wave 4: редизайн (до мержа `dev` → `main` и тега `v0.2.0`)
-
-Решение владельца (2026-12-24): стиль лендинга и обучения разный. Лендинг продаёт максимально широкой аудитории, обучение интуитивное и не перегружено цветом. Видение и правила: `docs/design-system.md`.
-
-Решения владельца (2026-12-24): уровень доступности WCAG 2.2 AA; в обучении действия петролевые, не красные; масштабирование под окно остаётся на лендинге и убирается из обучения; axe добавлен как dev-зависимость `apps/web`; папка с референсами в `.gitignore` (чужие материалы).
-
-- [x] S  Orchestrator: разбор референсов, токены двух поверхностей, компоненты, UI Kit (`/style-guide`), Manrope на своём хостинге, проверка контраста `pnpm check:contrast`, `axeViolations` для тестов. Реальные страницы на поверхности ещё не переведены
-- [x] T  Лендинг на поверхности `landing` (ветка `feat/landing-redesign`, ревью ⚠️ WARNINGS, все 8 замечаний исправлены в 106634a, в `dev`). Hero с живым упражнением (`demo-task`, общий с UI Kit), пары слов без зачёркивания, карточки с фрагментами продукта, сцена «путь до экзамена», статус в `.offset-grid`, бонусы и форма на последней сцене. Хребты только у записи и неподвижны, `landing-parallax` удалён. Форма переводит фокус на ошибку и на «спасибо»; спеки с `axeViolations`
-- [x] U  Обучение на поверхности `learning` (ветка `feat/learning-redesign`, ревью ❌ REJECTED из-за блокера: лишний Enter стирал прогресс тренажёра; всё исправлено, повторная проверка ✅ APPROVED, в `dev`). Общий каркас `.page`, на узком экране меню за кнопкой (раньше оно занимало половину телефона). Прокручивается страница, а не блок внутри неё. Задания на `.choice` и `.notice`, вердикт словом и иконкой, пустой ответ отдельно от неверного. Боковые панели на нативном `<dialog>` (`app-drawer`). Карта A1–C1 списком, открыт только текущий уровень. Убраны пустые заглушки «картинка и аудио позже» в карточке слова. Исправлен skip-link: из обучения он уводил на лендинг
-- [x] V  Лендинг «показывает, а не рассказывает» (ветка `feat/landing-copy`, ревью V и X вместе ⚠️ WARNINGS, все 11 замечаний исправлены в c21e075, в `dev`). Было 569 слов, стало 248 (EN) и 228 (DE). Первый экран: игра из трёх австрийских фраз вместо упражнения с радиокнопками. Пары слов с рисунками, три крупных фрагмента продукта со ссылкой в тренажёр, горная тропа A1–C1, свёрнутые вопросы. Полный немецкий текст. Форма честно говорит, что ещё не подключена; при сбое отправки не пишет «вы в списке», а даёт повторить. `demo-task` остался только в UI Kit
-- [x] Решение владельца (2026-12-24): бонусы за раннюю запись (скидка, галочка) с сайта убраны, проект пока некоммерческий. Хранение заявок осталось как было: `SignupsService`, дата `createdAt` потом отличит ранних участников
-- [x] X  `/impressum` и `/datenschutz` (`features/legal`, та же ветка и то же ревью, в `dev`) по ТЗ владельца: частный некоммерческий проект, § 25 MedienG. Ссылки в подвале каждой страницы. Текст описывает то, что делает код, это сверяет `scripts/legal-pages.test.mjs`
-- [x] Решения владельца по X (2026-12-24): фамилия Pavlov; вместо Linz на сайте Oberösterreich (EN: Upper Austria); фраза о будущих ценах остаётся. Остальные юридические вопросы (статус, полный адрес, Gewerbe) ближе к запуску прототипа
-- [ ] Перед подключением `signupsEndpoint`: цель (в том числе будущие бонусы), получатель и срок хранения в `privacy.ts`, галочка согласия в форме (§ 174 TKG 2021)
-- [ ] Немецкий текст лендинга вычитать носителю
-- [x] W  Доступность (ветка `feat/accessibility-pass`, ревью ⚠️ WARNINGS без блокеров, 6 из 8 замечаний исправлены, 2 в бэклоге): своё название у каждой страницы на двух языках (2.4.2); после перехода фокус на новой странице, её название звучит в живом регионе; тексты курса помечены языком (3.1.2), язык задан одной константой `CONTENT_LANG`. В Chrome: axe, фокус при переходах, зум 200 % и 400 %, текст 200 % без замечаний
-- [ ] W2 Пройти сайт с VoiceOver и в Safari (нужен человек)
-- [x] R  `reviewer`: каждая ветка отдельно, на снимках в четырёх режимах
-- [x] M  Мерж `dev` → `main`, тег `v0.2.0` (2026-12-24, dde7509). CI и деплой зелёные, открытое демо проверено в Chrome: 9 страниц, `/impressum` и `/datenschutz` отвечают 200
-
-T и U не пересекаются по файлам и идут параллельно. Порядок мержа: T → U → V → W. В T и U к Definition of Done добавляется `axeViolations` в спеке каждой изменённой страницы.
-
-### 🟡 Спринт до `v0.3.0`: пустой курс и админка
-
-Решения владельца (2026-12-24): от Notion отказываемся, слова вводим в своей админке. Язык курса — английский, другие языки позже. Прежние данные снимаем целиком, перевод курса отложен. Проект админки: [`docs/admin-design.md`](./docs/admin-design.md).
-
-- [x] 0  Снять прежний курс и Notion (ревью ✅). Лексикон, дни, упражнения и роадмап пусты; `sync:*`, `build:lexicon`, `words.json`, `lexicon-seeds.json`, `@notionhq/client` и навык `sync-notion` удалены. Страницы обучения объясняют пустоту и ведут к своим спискам слов (`app-course-empty`), лендинг не обещает уроков. `CONTENT_LANG = 'en'`. У e2e API свой маленький курс в `apps/api/test/fixtures`. Копия данных у владельца в `drafts/.local/` (не в git), прежний курс целиком — в теге `v0.2.0`
-- [x] 1  API админки (ревью: блокер с версиями исправлен, повторная проверка ⚠️, её замечания тоже закрыты): `/api/admin` с черновиками, проверкой, выпусками и предпросмотром; ученик видит только выпуск; `pnpm content:export`; сид и `db:reset` не стирают работу редактора; правила «слово готово» общие с `validate:data`. Выключено по умолчанию, без входа только на этом компьютере. e2e: 94 теста, проверено и через собранный сервер
-- [x] 2  `apps/admin` (ветка `feat/admin-app`, ждёт ревью): список слов с поиском и выборками «чего не хватает», карточка с живым предпросмотром, публикация со сравнением «было / стало». Стили вынесены в `packages/styles`, CSS сайта не изменился. Проверено в Chrome на прежнем курсе (210 слов): от нового слова до выпуска
-- [ ] 3  Дни курса, архив, возврат к прошлому выпуску
-- [ ] 4  Ввести слова и дни, затем мерж в `main` и тег `v0.3.0`
-
-Отложено из прежнего плана: перевод курса; упражнения (показать правильный ответ после ошибки, помнить пройденное, починить список «трудные») — в бэклоге.
-
-### 📋 Бэклог (из ревью Wave 1)
-- [ ] Админка: после первой правки сид не работает целиком, поэтому новые упражнения в базу не загрузить. Нужна загрузка только упражнений (до этапа 3: по ним проверяют, где слово используется)
-- [ ] Сбой загрузки не объясняется: лексикон остаётся на «Loading…», дни и роадмап пустые, а без `lexicon.json` не открываются и свои списки слов, которым сеть не нужна (ревью шага 0)
-- [ ] Несуществующий день: вкладка называется «Day 1», хотя на странице «Unit not found» (ревью шага 0)
-- [ ] До мержа в `main`, решает владелец: первый экран и описание для поиска обещают «short daily exercises» (`en.ts`, `de.ts`, `index.html`), сейчас их нет
-- [ ] Упражнения: показать правильный ответ после ошибки
-- [ ] Восстанавливать состояние «завершено» в раннерах для упражнений, пройденных в прошлых сессиях
-- [x] Оставшиеся `$any($event.target)` в signup-form: закрыто в Wave 4 V
-- [ ] ESLint для `scripts/`
-- [ ] `UnitsService`: с настроенным API снимок, взятый при его сбое, держится до перезагрузки страницы; решить до деплоя API (ревью U)
-- [ ] Список «трудные» в тренажёре: верный ответ сразу убирает слово, результат не показан; после последнего слова фокус теряется (`decks.service.ts`, ревью U)
-- [x] Красная рамка невалидного поля в контрастном режиме (signup-form): закрыто в Wave 4 T
-- [ ] API: омонимы одной части речи (уникальность `(headword, part_of_speech)`), rate limit перед публичным деплоем
-- [ ] Немецкий текст внутри текстов курса помечен языком курса: подсказки `sein`, `aufstehen`, часть тем роадмапа (ревью W). Учесть при новом наполнении
-- [ ] Плейсхолдеры и названия полей на языке меню внутри полей с `lang="de"`: ответы, плейлист (ревью W)
-- [ ] Синхронизировать `.prettierrc` со стилем кода (сейчас prettier добавляет запятые в конце строк)
-- [x] Перевести лендинг на немецкий: закрыто в Wave 4 V
-
-### ⏳ Следующий спринт: аккаунты (бэкенд контента готов, Wave 3)
-- [ ] Auth (email + пароль, JWT), перенос прогресса localStorage → API
-- [ ] Подключить форму записи (условия — в Wave 4, строка про `signupsEndpoint`)
-- [ ] `POST /api/exercises/:id/check`: AI-проверка свободных ответов
-
----
-
-## 🔴 Блокеры
-
-| Блокер | Влияет на | Решение |
+| Blocker | Affects | Way out |
 |---|---|---|
-| Нет `ANTHROPIC_API_KEY` в CI/локально | G (генерация дней 16–28) | Генератор поддерживает `--dry-run`; реальная генерация выполняется вручную владельцем |
-| Курс пуст | Релиз `v0.3.0` | Не мержить `dev` в `main`, пока слова не введены: иначе раздел обучения на открытом демо опустеет |
+| The course is empty | release `v0.3.0` | do not merge `dev` into `main` before the words are entered, otherwise the learning section of the public demo is empty |
+| No `ANTHROPIC_API_KEY` in CI or locally | generating exercises | `--dry-run` works; the owner runs the real generation |
 
----
+## Waiting for a person
 
-## 📝 Рабочие файлы
+- [ ] Owner: the first screen and the search description promise "short daily exercises" (`en.ts`, `de.ts`, `index.html`), which do not exist now. Decide before the merge into `main`
+- [ ] Go through the site with VoiceOver and in Safari
+- [ ] A native speaker reads the German text of the landing page
+- [ ] Legal status, full address and trade licence, closer to the launch of the prototype
 
-| Файл | Назначение |
+## Backlog
+
+**Learning**
+
+- [ ] Show the correct answer after a mistake
+- [ ] Restore the state "completed" in runners for exercises finished in earlier sessions
+- [ ] Deck of difficult words: a correct answer removes the word before the result is shown, and focus is lost after the last word (`decks.service.ts`)
+- [ ] A failed load is not explained: the lexicon stays at "Loading…", days and roadmap are empty, and own word lists do not open without `lexicon.json`
+- [ ] A day that does not exist: the tab says "Day 1" while the page says "Unit not found"
+- [ ] German inside course texts is marked with the language of the course (hints, some roadmap topics)
+- [ ] Placeholders and labels in the menu language inside fields with `lang="de"`
+
+**API**
+
+- [ ] A release publishes whatever is ready at that moment. The page compares its list just before, a small gap stays: let `POST /api/admin/releases` take the state that was previewed and answer 409 if it is no longer true
+- [ ] Homonyms: `(headword, part_of_speech)` is unique
+- [ ] A release has one language, so translations into Hungarian or Romanian would not be served (`lexicon.repository.ts`)
+- [ ] Rate limit before a public deployment
+- [ ] `UnitsService` keeps the static copy taken during an outage until the page is reloaded; decide before the API is deployed
+
+**Admin app**
+
+- [ ] An example that was removed and typed again shows as a change with the same text before and after (only its id differs)
+
+**Tooling**
+
+- [ ] ESLint for `scripts/`
+- [ ] `validate:data` does not compare `dayIds` with `wordIds`; a mismatch only stops `db:seed`
+- [ ] Bring `.prettierrc` in line with the code (Prettier adds trailing commas now)
+- [ ] Playwright smoke test (a new dependency)
+
+## Decisions of the owner
+
+| Date | Decision |
 |---|---|
-| `.claude/agents/` | Определения агентов (роли, владение, DoD) |
-| `drafts/checks.md` | Лог ревью от агента `reviewer` |
-| `drafts/.local/` | Локальные черновики и ресерч (не в git) |
+| 2026-12-23 | Kysely without an ORM; content API first, accounts later with email, password and JWT; no API deployment yet |
+| 2026-12-23 | No commercial figures in the repository |
+| 2026-12-24 | WCAG 2.2 AA. Landing and learning look different: the landing page is bright, learning is calm with petrol actions |
+| 2026-12-24 | Early sign-up bonuses are off the site, the project is non-commercial for now |
+| 2026-12-24 | The site names Oberösterreich (Upper Austria) as the location; the sentence about future prices stays |
+| 2026-12-24 | Notion is dropped, words are entered in an own admin. The course language is English, others later |
+| 2026-12-24 | Live voice is postponed until after the first company pilots: it was made for learners, and companies come first now |
+| 2026-12-24 | Companies in Upper Austria are the first market. The B2B direction is a draft until companies confirm the need |
+| 2026-12-24 | The first occupation is warehouse and dispatch work. Hungarian and Romanian come before Ukrainian and Russian |
+| 2026-12-24 | This repository stays public under MIT as the prototype. The company part and everything sensitive go into a private repository |
+
+## Finished
+
+| Release or wave | Date | Content |
+|---|---|---|
+| Phases 0–2 | until 2026-12-10 | agent setup, units and runners, monorepo |
+| Waves 0–2, `v0.1.0` | 2026-12-23 | shared models, runner tests, validator and generator, storage helper, CI, Pages demo, documentation |
+| Wave 3 | 2026-12-23 | `apps/api`: content API, seed, Docker image, API job in CI |
+| Wave 4, `v0.2.0` | 2026-12-24 | redesign with two surfaces, new landing page, legal pages, accessibility |
+
+Details are in the git history, in [`docs/ai-workflow.md`](./docs/ai-workflow.md) and in the [review log](./drafts/checks.md).

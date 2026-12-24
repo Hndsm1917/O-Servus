@@ -13,8 +13,10 @@ yarn-error.log
 package-lock.json
 yarn.lock
 
-# Environment files
-/.env
+# Environment files, in every folder
+.env
+.env.*
+!.env.example
 
 # IDEs and editors
 .idea/
@@ -54,7 +56,10 @@ Thumbs.db
 
 # AI Agent local files
 CLAUDE.local.md
+.claude/settings.local.json
 .claude/agent-memory-local/
+
+# Everything that must not become public: business notes, customer data, vocabulary made for a customer
 drafts/.local/
 
 # Design references: third-party screenshots and stylesheets, not ours to publish

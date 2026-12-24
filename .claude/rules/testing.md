@@ -1,32 +1,30 @@
 ---
 description: Testing rules for O-Servus
-paths: ["apps/web/src/**/*.spec.ts", "packages/shared/**/*.spec.ts"]
+paths: ["**/*.spec.ts", "**/*.e2e.ts", "scripts/*.test.mjs"]
 trigger: always_on
 ---
 
-# Testing Rules
+# Testing rules
 
-## Фреймворк
+## Where
 
-- Vitest (через `@angular/build` integration). Команда: `pnpm test`.
-- Файлы тестов: `*.spec.ts` рядом с тестируемым файлом.
+- Vitest for apps and packages (`pnpm test`), `*.spec.ts` next to the tested file.
+- `node:test` for `scripts/` (`pnpm test:scripts`).
+- End-to-end tests of the API in `apps/api/test` (`pnpm test:e2e`), see [`backend.md`](./backend.md).
 
-## Что тестировать
+## What
 
-- Сервисы: все публичные методы, особенно трансформации данных.
-- Компоненты: только нетривиальную логику (сигналы, computed values). Не тестируй шаблон дотошно.
-- Utility-функции: 100% coverage.
-- **Не** тестируй Angular-инфраструктуру (роутинг, DI) — это работа Angular, не наша.
+- Services: every public method, above all transformations of data.
+- Utility functions: every branch.
+- Components: behaviour a user can see, through the rendered page. Not the markup in detail.
+- Pages and runners: `axeViolations(host)` from `src/testing/axe.ts`.
+- Not Angular itself (routing, dependency injection). A provider that a page depends on comes from `appConfig`, so that a missing one breaks a test.
 
-## Правила написания
+## How
 
-- Один `describe` на файл, именованный по классу/функции.
-- `it('should ...')` — описание в утвердительной форме.
-- Не используй `any` в тестах.
-- Мок-данные — в отдельных `const` перед `describe`, не инлайн в `it`.
-- Не используй `setTimeout` / реальные задержки — используй `fakeAsync`/`tick`.
+- The title of a test states the behaviour, and a wrong behaviour makes it fail. Remove the fix once and see the test turn red.
+- Test data are `const`s above `describe`.
+- After a change wait with `await fixture.whenStable()`. The app has no zone.js, so `fakeAsync` and `tick` do not work. For timers use `vi.useFakeTimers()`, never a real delay.
+- No `any`.
 
-## Перед коммитом
-
-- `pnpm test` — все тесты зелёные.
-- Новая фича без теста — только с явным комментарием `// TODO: test` и записью в `progress.md`.
+A feature without a test needs a reason in `progress.md`.

@@ -1,510 +1,284 @@
-# Code Review Log
+# Review log
 
-Этот файл заполняется Reviewer-агентом. Developer-агент не пишет сюда.
+Written by the `reviewer` agent only; authors add the commit that fixes a finding. How reviews work: [`docs/ai-workflow.md`](../docs/ai-workflow.md).
 
----
+> Entries up to 2026-12-24 were condensed and translated from Russian on 2026-12-24. The verbatim log with every finding, line number and measurement is kept in git: [`drafts/checks.md` at `dfd1e07`](https://github.com/Hndsm1917/O-Servus/blob/dfd1e07/drafts/checks.md).
 
-## Формат записи
+## Format
 
 ```markdown
-### [ДАТА] [СТАТУС] — <описание что проверялось>
+### YYYY-MM-DD · VERDICT · What was reviewed (`branch` @ commit)
 
-**Проверяющий:** <agent-id или имя>
-**Статус:** ✅ APPROVED | ⚠️ WARNINGS | ❌ REJECTED
+| Finding | Severity | Fixed in |
+|---|---|---|
+| `path/to/file.ts:12`: input or state, and the wrong result | blocker / important / minor | commit, "backlog" or "open" |
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `path/to/file.ts` | Описание проблемы | 🔴 Критично / 🟡 Важно / ⚪ Стиль | ✅ / ❌ |
-
-**Вердикт:** <итог и рекомендации>
+**Verdict:** may it be merged, and after which fixes.
+**Checked:** commands and scenarios. **Not checked:** what is left.
 ```
 
----
+- **APPROVED:** merge. **WARNINGS:** merge after the named fixes, no second full review. **REJECTED:** the author fixes, the reviewer checks again.
+- *Blocker* stops the merge, *important* is fixed before or right after it, *minor* may go to the backlog.
+- New entries go to the end.
+
+## Overview
+
+| Date | Work | Branch | First verdict | Final |
+|---|---|---|---|---|
+| 2026-12-23 | Wave 1 C: CI and Pages deploy | `chore/ci-and-deploy` | WARNINGS | merged after fixes |
+| 2026-12-23 | Wave 1 D: storage and service tests | `refactor/storage-and-tests` | WARNINGS | merged after fixes |
+| 2026-12-23 | Wave 1 A: exercise runners | `feat/exercise-runners-hardening` | REJECTED | merged after second review |
+| 2026-12-23 | Wave 1 B: content pipeline | `feat/content-pipeline` | REJECTED | merged after second review |
+| 2026-12-23 | Wave 2 F: lexicon built from words | `fix/lexicon-from-words` | WARNINGS | merged after fixes |
+| 2026-12-23 | Wave 2 G: landing in the dark theme | `fix/landing-dark-theme` | REJECTED | APPROVED |
+| 2026-12-23 | Wave 2 E: README and AI workflow | `docs/readme-and-workflow` | REJECTED | merged after second review |
+| 2026-12-23 | Wave 3 I: site reads from the API | `feat/web-api-source` | WARNINGS | merged after fixes |
+| 2026-12-23 | Wave 3 H: content API | `feat/api-content` | WARNINGS | REJECTED on second review (lockfile), merged after the fix |
+| 2026-12-23 | Wave 3 K: API job in CI | `chore/ci-api` | REJECTED | APPROVED |
+| 2026-12-23 | Wave 3 L: backend documentation | `docs/backend` | WARNINGS | merged after fixes |
+| 2026-12-24 | Wave 4 T: landing redesign | `feat/landing-redesign` | WARNINGS | merged after fixes |
+| 2026-12-24 | Wave 4 U: learning redesign | `feat/learning-redesign` | REJECTED | APPROVED |
+| 2026-12-24 | Wave 4 V, X: landing copy, legal pages | `feat/landing-copy` | WARNINGS | merged after fixes |
+| 2026-12-24 | Wave 4 W: accessibility | `feat/accessibility-pass` | WARNINGS | merged after fixes |
+| 2026-12-24 | `v0.3.0` step 0: content reset | `feat/content-reset` | WARNINGS | APPROVED |
+| 2026-12-24 | `v0.3.0` step 1: admin API | `feat/admin-api` | REJECTED | WARNINGS, merged after fixes |
+| 2026-12-24 | `v0.3.0` step 2: admin app | `feat/admin-app` | REJECTED | WARNINGS, merged after fixes |
+| 2026-12-24 | Documentation for open source | `docs/open-source` | WARNINGS | merged after fixes |
 
-<!-- Reviewer-агент добавляет записи ниже этой линии -->
+## Wave 1
+
+### 2026-12-23 · WARNINGS · CI and Pages deploy (`chore/ci-and-deploy`)
+
+| Finding | Severity | Fixed in |
+|---|---|---|
+| The deploy did not depend on CI: a commit with failing tests would have been published | important | e9363d7 |
+| `pages: write` and `id-token: write` were given to the whole workflow, the install step included | minor | e9363d7 |
+| Base path taken from the repository name breaks on a custom domain | minor | e9363d7 |
+| Runs of `main` and `dev` cancelled each other, so commits stayed without a status | minor | e9363d7 |
 
-### [2026-12-23] ⚠️ WARNINGS — C1–C2: GitHub Actions CI + GitHub Pages demo deploy (`chore/ci-and-deploy`)
+**Verdict:** merge.
 
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS
+### 2026-12-23 · WARNINGS · `persistedSignal` and service tests (`refactor/storage-and-tests`)
+
+| Finding | Severity | Fixed in |
+|---|---|---|
+| `persistedSignal.update` read the value with tracking: inside an `effect` it could loop forever | important | 3ff0169, 166073e |
+| No specs for the promise that nothing is written at startup and old formats stay readable | minor | 2de94a4, 928bf06 |
+| Specs left the locale behind and depended on their order | minor | 2de94a4, 928bf06 |
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `.github/workflows/deploy.yml:3-6,31-38` | Деплой не зависит от CI: на push в `main` запускается параллельно с `ci.yml` и делает только install + build. Коммит с красными тестами или битыми данными всё равно опубликуется. Предложено: `needs` на переиспользуемый CI (`workflow_call`) или `workflow_run` | 🟡 Важно | ✅ e9363d7 |
-| `.github/workflows/deploy.yml:12-15` | `pages: write` и `id-token: write` выданы на уровне workflow, их получает и build-job с `pnpm install`. Нужны только job `deploy` | ⚪ Стиль | ✅ e9363d7 |
-| `.github/workflows/deploy.yml:34-38` | Base href вычисляется из имени репозитория. С custom domain сайт отдаётся с `/` и ломается. Предложено: брать `steps.pages.outputs.base_path` | ⚪ Стиль | ✅ e9363d7 |
-| `.github/workflows/ci.yml:8-10` | `cancel-in-progress: true` отменяет прогоны и для push в `main`/`dev`, у коммита не остаётся статуса. Предложено: отменять только для pull_request | ⚪ Стиль | ✅ e9363d7 |
+**Verdict:** merge. Keys, formats and fallbacks of all seven services were compared line by line and are unchanged.
 
-**Вердикт:** Можно мержить, блокирующих замечаний нет. Локально зелёные lint / lint:styles / typecheck / test / build. `--frozen-lockfile` проверен в изолированной копии, артефакт `apps/web/dist/o-servus/browser` и `<base href="/O-Servus/">` подтверждены сборкой, все data-URL относительные, поэтому deep links через `404.html` работают. Права и `concurrency: pages` соответствуют официальному шаблону. Изменены только файлы в `.github/**`, в зоне `platform`. До первого деплоя: Settings → Pages → Source: GitHub Actions.
+### 2026-12-23 · REJECTED, then merged · Exercise runners (`feat/exercise-runners-hardening`)
 
-### [2026-12-23] ⚠️ WARNINGS — D1–D3: `persistedSignal` + перевод 7 сервисов, тесты сервисов, `document.querySelector` → `viewChildren` (`refactor/storage-and-tests`)
+| Finding | Severity | Fixed in |
+|---|---|---|
+| "Reset day" cleared the progress but not the runners: the day could not be repeated without a reload | blocker | 3c643dd |
+| The author's test stayed green when the fix was removed | blocker | 0ef1112 |
+| The reset button removed itself and focus fell to `body` | important | 2670e22 |
+| Every load error was shown as "coming soon", not only a 404 | important | c14be92 |
+| An unknown exercise type rendered an empty card; the summary of the previous day could flash; reset of free production untested | minor | 2670e22, 80538f6 |
 
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS
+**Verdict:** merge after the second review. An exercise completed in an earlier session opens as not done, as before; backlog.
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `core/storage/persisted-signal.ts:50` | Переопределённый `update` читает значение через `state()` с трекингом. Внутри `effect` это создаёт зависимость от записываемого сигнала, и при `fn`, возвращающем новый объект, получается бесконечный цикл. Исправление: `untracked(state)` плюс тест | 🟡 Важно | ✅ 3ff0169, 166073e |
-| `theme.service.ts`, `locale.service.ts`, `signups.service.ts` | Нет спеков на гарантии миграции: при старте ничего не пишется в storage, старый формат читается | ⚪ Стиль | ✅ 2de94a4 / 928bf06 |
-| `lexicon/decks/word-index *.spec.ts` | `afterEach` не чистит `o-servus-locale` и `<html lang>`, возможна зависимость тестов от порядка запуска | ⚪ Стиль | ✅ 2de94a4 / 928bf06 |
-| roadmap-page, playlist-editor, `units-progress.service.spec.ts` | Таблица зон в `AGENTS.md` не включала файлы, явно названные в D3 | ⚪ Стиль | ✅ Orchestrator обновил `AGENTS.md` |
+### 2026-12-23 · REJECTED, then merged · Content pipeline (`feat/content-pipeline`)
 
-**Вердикт:** Можно мержить, блокирующих замечаний нет. Обратная совместимость проверена построчно во всех 7 сервисах: ключи, формат и fallback'и те же. Тема и язык при старте ничего не пишут. Обращения к storage остались только в `core/storage`, `querySelector` в `apps/web/src` нет. Фокус в playlist-editor, roadmap-page и lexicon-page работает как раньше. Lint / lint:styles / typecheck / test (web 70, shared 5) / build зелёные.
+| Finding | Severity | Fixed in |
+|---|---|---|
+| The generator validated the whole course before writing, so day 16 could never be generated while day 17 was missing | blocker | 5c0dd8f |
+| The Notion sync cut relations at 25 entries; day 7 has 105 words | blocker | 4023115, 95f461b |
+| Weeks of 5 days instead of 7, nested blocks ignored, `units.json` written without validation | important | 4023115 |
+| The validator crashed on `null` and let unknown keys pass | important | e96d900 |
+| No `minItems` in the schema, main flow without tests | important | 5c0dd8f |
 
-### [2026-12-23] ❌ REJECTED — feat/exercise-runners-hardening (A1–A3: TS narrowing вместо `$any()`, тесты раннеров, итог дня + сброс дня)
+**Verdict:** merge after the second review. **Not checked:** calls to the real Anthropic and Notion APIs.
 
-**Проверяющий:** reviewer
-**Статус:** ❌ REJECTED
+## Wave 2
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `units/unit-page/unit-page.html:53` (+ `unit-page.ts:76-80`) | `track exercise.id + '-' + runKey()` не пересоздаёт раннеры: Angular пропускает track-функцию при `Object.is(live, new)`, а оба ключа считаются от одного и того же `runKey()`. Воспроизведено: после сброса счётчик 0/2, но упражнения остаются заблокированными, и пройти день заново без перезагрузки нельзя | 🔴 Критично | ❌ |
-| `units/unit-page/unit-page.spec.ts:38-52` | Тест проверяет только `progress.completed().size`: если удалить `runKey.update(...)`, все 44 теста остаются зелёными | 🔴 Критично | ❌ |
-| `units/unit-page/unit-page.html:101-105` | Кнопка сброса удаляет себя по клику, и фокус уходит на `<body>` | 🟡 Важно | ❌ |
-| `units/unit-page/unit-page.ts:45-56` | При смене дня может мигнуть итог предыдущего дня | ⚪ Стиль | ❌ |
-| `units/unit-page/unit-page.html:63-88` | Нет `@default`: неизвестный `type` рендерит пустую карточку, которую нельзя завершить | ⚪ Стиль | ❌ |
-| 4 новых spec-файла | Названия тестов не в форме `it('should …')` | ⚪ Стиль | ❌ |
+Before the README was written, screenshots of the production build showed two bugs that neither tests nor reviews had caught: the trainer ran on a prototype lexicon of six words, and the hero heading was almost invisible in the dark theme (1.59:1). Lanes F and G fixed them.
 
-**Вердикт:** A1 и A2 приняты по существу. Сужение типов действительно типобезопасно: подстановка `SpeakingExercise` в `<app-exercise-items>` даёт TS2322 при `ng build`. Поведение всех 6 типов сохранено. Мутационная проверка показала, что тесты ловят поломку нормализации, `accepted[]` и блокировки выбора. i18n, a11y, BEM и границы владения в порядке. A3 не выполнена: сброс дня не возвращает раннеры в исходное состояние.
+### 2026-12-23 · WARNINGS · Lexicon built from the words (`fix/lexicon-from-words`)
 
-### [2026-12-23] ⚠️ WARNINGS → ✅ — feat/exercise-runners-hardening, повторное ревью (3c643dd, 2670e22, 0ef1112; доработки c14be92, 80538f6)
+| Finding | Severity | Fixed in |
+|---|---|---|
+| Translations in two languages: 204 Russian, 6 English | important | 81f1147, 8f33b70, 547618e |
+| A hand-written word without examples was overwritten on the second run; its days were not derived | important | 81f1147, 8f33b70, 547618e |
+| *Morgen* (noun) and *morgen* (adverb) collided; `level`, `kind` and `partOfSpeech` not validated | minor | 81f1147, 547618e |
 
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS (все замечания закрыты до мержа)
+**Verdict:** merge. The decks have words again in the production build.
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `units/unit-page/*` | Сброс не пересоздавал раннеры (из прошлого ревью). Теперь раннеры получают `done`-input и сбрасываются при переходе true→false. Проверено воспроизведением: 4 типа раннеров, 2 круга | 🔴 Критично | ✅ 3c643dd |
-| `units/unit-page/unit-page.spec.ts` | Тест сброса проверяет состояние раннеров через UI, мутации ловятся | 🔴 Критично | ✅ 0ef1112 |
-| `units/unit-page/*` | Фокус после сброса, данные предыдущего дня при переключении, `@default` | 🟡 / ⚪ | ✅ 2670e22 |
-| `units/unit-page/unit-page.ts:56` | `catchError` глотал любые ошибки, а не только 404 (500 и офлайн показывали «скоро») | 🟡 Важно | ✅ c14be92 |
-| `exercise-free-production.ts` | Сброс free-production не был покрыт тестом | ⚪ Стиль | ✅ 80538f6 |
-| 3 spec-файла раннеров | Неграмотные названия после механического префикса `should` | ⚪ Стиль | ✅ 80538f6 |
+### 2026-12-23 · REJECTED, then APPROVED · Landing in the dark theme (`fix/landing-dark-theme`)
 
-**Вердикт:** Мерж разрешён. Lint / lint:styles / typecheck / test (50) / build зелёные. Мутационная проверка подтвердила спеки сброса, переключения дня, фокуса и 404. Упражнение, завершённое в прошлой сессии, открывается интерактивным, как и на `dev`. Это не регрессия, а кандидат в следующую задачу.
+| Finding | Severity | Fixed in |
+|---|---|---|
+| New regression: card text had the colour of its background in the high-contrast mode (1.00:1 and 1.17:1) | blocker | addc5a7 |
+| The same root cause outside the landing page: a card inherited the colour of its section | important | f03bf8c |
+| Error text 2.48:1 and an invisible button border in dark high contrast | minor | 240af00 |
 
-### [2026-12-23] ❌ REJECTED — feat/content-pipeline (B1 validate-data, B2 generate-exercises, B3 sync-notion-units)
+**Verdict:** merge. Measured on computed styles and screenshots in all four modes; card text is now 17.92:1.
 
-**Проверяющий:** reviewer
-**Статус:** ❌ REJECTED
+### 2026-12-23 · REJECTED, then merged · README and AI workflow (`docs/readme-and-workflow`)
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `scripts/generate-exercises.mjs:185-190` (+ `validate-data.mjs:168`) | Перед записью валидируется весь датасет, а файлы других юнитов могут ещё не существовать. После `sync:units` с днями 16–20 генерация day-16 всегда падает на `missing exercises/day-17.json`. Получается замкнутый круг, задача G невыполнима (воспроизведено) | 🔴 Критично | ❌ |
-| `scripts/sync-notion-units.mjs:78` | В ответе query relation содержит максимум 25 ссылок. day-7 (105 wordIds) и day-14 (83) молча обрезаются до 25 | 🔴 Критично | ❌ |
-| `scripts/sync-notion-units.mjs:71` | Фолбэк `ceil(day/5)` считает недели по 5 дней, а в данных недели по 7 | 🟡 Важно | ❌ |
-| `scripts/sync-notion-units.mjs:116-120` | Дочерние блоки (`has_children`) не запрашиваются, часть теории теряется | 🟡 Важно | ❌ |
-| `scripts/sync-notion-units.mjs:123-125` | `units.json` перезаписывается без валидации | 🟡 Важно | ❌ |
-| `scripts/validate-data.mjs:155,159-165` | `null` в units/words или не-массив приводит к TypeError без указания места | 🟡 Важно | ❌ |
-| `scripts/validate-data.mjs:63-125` | Неизвестные ключи (`acepted`) проходят валидацию | 🟡 Важно | ❌ |
-| `scripts/generate-exercises.mjs:26-66` | В схеме нет `minItems: 1`, модель может вернуть пустые массивы, которые потом отбрасывает валидатор | 🟡 Важно | ❌ |
-| `scripts/*.test.mjs` | Не покрыт основной сценарий генератора и пагинация sync | 🟡 Важно | ❌ |
-| `validate-data.mjs:197`, `generate-exercises.mjs:181,190` | Сообщения об ошибках не называют файл / непонятны, ошибки печатаются дважды | ⚪ Стиль | ❌ |
+| Finding | Severity | Fixed in |
+|---|---|---|
+| Claims the code did not support: working day decks, a type check in every package, a validator for every file | important | 01a879c, aae357b, b564134 |
+| "Developed by a team of agents" was overstated; one bug was described the wrong way round | important | aae357b, b61511e |
+| Rules still taught direct access to `localStorage` | important | b564134 |
+| Prices and margins in a public document | important, decision of the owner | e71c2fe |
 
-**Вердикт:** REJECTED, мерж блокируют два 🔴. При этом валидатор покрывает все 6 вариантов `Exercise` (проверено на намеренно испорченной копии данных). На mock API генератор пишет файл только после валидации и не логирует ключ, а `output_config.format` соответствует SDK 0.109. Lint, typecheck, test и build зелёные.
+**Verdict:** merge after the second review.
 
-### [2026-12-23] ⚠️ WARNINGS → ✅ — feat/content-pipeline, повторное ревью (e96d900, 5c0dd8f, 4023115; доработка 95f461b)
+## Wave 3
 
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS (блокеры закрыты, доработки до мержа)
+### 2026-12-23 · WARNINGS · Site reads content from the API (`feat/web-api-source`)
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `scripts/generate-exercises.mjs` | Замкнутый круг при неготовых днях. Повтор на копии с днями 16–18: генерация работает, чужие ошибки выводятся как предупреждения | 🔴 Критично | ✅ 5c0dd8f |
-| `scripts/sync-notion-units.mjs` | Relation обрезался до 25 ссылок. Теперь догружается через `pages.properties.retrieve` с пагинацией | 🔴 Критично | ✅ 4023115 |
-| `scripts/*` | Неделя `/7`, вложенные блоки, валидация до записи, устойчивость к `null`, неизвестные ключи, `minItems: 1`, тесты основного сценария (22 теста) | 🟡 Важно | ✅ e96d900 / 5c0dd8f / 4023115 |
-| `scripts/sync-notion-units.mjs:118` | `has_more` не описан в типах SDK. Теперь пагинация включается и при 25 inline-ссылках | 🟡 Важно | ✅ 95f461b |
-| `scripts/generate-exercises.test.mjs:39` | Временные каталоги не удалялись после тестов | ⚪ Стиль | ✅ 95f461b |
-| `package.json` | Не было поля `engines` | ⚪ Стиль | ✅ Orchestrator |
-| `scripts/validate-data.mjs` (без `--strict`) | Юнит без файла упражнений — только предупреждение. Безопасно, потому что линия A показывает для 404 заметку «скоро» | 🟡 Важно | ✅ c14be92 (линия A) |
+| Finding | Severity | Fixed in |
+|---|---|---|
+| One missing exercise file left the whole roadmap empty (older than the branch) | important | c36a950 |
+| No timeout: a hanging API gave neither an error nor the fallback | minor | c36a950 |
 
-**Вердикт:** Мерж разрешён. `validate:data` и `--strict` проходят (15 / 71 / 208), `test:scripts` 22/22, `--dry-run` работает без ключа и без сети. Генератор проверен на локальном mock API. Реальные вызовы Anthropic и Notion не выполнялись.
+**Verdict:** merge. Without an API the pages render from static files with one warning in the console.
 
+### 2026-12-23 · WARNINGS, REJECTED, then merged · Content API (`feat/api-content`)
 
----
+| Finding | Severity | Fixed in |
+|---|---|---|
+| Renumbering a course day made every later seed fail; the relation of days and words was stored twice | important | 134a731, a8034f2 |
+| An unseeded database answered `200 []`, so the site would have shown an empty course | important | 134a731, a8034f2 |
+| No `.dockerignore`: local `node_modules` and `.env` reached the build context | important | 134a731, a8034f2 |
+| `pnpm-lock.yaml` did not match the manifest: the frozen install would have failed in CI, image and deploy | blocker (second review) | 5866a02, 6323603, 4fa6f4e |
+| Connection errors answered 500, malformed input on an unseeded database 503 instead of 400, no common snapshot, no helmet, no response schemas | minor | 134a731 to 4fa6f4e |
+| Homonyms such as two *die Bank* are impossible | minor | backlog |
 
-## Wave 2 (2026-12-23)
+**Verdict:** merge after the lockfile fix. The branch was rewritten before the merge, so some of these commits are not reachable from `dev`; the Orchestrator compared the reviewed and the final version by hand and ran all checks again (e2e 58 of 58).
 
-> Перед записью README Orchestrator снял скриншоты production-сборки (headless Chrome) и нашёл два бага, которые не ловили ни тесты, ни ревью кода: (1) регрессия с `ddc849b` — тренажёр, слова дня и все word-drill работали на прототипе `lexicon.json` из 6 лексем, поэтому колоды дней были пустыми; (2) в тёмной теме заголовок героя лендинга был почти невидим (1.59:1). Под них заведены линии F и G.
+### 2026-12-23 · REJECTED, then APPROVED · API job in CI (`chore/ci-api` @ f8ffbd8)
 
-### [2026-12-23] ⚠️ WARNINGS — Wave 2 lane F: lexicon.json из words.json + валидатор wordIds→lexicon (`fix/lexicon-from-words`)
+| Finding | Severity | Fixed in |
+|---|---|---|
+| `CORS_ORIGINS` was set for the whole job and broke the e2e run every time | blocker | f8ffbd8 |
+| No buildx, so the image cache could not be exported | blocker | f8ffbd8 |
+| The Pages deploy would have waited for PostgreSQL and Docker | important | f8ffbd8 |
+| The smoke test waited 60 s after a crash; two jobs shared one cache key | minor | f8ffbd8, d587e94 |
 
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS
+**Verdict:** merge. **Not checked locally:** the image itself (no Docker on the machine). It was confirmed later by [run 51421608390](https://github.com/Hndsm1917/O-Servus/actions/runs/51421608390).
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `scripts/build-lexicon.mjs` + `lexicon.json` | Смешанный язык переводов: 204 лексемы на русском, 6 ручных на английском при `locale: "en"`. В колодах курса Tag, gehen и gemütlich показываются по-английски | 🟡 Важно | ✅ 81f1147 / 8f33b70 / 547618e |
-| `scripts/build-lexicon.mjs:97-106` | Ручная лексема опознаётся только по id примеров `ex-NNNN-N`. Без примеров она перезаписывается на втором прогоне (воспроизведено) | 🟡 Важно | ✅ 81f1147 / 8f33b70 / 547618e |
-| `scripts/build-lexicon.mjs:105,132` | dayIds ручных лексем не выводятся из units.json и никогда не сужаются | 🟡 Важно | ✅ 81f1147 / 8f33b70 / 547618e |
-| `scripts/build-lexicon.mjs:94-95` | Ключ коллизии не учитывает регистр и часть речи: Morgen (сущ.) = morgen (нареч.) | ⚪ Стиль | ✅ 81f1147 / 547618e |
-| `lexicon.json` `note` | Описание осталось от прототипа из 6 лексем | ⚪ Стиль | ✅ 81f1147 / 547618e |
-| `scripts/validate-data.mjs` | Не проверяются enum `level`, `kind`, `partOfSpeech` | ⚪ Стиль | ✅ 81f1147 / 547618e |
-| docs | После `sync:words` нужен `build:lexicon`, документация не обновлена (задача для `docs-writer`) | ⚪ Стиль | ✅ b564134 (линия E) |
+### 2026-12-23 · WARNINGS · Backend documentation (`docs/backend`)
 
-**Вердикт:** Можно мержить. Регрессия с `ddc849b` устранена в собранном UI: на скриншотах production-сборки у колод дней есть слова (день 7 — 105, день 15 — 15), на `/learning/units/7` работают «Words of the day» и word-drill. Все 395 `wordIds` юнитов и 586 `wordIds` word-drill находятся. `build:lexicon` детерминирован побайтно. Понижение gemütlich до A1 правильно. Lint, typecheck, test (web 109, shared 5), test:scripts 30/30, build зелёные.
+Eight text findings: outdated remarks, an incomplete list of places for SQL, a contradiction to the owner's decision about login, and a setup step that overwrote an existing `.env`. All fixed in 886a205.
 
-### [2026-12-23] ❌ REJECTED — Lane G: theme-independent on-dark tokens для лендинга + OnPush в корневом `App` (`fix/landing-dark-theme`)
+**Verdict:** merge. The setup from the README was followed word for word on a fresh database.
 
-**Проверяющий:** reviewer
-**Статус:** ❌ REJECTED
+## Wave 4
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `landing-parallax.scss:83-92` | Регрессия в контрастном режиме: текст карточек `.parallax__pair` теперь цвета фона секции, а не карточки. Light+high 1.00:1, dark+high 1.17:1 (computed style и скриншоты) | 🔴 Критично (блокирует) | ✅ addc5a7 / 240af00 / f03bf8c |
-| `_mixins.scss:16`, `style-guide.scss:46`, `_card.scss` | Тот же корневой баг вне лендинга: заголовок на `--gradient-hero` в тёмной теме почти не виден. Карточка наследует цвет секции | 🟡 Важно (было до ветки) | ✅ addc5a7 / 240af00 / f03bf8c |
-| `signup-form.scss:65,94` | В dark+high рамка кнопки захардкожена и невидима, текст ошибки 2.48:1 | ⚪ Стиль (было до ветки) | ✅ addc5a7 / 240af00 / f03bf8c |
+### 2026-12-24 · WARNINGS · Landing redesign (`feat/landing-redesign` @ c32cce8)
 
-**Вердикт:** Основной фикс корректен. Пересчитанный контраст: заголовок hero 11.24:1 (7.85:1 без вуали), вторичный текст 7.42:1, parallax 9.17/6.13:1, signup 11.86/7.80:1. Light theme без регрессий. OnPush на `App` безопасен: приложение без Zone.js, все компоненты уже OnPush, Resizer и `locale.t()` работают через signals. Lint / lint:styles / typecheck / test (109) / build зелёные. Не мержить, пока не исправлен parallax.
+| Finding | Severity | Fixed in |
+|---|---|---|
+| A form error stayed silent for screen readers when the focus was already in the field | important | 106634a |
+| Enter on an answer disabled the options and focus fell to `body` | important | 106634a |
+| Leaving the page while the form was sending caused an unhandled error | important | 106634a |
+| Uneven rows between 960 and 1279px; tests blind to missing `aria-live` and `lang`; a group without its question | minor | 106634a |
 
-### [2026-12-23] ❌ REJECTED — docs/readme-and-workflow (E1 README EN, E2 docs/ai-workflow.md, E3 сверка правил и docs с кодом)
+**Verdict:** merge after the first two. **Checked:** all themes, forced colours, 320–2560px in Chromium.
 
-**Проверяющий:** reviewer
-**Статус:** ❌ REJECTED
+### 2026-12-24 · REJECTED, then APPROVED · Learning redesign (`feat/learning-redesign` @ 83087e8, a7d4540)
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `README.md:23-24` | Колоды дней и word-drill названы реализованными, но на `dev` они пустые (регрессия лексикона, исправляется в линии F) | 🟡 Важно (блокирует) | ✅ см. повторное ревью |
-| `README.md:87`, `ai-workflow.md:87`, `CLAUDE.md:20` | «tsc in every workspace package» неверно: у `apps/web` не было скрипта `typecheck` | 🟡 Важно (блокирует) | ✅ 01a879c (Orchestrator добавил скрипт) |
-| `README.md:28,55` | «Валидатор проверяет каждый JSON» и «скрипты используют shared-модели» неверны: lexicon и roadmap не валидируются, схемы в скриптах скопированы | 🟡 Важно (блокирует) | ✅ см. повторное ревью |
-| `README.md:123` | «The code was developed by a team of Claude agents» — переоценка: все фичи появились до `9466e0b`, агенты делали Wave 0–2 | 🟡 Важно (блокирует) | ✅ см. повторное ревью |
-| `ai-workflow.md:77,79` | Описание бага `persistedSignal.update` перевёрнуто (tracked → untracked). «Both were truncated» неверно: обрезание было бы только при первом sync | 🟡 Важно (блокирует) | ✅ см. повторное ревью |
-| `CLAUDE.md`, `AGENTS.md`, `.claude/rules/data-and-content.md` | Правила всё ещё учат писать доступ к localStorage вручную, а не через `persistedSignal`. Валидатор описан как «когда появится», Batch API противоречит SKILL.md | 🟡 Важно (блокирует) | ✅ см. повторное ревью |
-| `docs/prd.md` | Цены и маржинальность в публичном репозитории, README ссылается на этот файл. Решение за владельцем | 🟡 Важно (не блокирует ветку) | ✅ см. повторное ревью |
-| разное | Языковая заметка, несуществующий каталог `playlists`, условие запуска демо, формулировки «would fail», Batch API в SKILL.md, `typecheck` в протоколе AGENTS.md, устаревающее исключение OnPush | ⚪ Стиль | ✅ см. повторное ревью |
+| Finding | Severity | Fixed in |
+|---|---|---|
+| After the last word focus moved to "Reset progress": one Enter too many erased the known words of the mode | blocker | a7d4540 |
+| Holding Enter marked ten words as known in 0.8 s | important | a7d4540 |
+| The side panel closed when text was selected and the mouse released outside | important | a7d4540 |
+| Hints in the language of the course were marked as German | important | a7d4540 |
+| "Back" lost the reading position; deleting a word lost the focus; a repeated result was not announced | important | a7d4540 |
+| Tests stayed green with "known" and "missed" swapped | minor | a7d4540 and after the verdict |
+| The deck of difficult words removes a word before its result is shown | minor | backlog |
 
-**Вердикт:** REJECTED, все блокеры текстовые. Проверено: все 20 SHA существуют и соответствуют описанию, числа (6 записей ревью, 24 → 109 тестов, мутационная проверка) верны, ссылки рабочие, mermaid проверен вручную, секретов и персональных данных нет. Все команды из README проходят в worktree.
+**Verdict:** merge. Every fix was repeated in Chromium.
 
-### [2026-12-23] ✅ APPROVED — Lane G, повторное ревью (`fix/landing-dark-theme`, addc5a7 / 240af00 / f03bf8c)
+### 2026-12-24 · WARNINGS · Landing copy, Impressum and Datenschutz (`feat/landing-copy` @ fb96782)
 
-**Проверяющий:** reviewer
-**Статус:** ✅ APPROVED
+| Finding | Severity | Fixed in |
+|---|---|---|
+| A correct answer in the quiz turned incorrect after a change of language | important | c21e075 |
+| An empty live region was hidden, so its first message could go unheard | important | c21e075 |
+| A second sign-up with the same address replaced the first one | important | c21e075 |
+| The privacy test missed cookies, `sessionStorage`, foreign hosts and several kinds of keys | important | c21e075 |
+| No timeout for sending, two inexact statements in the privacy text, a link that reloaded the site, a raw colour | minor | c21e075 |
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `landing-parallax.scss:83-92` | (из прошлого ревью) Текст плашек сливался с фоном в контрастном режиме. Теперь 17.92:1 в обоих high-режимах, серый фон убран | 🔴 Критично | ✅ addc5a7 |
-| `_mixins.scss`, `style-guide.scss`, `_card.scss` | (из прошлого ревью) Тёмный текст на тёмном градиенте, карточка наследовала цвет секции. Проверено: в learning-разделе цвет карточек не изменился | 🟡 Важно | ✅ f03bf8c |
-| `signup-form.scss`, `_tokens.scss` | (из прошлого ревью) Ошибка теперь 7.85:1 в dark+high (было 2.48:1), рамка через токен | ⚪ Стиль | ✅ 240af00 |
-| `AGENTS.md`, `progress.md` | Зона `quality` расширена на стили лендинга, токены и `app.ts` | ⚪ Стиль (процесс) | ✅ Orchestrator |
-| `signup-form.scss:129-139` | В контрастном режиме у невалидного поля нет красной рамки (было до ветки). Ошибка видна по тексту и `aria-describedby` | ⚪ Стиль | ❌ бэклог |
+**Verdict:** merge after the first three. 17 deliberate violations now fail the privacy test. **Not checked:** VoiceOver, Safari, Firefox, and whether the legal texts are complete.
 
-**Вердикт:** Можно мержить. Скриншоты 1440x900 во всех четырёх режимах: лендинг (верх, parallax, signup, signup с ошибками), `/style-guide`, learning-раздел. Lint / lint:styles / typecheck / test (web 109, shared 5) / build зелёные.
+### 2026-12-24 · WARNINGS · Page titles, focus, course language (`feat/accessibility-pass` @ 06b5fe7)
 
-### [2026-12-23] ⚠️ WARNINGS — docs/readme-and-workflow, повторное ревью (aae357b, b564134, 236585d)
+| Finding | Severity | Fixed in |
+|---|---|---|
+| The learner's own words were marked with the language of the course | important | 5164ffe |
+| Two breakages passed all 251 tests: titles without their provider, a text field without a name | important | 5164ffe |
+| "Back" to an address with an anchor lost the focus; the live region kept the old language | minor | 5164ffe |
+| German inside course texts is marked with the language of the course | minor | backlog |
+| Placeholders in the menu language inside fields marked as German | minor | backlog |
 
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS (одна 🟡 правка до мержа, повторное ревью не нужно)
+**Verdict:** merge and release `v0.2.0`. **Not checked:** VoiceOver, Safari, Firefox, 200 % and 400 % zoom, the real deploy.
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| все блокеры E1 | Колоды и word-drill, typecheck, валидатор, схемы скриптов, авторство агентов, tracked/untracked, `persistedSignal` в правилах, data-and-content | 🟡 Важно | ✅ 060c97d / 01a879c / aae357b / b564134 / 7dfcf83 |
-| `docs/prd.md` | Цены и маржинальность в публичном репозитории | 🟡 Важно (решение владельца) | ✅ e71c2fe (Orchestrator, по решению владельца) |
-| `README.md:127` | Монорепо-фикс (Wave 0) и скрипт `typecheck` Orchestrator закоммитил прямо в `dev`, без worktree и ревью, а README приписывал их агентам | 🟡 Важно (до мержа) | ✅ b61511e |
-| `SKILL.md:71`, `README.md:45,117`, `ai-workflow.md:71,96`, `AGENTS.md:77`, `CLAUDE.md` «Данные» | Строка Batch API, язык roadmap, сборщик лексикона, число тестов Wave 1, lexicon в валидаторе, зона `data-pipeline`, `build:lexicon` | ⚪ Стиль | ✅ b61511e |
+## Sprint v0.3.0
 
-**Вердикт:** Мерж после правки README:127. Зелёные: install --frozen-lockfile, lint, lint:styles, typecheck (shared + web app/spec), test (web 109, shared 5), test:scripts 32/32, validate:data (15/71/208/210), build, `gen:exercises --dry-run` без ключа. Все SHA существуют, Wave 2 сверена с `checks.md`, скриншоты соответствуют подписям.
+### 2026-12-24 · WARNINGS, then APPROVED · Previous course and Notion removed (`feat/content-reset` @ f42be67, 78f5b7d)
 
----
+| Finding | Severity | Fixed in |
+|---|---|---|
+| Progress of the old course counted for the new one, because the exercise ids repeat | important | 78f5b7d, 932349c |
+| No test told "the course is empty" from "still loading" | minor | 78f5b7d |
+| "Unit not found" had no heading | minor | 78f5b7d; the tab title is in the backlog |
+| A failed load is not explained, and own word lists do not open either | minor | backlog |
+| The first screen promises daily exercises that do not exist now | minor | open, decision of the owner |
 
-## Wave 3 (2026-12-23)
+**Verdict:** merge into `dev`.
 
-### [2026-12-23] ⚠️ WARNINGS — Wave 3 lane I: фронт читает контент из API при `apiBaseUrl`, иначе статика, фолбэк на 0/5xx (`feat/web-api-source`)
+### 2026-12-24 · REJECTED, then WARNINGS · Admin API, releases, export (`feat/admin-api` @ e87f604, 79383d3)
 
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS
+| Finding | Severity | Fixed in |
+|---|---|---|
+| The version number started over with every draft: an old tab overwrote newer work without a message | blocker | b57a860 |
+| Mutations that passed all tests: lost verb forms, erased translations, no common lock | important | b57a860 |
+| After `db:migrate:down --force` the next step back deleted the words without asking | minor | b57a860 |
+| The export could leave a new lexicon next to old units; control characters gave 500; invisible characters hid duplicates | minor | b57a860 |
+| Before the first release a ready word was visible at once | minor | b57a860 |
+| *Second review:* with the edit marker but no release, words could neither be published nor exported | important | e1bce25 |
+| *Second review:* the advice before `--force` hid that drafts are not exported | important | e1bce25 |
+| *Second review:* a lost idle connection ended the API process; control characters in media addresses gave 500 | minor | e1bce25 |
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `roadmap/roadmap.service.ts:33-51` | `forkJoin` по упражнениям всех юнитов падает на одном 404, `/learning/roadmap` пустой с `ERROR`. Воспроизведено с фейковым API (`day-16` без упражнений); в статике случится с днями 16–28. Баг был до ветки | 🟡 Важно | ✅ c36a950 |
-| `core/api/content-source.ts:39-47` | Нет таймаута: зависший API (пул ждёт недоступный Postgres) — ни ошибки, ни фолбэка | ⚪ Стиль | ✅ c36a950 |
-| `content-source.spec.ts`, `units.service.spec.ts` | Тест 404 проверяет только `status`, а `unit-page` полагается на `instanceof HttpErrorResponse` | ⚪ Стиль | ✅ c36a950 |
-| `angular.json:56,90` | Build-конфигурация `development-api`, serve — `api`: `ng build --configuration api` падает | ⚪ Стиль | ✅ c36a950 |
-| `lexicon.service.spec.ts`, `units.service.spec.ts` | Второй top-level `describe`; шпион `console.warn` не восстанавливается | ⚪ Стиль | ✅ c36a950 |
-| `units/units.service.ts` | Файл зоны `exercise-dev`, выдан линии I задачей. Нарушения нет | ⚪ Стиль | ✅ записано в AGENTS.md |
+**Verdict:** merge. **Checked:** 210 words opened, saved and marked ready without a change; 727 random actions from five tabs without a lost edit; access from other origins and hosts refused; not started in production. **Not checked:** PostgreSQL 17, the Docker image, the run on GitHub. The last fixes (e1bce25, 932349c) had no further review.
 
-**Вердикт:** Можно мержить. Production-сборка с `--base-href /O-Servus/` проверена по бандлу: `apiBaseUrl:""`, `/api` нет, URL статики прежние. `ng serve --configuration api` без API: прокси отдаёт 500, страницы units / unit / lexicon / roadmap рендерятся из статики, ровно одно `console.warn`. С фейковым API 404 на упражнения даёт «coming soon» без фолбэка. Lint / lint:styles / typecheck / test (web 121, shared 5) / build зелёные.
+### 2026-12-24 · REJECTED, then WARNINGS · Admin app and shared styles (`feat/admin-app` @ 01057ad, aebf066)
 
-### [2026-12-23] ⚠️ WARNINGS — Wave 3 lane H: `apps/api` NestJS + Kysely + PostgreSQL, API контента (`feat/api-content`: 706fae4, c1a1acb, 07d4dca, 9ac3e2c)
+| Finding | Severity | Fixed in |
+|---|---|---|
+| `apps/api/Dockerfile` did not copy the manifest of `packages/styles`: the image build failed | blocker | 271ecb4 |
+| A release published more than the page showed when another tab made a word ready | important | aebf066; the gap that is left is in the backlog |
+| "Not ready yet" had an empty list when only the API knew the duplicate | important | aebf066 |
+| A pasted tab was refused with the advice to reload, which loses the text | important | aebf066 |
+| "Load the current version" deleted typed text without asking, and with the API down as well | important | aebf066 |
+| Browser "back" and "forward" did not move the focus | important | aebf066 |
+| The preview showed verb forms in the order of the database | important | aebf066 |
+| Lost focus after moving an example, scrolling to the top, wrong explanations, an empty word from an empty form, missing tests | minor | aebf066 |
+| An identical example typed again shows as a change | minor | backlog |
+| *Second review:* a duplicate from another tab left "Mark as ready" in a dead end without a reason | important | 35a8ceb |
+| *Second review:* a draft in another tab stopped a release, the cursor jumped after a pasted tab, messages for 403, 500 and an empty database, four mutations without a test | minor | 35a8ceb |
 
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS
+**Verdict:** merge after the important finding of the second review. **Checked:** in Chrome with the real API and PostgreSQL, both directions of the history, an API that is down or switched off; 101 previews were identical byte by byte; `lint`, `lint:styles`, `typecheck`, `test`, `test:scripts`, `validate:data`, both builds, 94 e2e tests; the steps of the Dockerfile by hand. **Not checked:** a real Docker build, other browsers, a screen reader, PostgreSQL 17, a course with several hundred words. The last fixes (35a8ceb) had no further review.
 
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `migrations/0002_lexicon.ts:141`, `seed.repository.ts` | FK `lexeme_units.day → units.day` без `ON UPDATE`: если сменить номер дня при том же id, сид падает навсегда (воспроизведено: day-15 → 16). `lexeme_units` дублирует `unit_words` (те же 395 пар) | 🟡 Важно (до мержа) | ✅ 134a731 / a8034f2 |
-| `units/units.repository.ts` | На несидированной БД `/api/units` отвечает `200 []`, а `/api/lexicon` отвечает 503: фронт показал бы пустой курс без фолбэка | 🟡 Важно (до мержа) | ✅ 134a731 / a8034f2 |
-| `apps/api/Dockerfile` | Нет `.dockerignore`: в образ попадают хостовые `node_modules` и `dist`, в контекст сборки — `.git` и `.env` | 🟡 Важно | ✅ 134a731 / a8034f2 |
-| `seed.repository.ts`, `0001`, `0002` | Сид падает, если две строки обмениваются уникальными значениями (headword, day). Данные не портятся: транзакция откатывается | ⚪ Стиль | ✅ 134a731 / a8034f2 |
-| `0002_lexicon.ts:51` | Уникальность `(headword, part_of_speech)` запрещает омонимы (die Bank). Так задано в модели данных, вопрос к доке | ⚪ Стиль | ❌ бэклог |
-| `unavailable.filter.ts` | `3D000`, `28P01`, `57P03`, `53300` дают 500, а health в том же случае отвечает 503 | ⚪ Стиль | ✅ 134a731 / a8034f2 |
-| контроллеры | В OpenAPI нет схем ответов, коды 503/400/404 не описаны | ⚪ Стиль | ✅ 134a731 / a8034f2 |
-| `README.md`, `seed.repository.ts` | Ответы равны файлам как JSON-значения (`isDeepStrictEqual`, все 17), но не побайтно: jsonb переставляет ключи | ⚪ Стиль | ✅ 134a731 / a8034f2 |
-| `lexicon.service.ts` | Лексикон собирается пятью запросами без общего снимка. Если сид идёт параллельно, ответ может смешать старые и новые данные | ⚪ Стиль | ✅ 134a731 / a8034f2 |
-| `main.ts` | Нет helmet и rate limit | ⚪ Стиль | ✅ 134a731 / a8034f2 |
-| `package.json` | `@swc/core` указан как `^1.16.0`, а README обещает закреплённую версию | ⚪ Стиль | ✅ 134a731 / a8034f2 |
-| `Dockerfile:23-25` | Runtime-файлы принадлежат `node:node` | ⚪ Стиль | ✅ 134a731 / a8034f2 |
-| `test/*.e2e.ts` | Нет тестов CORS с непустым списком, отката сида на битых данных, перенумерации дней | ⚪ Стиль | ✅ 134a731 / a8034f2 |
+### 2026-12-24 · WARNINGS · Documentation for open source (`docs/open-source` @ d0fe608)
 
-**Вердикт:** Мержить после двух пунктов «до мержа». Проверено на свежей `o_servus_review_test` (PG 14.11): migrate, сид (1516 строк), повторный сид (0 изменений), e2e 44/44. Ручные запросы к собранному серверу: локали, обход пути, SQL-строки, длинные id → 400/404/431; запросы параметризованы; ответы 500 обезличены; при недоступной БД ответ 503 приходит примерно за `DB_CONNECTION_TIMEOUT_MS`; SIGTERM закрывает пул. Каждый коммит собирается отдельно. Docker не собирался (не установлен), раскладка проверена через `pnpm deploy --prod --legacy`.
+The reviewed commits were squashed into 13314ec before the first push.
 
-### [2026-12-23] ❌ REJECTED — Wave 3 lane H, повторное ревью (`feat/api-content`: 134a731, a8034f2)
+| Finding | Severity | Fixed in |
+|---|---|---|
+| Commercial details in the design system, the product requirements and `progress.md` | important | 13314ec, moved out of the repository |
+| The licence was not confirmed yet | important | confirmed by the owner on 2026-12-24 |
+| `docs/prd.md` and `progress.md` disagreed on where login belongs | important | 13314ec |
+| "Translations for `locale` are used" is wrong after the first edit: a release has one language | important | 13314ec, the feature is in the backlog |
+| Deleting, archive and rollback in `docs/admin-design.md` did not match the code | minor | 13314ec |
+| Lost in the rewrite: rules for `dayIds`, `content-source`, `app-course-empty`, tests of utilities | minor | 13314ec |
+| "Restricted role" of the agents and "every pair of colour tokens" promised more than there is | minor | 13314ec |
+| Every agent updates `progress.md`, so parallel branches conflict there | minor | open, known cost |
 
-**Проверяющий:** reviewer
-**Статус:** ❌ REJECTED (один блокер, по существу всё принято)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| замечания первого ревью | Перенумерация дней (одна связь `unit_lexemes` по `units.id`), 503 на несидированной БД (`ContentLoadedGuard`), `.dockerignore`, сид с обменом уникальных значений (deferrable + временный headword), helmet, схемы OpenAPI (21 реальный ответ проходит проверку по схеме), снимок лексикона, файлы runtime-образа принадлежат root | 🟡/⚪ | ✅ 134a731 / a8034f2 |
-| `pnpm-lock.yaml:63-65` | В lockfile остался `^1.16.0`, а в манифесте `1.16.0`: `--frozen-lockfile` падает в CI, deploy и Docker | 🔴 Критично | ✅ 5866a02 / 6323603 / 4fa6f4e |
-| коммит 134a731 | Не проходит typecheck сам по себе: импортирует файл, который добавлен только в a8034f2 | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
-| `content-loaded.guard.ts` | Guard выполняется раньше пайпов: на несидированной БД некорректный ввод получает 503 вместо 400; лишний запрос к meta на каждый вызов | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
-| `unavailable.filter.ts` | SQLSTATE `28000` (несуществующая роль) даёт 500 | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
-| `.dockerignore:4` | `.env*` исключается только в корне | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
-| `units.repository.ts` | `/api/units` читает данные двумя запросами без снимка | ⚪ Стиль | ✅ 5866a02 / 6323603 / 4fa6f4e |
-| `seed.repository.ts:125` | Временный headword `~vacated~<id>` может совпасть с реальным контентом. Сбой громкий, транзакция откатывается | ⚪ Стиль | ✅ описано в README |
-
-**Вердикт:** Мерж блокирует только lockfile. Свежая БД: migrate → seed (1121 строка) → повторный seed (0) → e2e 54/54. Ручные запросы и проверки отказа БД повторены. Swagger UI отрисовывается под CSP helmet (headless Chrome).
-
-> **Orchestrator, перед мержем:** разница между отревьюенной версией (a8034f2) и финальной (4fa6f4e) проверена вручную. Guard заменён проверкой внутри снимка `readSnapshot`, класс SQLSTATE `28` матчится по префиксу, `.dockerignore` исключает `**/.env*`, `/api/units` и упражнения читаются в одном снимке, добавлены e2e на 400 при несидированной БД. После мержа H и K на `dev`: `pnpm install --frozen-lockfile`, lint, lint:styles, typecheck, test (web 124, api 44, shared 5), build, build:api, validate:data, test:scripts 32/32, e2e 58/58 на свежей `o_servus_test` — всё зелёное.
-
-### [2026-12-23] ❌ REJECTED — Wave 3 lane K: job `api` в CI — Postgres 17, migrate → seed → e2e, сборка и smoke Docker-образа (`chore/ci-api`)
-
-**Проверяющий:** reviewer
-**Статус:** ❌ REJECTED
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `ci.yml:91-92` | `CORS_ORIGINS`/`PORT` заданы в env всей job и попадают в e2e: тест CORS падает каждый раз (воспроизведено на merge с `feat/api-content`) | 🔴 Критично | ✅ f8ffbd8 |
-| `ci.yml:133-142` | Нет `setup-buildx-action`: драйвер `docker` не поддерживает `cache-to: type=gha` | 🔴 Критично | ✅ f8ffbd8 |
-| `deploy.yml:17-22` | После мержа `apps/api` деплой Pages ждёт Postgres и Docker-сборку, хотя API не деплоится | 🟡 Важно | ✅ f8ffbd8 |
-| `ci.yml:155-166` | Smoke ждёт полные 60 с, даже если контейнер упал на старте | ⚪ Стиль | ✅ f8ffbd8 |
-| `ci.yml:117-124` | Ставится весь workspace вместо `--filter @o-servus/api...` | ⚪ Стиль | ✅ f8ffbd8 |
-
-**Вердикт:** Не мержить до исправления двух 🔴. Хостовая часть прогнана на временном merge с отдельной БД: с env, как в CI, e2e 43/44, без `CORS_ORIGINS` — 44/44. Раскладка образа симулирована через `pnpm deploy`: CLI миграций и сида внутри образа работают, `/api/health` отвечает 200. Выражения `needs`/`if`/outputs, `--network host`, guard e2e и permissions в порядке.
-
-### [2026-12-23] ✅ APPROVED — Wave 3 lane K, повторное ревью: job `api` в CI (`chore/ci-api` @ f8ffbd8)
-
-**Проверяющий:** reviewer
-**Статус:** ✅ APPROVED (мерж после исправления lockfile в линии H)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `ci.yml`, `deploy.yml` | Все замечания первого ревью: утечка env в e2e, buildx, гейт Pages (`skip_api`), ранний выход smoke, filtered install | 🔴/🟡/⚪ | ✅ f8ffbd8 |
-| `pnpm-lock.yaml` / `apps/api/package.json:37` (линия H) | `@swc/core` закреплён как `"1.16.0"`, а в lockfile остался `^1.16.0`: `pnpm install --frozen-lockfile` падает в CI, в Docker-образе и в деплое Pages | 🔴 Критично (линия H) | ✅ линия H (lockfile) |
-| `ci.yml:118-121` | Job `verify` и `api` делят ключ кэша pnpm-store, кэш может остаться без Angular | ⚪ Стиль | ✅ d587e94 |
-| `ci.yml:151-152` | После e2e контент пуст, поэтому сид в smoke обязателен; комментарий неточен | ⚪ Стиль | ✅ d587e94 |
-
-**Вердикт:** Можно мержить после линии H с исправленным lockfile. На временном merge обеих веток со свежей БД: filtered install, как в job → build:api → db:migrate → db:seed → test:e2e (только `DATABASE_URL` и `CI=true`) — 54/54. Контекст сборки после `.dockerignore` содержит всё, что копирует Dockerfile (включая `apps/web/public/data`). Build-стадия повторена в чистом каталоге. Runtime-раскладка read-only: CLI миграций и сида работают, `/api/health` отвечает 200, CORS и helmet на месте. Реальный `docker build` проверит первый прогон CI.
-
-### [2026-12-23] ⚠️ WARNINGS — Wave 3 lane L: документация бэкенда (`docs/backend`: 7c84fe2, ac02bbd, 715ed74, b6c23c5, 96489e3)
-
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS (один 🟡 до мержа, повторное ревью не нужно)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `docs/ai-workflow.md:110` | Строка линии L «pending review» станет неправдой после мержа | 🟡 Важно (до мержа) | ✅ 886a205 |
-| `docs/ai-workflow.md:115,127` | Оговорки «не проверено» устарели: CI-прогон 51421608390 подтверждён через GitHub API (сборка и smoke Docker-образа), тесты повторены на свежей БД. Список переписанных SHA линии H неполный | ⚪ Стиль | ✅ 886a205 |
-| `ai-workflow.md:96,98`, `README.md:102,104` | Не учтён `apps/api` в описании typecheck, lint и CI | ⚪ Стиль | ✅ 886a205 |
-| `ai-workflow.md:136` | «Не использовались в Wave 1 или Wave 3» — Wave 2 тоже без PR; фраза повторяется дважды | ⚪ Стиль | ✅ 886a205 |
-| `.claude/rules/backend.md:20,34` | Неверный источник 503 «content not loaded». Неполный список мест, где допустим SQL | ⚪ Стиль | ✅ 886a205 |
-| `docs/lexicon-data-model.md` | У `lexeme_examples` колонка `sort_order`, а не `position` | ⚪ Стиль | ✅ 886a205 |
-| `docs/backend-architecture.md:149` | «OAuth/magic link» противоречит решению владельца (email + пароль, JWT) | ⚪ Стиль | ✅ 886a205 |
-| `README.md:129` | `cp .env.example .env` перезапишет `.env` с токенами | ⚪ Стиль | ✅ 886a205 |
-
-**Вердикт:** Мерж после правки `ai-workflow.md:110`. «Backend (optional)» из README пройден буквально на свежей `o_servus_reviewl_test` (PG 14.11): migrate → seed → повторный seed (0) → `api:start` → все строки таблицы эндпоинтов подтверждены; ответы равны файлам как JSON-значения; `start:api` проксирует `/api`; e2e 58/58; guard отказывает БД без `test` в имени. Все SHA Wave 3 существуют, схема в доках совпадает с миграциями, `backend.md` согласован с кодом. Lint, lint:styles, typecheck, test (web 124, api 44, shared 5), test:scripts, validate:data, build, build:api зелёные.
-
-### [2026-12-24] ⚠️ WARNINGS — Wave 4 lane T: редизайн лендинга (`feat/landing-redesign` @ c32cce8)
-
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS (блокеров нет; два первых 🟡 — доступность, исправить до мержа; третий — до подключения эндпоинта в V)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `signup-form.ts:54-56`, `signup-form.html:29-33,53-61` | Ошибка остаётся незамеченной для скринридера, если фокус уже в невалидном поле: `anna@` + Enter в поле email → `focus()` ничего не делает (0 событий `focusin` в Chromium), а текст ошибки не в живом регионе. В `dev` было так же, но T заявляет перевод фокуса на ошибку. Нужен постоянный `aria-live` (WCAG 4.1.3) | 🟡 Важно | ✅ 106634a |
-| `demo-task.html:19,54-57` | Enter на выбранном варианте отправляет форму, радио становится `disabled`, фокус падает на `body` (Chromium). Комментарий «keyboard focus survives the check» верен только для нажатия кнопки. Код пришёл из `kit-task`, но теперь это первый экран | 🟡 Важно | ✅ 106634a |
-| `signup-form.ts:68-70,84-86` | Если компонент уничтожен во время `await submit()`, `afterNextRender` бросает NG0911, промис отклоняется без обработки (воспроизведено временным тестом). Сейчас не проявляется: `signupsEndpoint` пуст. Проявится с эндпоинтом из V при уходе со страницы во время POST | 🟡 Важно (до эндпоинта) | ✅ 106634a |
-| `_offset-grid.scss:65-69`, `_word-pair.scss:5` | Раскладка «три и остаток», которую правка убирает, осталась на окнах от 960px: «Already working» 3+1 при 960–1219px, пары слов 3+1 при 960–1279px (в том числе планшет 1024px) | ⚪ Стиль | ✅ 106634a |
-| `demo-task.spec.ts`, `landing-page.spec.ts` | Тесты остаются зелёными, если убрать `aria-live`, `lang="de"` или уникальный `name` радиогруппы в `demo-task`, а также `aria-hidden` и `lang` у фрагментов в `landing-features` | ⚪ Стиль | ✅ 106634a |
-| `demo-task.html:3-5` | Имя группы — только «Choose the right article.», предложения в нём нет: при переходе по Tab скринридер назовёт варианты без вопроса. Поможет `aria-describedby` на `fieldset` (по чтению кода) | ⚪ Стиль | ✅ 106634a |
-| `landing-features.ts:12-33` | `aria-hidden` оправдан: смысл есть в тексте карточки. Но «Artikel», «Plural», «Tag 10» — подписи интерфейса, а не контент, и в продукте их нет: там Gender/Genus, а названия дней русские. Комментарий «look like the real thing» неточен. Связь `SHOTS` с карточками только по индексу | ⚪ Стиль | ✅ 106634a |
-| `progress.md:124` | Пункт бэклога про рамку невалидного поля в контрастном режиме уже закрыт этой веткой (рамка вдвое толще, иконка и текст) | ⚪ Стиль | ✅ 106634a |
-
-**Вердикт:** Можно мержить после двух первых 🟡, полное повторное ревью не нужно. Lint, lint:styles, typecheck, test (web 140, api 44), test:scripts (38), validate:data, check:contrast (472/472), build зелёные. Прод-сборка просмотрена в headless Chromium: светлая и тёмная темы, обе контрастные, forced-colors, ширины 320–2560px. Горизонтальной прокрутки нет, обводка фокуса видна на сцене, в форме и в упражнении, reduced motion отключает рост сцены, переходы по CTA переводят фокус. Край текста совпадает (расхождение до 2px на окнах примерно до 1200px). Мутации фокуса в `signup-form` тесты ловят. Ссылок на `landing-parallax` и `kit-task` в коде нет, удалённые ключи i18n нигде не используются. Не проверены VoiceOver, Safari, Firefox и увеличение текста без зума.
-
-**После ревью (автор, без повторного ревью):** исправлены все 8 пунктов, тестов web стало 146. В Chromium: Enter на варианте переводит фокус на кнопку, ошибка `anna@` появляется в живом регионе, раскладки 3+1 нет ни на одной ширине 320–2560px. Каждая из пяти мутаций (фокус, оба живых региона, проверка на уничтожение, `aria-hidden`) роняет свой тест.
-
-### [2026-12-24] ❌ REJECTED — Wave 4 lane U: обучение на поверхности `learning` (`feat/learning-redesign` @ 83087e8)
-
-**Проверяющий:** reviewer
-**Статус:** ❌ REJECTED (один блокер, правка небольшая; полное повторное ревью не нужно, достаточно проверить исправления)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `words-trainer.html:149-153`, `words-trainer.ts:174-177` | После последнего слова фокус сам встаёт на «Сбросить прогресс». Ещё один Enter в том же ритме стирает известные слова всего режима во всех списках, без подтверждения и отмены. В Chromium: день 13, 12 известных слов → 0. В `dev` кнопка была, но фокус на неё не ставился. К тому же «всё пройдено» скринридер не объявит: текст не в живом регионе и не в фокусе | 🔴 Критично | ✅ |
-| `words-trainer.ts:131-134,194-196` | Удержание Enter на «Показать перевод» по кругу жмёт «Знал» и «Показать перевод»: примерно за 0,8 с известными отмечены 10 слов. В `dev` кнопка исчезала вместе с фокусом, и повтор обрывался (по чтению кода) | 🟡 Важно | ✅ |
-| `drawer.ts:52-54` | Панель закрывается, если выделять текст мышью и отпустить кнопку на подложке: `click` приходит на сам `<dialog>`. Воспроизведено в поле названия списка. Нужно проверять, что и нажатие началось на подложке | 🟡 Важно | ✅ |
-| `exercise-items.html:37,54` | Подсказка gap-fill попала внутрь `<p lang="de">`, а подсказки часто русские: «(Dativ, средний род)», «для», «с». Скринридер прочтёт их немецким голосом. В `dev` подсказка стояла снаружи (WCAG 3.1.2) | 🟡 Важно | ✅ |
-| `app.config.ts:11-12` | «Назад» возвращает к месту чтения не везде. Список дней: было 466, стало 0; страница дня: было 1200, стало 0. Данные там запрашиваются заново, и в момент восстановления страница ещё короткая. Лексикон, тренажёр и карта восстанавливаются | 🟡 Важно | ✅ |
-| `playlist-editor.html:104,140` | Нажатая с клавиатуры «×» или слово из поиска исчезают, фокус падает на `body`, после этого не работает и «+». Так было и в `dev`, но это противоречит новому правилу `design-system.md:48` | 🟡 Важно | ✅ |
-| `exercise-items.html:98-109`, такие же регионы в speaking, free-production и тренажёре | Повторная проверка с тем же итогом не меняет живой регион (0 мутаций DOM): исправил ответ, снова неверно — скринридер молчит (WCAG 4.1.3) | 🟡 Важно | ✅ |
-| `roadmap-page.html:10-23` | Пропали подзаголовки уровней (`level.subtitle`, «Первый контакт с языком» и др.). Среди намеренных удалений их нет | ⚪ Стиль | ✅ |
-| `en.ts:214`, `de.ts:215` | Подсказка говорит о кнопке «+» («the + button»), а кнопка теперь называется «Add a word» / «Wort hinzufügen» | ⚪ Стиль | ✅ |
-| Спеки U | 176 тестов остаются зелёными, если: поменять местами `markKnown` и `markMissed`; всегда засчитывать ответ; не снимать вердикт при правке текста; не сбрасывать `lastCheck`; убрать фокус после «готово» в speaking и word-drill; убрать `appScrollTo` у skip-link; убрать `closed.emit()` при удалении списка (заглушка `<dialog>` шлёт `close` синхронно, браузер — позже) | ⚪ Стиль | ✅ |
-| `types.ts:30,105`, `lexicon.service.ts:55` | Больше не используются `themeToggle.light`, `roadmap.close` и `countsByLevel` (последний только в спеке) | ⚪ Стиль | ✅ |
-| `style-guide` | Нет примеров `.toggle-group`, `.choices--row`, чекбокса `.choice`, `.btn--sm`, `app-drawer`, хотя `design-system.md:116` требует пример для нового компонента | ⚪ Стиль | ✅ |
-| `playlist-editor.scss:92-95` | «Удалить список» красным, а красный в обучении только «неверно». Так было и в `dev` | ⚪ Стиль | ✅ |
-| `decks.service.ts:150-156` + `words-trainer.ts` | Не из этой ветки, в бэклог: в списке «трудные» верный ответ сразу убирает слово, результат не показан; после последнего слова — «No words fit this mode», фокус на `body` | ⚪ Стиль (бэклог) | 📋 бэклог |
-
-**Вердикт:** Не мержить до исправления 🔴; 🟡 лучше закрыть тем же коммитом. Lint, lint:styles, typecheck, test (web 176, api 44, shared 5), test:scripts (38), validate:data, build зелёные. Прод-сборка проверена в headless Chrome. Исправны: Esc, подложка и возврат фокуса у панели; переход по ссылке из панели; удаление списка; фокус при загрузке не перехватывается даже с пройденным днём; skip-link на лендинге и в обучении; меню в окне высотой 300px; ширины 320 и 390px без горизонтальной прокрутки; повторяющихся `id` нет, два тренажёра на странице не мешают друг другу. Проверка ответов совпадает с `dev`, кроме намеренного «пусто». Не проверены VoiceOver, Safari, Firefox, forced-colors, зум 200 %.
-
-**После ревью (автор, без повторного ревью):** исправлены блокер, все 🟡 и ⚪, кроме последней строки: она не из этой ветки и записана в бэклог `progress.md`. Тестов web стало 192. Сценарии повторены в Chromium: после последнего слова фокус на сообщении, два лишних Enter ничего не стирают; удержание Enter проходит один шаг; выделение текста с отпусканием на подложке панель не закрывает; «Назад» возвращает на то же место на списке дней, странице дня и в лексиконе; повторная проверка меняет живой регион.
-
-### [2026-12-24] ✅ APPROVED — Wave 4 lane U, проверка исправлений (`feat/learning-redesign` @ a7d4540)
-
-**Проверяющий:** reviewer
-**Статус:** ✅ APPROVED (блокера нет, можно мержить; остались два ⚪)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| Замечания U: 🔴, шесть 🟡, ⚪ про подзаголовки, подсказку, неиспользуемые ключи, UI Kit и красную кнопку | Проверены по одному | 🔴/🟡/⚪ | ✅ a7d4540 |
-| `words-trainer.ts:233` | Строка «Спеки U» закрыта не вся: если `recordScore` всегда прибавляет верный ответ, все 192 теста зелёные. Счёт на экране («Score») ни один спек не читает; сам прогресс (`markKnown` / `markMissed`) теперь покрыт | ⚪ Стиль | ✅ после вердикта |
-| `exercise-free-production.html:36-43` | Повторное сообщение работает в браузере, но без теста: с постоянным `track` спеки зелёные. Для speaking, тренажёра и раннера заданий тесты есть | ⚪ Стиль | ✅ после вердикта |
-
-**Вердикт:** Можно мержить. В headless Chrome на прод-сборке: после последнего слова фокус на сообщении, три лишних Enter ничего не стирают (2 известных слова остались); удержание Enter делает один шаг; выделение текста не закрывает панель, а подложка и Esc закрывают; «Назад» возвращает на место на списке дней, двух страницах дня, в лексиконе, тренажёре и на карте, на первых двух и при медленной сети; сообщение создаётся заново при каждом нажатии во всех трёх раннерах и в тренажёре. Lint, lint:styles, typecheck, test (web 192, api 44, shared 5), test:scripts, validate:data, build зелёные. Заметка автора «После ревью» верна, кроме «все ⚪»: см. строку про счёт. На будущее, с настроенным API: статический снимок, взятый при сбое API, `UnitsService` теперь держит до перезагрузки страницы (по чтению кода). Не проверены VoiceOver (в том числе озвучивание повторного сообщения), Safari, Firefox.
-
-### [2026-12-24] ⚠️ WARNINGS — Wave 4 lanes V и X: лендинг «показывает, а не рассказывает», Impressum и Datenschutz (`feat/landing-copy` @ fb96782)
-
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS (блокеров нет; первые три 🟡 исправить до мержа, четвёртое 🟡 лучше тем же коммитом; полное повторное ревью не нужно)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `landing-quiz.ts:74,86,95` | Верный ответ становится неверным при смене языка. Выбор хранится как текст варианта, а `correct` сравнивает его с текстом на текущем языке. В Chromium: «Do you need a bag?» → «Exactly!», нажать DE → «Diesmal nicht.» с крестиком. Хранить номер варианта или сам вердикт | 🟡 Важно | ✅ c21e075 |
-| `landing-quiz.scss:92-94`, `landing-quiz.html:17-18` | Пустой живой регион скрыт через `display: none`, поэтому до ответа его нет в дереве доступности (Chromium: `notRendered`; у регионов формы `live: polite`). Он появляется сразу с текстом, а фокус уходит на «Next phrase»: скринридер может не назвать ни вердикт, ни слово (WCAG 4.1.3). Комментарий в шаблоне обещает обратное. Убрать `display: none`, лишний отступ вернуть, как в `.field__live:empty`. С VoiceOver не проверено | 🟡 Важно | ✅ c21e075 |
-| `signups.service.ts:60-62` | Запись с тем же адресом заменяется целиком. Анна записалась, через «Add someone else» записали Бена с общим адресом: Анны больше нет. Повторная запись того же человека после запуска сотрёт раннюю дату, а по решению владельца `createdAt` должен отличать ранних. В `dev` записи только добавлялись. Заменять только при повторе после сбоя и сохранять первый `createdAt` | 🟡 Важно | ✅ c21e075 |
-| `scripts/legal-pages.test.mjs:10-16,29-39`, `README.md:28`, `CLAUDE.md:159` | Тест пропускает реальные случаи, README и `CLAUDE.md` обещают больше. Проверено мутациями, тест зелёный при: `sessionStorage`; cookie; ключе без префикса `o-servus-`; ключе из шаблонной строки; ключе в файле, в пути которого есть `legal`; `fetch` и `<img>` на чужой хост; `@import` Google Fonts (даже в `_fonts.scss`); `<script src="//…">` в `index.html`; чужом `apiBaseUrl`. Не проверяются и `imageUrl` / `audioUrl` в `lexicon.json` (сейчас все пустые), а карточка слова их загрузит. Искать обращения к хранилищу и абсолютные адреса во всём `src` и в данных | 🟡 Важно | ✅ c21e075 |
-| `signups.service.ts:64-71` | Отправка на сервер без теста: 216 тестов зелёные, если `catch` вернёт `'sent'` или если POST убрать совсем. У запроса нет таймаута: сервер молчит — кнопка не реагирует, сообщения нет (6 с в Chromium). До подключения `signupsEndpoint` | ⚪ Стиль (до эндпоинта) | ✅ c21e075 |
-| `landing-quiz.spec.ts`, `landing-path.spec.ts` | Тесты зелёные, если убрать `aria-live` в игре или на тропе либо `lang="de"` у фразы и слова в игре | ⚪ Стиль | ✅ c21e075 |
-| `privacy.ts:39,51,57` | Две неточности. «Die Einträge bleiben, bis Sie … löschen»: Safari сам удаляет такие записи после 7 дней использования браузера без визита на сайт (известное поведение, не запускал). Запись формы хранит ещё время и язык страницы, в тексте их нет | ⚪ Стиль | ✅ c21e075 |
-| `en.ts:279`, `de.ts:279` | «You always see what was right» рядом с заданием на пропуск: в заданиях дня неверный ответ только помечен «Not quite», верный не показан (`exercise-items.html:121-133`). Правда только для тренажёра | ⚪ Стиль | ✅ c21e075 |
-| `header.html:11`, `app.config.ts:15` | «Join the list» на `/datenschutz` перезагружает сайт целиком (`href="#signup"` от `<base>`). «Назад» возвращает в начало страницы: было 600, стало 0. Поможет `routerLink="/"` с `fragment="signup"` | ⚪ Стиль | ✅ c21e075 |
-| `landing.routes.ts:15-18` | Чтобы отвергнуть пустой путь, роутер загружает чанк юридических страниц и на `/learning/*`, и на `/style-guide` (9,3 КБ, 3,5 КБ сжатый). Поможет отдельный маршрут на каждую страницу | ⚪ Стиль | ✅ c21e075 |
-| `landing-quiz.scss:20`; `en.ts:360`, `de.ts:365` | Сырой цвет `rgb(23 10 14 / 45%)` в компоненте. В UI Kit осталось «the hero holds a real exercise», а там теперь игра | ⚪ Стиль | ✅ c21e075 |
-
-**Вердикт:** Можно мержить после первых трёх 🟡. Lint, lint:styles, typecheck, test (web 216, api 44), test:scripts (41), validate:data, check:contrast (472/472), build зелёные.
-
-Проверено в headless Chromium на сборке с `/O-Servus/` и сервере, который отвечает как GitHub Pages:
-- **Лендинг:** 246 слов (EN) и 226 (DE). Игра и тропа проходятся с клавиатуры, фокус не теряется, удержание Enter делает один шаг. Без эндпоинта форма честно говорит, что заявка не получена; с тестовым сервером ошибка 500 показывает сообщение, фокус остаётся на кнопке, повтор проходит. Бонусов на сайте нет.
-- **Юридические страницы:** `/impressum` и `/datenschutz` отвечают 200, ссылки есть в подвале всех 12 открытых страниц, данные владельца только в `legal.config.ts`, запрещённых упоминаний нет. Текст о хранении сверен с кодом независимо от теста: просмотр страниц записей не создаёт, cookies 0, чужих запросов 0, список ключей полный.
-- **Навигация:** «Назад» и «вперёд» с `anchorScrolling` возвращают на место на лендинге и в обучении, прямой `/#signup` и медленная сеть работают, заголовки страниц меняются верно.
-- **Раскладка:** 320–2560px без горизонтальной прокрутки; меню обучения остаётся на месте при прокрутке до конца, короткая страница занимает ровно высоту окна. axe в браузере (вместе с контрастом и размером целей) без нарушений на 5 страницах в 4 режимах при 320 и 1280px.
-
-Не проверены VoiceOver, Safari, Firefox, зум 200 %, реальный деплой на Pages и юридическая полнота текста.
-
-**После ревью (автор, c21e075):** исправлены все 11 замечаний. Проверено в Chromium: вердикт в игре сохраняется при смене языка; пустой живой регион есть в дереве доступности (`live: polite`); «Join the list» с `/datenschutz` ведёт к форме без перезагрузки, «Назад» возвращает на место; на `/learning/trainer` и `/style-guide` юридический чанк не грузится. Мутации из замечания про `legal-pages.test.mjs` (17 штук) теперь роняют тест. Тестов в web 225. Независимой повторной проверки не было.
-
-### [2026-12-24] ⚠️ WARNINGS — Wave 4 lane W: названия страниц, фокус при навигации, язык курса (`feat/accessibility-pass` @ 06b5fe7)
-
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS (блокеров релиза `v0.2.0` нет, все замечания могут подождать; полное повторное ревью не нужно)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `words-trainer.html:42,61` | Собственные слова ученика помечены языком курса. В Chromium: свой список с «Rucksack — backpack», «Show translation» → `backpack` с `lang="ru"`, и скринридер выбирает для английского слова русский голос. До ветки перевод читался языком меню. Язык своих переводов неизвестен, редактор списков их и не помечает. С `CONTENT_LANG = 'en'` ошибка останется, но уже для русских переводов. Не ставить `lang`, если `isOwnWord(word.id)` | 🟡 Важно | ✅ 5164ffe |
-| `app.config.ts:12`, `exercise-free-production.html:4` | Две поломки проходят все 251 тест web. Без провайдера `TitleStrategy` вкладки на сборке называются «unit» и «imprint»: в маршрутах теперь ключи, а спеки подключают стратегию сами. Без `[for]` у скрытой подписи поле свободного ответа остаётся без имени (WCAG 4.1.2). Сейчас и то и другое работает. Брать провайдеры из `appConfig`, в спеке раннера проверять имя поля | 🟡 Важно | ✅ 5164ffe |
-| `exercise-items.html:37,56`, `roadmap-page.html:41` | Немецкое помечено как русское: 9 из 24 подсказок к пропускам (`sein` в дне 1; `aufstehen`, `anrufen`, `einkaufen`, `mitkommen`, `ankommen` в дне 13), пункт «mit / zu / bei + Dativ» в дне 14, 9 названий тем роадмапа (`Akkusativ`, `Genitiv`, `Relativsätze`…). Комментарий в строке 37 говорит, что подсказка всегда на языке ученика. До ветки они читались языком меню, то есть тоже неверно. Решить в шаге 3 спринта, вместе с данными | ⚪ Стиль | ❌ |
-| `content-lang.directive.spec.ts` | Спек ловит непомеченный текст курса, но не обратную ошибку. Тесты зелёные, если убрать `lang="de"` у названия уровня, экзамена, шкалы или надзаголовка панели; пометить русским название экзамена или немецкий пример в теории; пометить языком курса подзаголовки всех колод. Не покрыты и перевод в вердикте тренажёра (`words-trainer.html:61`), и `tabindex` у `main` в UI Kit. Закрыть до смены `CONTENT_LANG` | ⚪ Стиль | ✅ 5164ffe |
-| `page-navigation.service.ts:43-44` | «Назад» на адрес с якорем теряет фокус. `/datenschutz` → «Join the list» → «Open the trainer» → «Назад»: место на `/#signup` восстановлено, фокус на `body`, следующий Tab уводит к логотипу наверх. При возврате роутер восстанавливает прокрутку и к якорю не идёт, так что комментарий верен только для перехода вперёд. Помогает убрать условие `!fragment`: проверено на сборке, 3 из 3, вперёд фокус по-прежнему на форме | ⚪ Стиль | ✅ 5164ffe |
-| `page-navigation.service.ts:42` | Живой регион хранит готовую строку. После перехода и смены EN → DE в нём остаётся «Units · Ö-Servus» при `lang="de"` у страницы и заголовке вкладки «Einheiten · Ö-Servus»; при чтении страницы подряд это второй элемент. Очищать при смене языка | ⚪ Стиль | ✅ 5164ffe |
-| `exercise-items.html:77`, `exercise-free-production.html:12`, `playlist-editor.html:66-67,78-79` | Подсказки в полях («Your answer», «One sentence per line»), а в редакторе и `aria-label`, на языке меню, а поле `lang="de"`. Та же причина, по которой в этой ветке `aria-label` заменён подписью. Было и в `dev` | ⚪ Стиль | ❌ |
-| `docs/design-system.md:120,124` | «Три вещи каркас делает сам, повторять их в страницах не нужно», но `appContentLang` ставится руками у каждого текста, как и сказано в `CLAUDE.md:130`. Новая страница по этому документу останется без пометки | ⚪ Стиль | ✅ 5164ffe |
-
-**Вердикт:** Можно мержить в `dev` и выпускать `v0.2.0`. Первые два 🟡 — небольшие правки, их лучше внести до смены языка курса. Lint, lint:styles, typecheck, test (web 251, api 44, shared 5), test:scripts (42), validate:data, build зелёные.
-
-Проверено в headless Chromium на сборке с `/O-Servus/` и сервере, который отвечает как GitHub Pages:
-- **Названия:** верны на всех проверенных страницах и меняются вместе с языком меню без перехода.
-- **Фокус:** первая загрузка фокус не трогает и ничего не объявляет; Enter в меню, на карточке дня, в ссылке из панели роадмапа и в меню на телефоне переводит фокус на `main`, обводки нет. «Назад» и «вперёд» возвращают прокрутку. «Назад» с открытой панелью закрывает её.
-- **Гонки:** два нажатия подряд (медленные чанки, один тик, 3 мс) приводят на последнюю страницу. Если чанк не загрузился, фокус остаётся на ссылке и ничего не объявлено.
-- **Язык:** обход текста на лендинге, `/impressum`, 15 днях и в разделах обучения: русского без `lang="ru"` нет, кроме известного `sie (они)`. Пробелы у вложенных `span` на месте («Day 1 · Звуки…», «die Stadt · город»).
-- **Поле свободного ответа:** имя и описание есть в дереве доступности, `id` не повторяются.
-- **axe:** 26 прогонов (11 страниц и две панели, 320 и 1280px, светлая тема, EN) без нарушений; горизонтальной прокрутки при 320px на четырёх страницах обучения нет.
-
-Мутации (30, в отдельном worktree): названия, объявление, фокус, пропуск первой страницы и якоря, пометка большинства текстов курса и пробел в роадмапе тестами защищены. `preventScroll` и `anchorScrolling` тестами не покрыты, в браузере работают.
-
-Числа в `progress.md` сверены (208 слов, 210 записей, 15 дней, 71 упражнение, 75 тем). На четырёх снимках README личных данных нет, `docs/refferences-for-design` в git не попал. Не проверены VoiceOver, Safari, Firefox, зум 200 % и 400 %, тёмная и контрастная темы, реальный деплой.
-
-**После ревью (автор, 5164ffe):** исправлены замечания 1, 2, 4, 5, 6 и 8. Собственные слова ученика больше не помечаются языком курса; спеки берут провайдеры из `appConfig`; у поля свободного ответа проверяется имя; спека языка проверяет и обратную ошибку (немецкий и меню не помечены как текст курса); фокус переходит на страницу и при возврате к адресу с якорем; живой регион следует за языком меню. Пять поломок, внесённых специально, теперь роняют тесты. Замечание 3 (немецкое внутри текстов курса) и 7 (плейсхолдеры в немецких полях) в бэклоге `progress.md`.
-
-### [2026-12-24] ⚠️ WARNINGS — Спринт v0.3.0, шаг 0: снят прежний курс и Notion (`feat/content-reset` @ f42be67)
-
-**Проверяющий:** reviewer
-**Статус:** ⚠️ WARNINGS (блокеров мержа в `dev` нет; 🟡 — до ввода нового курса, полное повторное ревью не нужно)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `units-progress.service.ts:5`, `scripts/generate-exercises.mjs:98` | Прогресс прежнего курса засчитывается новому. Генератор называет упражнения `day-N-…`, у снятого курса были такие же id (`day-1-speaking`, `day-1-gap`). Проверено в Chromium: в `localStorage` остался `day-1-speaking`, новый день 1 с фикстурами сразу показывает «Completed: 1 / 2». Коснётся всех, кто занимался на `v0.2.0`. Сменить ключ хранения (и `privacy.ts`) или давать новым упражнениям другие id | 🟡 Важно (до `v0.3.0`) | ✅ 78f5b7d |
-| `course-empty.spec.ts`, `lexicon.service.ts:45`, `units-page.html:7`, `roadmap-page.ts:22`, `unit-page.ts:41` | Разница между «курс пуст» и «ещё не загрузился» тестами не защищена. Все 263 теста зелёные, если показывать «We are rebuilding the course» или «Unit not found» во время загрузки (4 поломки), и если вернуть `CONTENT_LANG = 'ru'`. Сейчас всё это работает верно | ⚪ Стиль | ✅ 78f5b7d |
-| `lexicon.service.ts:26`, `units-page.ts:27`, `roadmap.service.ts:32` | Сбой загрузки не выдаётся за пустой курс, но и не объясняется: лексикон вечно «Loading the lexicon…», дни и роадмап пустые, а при сбое `lexicon.json` не открывается и список своих слов, хотя сеть ему не нужна. По коду так было и в `dev`, но теперь свои слова — единственное, чем можно заниматься | ⚪ Стиль | ❌ (бэклог) |
-| `unit-page.html:134` | У страницы «Unit not found» нет `h1` (axe: `page-has-heading-one`), вкладка называется «Day 1». Пока курс пуст, сюда ведут все старые закладки на дни | ⚪ Стиль | ✅ 78f5b7d (название вкладки в бэклоге) |
-| `README.md:160`; `docs/ai-workflow.md:94,97`; `styles/_fonts.scss:3` | Остатки: поле `note`, которого в `lexicon.json` нет; навык «sync Notion»; `validate:data` «checks … words»; «course texts are in Russian» | ⚪ Стиль | ✅ 78f5b7d |
-| `en.ts:229`, `de.ts:229`, `index.html:8` | Первый экран и описание для поиска обещают «short daily exercises», которых сейчас нет. FAQ говорит правду. До мержа в `main` решить владельцу | ⚪ Стиль | ❌ (решает владелец) |
-
-**Вердикт:** Можно мержить в `dev`. Lint, lint:styles, typecheck, test (web 263, api 44, shared 5), test:scripts, validate:data, check:contrast, build, build:api и e2e (47) зелёные.
-
-Проверено в headless Chromium на сборке:
-- **Пустой курс:** 9 адресов, EN и DE, 320 и 1280px: пустые состояния на месте, горизонтальной прокрутки нет, axe без нарушений, кроме `h1` выше. То же с маленьким курсом из фикстур.
-- **Свои слова:** ссылка из пустой страницы ведёт к спискам, список создаётся с клавиатуры, поиска по пустому словарю нет, тренажёр открывает свои слова. Списки со словами прежнего курса не ломаются: считают только то, что нашлось.
-- **Генератор:** `--dry-run` работает на копии фикстур, на пустом курсе и для неизвестного дня даёт понятную ошибку. Неиспользуемых ключей i18n нет.
-
-Не проверены VoiceOver, Safari, Firefox, тёмная и контрастная темы, режим `start:api`, реальный вызов Claude API.
-
-**Повторная проверка (reviewer, 78f5b7d): ✅ APPROVED, можно мержить в `dev`.** Lint, lint:styles, typecheck, test (web 268, api 44, shared 5), test:scripts (26), validate:data, build, build:api и e2e (47) зелёные. В Chromium: старый `day-1-speaking` новому дню 1 больше не засчитывается («Completed: 0 / 2»), у несуществующего дня есть `h1`, при пустом курсе и объяснение, axe без нарушений. Четыре поломки на выборку (язык курса, старый ключ, «пусто» и «не найдено» во время загрузки) тесты ловят.
-
-Новое, ⚪: `privacy.ts:50` — у тех, кто занимался на `v0.2.0`, запись `o-servus-exercise-progress` остаётся в браузере, а в списке «Diese Einträge gibt es» её больше нет. Удалять старый ключ при запуске или назвать его в списке; решить до мержа в `main`. ✅ 932349c: старый ключ удаляется при запуске сайта.
-
-### [2026-12-24] ❌ REJECTED — Спринт v0.3.0, шаг 1: API админки, выпуски, экспорт (`feat/admin-api` @ e87f604)
-
-**Проверяющий:** reviewer
-**Статус:** ❌ REJECTED (один блокер, правка небольшая; полное повторное ревью не нужно, достаточно проверить исправление)
-
-| Файл | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `admin.service.ts:207-211`, `admin.repository.ts:56-58`, `0003_admin.ts:12` | Номер версии не защищает от второй вкладки, правка теряется молча. Версия живёт вместе с черновиком: после «Готово» и после отмены она снова `null`, потом снова 1. Воспроизведено на собранном сервере. (а) Вкладка 1 открыла `tram` (версия `null`), вкладка 2 исправила перевод и нажала «Готово», вкладка 1 сохраняет старую копию с `null` → 200, «Готово» → 200, исправление пропало. (б) Вкладка 1 держит версию 1, вкладка 2 сделала «Готово» и начала новый черновик, он тоже версии 1; сохранение вкладки 1 → 200, новая работа стёрта. Нужен номер, который не повторяется и есть у готового слова тоже. `lexemes.updated_at` не подойдёт: при правке одного перевода он не меняется (проверено) | 🔴 Критично | ✅ b57a860 |
-| `admin.e2e.ts`, `lexeme-rules.spec.ts:106-111` | Поломки, которые проходят все тесты. Потеря данных: маппер теряет `irregular`, `separable`, `superlative`, картинку, аудио примера или пишет в Präteritum форму Partizip II (круговая проверка сравнивает уже испорченное слово, глаголов и прилагательных в e2e нет); «Готово» стирает переводы на другие языки; слово после правки уезжает в конец лексикона. Защита: убраны общая блокировка в `change` и в сиде (тест «two saves at the same moment» проходит случайно: без блокировки сервер в двух попытках из четырёх принял все 5 сохранений одной версии), проверка `--force` в `cli.ts`, адрес `127.0.0.1` в `main.ts`. Ещё: `/api/units` из таблиц вместо выпуска, экспорт без временного файла, `drafts: 0` в предпросмотре, `http` в адресе картинки | 🟡 Важно | ✅ b57a860 |
-| `cli.ts:16-20` | После `db:migrate:down --force` следующий `db:migrate:down` уже без `--force` удаляет таблицы слов (было 211 слов, стало 0): проверка ищет `lexeme_drafts`, а отметку `content.editedAt` не смотрит. Потом `up` и сид отказывает: «0 drafts, 0 releases», хотя терять нечего. Проверять отметку независимо от таблиц | ⚪ Стиль | ✅ b57a860 |
-| `export.ts:21-22` | Каждый файл заменяется целиком, но пара — нет. При сбое на `units.json` остаётся новый `lexicon.json` (211 слов) и старый `units.json`, код выхода 1. Сначала записать оба временных файла, потом переименовать | ⚪ Стиль | ✅ b57a860 |
-| `admin.schemas.ts:5` | Символ U+0000 или непарный суррогат в любом тексте → 500 вместо 400. Невидимые символы проходят проверку на дубликат: `Grün Haus` с разложенным `ü` (NFD), с неразрывным пробелом или с нулевым пробелом становится вторым готовым словом. Нормализовать в схеме: NFC, пробелы, запрет управляющих символов | ⚪ Стиль | ✅ b57a860 (кроме адресов картинок и аудио) |
-| `docs/admin-design.md:104`, `lexeme-rules.ts` | Расхождение с проектом: предупреждения «слово переименовано, а упражнения содержат старое написание» нет. `Land` → `Landxx` у слова из дня курса: замечание не появилось. Сделать или перенести в этап 3 в документе | ⚪ Стиль | ✅ 0f787f3 (перенесено в этап 3) |
-| `lexicon.repository.ts:27-32` | До первого выпуска готовое слово видно в `/api/lexicon` сразу после «Готово» (проверено на пустом курсе). README это описывает, раздел 5 проекта обещает обратное. Решение: первая правка создаёт выпуск из того, что загрузил сид | ⚪ Стиль | ✅ b57a860 |
-| `admin.openapi.ts:9,14,16`, `admin.controller.ts:104,131` | OpenAPI: `version` у `/ready` помечена `nullable`, а `null` даёт 400; у `POST /lexemes` описана `version`, но она запрещена; в схеме 422 нет `issues` и `blocked`; у 400 `message` — список. 409 значит и «изменено в другом месте», и «пример чужого слова»: второй случай перезагрузкой не решить | ⚪ Стиль | ✅ b57a860 |
-| `.claude/rules/backend.md:20` | SQL теперь есть и в `database/content-writer.ts`, `database/content-lock.ts`, в списке разрешённых мест их нет | ⚪ Стиль | ✅ b57a860 |
-
-**Вердикт:** Блокер исправить до мержа: интерфейс, который сейчас пишется, опирается на эти номера версий. Второе замечание лучше закрыть тем же коммитом, остальное может подождать. Lint, lint:styles, typecheck, test (web 263, api 78, shared 5), test:scripts, validate:data, check:contrast, build, build:api и e2e (73) зелёные.
-
-Проверено на собранном сервере и своей базе (PostgreSQL 14):
-- **Правки:** 210 слов из `v0.2.0` открыты, сохранены и отмечены готовыми: лексикон до и после совпал полностью. 20 одновременных «Готово» → одно 200, 10 публикаций → одна 201, 60 одновременных созданий без ошибок. Переводы на другие языки на месте. Сид, `db:reset` и `db:migrate:down` отказывают после первой правки.
-- **Ученики:** когда выпуск есть, черновики и готовые слова в `/api/lexicon`, `/api/units` и упражнениях не видны.
-- **Доступ:** слушает только `127.0.0.1`; чужой `Origin`, `null`, соседний порт и чужой `Host` → 403; простой межсайтовый POST с `text/plain` → 400; тело больше 100 КБ → 413; с `NODE_ENV=production` не запускается; без `ADMIN_ENABLED` адресов нет.
-- **Экспорт:** файлы равны ответам API, повторный экспорт байт в байт. Если слова упражнения в выпуске нет, это находит `validate:data`.
-- **Миграция и CI:** `db.generated.ts` совпадает со сгенерированным заново; `up` и сид после e2e проходят; `.nvmrc` (22.23.1) загружает `lexeme-rules.ts` без флагов.
-
-Мутации (35 в этой ветке, 6 в `feat/content-reset`, в отдельных worktree): 16 и 5 не пойманы, все перечислены выше. Не проверены Docker-образ и сам прогон GitHub Actions, PostgreSQL 17, настоящая DNS-подмена в браузере, работа сайта через API.
-
-**Повторная проверка (reviewer, 79383d3): ⚠️ WARNINGS, блокер закрыт, можно мержить в `dev`.** Lint, lint:styles, typecheck, test (web 268, api 79, shared 5), test:scripts (26), validate:data, build, build:api и e2e (91) зелёные, ветка сливается с `dev` без конфликтов.
-
-- **Версии:** оба прежних сценария дают 409, новая работа цела. То же для отмены с новым черновиком, для удалённого нового слова (404) и для «Готово» без черновика. 5 раз по 18 одновременных сохранений, «Готово» и отмен: каждый раз проходит одно. 727 случайных действий из пяти вкладок с устаревшими копиями: ни одной потерянной правки, ни одного лишнего отказа.
-- **Первый выпуск:** на пустом курсе и на фикстурах готовое слово до публикации не видно, предпросмотр до первой правки пуст, экспорт сразу после первого черновика равен файлам сида, сид отказывает.
-- **Поломки:** 15 на выборку (10 прежних и 5 новых: версия не растёт при сохранении, отмене или «Готово», удаляется вместе с черновиком, нет первого выпуска) пойманы, контрольный прогон без изменений зелёный.
-
-| Файл (новое) | Проблема | Серьёзность | Исправлено |
-|---|---|---|---|
-| `admin.service.ts:135,216` | Первый выпуск создаётся по отметке о правке, а не по отсутствию выпуска. После `db:migrate:down --force` и `db:migrate` отметка есть, выпусков нет. Тогда готовое слово сразу видно на сайте, публикация всегда отвечает 409 «Nothing has changed», экспорт отказывает, сид тоже: слова в базе есть, а выгрузить их нечем (воспроизведено). Проверять, есть ли текущий выпуск | 🟡 Важно | ✅ e1bce25 |
-| `commands.ts:26` | Совет «Save it with pnpm content:export, or add --force» обещает лишнее: экспорт пишет только выпуск. С черновиком и готовым словом без выпуска в файлах 0 из 2, после `--force` они пропадут. Написать, что черновики и невыпущенные слова в файлы не попадают | 🟡 Важно | ✅ e1bce25 |
-| `admin.schemas.ts:25` | U+0000 или непарный суррогат в адресе картинки или аудио по-прежнему даёт 500: `mediaUrl` не проходит через новую проверку текста | ⚪ Стиль | ✅ e1bce25 |
-| `0003_admin.ts:17,42` | Миграция изменена на месте. База, где она уже выполнена в прежнем виде: `up` пишет «Nothing to do», `/api/admin/lexemes` отвечает 500, `down` и `reset --force` падают на `lexeme_versions`. Помогает только `dropdb`. Проверить свою базу разработки | ⚪ Стиль | ✅ проверено: `o_servus_dev` эту миграцию не выполняла |
-| `create-db.ts:10` | Было и в `dev`: обрыв свободного соединения (перезапуск PostgreSQL) завершает процесс API, а README обещает 503. У пула нет обработчика `error` | ⚪ Стиль | ✅ e1bce25 |
-
-Первые два 🟡 лучше исправить до ввода настоящих слов, мерж они не держат. Не проверены Docker-образ, GitHub Actions и PostgreSQL 17; тест «everywhere without the admin» ждёт адрес `::` и на машине без IPv6 упадёт (по чтению кода).
-
-**После повторной проверки (автор, e1bce25 и 932349c, без ещё одной проверки):** новые замечания исправлены, тест адреса больше не зависит от IPv6. e2e 94, web 269. Три поломки (первый выпуск по отметке, непроверенный адрес, нет обработчика у пула) роняют свои тесты.
+**Verdict:** merge after the important fixes, no second full review. **Checked:** facts against the code, old and new versions, links, anchors, front matter, `lint`, `typecheck`, `test:scripts`. **Not checked:** external links, how GitHub renders the diagrams, the condensed log sentence by sentence. The fixes had no further review.
