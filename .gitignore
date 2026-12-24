@@ -56,3 +56,6 @@ Thumbs.db
 CLAUDE.local.md
 .claude/agent-memory-local/
 drafts/.local/
+
+# Design references: third-party screenshots and stylesheets, not ours to publish
+docs/refferences-for-design/
