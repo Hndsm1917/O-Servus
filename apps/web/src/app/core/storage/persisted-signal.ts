@@ -28,6 +28,15 @@ export function writeStorage(key: string, value: string): boolean {
   }
 }
 
+/** Removes a key; without storage there is nothing to remove. */
+export function removeStorage(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Private mode or blocked storage.
+  }
+}
+
 /**
  * A writable signal backed by localStorage: read once at creation, written
  * synchronously on every `set` / `update`. Every storage access is guarded
