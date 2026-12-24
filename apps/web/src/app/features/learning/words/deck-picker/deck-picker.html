@@ -1,5 +1,5 @@
 <div class="deck-picker">
-  <div class="deck-picker__modes" role="group" [attr.aria-label]="locale.t().wordsTrainer.modeGroup">
+  <div class="toggle-group" role="group" [attr.aria-label]="locale.t().wordsTrainer.modeGroup">
     @for (item of modes; track item) {
       <button
         class="toggle"
@@ -14,11 +14,11 @@
   </div>
 
   @for (group of groups(); track group.id) {
-    <section class="deck-picker__group">
-      <h2 class="deck-picker__group-title">{{ group.title }}</h2>
+    <section class="page__section">
+      <h2 class="page__heading">{{ group.title }}</h2>
 
       @if (group.decks.length === 0 && group.id === 'playlists') {
-        <p class="deck-picker__empty">{{ locale.t().decks.noPlaylists }}</p>
+        <p class="page__empty">{{ locale.t().decks.noPlaylists }}</p>
       }
 
       <ul class="deck-picker__list">
@@ -27,7 +27,7 @@
             <button
               class="deck"
               type="button"
-              [class.deck--empty]="deck.total === 0"
+              [class.deck--editable]="deck.editable"
               [disabled]="deck.total === 0"
               (click)="pick(deck.ref)"
             >
@@ -45,23 +45,18 @@
                   {{ deck.known }} {{ locale.t().decks.knownLabel }}
                 </span>
 
-                <span
-                  class="deck__bar"
-                  role="progressbar"
-                  [attr.aria-valuenow]="deck.percent"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  [attr.aria-label]="deck.title"
-                >
-                  <span class="deck__bar-fill" [style.width.%]="deck.percent"></span>
-                </span>
+                @if (deck.known > 0) {
+                  <!-- The line above already says it in words. -->
+                  <progress class="progress__bar deck__bar" aria-hidden="true" max="100" [value]="deck.percent"></progress>
+                }
               }
             </button>
 
             @if (deck.editable) {
               <button
-                class="btn btn--ghost deck-picker__edit"
+                class="btn btn--ghost btn--sm deck-picker__edit"
                 type="button"
+                aria-haspopup="dialog"
                 [attr.aria-label]="locale.t().decks.editAria + deck.title"
                 (click)="editPlaylist.emit(deck.ref.id)"
               >
@@ -73,7 +68,7 @@
 
         @if (group.id === 'playlists') {
           <li class="deck-picker__item">
-            <button class="deck deck--create" type="button" (click)="createPlaylist.emit()">
+            <button class="deck deck--create" type="button" aria-haspopup="dialog" (click)="createPlaylist.emit()">
               <span class="deck__title">{{ locale.t().decks.createPlaylist }}</span>
               <span class="deck__subtitle">{{ locale.t().decks.createHint }}</span>
             </button>

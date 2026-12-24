@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { GapFillExercise, MultipleChoiceExercise, TransformExercise } from '@o-servus/shared';
 
+import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../../testing/axe';
 import { ExerciseItems } from './exercise-items';
 
 const TRANSFORM: TransformExercise = {
@@ -53,8 +54,8 @@ describe('ExerciseItems', () => {
   }
 
   async function choose(item: number, option: number) {
-    const groups = el.querySelectorAll('.exercise-items__options');
-    groups[item].querySelectorAll<HTMLButtonElement>('button')[option].click();
+    const groups = el.querySelectorAll('fieldset');
+    groups[item].querySelectorAll('input')[option].click();
     await fixture.whenStable();
   }
 
@@ -63,7 +64,8 @@ describe('ExerciseItems', () => {
     await fixture.whenStable();
   }
 
-  const itemClass = (i: number) => el.querySelectorAll('.exercise-items__item')[i].className;
+  const verdict = (i: number) =>
+    el.querySelectorAll('.exercise-items__item')[i].querySelector('.exercise-items__verdict')?.className ?? '';
 
   describe('transform / gap-fill answers', () => {
     it('should ignore case, surrounding and repeated whitespace', async () => {
@@ -99,21 +101,36 @@ describe('ExerciseItems', () => {
       await check();
 
       expect(completed).toBe(0);
-      expect(itemClass(0)).toContain('--correct');
-      expect(itemClass(1)).toContain('--incorrect');
-      expect(el.querySelector('[aria-live="polite"]')).not.toBeNull();
+      expect(verdict(0)).toContain('--correct');
+      expect(verdict(1)).toContain('--incorrect');
+      expect(el.querySelector('[aria-live="polite"]')?.textContent).toContain('1 / 2');
 
       await type(1, 'er hat gegessen');
       await check();
       expect(completed).toBe(1);
     });
 
-    it('should treat empty answers as incorrect', async () => {
+    it('should call an empty answer missing, not wrong', async () => {
       await setup(GAP_FILL);
       await check();
 
       expect(completed).toBe(0);
-      expect(itemClass(0)).toContain('--incorrect');
+      expect(verdict(0)).toContain('--empty');
+      expect(el.querySelector('input')?.getAttribute('aria-invalid')).toBeNull();
+    });
+
+    it('should tie the verdict and the hint to the field', async () => {
+      await setup(GAP_FILL);
+      await type(0, 'hast');
+      await check();
+
+      const input = el.querySelector('input');
+      const described = (input?.getAttribute('aria-describedby') ?? '')
+        .split(' ')
+        .map((id) => el.querySelector(`[id="${id}"]`)?.textContent?.trim());
+
+      expect(input?.getAttribute('aria-invalid')).toBe('true');
+      expect(described).toEqual(['(essen)', 'Not quite']);
     });
   });
 
@@ -125,19 +142,32 @@ describe('ExerciseItems', () => {
       await check();
 
       expect(completed).toBe(0);
-      expect(itemClass(0)).toContain('--correct');
-      expect(itemClass(1)).toContain('--incorrect');
+      expect(verdict(0)).toContain('--correct');
+      expect(verdict(1)).toContain('--incorrect');
 
       await choose(1, 1);
       await check();
       expect(completed).toBe(1);
     });
 
-    it('should treat unanswered items as incorrect', async () => {
+    it('should call unanswered items missing and not complete', async () => {
       await setup(MULTIPLE_CHOICE);
       await check();
 
       expect(completed).toBe(0);
+      expect(verdict(0)).toContain('--empty');
+    });
+
+    it('should not judge a new choice before the next check', async () => {
+      await setup(MULTIPLE_CHOICE);
+      await choose(1, 0);
+      await check();
+      expect(el.querySelectorAll('.choice--incorrect')).toHaveLength(1);
+
+      await choose(1, 2);
+
+      expect(el.querySelectorAll('.choice--incorrect')).toHaveLength(0);
+      expect(verdict(1)).toBe('');
     });
   });
 
@@ -150,6 +180,8 @@ describe('ExerciseItems', () => {
 
       expect(completed).toBe(1);
       expect(el.querySelector('.exercise-items__footer button')).toBeNull();
+      // The pressed button is gone, focus is on the message that replaced it.
+      expect(document.activeElement?.className).toContain('notice--success');
     });
 
     it('should lock multiple-choice selection after completion', async () => {
@@ -159,10 +191,21 @@ describe('ExerciseItems', () => {
       await check();
       await choose(0, 1);
 
-      const pressed = el.querySelectorAll('.exercise-items__options')[0].querySelectorAll('button')[0];
-      expect(pressed.getAttribute('aria-pressed')).toBe('true');
+      const inputs = [...el.querySelectorAll('input')];
+      expect(inputs.every((input) => input.disabled)).toBe(true);
+      expect(inputs[0].checked).toBe(true);
     });
   });
+
+  it('should have no WCAG 2.2 AA violations axe can see, before and after a check', async () => {
+    for (const exercise of [TRANSFORM, GAP_FILL, MULTIPLE_CHOICE]) {
+      TestBed.resetTestingModule();
+      await setup(exercise);
+      expect(await axeViolations(el)).toEqual([]);
+      await check();
+      expect(await axeViolations(el)).toEqual([]);
+    }
+  }, AXE_PAGE_TIMEOUT);
 
   describe('input change', () => {
     it('should reset answers, results and completion when the exercise changes', async () => {

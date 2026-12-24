@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import type { SpeakingExercise } from '@o-servus/shared';
 
+import { axeViolations } from '../../../../../../testing/axe';
 import { ExerciseSpeaking } from './exercise-speaking';
 
 const SPEAKING: SpeakingExercise = {
@@ -34,20 +35,32 @@ describe('ExerciseSpeaking', () => {
     await fixture.whenStable();
   });
 
-  it('should keep the done button disabled until every checklist item is ticked', async () => {
-    expect(doneButton()?.disabled).toBe(true);
+  it('should say what is missing until every checklist item is ticked', async () => {
     await tick(0);
-    expect(doneButton()?.disabled).toBe(true);
+    doneButton()?.click();
+    await fixture.whenStable();
+
+    expect(completed).toBe(0);
+    expect(el.querySelector('.speaking__hint .notice--warning')).not.toBeNull();
+
     await tick(1);
-    expect(doneButton()?.disabled).toBe(false);
+    expect(el.querySelector('.speaking__hint .notice--warning')).toBeNull();
+    doneButton()?.click();
+    await fixture.whenStable();
+    expect(completed).toBe(1);
+  });
+
+  it('should not complete after un-ticking an item', async () => {
+    await tick(0);
+    await tick(1);
+    await tick(1);
+    doneButton()?.click();
+    await fixture.whenStable();
     expect(completed).toBe(0);
   });
 
-  it('should disable the button again after un-ticking an item', async () => {
-    await tick(0);
-    await tick(1);
-    await tick(1);
-    expect(doneButton()?.disabled).toBe(true);
+  it('should have no WCAG 2.2 AA violations axe can see', async () => {
+    expect(await axeViolations(el)).toEqual([]);
   });
 
   it('should emit completed exactly once and lock the checklist', async () => {
@@ -69,6 +82,6 @@ describe('ExerciseSpeaking', () => {
     await fixture.whenStable();
 
     expect(checkboxes().every((box) => !box.checked && !box.disabled)).toBe(true);
-    expect(doneButton()?.disabled).toBe(true);
+    expect(doneButton()).not.toBeNull();
   });
 });

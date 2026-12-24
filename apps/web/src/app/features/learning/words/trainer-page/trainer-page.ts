@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
+import type { ElementRef } from '@angular/core';
 import type { DeckRef, TrainerMode } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
@@ -18,6 +26,8 @@ import { WordsTrainer } from '../words-trainer/words-trainer';
 export class TrainerPage {
   private readonly decks = inject(DecksService);
   private readonly playlists = inject(PlaylistsService);
+
+  private readonly pageTitle = viewChild.required<ElementRef<HTMLElement>>('pageTitle');
 
   protected readonly locale = inject(LocaleService);
 
@@ -40,10 +50,13 @@ export class TrainerPage {
   protected startSession(pick: DeckPick): void {
     this.sessionMode.set(pick.mode);
     this.deckRef.set(pick.ref);
+    // The deck list and the session replace each other.
+    this.pageTitle().nativeElement.focus();
   }
 
   protected leaveSession(): void {
     this.deckRef.set(null);
+    this.pageTitle().nativeElement.focus();
   }
 
   protected createPlaylist(): void {
@@ -59,9 +72,11 @@ export class TrainerPage {
     const id = this.editingPlaylistId();
     this.editingPlaylistId.set(null);
 
-    // The playlist may have just been deleted from inside the drawer.
-    if (id && this.deckRef()?.kind === 'playlist' && !this.playlists.playlist(id)) {
-      this.deckRef.set(null);
+    // The playlist may have just been deleted from inside the drawer, and the
+    // button that opened it with the playlist.
+    if (id && !this.playlists.playlist(id)) {
+      if (this.deckRef()?.kind === 'playlist') this.deckRef.set(null);
+      this.pageTitle().nativeElement.focus();
     }
   }
 }

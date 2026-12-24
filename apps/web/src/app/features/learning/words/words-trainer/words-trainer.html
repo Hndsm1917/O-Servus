@@ -1,168 +1,146 @@
 <div class="trainer">
   @if (!fixedMode()) {
-    <div class="trainer__mode" role="group" [attr.aria-label]="locale.t().wordsTrainer.modeGroup">
-      <button
-        class="toggle"
-        type="button"
-        [class.toggle--active]="mode() === 'translation'"
-        [attr.aria-pressed]="mode() === 'translation'"
-        (click)="setMode('translation')"
-      >
-        {{ locale.t().wordsTrainer.modeTranslation }}
-      </button>
-
-      <button
-        class="toggle"
-        type="button"
-        [class.toggle--active]="mode() === 'gender'"
-        [attr.aria-pressed]="mode() === 'gender'"
-        (click)="setMode('gender')"
-      >
-        {{ locale.t().wordsTrainer.modeGender }}
-      </button>
-
-      <button
-        class="toggle"
-        type="button"
-        [class.toggle--active]="mode() === 'plural'"
-        [attr.aria-pressed]="mode() === 'plural'"
-        (click)="setMode('plural')"
-      >
-        {{ locale.t().wordsTrainer.modePlural }}
-      </button>
+    <div class="toggle-group" role="group" [attr.aria-label]="locale.t().wordsTrainer.modeGroup">
+      @for (item of modes; track item) {
+        <button
+          class="toggle"
+          type="button"
+          [class.toggle--active]="mode() === item"
+          [attr.aria-pressed]="mode() === item"
+          (click)="setMode(item)"
+        >
+          {{ modeLabel(item) }}
+        </button>
+      }
     </div>
   }
 
   @if (allWords().length === 0) {
-    <p class="trainer__empty">{{ locale.t().wordsShared.noWordsYet }}</p>
+    <p class="trainer__note">{{ locale.t().wordsShared.noWordsYet }}</p>
   } @else if (totalCount() === 0) {
-    <p class="trainer__empty">{{ locale.t().wordsTrainer.noWordsForMode }}</p>
+    <p class="trainer__note">{{ locale.t().wordsTrainer.noWordsForMode }}</p>
   } @else if (currentWord(); as word) {
     <div class="card trainer__card">
-      @if (mode() === 'plural') {
-        <p class="trainer__term" lang="de" aria-live="polite">
-          <span class="trainer__article">{{ word.gender }}</span> {{ word.term }}
-        </p>
-      } @else {
-        <p class="trainer__term" lang="de" aria-live="polite">{{ word.term }}</p>
-      }
+      <p class="trainer__term" lang="de" aria-live="polite">
+        @if (mode() === 'plural') {
+          <span class="trainer__article">{{ word.gender }}</span>
+        }
+        {{ word.term }}
+      </p>
 
-      @switch (mode()) {
-        @case ('gender') {
-          <div class="trainer__answers">
-            @for (gender of genders; track gender) {
-              <button
-                class="btn btn--secondary"
-                type="button"
-                lang="de"
-                [disabled]="revealed()"
-                (click)="guessGender(gender)"
-              >
-                {{ gender }}
-              </button>
-            }
+      <!-- Stays in the DOM while empty: a live region only announces changes. -->
+      <div class="trainer__result" aria-live="polite">
+        @if (missingAnswer()) {
+          <div class="notice notice--warning">
+            <p class="notice__title">{{ locale.t().wordsTrainer.pluralMissing }}</p>
           </div>
+        } @else if (revealed()) {
+          @if (mode() === 'translation') {
+            <p class="trainer__translation">{{ word.translation }}</p>
 
-          @if (revealed()) {
-            <p class="trainer__feedback" aria-live="polite">
-              @if (lastAnswerCorrect()) {
-                <span class="badge badge--success">{{ locale.t().wordsTrainer.correct }}</span>
-              } @else {
-                <span class="badge"
-                  >{{ locale.t().wordsTrainer.incorrectPrefix }}<span lang="de">{{ word.gender }}</span></span
-                >
-              }
-            </p>
-
-            <button class="btn btn--primary" type="button" (click)="next()">
-              {{ locale.t().wordsTrainer.next }}
-            </button>
+            @if (word.example) {
+              <p class="trainer__example" lang="de">{{ word.example }}</p>
+            }
+            @if (word.example && word.exampleTranslation) {
+              <p class="trainer__note">{{ word.exampleTranslation }}</p>
+            }
+          } @else {
+            <div
+              class="notice"
+              [class.notice--success]="lastAnswerCorrect()"
+              [class.notice--danger]="!lastAnswerCorrect()"
+            >
+              <p class="notice__title">
+                {{ lastAnswerCorrect() ? locale.t().wordsTrainer.correct : locale.t().wordsTrainer.incorrect }}
+              </p>
+              <p class="notice__text">
+                <strong lang="de">{{ mode() === 'plural' ? word.plural : word.gender + ' ' + word.term }}</strong>
+                · {{ word.translation }}
+              </p>
+            </div>
           }
         }
+      </div>
 
-        @case ('plural') {
-          @if (!revealed()) {
+      <!-- Every state has one #action: the control that takes focus when the state begins. -->
+      @if (revealed()) {
+        @if (mode() === 'translation') {
+          <div class="trainer__answers">
+            <button #action class="btn btn--primary" type="button" (click)="markSelf(true)">
+              {{ locale.t().wordsTrainer.knewIt }}
+            </button>
+            <button class="btn btn--secondary" type="button" (click)="markSelf(false)">
+              {{ locale.t().wordsTrainer.didNotKnow }}
+            </button>
+          </div>
+        } @else {
+          <button #action class="btn btn--primary" type="button" (click)="next()">
+            {{ locale.t().wordsTrainer.next }}
+          </button>
+        }
+      } @else {
+        @switch (mode()) {
+          @case ('gender') {
+            <div class="trainer__answers">
+              @for (gender of genders; track gender) {
+                <button
+                  #action
+                  class="btn btn--secondary trainer__gender"
+                  type="button"
+                  lang="de"
+                  (click)="guessGender(gender)"
+                >
+                  {{ gender }}
+                </button>
+              }
+            </div>
+          }
+
+          @case ('plural') {
             <form class="trainer__plural" (submit)="$event.preventDefault(); checkPlural()">
-              <div class="field">
-                <label class="field__label" for="plural-guess">
-                  {{ locale.t().wordsTrainer.pluralPrompt }}
-                </label>
-
+              <label class="field">
+                <span class="field__label">{{ locale.t().wordsTrainer.pluralPrompt }}</span>
                 <input
-                  class="field__input trainer__plural-input"
-                  id="plural-guess"
+                  #action
+                  #plural
+                  class="field__input"
                   type="text"
                   lang="de"
                   autocomplete="off"
                   autocapitalize="off"
                   spellcheck="false"
                   [value]="pluralGuess()"
-                  (input)="onPluralInput($any($event.target).value)"
+                  (input)="onPluralInput(plural.value)"
                 />
-              </div>
+              </label>
 
               <div class="trainer__umlauts" role="group" [attr.aria-label]="locale.t().wordsTrainer.umlautsLabel">
                 @for (char of umlauts; track char) {
-                  <button class="btn btn--ghost trainer__umlaut" type="button" (click)="appendUmlaut(char)">
+                  <button
+                    class="btn btn--secondary btn--sm"
+                    type="button"
+                    lang="de"
+                    (click)="appendUmlaut(char); plural.focus()"
+                  >
                     {{ char }}
                   </button>
                 }
               </div>
 
-              <button class="btn btn--primary" type="submit" [disabled]="!pluralGuess().trim()">
-                {{ locale.t().wordsTrainer.check }}
-              </button>
+              <button class="btn btn--primary" type="submit">{{ locale.t().wordsTrainer.check }}</button>
             </form>
-          } @else {
-            <p class="trainer__feedback" aria-live="polite">
-              @if (lastAnswerCorrect()) {
-                <span class="badge badge--success">{{ locale.t().wordsTrainer.correct }}</span>
-              } @else {
-                <span class="badge">{{ locale.t().wordsTrainer.incorrect }}</span>
-              }
-            </p>
-
-            <p class="trainer__translation" lang="de">{{ word.plural }}</p>
-            <p class="trainer__example-translation">{{ word.translation }}</p>
-
-            <button class="btn btn--primary" type="button" (click)="next()">
-              {{ locale.t().wordsTrainer.next }}
-            </button>
           }
-        }
 
-        @default {
-          @if (!revealed()) {
-            <button class="btn btn--secondary" type="button" (click)="reveal()">
+          @default {
+            <button #action class="btn btn--primary" type="button" (click)="reveal()">
               {{ locale.t().wordsTrainer.showTranslation }}
             </button>
-          } @else {
-            <p class="trainer__translation" aria-live="polite">{{ word.translation }}</p>
-
-            @if (word.example) {
-              <p class="trainer__example">
-                <span lang="de">{{ word.example }}</span>
-                @if (word.exampleTranslation) {
-                  <br />
-                  <span class="trainer__example-translation">{{ word.exampleTranslation }}</span>
-                }
-              </p>
-            }
-
-            <div class="trainer__answers">
-              <button class="btn btn--primary" type="button" (click)="markSelf(true)">
-                {{ locale.t().wordsTrainer.knewIt }}
-              </button>
-              <button class="btn btn--secondary" type="button" (click)="markSelf(false)">
-                {{ locale.t().wordsTrainer.didNotKnow }}
-              </button>
-            </div>
           }
         }
       }
     </div>
 
-    <p class="trainer__score">
+    <p class="trainer__note">
       {{ locale.t().wordsTrainer.scoreLabel }}{{ score().correct }} / {{ score().total
       }}{{ locale.t().wordsTrainer.remainingLabel }}{{ availableWords().length }} / {{ totalCount() }}
     </p>
@@ -170,7 +148,7 @@
     <div class="card trainer__card">
       <p class="trainer__done">{{ locale.t().wordsTrainer.allDone }}</p>
 
-      <button class="btn btn--secondary" type="button" (click)="resetProgress()">
+      <button #action class="btn btn--secondary" type="button" (click)="resetProgress()">
         {{ locale.t().wordsTrainer.resetProgress }}
       </button>
     </div>

@@ -27,6 +27,12 @@
   }
 }
 
+.toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em;
+}
+
 // Windows contrast themes drop author backgrounds, and the pressed state with
 // them. The browser backplate would hide the text on Highlight, so it is off.
 @media (forced-colors: active) {

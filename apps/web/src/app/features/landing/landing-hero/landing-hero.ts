@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { DemoTask } from '../demo-task/demo-task';
-import { ScrollTo } from '../scroll-to.directive';
+import { ScrollTo } from '../../../core/a11y/scroll-to.directive';
 
 /** The promise on the left, a working exercise from the course on the right. */
 @Component({

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild
+} from '@angular/core';
+import type { ElementRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
@@ -20,12 +28,13 @@ import { WordIndexService } from '../word-index.service';
   imports: [PlaylistEditor, RouterLink],
   templateUrl: './playlists-page.html',
   styleUrl: './playlists-page.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'closeEditor()' }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class PlaylistsPage {
   private readonly playlists = inject(PlaylistsService);
   private readonly index = inject(WordIndexService);
+
+  private readonly pageTitle = viewChild.required<ElementRef<HTMLElement>>('pageTitle');
 
   protected readonly locale = inject(LocaleService);
   protected readonly editingId = signal<string | null>(null);
@@ -47,6 +56,10 @@ export class PlaylistsPage {
   }
 
   protected closeEditor(): void {
+    const id = this.editingId();
     this.editingId.set(null);
+
+    // Focus went back to "Edit", which disappears together with a deleted list.
+    if (id && !this.playlists.playlist(id)) this.pageTitle().nativeElement.focus();
   }
 }

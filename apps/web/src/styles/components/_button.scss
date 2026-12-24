@@ -89,6 +89,12 @@
     }
   }
 
+  &--sm {
+    min-height: 2.25em;
+    padding: 0.375em 0.875em;
+    font-size: var(--fs-caption);
+  }
+
   &--lg {
     min-height: 3.25em;
     padding: 0.875em 2em;

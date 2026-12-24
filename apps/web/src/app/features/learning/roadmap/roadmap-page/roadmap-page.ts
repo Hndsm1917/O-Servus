@@ -1,18 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  type ElementRef,
-  inject,
-  signal,
-  viewChildren
-} from '@angular/core';
-import type {
-  ExamNode,
-  LevelView,
-  NodeStatus,
-  RoadmapSelection,
-  TopicNode
-} from '@o-servus/shared';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import type { NodeStatus, RoadmapSelection } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { RoadmapDetail } from '../roadmap-detail/roadmap-detail';
@@ -23,8 +10,7 @@ import { RoadmapService } from '../roadmap.service';
   imports: [RoadmapDetail],
   templateUrl: './roadmap-page.html',
   styleUrl: './roadmap-page.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'close()' }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RoadmapPage {
   private readonly roadmap = inject(RoadmapService);
@@ -33,42 +19,15 @@ export class RoadmapPage {
   protected readonly levels = this.roadmap.levels;
   protected readonly note = this.roadmap.note;
 
+  /** The first level with something left to do; levels without material do not count. */
+  protected readonly currentLevel = computed(
+    () =>
+      this.levels().find((level) =>
+        level.topics.some(({ progress }) => ['available', 'in-progress'].includes(progress.status))
+      )?.id ?? null
+  );
+
   protected readonly selected = signal<RoadmapSelection | null>(null);
-
-  private readonly nodeButtons = viewChildren<ElementRef<HTMLElement>>('nodeButton');
-
-  /** Узел, с которого открыли панель — чтобы вернуть на него фокус при закрытии. */
-  private lastTriggerId: string | null = null;
-
-  protected selectTopic(level: LevelView, topic: TopicNode): void {
-    this.lastTriggerId = topic.id;
-    this.selected.set({ kind: 'topic', level, topic });
-  }
-
-  protected selectExam(level: LevelView, exam: ExamNode): void {
-    this.lastTriggerId = exam.id;
-    this.selected.set({ kind: 'exam', level, exam });
-  }
-
-  protected close(): void {
-    if (!this.selected()) return;
-
-    const triggerId = this.lastTriggerId;
-    this.selected.set(null);
-    this.lastTriggerId = null;
-
-    if (triggerId) {
-      this.nodeButtons()
-        .find((button) => button.nativeElement.dataset['nodeId'] === triggerId)
-        ?.nativeElement.focus();
-    }
-  }
-
-  protected isSelected(id: string): boolean {
-    const selection = this.selected();
-    if (!selection) return false;
-    return selection.kind === 'topic' ? selection.topic.id === id : selection.exam.id === id;
-  }
 
   protected statusLabel(status: NodeStatus): string {
     const t = this.locale.t().roadmap;

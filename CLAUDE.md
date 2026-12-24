@@ -181,7 +181,7 @@ readonly t = computed(() => DICTIONARIES[this.locale()]);
 
 ## SCSS / Design Tokens
 
-Две поверхности: `data-surface="landing"` (яркая) и `data-surface="learning"` (спокойная), см. [`docs/design-system.md`](./docs/design-system.md) и живую страницу `/style-guide`. Реальные страницы переводятся на них в Wave 4.
+Две поверхности: `data-surface="landing"` (яркая) и `data-surface="learning"` (спокойная), см. [`docs/design-system.md`](./docs/design-system.md) и живую страницу `/style-guide`. Поверхность задают `landing-layout` и `learning-layout`.
 
 Все токены — CSS custom properties из `src/styles/_tokens.scss`:
 

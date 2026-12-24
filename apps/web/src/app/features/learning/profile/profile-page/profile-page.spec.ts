@@ -1,0 +1,32 @@
+import { TestBed } from '@angular/core/testing';
+import type { ComponentFixture } from '@angular/core/testing';
+
+import { axeViolations } from '../../../../../testing/axe';
+import { UserLevelService } from '../../lexicon/user-level.service';
+import { ProfilePage } from './profile-page';
+
+describe('ProfilePage', () => {
+  let fixture: ComponentFixture<ProfilePage>;
+  let host: HTMLElement;
+
+  beforeEach(async () => {
+    localStorage.clear();
+    fixture = TestBed.createComponent(ProfilePage);
+    host = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  });
+
+  it('should set the level that was chosen', async () => {
+    const inputs = [...host.querySelectorAll('input')];
+    expect(inputs.map((input) => input.checked)).toEqual([false, true, false, false, false]);
+
+    inputs[2].click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(UserLevelService).level()).toBe('B1');
+  });
+
+  it('should have no WCAG 2.2 AA violations axe can see', async () => {
+    expect(await axeViolations(host)).toEqual([]);
+  });
+});

@@ -3,17 +3,19 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  ElementRef,
   inject,
   Injector,
   input,
   output,
   signal,
+  viewChild,
   viewChildren
 } from '@angular/core';
+import type { ElementRef } from '@angular/core';
 import { isComplete, isOwnWord, type OwnWord, type Word, type WordGender } from '@o-servus/shared';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { Drawer } from '../../layout/drawer/drawer';
 import { PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
 
@@ -32,23 +34,15 @@ export type PlaylistRow =
  */
 @Component({
   selector: 'app-playlist-editor',
+  imports: [Drawer],
   templateUrl: './playlist-editor.html',
   styleUrl: './playlist-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    class: 'playlist-editor',
-    role: 'dialog',
-    'aria-modal': 'true',
-    'aria-labelledby': 'playlist-editor-title',
-    tabindex: '-1',
-    '(keydown.escape)': 'closed.emit()',
-    '(keydown)': 'onKeydown($event)'
-  }
+  host: { '(keydown)': 'onKeydown($event)' }
 })
 export class PlaylistEditor {
   private readonly playlists = inject(PlaylistsService);
   private readonly index = inject(WordIndexService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
 
   protected readonly locale = inject(LocaleService);
@@ -99,11 +93,8 @@ export class PlaylistEditor {
       .slice(0, MAX_SUGGESTIONS);
   });
 
+  private readonly drawer = viewChild(Drawer);
   private readonly termInputs = viewChildren<ElementRef<HTMLInputElement>>('termInput');
-
-  constructor() {
-    afterNextRender(() => this.host.nativeElement.focus());
-  }
 
   /** "+" anywhere in the drawer adds a row, unless you're typing in a field. */
   protected onKeydown(event: KeyboardEvent): void {
@@ -160,6 +151,8 @@ export class PlaylistEditor {
 
   protected deletePlaylist(): void {
     this.playlists.deletePlaylist(this.playlistId());
+    this.drawer()?.close();
+    // <dialog> reports closing a moment later, when the drawer is gone already.
     this.closed.emit();
   }
 }

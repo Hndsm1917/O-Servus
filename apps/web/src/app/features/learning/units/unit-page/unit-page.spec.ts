@@ -8,6 +8,7 @@ import type { Exercise, Unit } from '@o-servus/shared';
 import { WordIndexService } from '../../words/word-index.service';
 import { UnitsProgressService } from '../units-progress.service';
 import { UnitsService } from '../units.service';
+import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { UnitPage } from './unit-page';
 
 const UNITS: Unit[] = [
@@ -60,14 +61,14 @@ describe('UnitPage', () => {
   it('should show the all-done summary only when every exercise is completed', async () => {
     const fixture = await setup();
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('.unit-page__summary-text')).toBeNull();
+    expect(el.querySelector('.unit-page__summary')).toBeNull();
     expect(el.querySelector('.unit-page__reset')).toBeNull();
 
     progress.markCompleted('e1');
     progress.markCompleted('e2');
     await fixture.whenStable();
 
-    expect(el.querySelector('.unit-page__summary-text')).not.toBeNull();
+    expect(el.querySelector('.unit-page__summary')).not.toBeNull();
   });
 
   it('should make runners usable again after reset day', async () => {
@@ -101,7 +102,7 @@ describe('UnitPage', () => {
     expect(el.querySelector('.exercise-items__footer button')).not.toBeNull();
     expect(el.querySelector<HTMLInputElement>('.speaking input[type="checkbox"]')!.checked).toBe(false);
     expect(el.querySelector('.speaking__done-btn')).not.toBeNull();
-    expect(el.querySelector('.unit-page__summary-text')).toBeNull();
+    expect(el.querySelector('.unit-page__summary')).toBeNull();
   });
 
   it('should move focus to the exercises heading on reset', async () => {
@@ -125,7 +126,7 @@ describe('UnitPage', () => {
 
     expect(el.querySelector('.unit-page__coming-soon')).not.toBeNull();
     expect(el.querySelector('.unit-page__load-error')).toBeNull();
-    expect(el.querySelector('.unit-page__summary-text')).toBeNull();
+    expect(el.querySelector('.unit-page__summary')).toBeNull();
     expect(el.querySelector('.unit-page__progress')).toBeNull();
   });
 
@@ -155,4 +156,10 @@ describe('UnitPage', () => {
     expect(el.querySelector('.unit-page__progress')).toBeNull();
     expect(el.querySelector('.unit-page__coming-soon')).toBeNull();
   });
+
+  it('should have no WCAG 2.2 AA violations axe can see', async () => {
+    const fixture = await setup();
+
+    expect(await axeViolations(fixture.nativeElement as HTMLElement)).toEqual([]);
+  }, AXE_PAGE_TIMEOUT);
 });
