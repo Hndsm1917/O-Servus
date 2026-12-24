@@ -29,6 +29,10 @@ describe('RoadmapPage', () => {
     expect(levels[1].querySelector('summary')?.textContent).toContain('Subtitle');
   });
 
+  it('should keep the space between the label of the goal and its text', () => {
+    expect(host.querySelector('.roadmap__body .panel__text')?.textContent).toContain('Level goal: Goal');
+  });
+
   it('should say the status of a topic in words', () => {
     const status = host.querySelector('.roadmap-node__status')?.textContent?.replace(/\s+/g, ' ').trim();
 

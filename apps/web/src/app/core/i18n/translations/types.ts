@@ -213,6 +213,8 @@ export interface Translations {
     deletePlaylist: string;
   };
   landing: {
+    /** After the name of the site in the browser tab. */
+    siteTitle: string;
     cta: string;
     hero: {
       eyebrow: string;

@@ -94,7 +94,7 @@
                 <span class="playlist-editor__static" lang="de">{{ row.word.gender ?? '—' }}</span>
                 <span class="playlist-editor__static" lang="de">{{ row.word.term }}</span>
                 <span class="playlist-editor__static" lang="de">{{ row.word.plural ?? '—' }}</span>
-                <span class="playlist-editor__static">{{ row.word.translation }}</span>
+                <span class="playlist-editor__static" appContentLang>{{ row.word.translation }}</span>
               }
 
               <button
@@ -139,7 +139,7 @@
             <li>
               <button class="playlist-editor__suggestion" type="button" (click)="addExisting(word.id); query.focus()">
                 <span lang="de">{{ word.gender ? word.gender + ' ' : '' }}{{ word.term }}</span>
-                <span class="playlist-editor__suggestion-translation">{{ word.translation }}</span>
+                <span class="playlist-editor__suggestion-translation" appContentLang>{{ word.translation }}</span>
               </button>
             </li>
           }

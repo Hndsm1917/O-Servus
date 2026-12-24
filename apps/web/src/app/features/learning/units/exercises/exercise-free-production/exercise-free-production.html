@@ -1,11 +1,13 @@
 <div class="free-production">
   <div class="field">
+    <!-- Not an aria-label: the field is German, its name is not. -->
+    <label class="sr-only" appContentLang [for]="exercise().id + '-text'">{{ exercise().instructions }}</label>
     <textarea
       #area
       class="field__textarea"
+      [id]="exercise().id + '-text'"
       lang="de"
       rows="7"
-      [attr.aria-label]="exercise().instructions"
       [attr.aria-describedby]="exercise().id + '-count'"
       [placeholder]="locale.t().exercises.freeTextPlaceholder"
       [value]="text()"
@@ -20,7 +22,7 @@
 
   <section class="free-production__block">
     <h4 class="free-production__heading">{{ locale.t().exercises.checklistHeading }}</h4>
-    <ul class="free-production__list">
+    <ul class="free-production__list" appContentLang>
       @for (point of exercise().checklist; track point) {
         <li>{{ point }}</li>
       }

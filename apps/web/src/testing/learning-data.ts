@@ -65,20 +65,26 @@ const ROADMAP: Roadmap = {
   }))
 };
 
-const FILES: Record<string, unknown> = {
+/** Every answer by its address. */
+export const FILES: Record<string, unknown> = {
   'data/lexicon.json': LEXICON,
   'data/units.json': UNITS,
   'data/exercises/day-1.json': EXERCISES,
   'data/roadmap.json': ROADMAP
 };
 
-/** HttpClient that answers with two words, one unit and two levels. */
-export function provideLearningData(): EnvironmentProviders {
+/**
+ * HttpClient that answers with two words, one unit and two levels. `files`
+ * replaces or adds answers.
+ */
+export function provideLearningData(files: Record<string, unknown> = {}): EnvironmentProviders {
+  const answers: Record<string, unknown> = { ...FILES, ...files };
+
   return provideHttpClient(
     withInterceptors([
       (request) =>
-        request.url in FILES
-          ? of(new HttpResponse({ body: FILES[request.url] }))
+        request.url in answers
+          ? of(new HttpResponse({ body: answers[request.url] }))
           : throwError(() => new HttpErrorResponse({ status: 404, url: request.url }))
     ])
   );

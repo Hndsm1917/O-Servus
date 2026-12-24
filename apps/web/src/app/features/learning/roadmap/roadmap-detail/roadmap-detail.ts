@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { RouterLink } from '@angular/router';
 import type { RoadmapSelection } from '@o-servus/shared';
 
+import { CONTENT_LANG, ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { Drawer } from '../../layout/drawer/drawer';
 
@@ -11,7 +12,7 @@ import { Drawer } from '../../layout/drawer/drawer';
  */
 @Component({
   selector: 'app-roadmap-detail',
-  imports: [Drawer, RouterLink],
+  imports: [ContentLang, Drawer, RouterLink],
   templateUrl: './roadmap-detail.html',
   styleUrl: './roadmap-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -26,6 +27,11 @@ export class RoadmapDetail {
     const selection = this.selection();
     return selection.kind === 'topic' ? selection.topic.title : selection.exam.title;
   });
+
+  /** Topics are course text, exams keep their German names. */
+  protected readonly headingLang = computed(() =>
+    this.selection().kind === 'topic' ? CONTENT_LANG : 'de'
+  );
 
   protected readonly progress = computed(() => {
     const selection = this.selection();

@@ -39,13 +39,13 @@
           }
         } @else if (revealed()) {
           @if (mode() === 'translation') {
-            <p class="trainer__translation">{{ word.translation }}</p>
+            <p class="trainer__translation" [attr.lang]="translationLang(word)">{{ word.translation }}</p>
 
             @if (word.example) {
               <p class="trainer__example" lang="de">{{ word.example }}</p>
             }
             @if (word.example && word.exampleTranslation) {
-              <p class="trainer__note">{{ word.exampleTranslation }}</p>
+              <p class="trainer__note" appContentLang>{{ word.exampleTranslation }}</p>
             }
           } @else {
             <div
@@ -58,7 +58,7 @@
               </p>
               <p class="notice__text">
                 <strong lang="de">{{ mode() === 'plural' ? word.plural : word.gender + ' ' + word.term }}</strong>
-                · {{ word.translation }}
+                · <span [attr.lang]="translationLang(word)">{{ word.translation }}</span>
               </p>
             </div>
           }

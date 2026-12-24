@@ -34,7 +34,7 @@
       @for (item of gf.items; track $index; let i = $index) {
         <li class="exercise-items__item exercise-items__item--field">
           <div class="exercise-items__content">
-            <!-- The hint is in the learner's language, so only the sentence is marked as German. -->
+            <!-- The hint explains the gap in the language of the course. -->
             <p class="exercise-items__sentence">
               <span lang="de">{{ item.textBefore }}</span>
               <input
@@ -53,7 +53,7 @@
                 (input)="setAnswer(i, answer.value)"
               />
               <span lang="de">{{ item.textAfter }}</span>
-              <span class="exercise-items__hint" [id]="id(i, 'hint')">({{ item.hint }})</span>
+              <span class="exercise-items__hint" appContentLang [id]="id(i, 'hint')">({{ item.hint }})</span>
             </p>
 
             <ng-container [ngTemplateOutlet]="verdict" [ngTemplateOutletContext]="{ $implicit: i }" />

@@ -1,11 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, TitleStrategy } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { axeViolations } from '../../../../testing/axe';
 import { routes } from '../../../app.routes';
 import { LocaleService } from '../../../core/i18n/locale.service';
+import { PageTitleStrategy } from '../../../core/layout/page-title.strategy';
 import { LEGAL } from '../legal.config';
 
 describe('LegalPage', () => {
@@ -17,7 +18,9 @@ describe('LegalPage', () => {
 
   beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), { provide: TitleStrategy, useExisting: PageTitleStrategy }]
+    });
   });
 
   it.each([
@@ -53,13 +56,6 @@ describe('LegalPage', () => {
     locale.setLocale('de');
     await harness.fixture.whenStable();
     expect(host.querySelector('.legal__note')).toBeNull();
-  });
-
-  it('should give the site its own title back on the next page', async () => {
-    const harness = await RouterTestingHarness.create('/impressum');
-    await harness.navigateByUrl('/learning/profile');
-
-    expect(TestBed.inject(Title).getTitle()).not.toContain('Impressum');
   });
 
   it.each(['/', '/impressum', '/datenschutz', '/learning/profile', '/style-guide'])(

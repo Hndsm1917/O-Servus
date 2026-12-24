@@ -4,7 +4,12 @@
   @if (deck(); as current) {
     <div class="trainer-page__session">
       <div class="trainer-page__deck">
-        <h2 class="page__heading">{{ current.title }}</h2>
+        <h2 class="page__heading">
+          {{ current.title }}
+          @if (current.topic) {
+            · <span appContentLang>{{ current.topic }}</span>
+          }
+        </h2>
 
         <div class="trainer-page__actions">
           @if (current.editable) {

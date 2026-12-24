@@ -9,6 +9,7 @@ import {
 import type { ElementRef } from '@angular/core';
 import type { DeckRef, TrainerMode } from '@o-servus/shared';
 
+import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { DeckPicker, type DeckPick } from '../deck-picker/deck-picker';
 import { DecksService } from '../decks.service';
@@ -18,7 +19,7 @@ import { WordsTrainer } from '../words-trainer/words-trainer';
 
 @Component({
   selector: 'app-trainer-page',
-  imports: [WordsTrainer, DeckPicker, PlaylistEditor],
+  imports: [ContentLang, DeckPicker, PlaylistEditor, WordsTrainer],
   templateUrl: './trainer-page.html',
   styleUrl: './trainer-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

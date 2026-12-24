@@ -5,7 +5,7 @@
 
 O-Servus (Austrian German for a casual "hello / goodbye") is a study companion for the Austrian German exams (ÖIF / ÖSD). It teaches Austrian usage rather than only "textbook" German, and offers an A1 course organised day by day: theory, vocabulary, and six kinds of exercises per day, plus a vocabulary trainer, a CEFR-gated lexicon and an A1–C1 roadmap. By default it is a static Angular app (JSON files and `localStorage`); a NestJS + PostgreSQL content API in `apps/api` can serve the same content instead, and is not deployed anywhere yet. The repository doubles as a showcase of a multi-agent development workflow, described in [`docs/ai-workflow.md`](./docs/ai-workflow.md).
 
-**Live demo:** <https://hndsm1917.github.io/O-Servus/> (deployed from `main`; it goes live after the first merge to `main` and once GitHub Pages is enabled in the repository settings).
+**Live demo:** <https://hndsm1917.github.io/O-Servus/> (deployed from `main`).
 
 ## Screenshots
 
@@ -51,7 +51,7 @@ Described in [`docs/prd.md`](./docs/prd.md) as the product vision:
 - Audio / listening (Hören) exercises and a voice pipeline.
 - B2B: multi-tenant workspaces, company glossaries and onboarding simulations for staff.
 
-> **Content language.** The course content is currently written for Russian-speaking learners: unit theory in `units.json`, exercise instructions in `exercises/day-N.json`, word translations (lexicon locale `ru`) and the roadmap topics in `roadmap.json`. The UI itself is available in English and German. Translating the content is on the to-do list.
+> **Content language.** The course content is currently written for Russian-speaking learners: unit theory in `units.json`, exercise instructions in `exercises/day-N.json`, word translations (lexicon locale `ru`) and the roadmap topics in `roadmap.json`. The UI itself is available in English and German. The course will move to English (plan in [`progress.md`](./progress.md)).
 
 ## Tech stack
 

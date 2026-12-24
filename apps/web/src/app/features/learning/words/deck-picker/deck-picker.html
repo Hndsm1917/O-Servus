@@ -34,7 +34,9 @@
               <span class="deck__title">{{ deck.title }}</span>
 
               @if (deck.subtitle) {
-                <span class="deck__subtitle">{{ deck.subtitle }}</span>
+                <span class="deck__subtitle" [attr.lang]="deck.ref.kind === 'day' ? contentLang : null">
+                  {{ deck.subtitle }}
+                </span>
               }
 
               @if (deck.total === 0) {

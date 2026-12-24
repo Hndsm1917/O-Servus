@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { displayHeadword, type Lexeme, type PartOfSpeech } from '@o-servus/shared';
 
+import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { Drawer } from '../../layout/drawer/drawer';
 
@@ -16,7 +17,7 @@ const PRESENT_PERSONS = [
 
 @Component({
   selector: 'app-lexeme-detail',
-  imports: [Drawer],
+  imports: [ContentLang, Drawer],
   templateUrl: './lexeme-detail.html',
   styleUrl: './lexeme-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
