@@ -9,6 +9,7 @@ COPY pnpm-workspace.yaml pnpm-lock.yaml package.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 COPY packages/shared/package.json packages/shared/package.json
+COPY packages/styles/package.json packages/styles/package.json
 RUN pnpm install --frozen-lockfile --filter @o-servus/api...
 COPY apps/api apps/api
 # The seed reads the content JSON shipped with the web app.
