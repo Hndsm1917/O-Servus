@@ -1,0 +1,22 @@
+<div class="field">
+  <label class="field__label" [for]="id" [attr.lang]="labelLang()">{{ label() }}</label>
+  <input
+    #control
+    class="field__input"
+    autocomplete="off"
+    [id]="id"
+    [type]="type()"
+    [value]="value()"
+    [disabled]="disabled()"
+    [attr.maxlength]="maxLength()"
+    [attr.lang]="textLang()"
+    [attr.aria-invalid]="error() ? true : null"
+    [attr.aria-describedby]="error() ? id + '-error' : hint() ? id + '-hint' : null"
+    (input)="value.set(control.value)"
+  />
+  @if (error(); as message) {
+    <p class="field__error" [id]="id + '-error'">{{ message }}</p>
+  } @else if (hint()) {
+    <p class="field__hint" [id]="id + '-hint'">{{ hint() }}</p>
+  }
+</div>

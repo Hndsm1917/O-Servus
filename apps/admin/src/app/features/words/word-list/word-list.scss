@@ -1,0 +1,76 @@
+.word-list {
+  max-width: 84em;
+  gap: 1.5em;
+
+  &__head,
+  &__summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em 1em;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__summary {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+
+  // Keeps its place, so clearing the filters does not move the table.
+  &__reset--idle {
+    visibility: hidden;
+  }
+
+  &__filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11em, 100%), 1fr));
+    gap: 1em;
+    align-items: start;
+  }
+
+  &__search {
+    grid-column: span 2;
+  }
+
+  &__scroll {
+    overflow-x: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-panel);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+    th,
+    td {
+      padding: 0.625em 1em;
+      border-bottom: var(--border-width) solid var(--color-border);
+      vertical-align: baseline;
+    }
+
+    // Smaller text, the same distance to the edge as in the rows.
+    thead th {
+      padding-inline: 1.143em;
+      color: var(--color-text-secondary);
+      font-size: var(--fs-caption);
+      white-space: nowrap;
+      background: var(--color-surface-panel);
+    }
+
+    tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: var(--bg-accent);
+    }
+  }
+
+  @media (width < 40em) {
+    &__search {
+      grid-column: auto;
+    }
+  }
+}

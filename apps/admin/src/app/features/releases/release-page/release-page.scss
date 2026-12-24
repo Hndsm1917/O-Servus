@@ -1,0 +1,78 @@
+.release {
+  &__subtitle {
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heading);
+  }
+
+  &__words {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375em;
+
+    &--columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(16em, 100%), 1fr));
+      gap: 0.375em 1.5em;
+      margin-top: 0.75em;
+    }
+  }
+
+  &__summary {
+    width: fit-content;
+    cursor: pointer;
+
+    // Keeps the triangle of the browser on the line of the heading.
+    > * {
+      display: inline;
+    }
+  }
+
+  &__field {
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__form {
+    display: flex;
+    max-width: 32em;
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  &__scroll {
+    overflow-x: auto;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-panel);
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+
+    caption {
+      padding: 0.625em 1em;
+      font-weight: 700;
+      text-align: left;
+    }
+
+    th,
+    td {
+      padding: 0.625em 1em;
+      border-top: var(--border-width) solid var(--color-border);
+      vertical-align: baseline;
+      overflow-wrap: anywhere;
+    }
+
+    thead th,
+    thead td {
+      color: var(--color-text-secondary);
+      font-size: var(--fs-caption);
+      background: var(--color-surface-panel);
+    }
+
+    thead:first-child > tr > * {
+      border-top: 0;
+    }
+  }
+}

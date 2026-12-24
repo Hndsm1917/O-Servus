@@ -1,0 +1,95 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import type { AdminLexeme } from '@o-servus/shared';
+
+import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../testing/axe';
+import { settle } from '../../../../testing/settle';
+import { adminWord, SEMMEL } from '../../../../testing/words';
+import { WordList } from './word-list';
+
+describe('WordList', () => {
+  const WORDS = [
+    SEMMEL,
+    adminWord('gehen', { headword: 'gehen', partOfSpeech: 'verb', translation: 'to go' }, {
+      dayIds: [],
+      issues: [{ code: 'verb-forms-missing', severity: 'warning' }]
+    }),
+    adminWord('neu', { headword: '', translation: '', partOfSpeech: null, level: null }, {
+      ready: false,
+      draftVersion: 1,
+      dayIds: []
+    })
+  ];
+
+  async function open(url: string, words: AdminLexeme[] = WORDS) {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([{ path: 'words', component: WordList }])
+      ]
+    });
+    const harness = await RouterTestingHarness.create(url);
+    TestBed.inject(HttpTestingController).expectOne('/api/admin/lexemes').flush(words);
+    await settle(harness.fixture);
+    const host = harness.routeNativeElement as HTMLElement;
+    const rows = () => [...host.querySelectorAll('tbody tr')].map((row) => row.querySelector('th')?.textContent?.trim());
+    return { harness, host, rows };
+  }
+
+  it('shows every word with its article, gaps and state', async () => {
+    const { host, rows } = await open('/words');
+    expect(rows()).toEqual(['die Semmel', 'gehen', '(no word yet)']);
+    expect(host.querySelector('tbody tr:nth-child(2)')?.textContent).toContain('verb forms');
+    expect(host.querySelector('[role=status]')?.textContent).toBe('3 words');
+  });
+
+  it('takes the filter from the address and passes it on to the word', async () => {
+    const { host, rows } = await open('/words?pos=verb');
+    expect(rows()).toEqual(['gehen']);
+    expect(host.querySelector('[role=status]')?.textContent).toBe('1 of 3 words');
+    expect(host.querySelector('tbody a')?.getAttribute('href')).toBe('/words/gehen?pos=verb');
+  });
+
+  it('writes the filter into the address and clears it', async () => {
+    const { harness, host, rows } = await open('/words');
+    const search = host.querySelector('input') as HTMLInputElement;
+    search.value = 'semm';
+    search.dispatchEvent(new Event('input'));
+    await settle(harness.fixture);
+    expect(rows()).toEqual(['die Semmel']);
+    expect(TestBed.inject(Router).url).toBe('/words?q=semm');
+
+    [...host.querySelectorAll('button')].find((button) => button.textContent?.includes('Clear'))?.click();
+    await settle(harness.fixture);
+    expect(rows()).toHaveLength(3);
+    expect(search.value).toBe('');
+    expect(TestBed.inject(Router).url).toBe('/words');
+  });
+
+  it('explains an API that does not answer and tries again', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([{ path: 'words', component: WordList }])]
+    });
+    const harness = await RouterTestingHarness.create('/words');
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/admin/lexemes').flush('', { status: 504, statusText: 'Gateway Timeout' });
+    await settle(harness.fixture);
+    const host = harness.routeNativeElement as HTMLElement;
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('pnpm start:admin');
+
+    host.querySelector<HTMLButtonElement>('[role=alert] button')?.click();
+    http.expectOne('/api/admin/lexemes').flush([]);
+    await settle(harness.fixture);
+    expect(host.querySelector('[role=alert]')).toBeNull();
+    expect(host.textContent).toContain('No words yet.');
+  });
+
+  it('is accessible', { timeout: AXE_PAGE_TIMEOUT }, async () => {
+    const { host } = await open('/words');
+    expect(await axeViolations(host)).toEqual([]);
+  });
+});
