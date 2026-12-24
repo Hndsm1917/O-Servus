@@ -17,12 +17,12 @@ const TASK = {
  * learning surface, so it can also stand on the landing's stage.
  */
 @Component({
-  selector: 'app-kit-task',
-  templateUrl: './kit-task.html',
-  styleUrl: './kit-task.scss',
+  selector: 'app-demo-task',
+  templateUrl: './demo-task.html',
+  styleUrl: './demo-task.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class KitTask {
+export class DemoTask {
   protected readonly locale = inject(LocaleService);
 
   /** Separates the radio groups when the task is on the page twice. */

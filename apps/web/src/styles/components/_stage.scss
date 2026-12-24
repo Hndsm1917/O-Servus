@@ -56,14 +56,6 @@
     margin-top: 0.5em;
   }
 
-  // Product shot: a real learning component, so its own surface and corners.
-  &__figure {
-    min-width: 0;
-    padding: 1.25em;
-    border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-md);
-  }
-
   @media (width >= 60em) {
     &--split &__inner {
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);

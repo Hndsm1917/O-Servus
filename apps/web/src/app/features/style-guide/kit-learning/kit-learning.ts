@@ -3,13 +3,13 @@ import { RouterLink } from '@angular/router';
 
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { KitSection } from '../kit-section/kit-section';
-import { KitTask } from '../kit-task/kit-task';
+import { DemoTask } from '../../landing/demo-task/demo-task';
 
 const TASKS_TOTAL = 5;
 
 @Component({
   selector: 'app-kit-learning',
-  imports: [KitSection, KitTask, RouterLink],
+  imports: [KitSection, DemoTask, RouterLink],
   templateUrl: './kit-learning.html',
   styleUrl: './kit-learning.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

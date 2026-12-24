@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 
-import { KitTask } from './kit-task';
+import { DemoTask } from './demo-task';
 
-describe('KitTask', () => {
-  let fixture: ComponentFixture<KitTask>;
+describe('DemoTask', () => {
+  let fixture: ComponentFixture<DemoTask>;
   let host: HTMLElement;
   let solved: number;
 
@@ -23,7 +23,7 @@ describe('KitTask', () => {
   beforeEach(() => {
     localStorage.clear();
     solved = 0;
-    fixture = TestBed.createComponent(KitTask);
+    fixture = TestBed.createComponent(DemoTask);
     fixture.componentRef.setInput('name', 'spec');
     fixture.componentInstance.solved.subscribe(() => solved++);
     fixture.detectChanges();
@@ -64,6 +64,6 @@ describe('KitTask', () => {
   it('should put the chosen article into the sentence', () => {
     choose('der');
 
-    expect(host.querySelector('.kit-task__sentence')?.textContent).toBe('Ich fahre mit der Bus.');
+    expect(host.querySelector('.demo-task__sentence')?.textContent).toBe('Ich fahre mit der Bus.');
   });
 });

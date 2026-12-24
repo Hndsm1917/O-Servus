@@ -252,6 +252,8 @@ export const en: Translations = {
       eyebrow: 'Austrian, not German',
       heading: 'Made for Austria, not for Germany',
       lead: 'A standard German course will not teach you the words you actually hear at the Amt, in the Greißler or on an ÖBB platform. Ö-Servus marks the Austrian variant everywhere it matters.',
+      austriaLabel: 'In Austria',
+      germanyLabel: 'In Germany',
       pairs: [
         { austrian: 'Jänner', german: 'Januar', meaning: 'January' },
         { austrian: 'Erdapfel', german: 'Kartoffel', meaning: 'potato' },
@@ -279,10 +281,17 @@ export const en: Translations = {
         'Progress that follows you across devices'
       ]
     },
+    path: {
+      heading: 'Small steps, all the way to the exam',
+      lead: 'Each level ends with its exam, and you can see how far you have come.',
+      stats: [
+        { value: 'A1–C1', label: 'five levels on one roadmap' },
+        { value: '3', label: 'drills per noun: meaning, gender, plural' },
+        { value: '6', label: 'kinds of exercises' }
+      ]
+    },
     perks: {
-      eyebrow: 'Early access',
       heading: 'For signing early',
-      lead: 'Three things that only exist for the people who were here before launch.',
       items: [
         {
           title: 'One of the first',
@@ -319,6 +328,18 @@ export const en: Translations = {
       successText: 'Welcome to the first. We will write once — when Ö-Servus opens — with your discount code.',
       addAnother: 'Add someone else'
     }
+  },
+  demoTask: {
+    legend: 'Choose the right article.',
+    correct: 'Correct',
+    correctText: 'After “mit” comes the dative: der Bus → dem Bus.',
+    incorrect: 'Not quite',
+    incorrectText: 'After “mit” comes the dative. Which form does “der Bus” take?',
+    empty: 'Choose an answer first.',
+    correctOption: 'correct',
+    incorrectOption: 'wrong',
+    check: 'Check',
+    again: 'Try again'
   },
   styleGuide: {
     lead: 'One brand, two surfaces. The landing has to win people over, the learning area has to stay out of their way. Switch between them: the markup is the same, the tokens change.',
@@ -429,18 +450,6 @@ export const en: Translations = {
       noticeDangerTitle: 'Two answers are wrong',
       noticeDangerText: 'Correct the marked ones and check again.',
       linkText: 'Read the rule again'
-    },
-    task: {
-      legend: 'Choose the right article.',
-      correct: 'Correct',
-      correctText: 'After “mit” comes the dative: der Bus → dem Bus.',
-      incorrect: 'Not quite',
-      incorrectText: 'After “mit” comes the dative. Which form does “der Bus” take?',
-      empty: 'Choose an answer first.',
-      correctOption: 'correct',
-      incorrectOption: 'wrong',
-      check: 'Check',
-      again: 'Try again'
     }
   },
   a11y: {

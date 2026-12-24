@@ -232,6 +232,8 @@ export interface Translations {
       eyebrow: string;
       heading: string;
       lead: string;
+      austriaLabel: string;
+      germanyLabel: string;
       pairs: { austrian: string; german: string; meaning: string }[];
       note: string;
     };
@@ -245,10 +247,13 @@ export interface Translations {
       nextHeading: string;
       next: string[];
     };
-    perks: {
-      eyebrow: string;
+    path: {
       heading: string;
       lead: string;
+      stats: { value: string; label: string }[];
+    };
+    perks: {
+      heading: string;
       items: { title: string; text: string }[];
     };
     signup: {
@@ -272,6 +277,18 @@ export interface Translations {
       successText: string;
       addAnother: string;
     };
+  };
+  demoTask: {
+    legend: string;
+    correct: string;
+    correctText: string;
+    incorrect: string;
+    incorrectText: string;
+    empty: string;
+    correctOption: string;
+    incorrectOption: string;
+    check: string;
+    again: string;
   };
   styleGuide: {
     lead: string;
@@ -368,18 +385,6 @@ export interface Translations {
       noticeDangerTitle: string;
       noticeDangerText: string;
       linkText: string;
-    };
-    task: {
-      legend: string;
-      correct: string;
-      correctText: string;
-      incorrect: string;
-      incorrectText: string;
-      empty: string;
-      correctOption: string;
-      incorrectOption: string;
-      check: string;
-      again: string;
     };
   };
   a11y: {

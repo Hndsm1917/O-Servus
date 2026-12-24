@@ -49,4 +49,15 @@
     border-top: var(--border-width) solid var(--color-border);
     color: var(--color-text-secondary);
   }
+
+  // One card per row on a phone: the two words side by side save the height.
+  @media (width < 36em) {
+    grid-row: auto;
+    grid-template: auto auto / repeat(2, minmax(0, 1fr));
+    padding: 1.25em;
+
+    &__note {
+      grid-column: 1 / -1;
+    }
+  }
 }

@@ -1,8 +1,8 @@
-<form class="kit-task" data-surface="learning" (submit)="$event.preventDefault(); submit()">
+<form class="demo-task" data-surface="learning" (submit)="$event.preventDefault(); submit()">
   <fieldset class="choices">
-    <legend class="choices__legend">{{ locale.t().styleGuide.task.legend }}</legend>
+    <legend class="choices__legend">{{ locale.t().demoTask.legend }}</legend>
 
-    <p class="kit-task__sentence" lang="de">{{ sentence() }}</p>
+    <p class="demo-task__sentence" lang="de">{{ sentence() }}</p>
 
     @for (option of task.options; track option) {
       <label
@@ -23,37 +23,37 @@
         @if (judged() && selected() === option) {
           <span class="sr-only">{{
             verdict() === 'correct'
-              ? locale.t().styleGuide.task.correctOption
-              : locale.t().styleGuide.task.incorrectOption
+              ? locale.t().demoTask.correctOption
+              : locale.t().demoTask.incorrectOption
           }}</span>
         }
       </label>
     }
   </fieldset>
 
-  <div class="kit-task__foot">
+  <div class="demo-task__foot">
     <!-- Stays in the DOM while empty: a live region only announces changes. -->
     <div aria-live="polite">
       @if (verdict() === 'correct') {
-        <div class="notice notice--success kit-task__notice">
-          <p class="notice__title">{{ locale.t().styleGuide.task.correct }}</p>
-          <p class="notice__text">{{ locale.t().styleGuide.task.correctText }}</p>
+        <div class="notice notice--success demo-task__notice">
+          <p class="notice__title">{{ locale.t().demoTask.correct }}</p>
+          <p class="notice__text">{{ locale.t().demoTask.correctText }}</p>
         </div>
       } @else if (verdict() === 'incorrect') {
-        <div class="notice notice--danger kit-task__notice">
-          <p class="notice__title">{{ locale.t().styleGuide.task.incorrect }}</p>
-          <p class="notice__text">{{ locale.t().styleGuide.task.incorrectText }}</p>
+        <div class="notice notice--danger demo-task__notice">
+          <p class="notice__title">{{ locale.t().demoTask.incorrect }}</p>
+          <p class="notice__text">{{ locale.t().demoTask.incorrectText }}</p>
         </div>
       } @else if (verdict() === 'empty') {
-        <div class="notice notice--warning kit-task__notice">
-          <p class="notice__title">{{ locale.t().styleGuide.task.empty }}</p>
+        <div class="notice notice--warning demo-task__notice">
+          <p class="notice__title">{{ locale.t().demoTask.empty }}</p>
         </div>
       }
     </div>
 
     <!-- One button with two jobs, so keyboard focus survives the check. -->
-    <button class="btn btn--primary kit-task__action" type="submit">
-      {{ judged() ? locale.t().styleGuide.task.again : locale.t().styleGuide.task.check }}
+    <button class="btn btn--primary demo-task__action" type="submit">
+      {{ judged() ? locale.t().demoTask.again : locale.t().demoTask.check }}
     </button>
   </div>
 </form>
