@@ -15,17 +15,17 @@ Every agent reads this file at the start and updates its task at the end of a st
 | Impressum, Datenschutz | done | describe a private, non-commercial project |
 | Design system, accessibility | done | two surfaces, WCAG 2.2 AA as the target; VoiceOver and Safari not checked |
 | Content API and admin API | done | not deployed |
-| Admin app | in review | branch `feat/admin-app` |
+| Admin app | done | needs the API and a local database; no login yet |
 | Validator, exercise generator | done | the generator has not been reviewed against the real API |
 | CI, demo on GitHub Pages | done | deploys from `main` |
-| Documentation | in review | branch `docs/open-source`, on top of `feat/admin-app` |
+| Documentation | done | in English and in one form |
 
 ## Sprint to v0.3.0
 
 - [x] **0. Content reset.** The previous course and Notion are gone; empty pages explain themselves and lead to own word lists.
 - [x] **1. Admin API.** Drafts, rules, releases, preview, export; seed and reset do not erase the editor's work.
-- [x] **2. Admin app** (`feat/admin-app`, waits for review). Word list with "what is missing" selections, editor with live preview, releases with a comparison. Styles moved to `packages/styles`. Tried in Chrome with the previous course of 210 words, from a new word to a release.
-- [x] **Documentation for open source** (`docs/open-source`, waits for review). Every `.md` file in English and in one form ([rule](./.claude/rules/documentation.md)), checked against the code. Merge after `feat/admin-app`.
+- [x] **2. Admin app.** Word list with "what is missing" selections, editor with live preview, releases with a comparison. Styles moved to `packages/styles`. Tried in Chrome with the previous course of 210 words, from a new word to a release.
+- [x] **Documentation for open source.** Every `.md` file in English and in one form ([rule](./.claude/rules/documentation.md)), checked against the code.
 - [ ] **3. Course days,** archive, return to an earlier release. Before that: a way to load only exercises into the database, because after the first edit the seed does not run at all.
 - [ ] **4. Enter words and days,** then merge into `main` and tag `v0.3.0`.
 
@@ -74,10 +74,15 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 
 **API**
 
+- [ ] A release publishes whatever is ready at that moment. The page compares its list just before, a small gap stays: let `POST /api/admin/releases` take the state that was previewed and answer 409 if it is no longer true
 - [ ] Homonyms: `(headword, part_of_speech)` is unique
 - [ ] A release has one language, so translations into Hungarian or Romanian would not be served (`lexicon.repository.ts`)
 - [ ] Rate limit before a public deployment
 - [ ] `UnitsService` keeps the static copy taken during an outage until the page is reloaded; decide before the API is deployed
+
+**Admin app**
+
+- [ ] An example that was removed and typed again shows as a change with the same text before and after (only its id differs)
 
 **Tooling**
 

@@ -42,6 +42,8 @@ Written by the `reviewer` agent only; authors add the commit that fixes a findin
 | 2026-12-24 | Wave 4 W: accessibility | `feat/accessibility-pass` | WARNINGS | merged after fixes |
 | 2026-12-24 | `v0.3.0` step 0: content reset | `feat/content-reset` | WARNINGS | APPROVED |
 | 2026-12-24 | `v0.3.0` step 1: admin API | `feat/admin-api` | REJECTED | WARNINGS, merged after fixes |
+| 2026-12-24 | `v0.3.0` step 2: admin app | `feat/admin-app` | REJECTED | WARNINGS, merged after fixes |
+| 2026-12-24 | Documentation for open source | `docs/open-source` | WARNINGS | merged after fixes |
 
 ## Wave 1
 
@@ -245,3 +247,38 @@ Eight text findings: outdated remarks, an incomplete list of places for SQL, a c
 | *Second review:* a lost idle connection ended the API process; control characters in media addresses gave 500 | minor | e1bce25 |
 
 **Verdict:** merge. **Checked:** 210 words opened, saved and marked ready without a change; 727 random actions from five tabs without a lost edit; access from other origins and hosts refused; not started in production. **Not checked:** PostgreSQL 17, the Docker image, the run on GitHub. The last fixes (e1bce25, 932349c) had no further review.
+
+### 2026-12-24 · REJECTED, then WARNINGS · Admin app and shared styles (`feat/admin-app` @ 01057ad, aebf066)
+
+| Finding | Severity | Fixed in |
+|---|---|---|
+| `apps/api/Dockerfile` did not copy the manifest of `packages/styles`: the image build failed | blocker | 271ecb4 |
+| A release published more than the page showed when another tab made a word ready | important | aebf066; the gap that is left is in the backlog |
+| "Not ready yet" had an empty list when only the API knew the duplicate | important | aebf066 |
+| A pasted tab was refused with the advice to reload, which loses the text | important | aebf066 |
+| "Load the current version" deleted typed text without asking, and with the API down as well | important | aebf066 |
+| Browser "back" and "forward" did not move the focus | important | aebf066 |
+| The preview showed verb forms in the order of the database | important | aebf066 |
+| Lost focus after moving an example, scrolling to the top, wrong explanations, an empty word from an empty form, missing tests | minor | aebf066 |
+| An identical example typed again shows as a change | minor | backlog |
+| *Second review:* a duplicate from another tab left "Mark as ready" in a dead end without a reason | important | 35a8ceb |
+| *Second review:* a draft in another tab stopped a release, the cursor jumped after a pasted tab, messages for 403, 500 and an empty database, four mutations without a test | minor | 35a8ceb |
+
+**Verdict:** merge after the important finding of the second review. **Checked:** in Chrome with the real API and PostgreSQL, both directions of the history, an API that is down or switched off; 101 previews were identical byte by byte; `lint`, `lint:styles`, `typecheck`, `test`, `test:scripts`, `validate:data`, both builds, 94 e2e tests; the steps of the Dockerfile by hand. **Not checked:** a real Docker build, other browsers, a screen reader, PostgreSQL 17, a course with several hundred words. The last fixes (35a8ceb) had no further review.
+
+### 2026-12-24 · WARNINGS · Documentation for open source (`docs/open-source` @ d0fe608)
+
+The reviewed commits were squashed into 13314ec before the first push.
+
+| Finding | Severity | Fixed in |
+|---|---|---|
+| Commercial details in the design system, the product requirements and `progress.md` | important | 13314ec, moved out of the repository |
+| The licence was not confirmed yet | important | confirmed by the owner on 2026-12-24 |
+| `docs/prd.md` and `progress.md` disagreed on where login belongs | important | 13314ec |
+| "Translations for `locale` are used" is wrong after the first edit: a release has one language | important | 13314ec, the feature is in the backlog |
+| Deleting, archive and rollback in `docs/admin-design.md` did not match the code | minor | 13314ec |
+| Lost in the rewrite: rules for `dayIds`, `content-source`, `app-course-empty`, tests of utilities | minor | 13314ec |
+| "Restricted role" of the agents and "every pair of colour tokens" promised more than there is | minor | 13314ec |
+| Every agent updates `progress.md`, so parallel branches conflict there | minor | open, known cost |
+
+**Verdict:** merge after the important fixes, no second full review. **Checked:** facts against the code, old and new versions, links, anchors, front matter, `lint`, `typecheck`, `test:scripts`. **Not checked:** external links, how GitHub renders the diagrams, the condensed log sentence by sentence. The fixes had no further review.
