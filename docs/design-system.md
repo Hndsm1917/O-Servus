@@ -1,130 +1,127 @@
----
-title: "O-Servus: дизайн-система"
-tags:
-  - design
-  - accessibility
-  - frontend
-updated: 2026-12-24
----
+# Design system
 
-# Дизайн-система O-Servus
+> **Status:** in use on the site and in the admin · **Updated:** 2026-12-24
 
-Одна марка, две поверхности. **Лендинг** убеждает человека, который видит проект впервые. **Обучение** не мешает тому, кто уже занимается. Разметка компонентов общая, вид меняют токены.
+One brand, two surfaces. The **landing** surface convinces someone who sees the project for the first time. The **learning** surface stays out of the way of someone who is already studying. Components share their markup, tokens change the look.
 
-Живой пример: `/style-guide`. Код: пакет `packages/styles` (`@o-servus/styles`), его подключают сайт и админка: `@use '@o-servus/styles/all'` один раз в приложении, `@use '@o-servus/styles/mixins'` в компоненте.
+Live examples are on the page `/style-guide`. The code is the package `packages/styles` (`@o-servus/styles`): an app loads `@use '@o-servus/styles/all'` once, a component loads `@use '@o-servus/styles/mixins'`.
 
-## Порядок приоритетов
+## Priorities
 
-1. **Доступность.** Требование гранта, важнее любого стилистического решения. Уровень: WCAG 2.2 AA (решение владельца, 2026-12-24).
-2. **Понятность.** Человек сразу видит, что нажать и что произошло.
-3. **Характер.** Красный, крупная типографика, австрийский тон.
+1. **Accessibility.** It comes before any style decision. The level is WCAG 2.2 AA.
+2. **Clarity.** It is obvious what to press and what happened.
+3. **Character.** Red, large type, an Austrian tone.
 
-## Поверхности
+## Surfaces
 
-| | Лендинг, `data-surface="landing"` | Обучение, `data-surface="learning"` |
+| | `data-surface="landing"` | `data-surface="learning"` |
 |---|---|---|
-| Задача | заинтересовать и привести к записи | дать спокойно заниматься |
-| Фон | тёплый почти белый, несколько красных «сцен» | белый и серо-голубые панели |
-| Действие | фирменный красный, на сцене белая кнопка | петроль, единственный интерактивный цвет |
-| Красный | марка и главное действие | только «неверно» |
-| Заголовки | до 5.25em, вес 500, плотные | до 2.25em, вес 700, обычный трекинг |
-| Углы | 1.125em / 1.5em / 2em | 0.5em / 0.75em |
-| Тени | мягкие | нет |
-| Движение | одно: сцена чуть расширяется при прокрутке | только смена состояния, 150 мс |
+| Purpose | raise interest and lead to the sign-up | let people study in peace |
+| Background | warm off-white with a few red "stages" | white and grey-blue panels |
+| Action | brand red, a white button on a stage | petrol, the only interactive colour |
+| Red | brand and main action | only "incorrect" |
+| Headings | up to 5.25em, weight 500, tight | up to 2.25em, weight 700, normal tracking |
+| Corners | 1.125em, 1.5em, 2em | 0.5em, 0.75em |
+| Shadows | soft | none |
+| Motion | one: the stage widens slightly on scroll | changes of state only, 150 ms |
 
-Поверхности вкладываются: на сцене лендинга стоит игра со своей поверхностью `learning`.
+Surfaces can be nested: a game with the surface `learning` stands on a stage of the landing page. In high-contrast mode both become one black-and-white surface, where icons, borders and words carry the meaning.
 
-В режиме высокого контраста обе сходятся в одну чёрно-белую. Смысл там несут иконки, рамки и слова.
+## Rules
 
-## Правила
+Colour:
 
-- В компонентах только роли (`--fill-accent`), никогда сырые цвета (`--color-red-500`).
-- Состояние нельзя передавать одним цветом: нужна иконка, форма или слово.
-- Рамка поля или варианта ответа: `--color-border-control`, не ниже 3:1. `--color-border` декоративная.
-- Пыльная роза только как фон или мягкий край (`--wash-rose`, `--border-rose`). Не для кнопок, бейджей и активных состояний.
-- Род существительных цветом не кодируем: зелёный и красный заняты словами «верно» и «неверно».
-- Главную кнопку в упражнении не отключаем: нажатая рано, она говорит, чего не хватает.
-- Пустой ответ не ошибка: предупреждение «ответа ещё нет», без красного. Изменённый ответ теряет вердикт до следующей проверки.
-- Если кнопка исчезает после нажатия, фокус переходит на то, что её заменило. Но никогда на кнопку, которая что-то стирает: лишний Enter не должен стоить прогресса. Удержание Enter не проходит несколько шагов подряд.
-- Сообщение о проверке рисуется заново при каждом нажатии, иначе скринридер промолчит при том же результате.
-- На лендинге три сцены: первый экран, путь до экзамена, запись. Край текста у шапки, секций, сцен и подвала один: `--landing-edge` из `landing-layout`.
-- Лендинг показывает, а не рассказывает. Один экран: одна мысль, одна картинка или действие, одна-две строки. Всё, что нужно только внимательному читателю, свёрнуто в вопросы. Ориентир: до 270 видимых слов на странице, сейчас 248 (EN) и 228 (DE), до переделки было 569.
-- Слово узнают по рисунку, не по переводу (`app-picture`). Рисунок с `label` имеет имя для скринридера; без него текст рядом уже говорит то же самое.
-- Лендинг обещает только то, что есть. Пока `signupsEndpoint` пуст, форма сама говорит, что заявка остаётся в браузере.
-- Ссылки на Impressum и Datenschutz (`app-legal-links`) стоят в подвале каждой страницы, и в обучении тоже: их должно быть легко найти с любого места.
-- `.offset-grid` только для второстепенных секций, не для записи и не для пар слов.
-- Бесконечных анимаций нет: движению дольше пяти секунд нужна кнопка паузы (WCAG 2.2.2).
-- Микроотступы (`--space-*`) внутри компонента, макроотступы (`--section-space`, `--panel-space`) между секциями и в панелях.
+- Components use roles (`--fill-accent`), never raw colours (`--color-red-500`).
+- Colour alone never carries a state. An icon, a shape or a word goes with it.
+- The border of a field or an answer option is `--color-border-control`, at least 3:1. `--color-border` is decorative.
+- Dusty rose is a background or a soft edge (`--wash-rose`, `--border-rose`), not a button, badge or active state.
+- The gender of nouns has no colour code: green and red already mean "correct" and "incorrect".
 
-## Компоненты
+Behaviour in exercises:
 
-| Где | Классы |
+- The main button is never disabled. Pressed too early, it says what is missing.
+- An empty answer is not a mistake. It gets a notice without red. A changed answer loses its verdict until the next check.
+- When a button disappears after a press, focus moves to what replaced it, but never to a button that erases something: one Enter too many must not cost progress. Holding Enter does not run through several steps.
+- The result message is rendered anew on every press, otherwise a screen reader stays silent when the result is the same.
+
+Landing page:
+
+- Three stages: the first screen, the way to the exam, the sign-up. The text edge of header, sections, stages and footer is the same, `--landing-edge` from `landing-layout`.
+- It shows instead of telling. One screen has one thought, one picture or action and one or two lines. Details are folded into the questions. The guide value is 270 visible words per page.
+- A word is recognised by its picture, not by its translation (`app-picture`). A picture with `label` has a name for screen readers; without it the text next to it already says the same.
+- It promises only what exists. While `signupsEndpoint` is empty, the form itself says that the entry stays in the browser.
+- `.offset-grid` is for secondary sections, not for the sign-up or the word pairs.
+
+Everywhere:
+
+- Links to Impressum and Datenschutz (`app-legal-links`) are in the footer of every page.
+- There are no endless animations. Motion longer than five seconds needs a pause button (WCAG 2.2.2).
+- Small spaces (`--space-*`) inside a component, large ones (`--section-space`, `--panel-space`) between sections and in panels.
+
+## Components
+
+| Where | Names |
 |---|---|
-| Общие | `.btn`, `.card`, `.badge`, `.field`, `.range`, `.slider-dots`, `.toggle` и `.toggle-group`, `.link` |
-| Лендинг | `.stage`, `.eyebrow`, `.word-pair`, `.offset-grid`, `.btn--stage`, `.card--rose` |
-| Лендинг, Angular | `app-picture`: плоские рисунки на токенах `--art-*`; `app-landing-quiz`: три фразы, по одному нажатию на ответ |
-| Обучение | `.page`, `.panel`, `.choice` (радио и чекбокс), `.choices--row`, `.notice`, `.progress` |
-| Обучение, Angular | `app-drawer`: боковая панель на нативном `<dialog>`, сама удерживает и возвращает фокус |
-| Общие, директивы | `appFocusOnRender`: фокус на сообщение, которое заменило нажатую кнопку; `appScrollTo`: переход к якорю |
+| Shared | `.btn`, `.card`, `.badge`, `.field`, `.range`, `.slider-dots`, `.toggle`, `.toggle-group`, `.link` |
+| Landing | `.stage`, `.eyebrow`, `.word-pair`, `.offset-grid`, `.btn--stage`, `.card--rose` |
+| Landing, Angular | `app-picture`: flat pictures on the tokens `--art-*`; `app-landing-quiz`: three phrases, one press per answer |
+| Learning | `.page`, `.panel`, `.choice` (radio and checkbox), `.choices--row`, `.notice`, `.progress` |
+| Learning, Angular | `app-drawer`: side panel on the native `<dialog>`, which keeps and returns focus |
+| Directives | `appFocusOnRender`: focus on the message that replaced the pressed button; `appScrollTo`: jump to an anchor |
 
-## Откуда взяты токены
+## Where the tokens come from
 
-Референсы лежат локально и в репозиторий не входят.
+The visual references are local files and not part of the repository.
 
-| Токен | Источник | Что изменено |
+| Token | Source | Change |
 |---|---|---|
-| `--color-red-500` `#e2001a` | марка O-Servus | без изменений; у Nest `#ea2845` |
-| `--stage-glow` `#c50017` | Nest, первый экран, `#fa1f44` | темнее: белый текст на `#fa1f44` даёт 3.92:1, здесь 6.20:1 |
-| `--stage-glow-rose` | Nest, `#ee316f` в углу | роза 28 % + красный, 5.33:1 вместо 3.95:1 |
-| `--stage-base` `#3d0a15` | Nest, `#050303` и `#360910` | винный вместо чёрного |
-| `--color-wine-*` | Nest, тёмные нейтральные | подняты и приглушены |
-| `--color-rose` | Angular, `oklch(69.02% .277 332.77)` | насыщенность втрое ниже, тон 350: при 330–340 рядом с винным выходит сиреневый |
-| `--color-petrol-700` `#00436b` | FinanzOnline, цвет ссылки на снимке | без изменений, остальные ступени выведены |
-| `--color-slate-100` `#f2f4f7` | FinanzOnline, фон панели на снимке | без изменений |
-| `--color-slate-50/200/600/900` | FinanzOnline `main.css` (Bootstrap) | без изменений |
-| `--color-slate-500` `#5c656e` | Bootstrap `#6c757d` | темнее: `#6c757d` на панели даёт 4.25:1 |
-| статусы в обучении | Bootstrap `*-text-emphasis` / `*-bg-subtle` | без изменений в светлой теме |
-| Manrope | Nest `main.css` | файлы у нас, Geist Mono не берём: моноширинный говорит с разработчиками |
+| `--color-red-500` `#e2001a` | the O-Servus brand | none |
+| `--stage-glow` `#c50017` | nestjs.com, first screen, `#fa1f44` | darker: white text on `#fa1f44` has 3.92:1, here 6.20:1 |
+| `--stage-glow-rose` | nestjs.com, `#ee316f` | 28 % rose mixed with red, 5.33:1 instead of 3.95:1 |
+| `--stage-base` `#3d0a15` | nestjs.com, `#050303` and `#360910` | wine instead of black |
+| `--color-wine-*` | nestjs.com, dark neutrals | lighter and calmer |
+| `--color-rose` | angular.dev, `oklch(69.02% .277 332.77)` | a third of the saturation, hue 350: at 330–340 it turns lilac next to wine |
+| `--color-petrol-700` `#00436b` | FinanzOnline, link colour | none; the other steps are derived |
+| `--color-slate-100` `#f2f4f7` | FinanzOnline, panel background | none |
+| `--color-slate-50/200/600/900` | FinanzOnline (Bootstrap) | none |
+| `--color-slate-500` `#5c656e` | Bootstrap `#6c757d` | darker: `#6c757d` has 4.25:1 on a panel |
+| status colours in learning | Bootstrap `*-text-emphasis`, `*-bg-subtle` | none in the light theme |
+| Manrope | nestjs.com | own files; Geist Mono is left out, monospace speaks to developers |
 
-Цвета рисунков (`--art-*`) это цвета помидора или трамвая, а не интерфейса. Смысл ими не передаём, поэтому в `check:contrast` их нет.
+The picture colours (`--art-*`) belong to a tomato or a tram, not to the interface. They carry no meaning, so `check:contrast` leaves them out. Rose is mixed in `srgb`: `oklch` shifts it to peach on off-white and loses contrast on red.
 
-Розу смешиваем в `srgb`: на почти белом `oklch` уводит её в персиковый, а на красном теряется контраст.
+## Typeface
 
-## Шрифт
+Manrope, SIL OFL 1.1 (`packages/styles/fonts/OFL.txt`), with Latin, extended Latin and Cyrillic, 54 KB in total. It is self-hosted, so the visitor's IP address does not go to a third-party CDN (GDPR). The metrics of the fallback Arial are adjusted, so the text does not jump while the font loads.
 
-Manrope, лицензия SIL OFL 1.1 (`packages/styles/fonts/OFL.txt`), латиница, расширенная латиница и кириллица, всего 54 КБ. Проверены `ä ö ü ß Ä Ö Ü ẞ`, немецкие кавычки, русские и украинские буквы. Хостим сами, чтобы IP посетителя не уходил на чужой CDN (DSGVO). Запасной Arial подогнан по метрикам, текст при загрузке не прыгает.
+One limit: the capital `I` and the small `l` look almost the same.
 
-Ограничение: заглавная `I` и строчная `l` в Manrope почти одинаковы, как и в прежнем системном шрифте.
+## Text size
 
-## Размер текста
+Sizes inside components are in `em`, so only the surface sets a size.
 
-Размеры внутри компонентов в `em`, поэтому достаточно задать размер на самой поверхности.
-
-| Поверхность | `font-size` | Что это даёт |
+| Surface | `font-size` | Effect |
 |---|---|---|
-| Обучение | `1rem` | размер, который выбрал читатель, при любом окне; Resizer не участвует |
-| Лендинг | `clamp(1rem, 1em, 1.25rem)` | растёт вместе с окном (`1em` приходит от Resizer), но в границах |
+| Learning | `1rem` | the size the reader has chosen, in every window |
+| Landing | `clamp(1rem, 1em, 1.25rem)` | grows with the window (`1em` comes from the Resizer), within limits |
 
-Зачем лендингу границы. Resizer уменьшает текст вместе с окном: на 1440×900 без нижней границы основной текст 12px, подписи 9px, а зум браузера 110 % ничего не меняет. Верхняя граница нужна по WCAG 1.4.4: текст должен увеличиваться вдвое. Без неё крупный заголовок на окне от 3000px не удваивался даже при зуме 500 %. С ней он удваивается на всех проверенных окнах, от 390 до 3840px.
+Both limits are needed. Without the lower one the body text is 12px on a 1440×900 window and a browser zoom of 110 % changes nothing. Without the upper one large headings cannot be doubled on windows from 3000px, which WCAG 1.4.4 requires.
 
-Без `data-surface` остаётся только служебная DEV-навигация.
+## Checks
 
-## Проверка
+- `pnpm check:contrast` resolves the tokens as a browser does and checks the pairs in 12 modes: three surfaces (with pages that have no `data-surface`), two themes, normal and high contrast. It is part of `pnpm test:scripts` and of CI. `--all` prints every value.
+- `axeViolations(host)` from `src/testing/axe.ts` runs axe with the WCAG 2.2 AA rules inside a normal spec. Contrast and target size are off there, because jsdom computes neither colours nor layout. `style-guide.spec.ts` is an example.
 
-`pnpm check:contrast` вычисляет токены так же, как браузер, и проверяет пары в 12 режимах: три поверхности (включая страницы без `data-surface`), две темы, обычный и высокий контраст. Она же входит в `pnpm test:scripts` и в CI. Флаг `--all` печатает все значения.
+Neither check sees the order of focus, a missing focus ring, a state shown only by colour or text that is too small. These need a person: keyboard, VoiceOver, 200 % zoom.
 
-`axeViolations(host)` из `src/testing/axe.ts` прогоняет axe по правилам WCAG 2.2 AA внутри обычного теста и возвращает список нарушений. Пример — `style-guide.spec.ts`. Контраст и размер целей в нём выключены: jsdom не считает ни цвета, ни раскладку.
+What the layout does and what a page has to do:
 
-Обе проверки не видят порядок фокуса, пропавшую обводку фокуса, состояние, переданное только цветом, и слишком мелкий текст. Это смотрим руками: клавиатура, VoiceOver, зум 200 %.
+- **Page title** (2.4.2): `PageTitleStrategy` sets it from the key of the route and changes it with the menu language.
+- **Navigation in the app:** `PageNavigation` moves focus to `#main-content` and announces the new page in a live region. The first load and anchors leave focus alone.
+- **Course language** (3.1.2): every course text needs the directive `appContentLang` in its template. The language itself is set once, in `CONTENT_LANG`. The learner's own words are not marked, because their language is unknown.
 
-Название страницы и фокус каркас берёт на себя, язык курса отмечаем в шаблоне:
+## Adding something
 
-- **Название страницы** (2.4.2): `PageTitleStrategy` ставит его по ключу маршрута и меняет вместе с языком меню.
-- **Переход внутри приложения:** `PageNavigation` переводит фокус на `#main-content` и называет новую страницу в живом регионе. Первая загрузка и якоря фокус не трогают.
-- **Язык курса** (3.1.2): каждому тексту курса нужна директива `appContentLang`. Сам язык записан один раз, в `CONTENT_LANG`. Собственные слова ученика так не помечаем: их язык неизвестен.
-
-## Как добавить
-
-- **Токен:** сырое значение и роль в `_tokens.scss`, переопределение в `_surfaces.scss`, пара в `PAIRS`.
-- **Осторожно с зависимыми токенами:** `var()` вычисляется там, где объявлен. Если поверхность меняет `--text-accent`, а `--text-link` определён через него на `:root`, его надо повторить в поверхности.
-- **Компонент:** файл в `packages/styles/components/`, строка в `_components.scss`, пример в `/style-guide`.
+- **Token:** raw value and role in `_tokens.scss`, overrides in `_surfaces.scss`, the pair in `PAIRS` of `scripts/check-contrast.mjs`.
+- **Dependent tokens:** `var()` is resolved where it is declared. If a surface changes `--text-accent` and `--text-link` was defined from it on `:root`, the surface has to repeat `--text-link`.
+- **Component:** a file in `packages/styles/components/`, a line in `_components.scss`, an example in `/style-guide`.

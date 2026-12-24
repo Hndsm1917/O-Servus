@@ -1,128 +1,114 @@
-# O-Servus — Agent Constitution
+# O-Servus: guide for agents
 
-**Проект:** O-Servus — мультикластерная ИИ-платформа изучения немецкого языка и адаптации персонала (B2C + B2B). Полное ТЗ см. в [`docs/prd.md`](./docs/prd.md), индекс базы знаний — в [`docs/index.md`](./docs/index.md).
-**Стек:** Angular 22 · TypeScript 6 · SCSS/BEM · pnpm workspaces · Vitest · ESLint · Stylelint.
-**Статус:** фронтенд по умолчанию на статике (JSON файлы + localStorage). Бэкенд `apps/api` (NestJS 12 + Kysely + PostgreSQL) есть, пока как API контента; auth, серверный прогресс и деплой API не сделаны.
+Entry point for every coding agent, whatever the tool or model. Claude Code loads this file through [`CLAUDE.md`](./CLAUDE.md), which adds the code style.
 
----
+O-Servus teaches Austrian German. Today it is a learning site with a content pipeline; the product vision adds onboarding of international staff for companies ([`docs/prd.md`](./docs/prd.md)). The map of all documents is [`docs/README.md`](./docs/README.md), the current work is in [`progress.md`](./progress.md).
 
-## Команды проекта
+**Stack:** Angular 22, TypeScript 6, SCSS with BEM, NestJS 12, Kysely, PostgreSQL, pnpm workspaces, Vitest.
+
+**State:** the site runs on static files (`apps/web/public/data/*.json` and `localStorage`). `apps/api` serves the same content from PostgreSQL and carries the content admin. There are no accounts and no progress on the server, and the API is not deployed. The course is empty until its words are entered in the admin.
+
+## Commands
 
 ```bash
-pnpm start          # dev-сервер → http://localhost:4200
-pnpm start:admin    # админка → http://localhost:4300 вместе с API (нужна БД)
-pnpm build          # production build → dist/
-pnpm test           # Vitest unit tests
-pnpm lint           # ESLint (TypeScript + Angular)
-pnpm lint:styles    # Stylelint (SCSS/BEM)
-pnpm typecheck && pnpm validate:data && pnpm test:scripts   # типы, данные, тесты скриптов
+pnpm start            # site, http://localhost:4200
+pnpm start:admin      # admin app and API, http://localhost:4300 (needs the database)
+pnpm start:api        # site that reads content from the API
+pnpm api:start        # API in watch mode, http://localhost:3000 (OpenAPI: /api/docs)
 
-# Бэкенд (PostgreSQL + DATABASE_URL, подробности в apps/api/README.md)
-pnpm db:migrate     # собрать api и применить миграции
-pnpm db:seed        # сид контента из apps/web/public/data
-pnpm api:start      # API на :3000 (OpenAPI: /api/docs)
-pnpm content:export # текущий выпуск админки → lexicon.json, units.json
-pnpm start:api      # фронт на :4200, читает контент из API
-pnpm build:api      # сборка apps/api
-pnpm test:e2e       # e2e на БД с «test» в имени (откатывает миграции)
+pnpm lint             # ESLint: TypeScript and Angular templates
+pnpm lint:styles      # Stylelint: SCSS and BEM
+pnpm typecheck        # tsc for apps and packages
+pnpm test             # Vitest, no database needed
+pnpm test:scripts     # node:test for scripts/, includes the contrast check
+pnpm test:e2e         # API against PostgreSQL; the database name must contain "test"
+pnpm validate:data    # units, exercises and lexicon (roadmap.json is not checked)
+pnpm check:contrast   # WCAG AA for the colour pairs listed in the script
+pnpm build            # site; also build:admin, build:api
+
+pnpm db:migrate       # build the API and apply migrations
+pnpm db:seed          # content from apps/web/public/data into the database
+pnpm content:export   # current release of the admin into lexicon.json and units.json
+pnpm gen:exercises -- --day N [--dry-run]   # exercises of one day with the Claude API
 ```
 
-> Перед работой всегда запускай `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test`.
-> Коммит только при зелёных командах.
+**Before every commit** these are green: `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test`. CI also runs `validate:data`, `test:scripts`, the builds and the API job.
 
----
-
-## Архитектура проекта (Монорепозиторий pnpm workspaces)
+## Layout
 
 ```
 apps/
-├── web/                # Фронтенд (Angular 22)
-│   ├── src/app/
-│   │   ├── core/       # i18n, layout, resizer, storage, theme
-│   │   └── features/   # landing, learning (words, lexicon, units, roadmap), legal, style-guide
-│   └── public/data/    # lexicon.json, units.json, roadmap.json, exercises/
-├── admin/              # Админка контента (Angular 22): слова, публикация
-└── api/                # Бэкенд (NestJS 12 + Kysely + PostgreSQL): config, database/migrations, seed, health, lexicon, units
-
+  web/        site (Angular): src/app/core, src/app/features, public/data
+  admin/      content admin (Angular): words and releases
+  api/        content API (NestJS): config, database, seed, health, lexicon, units, admin
 packages/
-├── shared/             # @o-servus/shared — общие TypeScript-модели (Word, Unit, Exercise, Lexeme)
-└── styles/             # @o-servus/styles — дизайн-система: токены, поверхности, компоненты, шрифты
+  shared/     @o-servus/shared: domain models (Word, Unit, Exercise, Lexeme)
+  styles/     @o-servus/styles: design tokens, surfaces, components, fonts
+scripts/      exercise generator, data validator, contrast and legal checks
+docs/         product and architecture
+.claude/      agent definitions, rules, skills
+drafts/       checks.md is the review log; .local/ is private and not in git
 ```
 
-### Ключевые соглашения
+## Rules
 
-- **Стиль:** SCSS + BEM (`block__element--modifier`). Stylelint обязателен.
-- **Компоненты:** standalone Angular components. Шаблон `.html`, стили `.scss`, логика `.ts`, тесты `.spec.ts`.
-- **Сигналы:** состояние — Angular Signals; `BehaviorSubject` в проекте не используется.
-- **Прогресс:** localStorage только через `persistedSignal` (`core/storage`). Ключ `o-servus-*`. Схема проектируется с прицелом на переезд на API.
-- **i18n:** немецкий контент всегда `lang="de"` в шаблоне.
-- **Бэкенд:** правила в [`.claude/rules/backend.md`](./.claude/rules/backend.md). DI через конструктор с `private readonly` (исключение из правила `inject()`, которое относится к Angular), SQL только в репозиториях, миграции Kysely только скриптами и с `down`, e2e-защита от запуска на не-тестовой БД, env через zod, секреты только из окружения.
-- **Контент:** `apps/web/public/data/*.json`; слова и дни вводятся через админку ([`docs/admin-design.md`](./docs/admin-design.md)), от Notion отказались.
+Detailed rules live in [`.claude/rules/`](./.claude/rules) and apply to every agent:
 
----
+| File | Covers |
+|---|---|
+| [`angular-code-style.md`](./.claude/rules/angular-code-style.md) | `apps/web`, `apps/admin` |
+| [`scss-bem.md`](./.claude/rules/scss-bem.md) | styles and tokens |
+| [`backend.md`](./.claude/rules/backend.md) | `apps/api` |
+| [`data-and-content.md`](./.claude/rules/data-and-content.md) | JSON data, `scripts/` |
+| [`testing.md`](./.claude/rules/testing.md) | specs |
+| [`documentation.md`](./.claude/rules/documentation.md) | every `.md` file |
 
-## Роли агентов
+Always:
 
-| Роль | Ответственность | Пишет в |
+- State is Angular signals. `localStorage` is reached only through `persistedSignal` in `core/storage`, with keys `o-servus-*`.
+- German text carries `lang="de"`, course text carries `appContentLang`.
+- Words and days come from the admin, exercises from the generator. The JSON files are not edited by hand.
+- Secrets come from the environment and never reach code or logs.
+- The repository is public, and git keeps what was committed once. Customer data, company glossaries, vocabulary made for a pilot, prices and business notes stay in `drafts/.local/`.
+- A new npm dependency is agreed in `progress.md` first.
+
+## Roles
+
+| Role | Does | Writes to |
 |---|---|---|
-| **Orchestrator** | Читает `progress.md`, делегирует задачи, обновляет прогресс | `progress.md` |
-| **Researcher** | Анализирует код, документацию, собирает контекст | `drafts/.local/research/` (не в git) |
-| **Developer** | Реализует фичи, пишет тесты, рефакторит | `src/` |
-| **Reviewer** | Проверяет код, тесты, стили — не свою работу | `drafts/checks.md` |
-| **Generator** | Генерирует упражнения/контент через AI-скрипты | `public/data/exercises/` |
+| Orchestrator | reads `progress.md`, splits the work, merges, records the state | `progress.md` as a whole and files without an owner |
+| Developer | implements a task with its tests | its own area, see below |
+| Reviewer | checks work it did not write | `drafts/checks.md` |
+| Generator | produces exercises with the scripts | `apps/web/public/data/exercises/` |
+| Researcher | collects context | `drafts/.local/research/` (not in git) |
 
-### Правила разделения обязанностей
+- A developer never reviews its own work.
+- Generated content is committed only after the validator passes and a person has read the diff.
+- Every agent reads `progress.md` at the start and updates the line of its own task there at the end of each step, nothing else.
 
-- Developer **не** проверяет собственный код — это делает Reviewer.
-- Generator **не** коммитит без прохода через валидатор.
-- Все агенты **читают** `progress.md` при старте и **обновляют** при завершении шага.
-- Агенты **не пишут** в `src/` без обновления `progress.md`.
+### File ownership
 
-### Агенты-исполнители (`.claude/agents/`)
+Areas do not overlap, so branches can run in parallel and merge without conflicts. The definitions are in [`.claude/agents/`](./.claude/agents).
 
-Developer-роль разделена на агентов с **непересекающимися зонами записи**, поэтому они работают параллельно без конфликтов при мерже.
+| Agent | Writes only to |
+|---|---|
+| `exercise-dev` | `apps/web/src/app/features/learning/units/**` except `units-progress.service.ts` and its spec; i18n keys `exercises`, `unitPage`, `unitsPage` |
+| `quality` | in `apps/web/src/app`: `core/storage/**`, `core/theme/**`, `core/api/**`, `core/i18n/locale.service.ts`, `units-progress.service.ts`, the services of words, lexicon and landing, all with their specs |
+| `api-dev` | `apps/api/**`, `docker-compose.yml`, API variables in `.env.example`, root scripts `api:*`, `db:*`, `test:e2e` |
+| `data-pipeline` | `scripts/**`, the other root scripts, the generator variables in `.env.example` |
+| `platform` | `.github/**`, deploy options in `apps/web/angular.json` |
+| `docs-writer` | `README.md`, `docs/**`, `CLAUDE.md`, `AGENTS.md`, `.claude/rules/**`, `.claude/skills/**` |
+| `content-generator` | `apps/web/public/data/exercises/**`, only through `pnpm gen:exercises` |
+| `reviewer` | `drafts/checks.md` |
 
-| Агент | Роль | Пишет только в |
-|---|---|---|
-| `exercise-dev` | Developer | `features/learning/units/**` (кроме `*-progress.service.ts` и его spec), i18n-ключи `exercises`, `unitPage`, `unitsPage` |
-| `data-pipeline` | Developer | `scripts/**`, `scripts` в корневом `package.json`, `.env.example` |
-| `api-dev` | Developer | `apps/api/**`, `docker-compose.yml`, переменные API/БД в `.env.example` (только добавление), корневые скрипты `api:*` / `db:*` / `test:e2e` |
-| `platform` | Developer | `.github/**`, deploy-опции в `apps/web/angular.json` |
-| `quality` | Developer | `core/storage/**`, `core/theme/**`, `locale.service.ts`, все `*.service.ts` в words / lexicon / landing и `*-progress.service.ts` (вместе со spec-файлами); для замены DOM-доступа — `playlist-editor/**`, `roadmap-page/**`, `lexicon-page/**`; в Wave 3 (линия I) — `core/api/**`, environments, serve/build-конфигурации `api` в `angular.json`, `proxy.conf.json`, `units/units.service.ts`, `roadmap/roadmap.service.ts`; в Wave 2 (линия G) — стили лендинга, `packages/styles/_tokens.scss`, `packages/styles/_mixins.scss`, `packages/styles/components/_card.scss`, `style-guide.scss`, `app.ts` |
-| `docs-writer` | Developer (docs) | `README.md`, `docs/**`, `CLAUDE.md`, `AGENTS.md`, `.claude/rules/**`, `.claude/skills/**` |
-| `reviewer` | Reviewer | только `drafts/checks.md` (и комментарии к PR) |
-| `content-generator` | Generator | `apps/web/public/data/exercises/**`, только через `pnpm gen:exercises` |
+Everything else, including `apps/admin`, `packages/**`, the remaining features of `apps/web`, the other i18n keys and `pnpm-lock.yaml`, belongs to the Orchestrator, which can lend a file to an agent for one task.
 
-Общие файлы (`progress.md`, i18n вне своих ключей, `pnpm-lock.yaml`) правит Orchestrator при мерже.
+### Parallel work
 
-### Протокол параллельной работы
+1. The Orchestrator starts from a green `dev` and gives each agent its own git worktree, its task from `progress.md` and the definition of done.
+2. The agent works in a branch `<type>/<scope>`, makes Conventional Commits and runs the checks above together with `pnpm build`.
+3. `reviewer` checks the branch and writes the verdict to `drafts/checks.md`, and to the pull request if there is one.
+4. Findings go back to the author. After approval the Orchestrator merges into `dev` and updates `progress.md`.
+5. `main` receives only releases: it deploys the public demo.
 
-1. Orchestrator стартует от зелёного `dev` и запускает агентов фоном, каждого в своём worktree (`isolation: worktree`). В промпт передаётся строка задачи из `progress.md` и её Definition of Done.
-2. Агент работает в ветке `<type>/<scope>`, делает Conventional Commits и прогоняет `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test && pnpm build`.
-3. Ветка пушится, PR открывается в `dev` (если `gh` недоступен — ревью идёт по локальной ветке, вердикт только в `drafts/checks.md`; так было в Wave 1). `reviewer` проверяет его и пишет вердикт в `drafts/checks.md` и в PR.
-4. ❌ / ⚠️ — правки делает автор-агент, не reviewer. ✅ — Orchestrator мержит в оговорённом порядке и отмечает задачу в `progress.md`.
-
----
-
-## Текущее состояние (обновляй в progress.md)
-
-Смотри актуальное состояние в [`progress.md`](./progress.md). Описание процесса с примерами — [`docs/ai-workflow.md`](./docs/ai-workflow.md).
-
----
-
-## Критерии для бэкенда (этап 2)
-
-Бэкенд нужен только когда наступит **хотя бы одно**:
-1. Авторизация + прогресс на нескольких устройствах
-2. AI-проверка свободных ответов в рантайме (Anthropic ключ нельзя в браузер)
-3. Аудио-упражнения Hören
-4. Правка контента без пересборки (админка)
-
-**Где мы сейчас.** По решению владельца в Wave 3 построен задел: `apps/api` отдаёт контент (`/api/lexicon`, `/api/units`, `/api/units/:unitId/exercises`) из PostgreSQL, равный как JSON-значения статическим файлам (порядок ключей может отличаться из-за jsonb). Это не закрывает ни один из четырёх критериев:
-
-- (1) auth (email + пароль, JWT) и серверный прогресс — **не сделаны**;
-- (2) AI-проверка в рантайме (`POST /api/exercises/:id/check`) — **не сделана**;
-- (3) аудио — **не сделано**;
-- (4) админка — **в работе**, проект в [`docs/admin-design.md`](./docs/admin-design.md). Notion из проекта убран.
-
-API нигде не развёрнут; по умолчанию фронт и демо на Pages работают на статике + localStorage, API включается явно (`pnpm start:api`).
+How this has worked in practice, with examples and limits: [`docs/ai-workflow.md`](./docs/ai-workflow.md).

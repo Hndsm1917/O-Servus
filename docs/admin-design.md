@@ -1,172 +1,162 @@
----
-title: "O-Servus: админка контента (проект)"
-tags:
-  - architecture
-  - admin
-  - lexicon
-updated: 2026-12-24
----
+# Content admin
 
-# Админка контента: проект
+> **Status:** stages 0–2 are built; course days, archive and rollback come next · **Updated:** 2026-12-24
 
-Статус: этапы 0–2 сделаны, дальше дни курса, архив и откат, этап 3 (раздел 7). Запуск: `pnpm start:admin`. Из экранов слова пока нет трёх вещей: вида в тренажёре, упражнений в «Где используется» и фильтра по архиву. Адреса API — в [`apps/api/README.md`](../apps/api/README.md).
+`apps/admin` is the place where the words of the course are written. Start it with `pnpm start:admin`. The endpoints are listed in the [API README](../apps/api/README.md). Comments in the code refer to the section numbers below.
 
-**Решения владельца (2026-12-24)**
+Decisions of the owner (2026-12-24):
 
-- От Notion отказываемся, слова добавляют и настраивают в своей админке.
-- Редактор пока один, сам владелец.
-- Набор полей слова не меняется. Настройка слова — это заполнение полей, которые уже есть.
-- Заявки с лендинга идут на почту, в админке их нет.
-- Админка — отдельное приложение. Как развести сервисы при деплое, решим позже.
-- Прежний курс снят с сайта целиком, перевод на английский отложен. Админку делаем сразу после этого, новые слова вводим уже в ней.
+- Words are entered in an own admin. Notion is no longer a source.
+- There is one editor, the owner.
+- The fields of a word do not change. Editing a word means filling the fields that exist.
+- Sign-ups from the landing page do not appear in the admin.
+- The admin is an app of its own. How the services are split for deployment is decided later.
 
-## 1. Какую задачу решаем
+## 1. The problem
 
-Слово можно было изменить только правкой JSON или через Notion. Поэтому данные были неполные, и этого никто не видел. Таким был прежний лексикон (210 записей) в день, когда его сняли:
+Words edited in JSON files hide their gaps. This is what 210 entries looked like that were kept without an admin:
 
-| Чего не хватает | Сколько |
+| Missing | Entries |
 |---|---|
-| Английский перевод | у всех 210 |
-| Пример предложения | у 147 |
-| Формы глагола | у 44 из 45 |
-| Генитив существительного | у 85 из 86 |
-| Степени сравнения | у 26 из 27 |
-| Картинка, аудио | у всех 210 |
-| Стандартный вариант у австрийских слов | у 9 из 10 |
+| English translation | all 210 |
+| Example sentence | 147 |
+| Verb forms | 44 of 45 verbs |
+| Genitive | 85 of 86 nouns |
+| Comparative and superlative | 26 of 27 adjectives |
+| Image, audio | all 210 |
+| Standard German variant of Austrian words | 9 of 10 |
 
-Девять из десяти австрийских слов не входили ни в один день курса: Erdapfel, Jause, Kassa, Paradeiser, Sackerl, Semmel, Servus, Baba, Grüß Gott. На них держится обещание продукта, а дни курса их не показывали.
+Nine of the ten Austrian words belonged to no course day, although the product promises exactly these words.
 
-Отсюда главный принцип: **админка показывает, чего не хватает, и даёт это быстро заполнить.** Форма добавления слова — только часть работы.
+Hence the main principle: **the admin shows what is missing and makes it quick to fill in.** The form for a new word is only a part of that.
 
-## 2. Экраны
+## 2. Screens
 
-### 2.1. Слова
+### 2.1. Words
 
-Таблица: слово с артиклем, перевод, уровень, часть речи, дни, чего не хватает, есть ли черновик.
+A table with the word and its article, translation, level, part of speech, days, gaps and whether there is a draft.
 
-- **Поиск** по немецкому слову, переводу и примеру. `strasse` находит `Straße`, `uber` находит `über`.
-- **Фильтры:** уровень, часть речи, день, австрийское, архив.
-- **Готовые выборки:** «без перевода», «без примера», «глаголы без форм», «австрийские без стандартного варианта», «не входит ни в один день», «с черновиком».
-- Фильтры хранятся в адресе страницы, поэтому перезагрузка их не сбрасывает.
+- **Search** covers the German word, the translation and the example. `strasse` finds `Straße`, `uber` finds `über`.
+- **Filters:** level, part of speech, day, Austrian.
+- **Ready selections:** with mistakes, with unfinished changes, never ready, and one for each gap: translation, example, verb forms, genitive, degrees of comparison, standard German variant, course day.
+- Filters live in the address of the page and survive a reload.
 
-### 2.2. Карточка слова
+### 2.2. Word editor
 
-Слева форма, справа живой просмотр: так слово увидит ученик в лексиконе и в тренажёре.
+A form on the left, a live preview of the lexicon card on the right.
 
-| Блок | Поля (все уже есть в типе `Lexeme`) |
+| Block | Fields (all from the type `Lexeme`) |
 |---|---|
-| Основное | слово или фраза, часть речи, уровень, перевод |
-| Существительное | артикль, множественное число, генитив |
-| Глагол | шесть форм Präsens, Präteritum, Partizip II, haben или sein, отделяемый, неправильный |
-| Прилагательное | сравнительная и превосходная степень |
-| Австрия | отметка и вариант в стандартном немецком |
-| Примеры | предложение, перевод, порядок |
-| Медиа | картинка, аудио |
-| Где используется | дни и упражнения, только просмотр |
+| Basics | word or phrase, part of speech, level, translation |
+| Noun | article, plural, genitive |
+| Verb | six present forms, Präteritum, Partizip II, haben or sein, separable, irregular |
+| Adjective | comparative, superlative |
+| Austria | flag and the standard German variant |
+| Examples | sentence, translation, order |
+| Media | image, audio |
+| Where it is used | course days, read only |
 
-Поведение:
+- Blocks depend on the part of speech: an adverb has no verb fields.
+- **A draft may be incomplete** and never reaches the site. Required fields are checked by "Ready".
+- **A duplicate** shows while typing, with a link to the existing word.
+- **Plural.** An empty field means "has no plural" (*Milch*), so "Ready" asks to confirm it.
+- After saving, "Next in selection" opens the next word, so verb forms can be filled one after another.
+- Everything works from the keyboard. The level is WCAG 2.2 AA, as on the site.
 
-- Блоки зависят от части речи, у наречия нет полей глагола.
-- **Черновик сохраняется неполным**, на сайт он не попадает. Обязательные поля проверяются при нажатии «Готово».
-- **Дубликат** виден уже при вводе: «`Bank` (существительное) уже есть», со ссылкой на него.
-- **Множественное число.** Пустое поле в данных означает «множественного числа нет» (`Milch`). Поэтому «Готово» с пустым полем просит это подтвердить.
-- После сохранения есть кнопка «Следующее в выборке». Формы глаголов заполняются подряд, без возврата к списку.
-- Всё доступно с клавиатуры, уровень WCAG 2.2 AA, как на сайте.
+### 2.3. Course days (stage 3)
 
-### 2.3. Дни курса
+The words of a day in order, added through the search and moved with the mouse or with "up" and "down" buttons (WCAG 2.5.7). Theory and exercises are read only at first: each of the six exercise types needs an editor of its own.
 
-Список слов дня с порядком, добавление через поиск. Порядок меняется мышью и кнопками «выше» и «ниже» (WCAG 2.5.7). Теория и упражнения в первой версии только для чтения: упражнений шесть типов, каждому нужен свой редактор.
+### 2.4. Releases
 
-### 2.4. Публикация и история
+- **What changes on the site:** added, changed and removed words with before and after. Errors block the release, warnings do not.
+- **Past releases** with note and date. Stage 3 adds "Restore".
+- **The history of a word** comes from comparing releases. One editor needs no separate log.
 
-- **Что изменится на сайте:** добавленные, изменённые и убранные слова, у каждого было и стало. Ошибки блокируют публикацию, предупреждения нет.
-- **Прошлые выпуски** с заметкой, датой и кнопкой «Вернуть».
-- **История слова** собирается сравнением выпусков, отдельный журнал для одного редактора не нужен.
-
-## 3. Жизнь слова
+## 3. Life of a word
 
 ```
-черновик ──► готово ──► выпуск ──► видно на сайте
-               │
-               └──► архив (из следующего выпуска исчезает)
+draft ──► ready ──► release ──► on the site
+            │
+            └──► archive (gone from the next release, stage 3)
 ```
 
-- **Опубликованные слова не удаляются, только архивируются.** На их `id` ссылаются упражнения, списки и прогресс учеников. Удалить можно черновик, который ни разу не публиковался.
-- Слово, которое стоит в дне или упражнении, архивировать нельзя. Система показывает, где оно используется.
-- `id` не меняется никогда, даже если исправили написание.
+- **A word that was marked ready once cannot be deleted,** not even before its first release: exercises, playlists and progress may refer to its id. Only a new word that is still a draft can be thrown away. A word marked ready by mistake goes into the next release until the archive exists.
+- **Archive (stage 3).** A word used in a day or an exercise cannot be archived, and the admin shows where it is used.
+- An id never changes, even when the spelling is corrected.
 
-| Ошибка: «Готово» не пройдёт | Предупреждение |
+| Error: "Ready" is refused | Warning |
 |---|---|
-| нет слова, части речи, уровня или перевода | нет примера |
-| существительное без артикля | нет форм глагола, генитива, степеней |
-| формы глагола заполнены частично | австрийское слово без стандартного варианта |
-| у примера нет перевода | слово не входит ни в один день |
-| такое слово этой части речи уже есть | слово переименовано, а упражнения содержат старое написание (этап 3) |
+| no word, part of speech, level or translation | no example |
+| noun without an article | no verb forms, genitive, comparative or superlative |
+| verb forms filled in part | Austrian word without a standard variant |
+| example without a translation | word in no course day |
+| the same word and part of speech exist already | word renamed while exercises keep the old spelling (stage 3) |
 
-Правила живут в одном файле, `apps/api/src/admin/lexeme-rules.ts`. API проверяет по нему черновик и выпуск, `pnpm validate:data` — файлы перед коммитом. Админка подключает этот же файл (алиас `@o-servus/lexeme-rules`), чтобы замечания были видны при вводе, но решает всегда API. В `packages/shared` правила не лежат: собранный API не зависит от его исходников, оттуда берутся только типы.
+The rules live in one file, `apps/api/src/admin/lexeme-rules.ts`. The API checks drafts and releases with it, and `pnpm validate:data` checks the files before a commit. The admin app imports the same file through the alias `@o-servus/lexeme-rules`, so remarks appear while typing, but the API decides. The rules are not in `packages/shared`, because the compiled API takes only types from there.
 
-## 4. Как правка попадает на сайт
+## 4. How a change reaches the site
 
-**Выпуск** — неизменяемый снимок: готовые `lexicon.json` и `units.json` одной записью с номером и заметкой. Откат означает «сделать текущим прошлый снимок». Весь прежний контент весил 324 КБ, хранить снимки дёшево.
+A **release** is an immutable snapshot: complete `lexicon.json` and `units.json` in one row with a number and a note. Rollback (stage 3) means making an older snapshot the current one. All the previous content took 324 KB, so keeping snapshots is cheap.
 
-Один и тот же выпуск читают двое:
+The same release has two readers:
 
-1. **Статическое демо.** `pnpm content:export` записывает выпуск в `public/data`, дальше обычный путь: проверка данных, коммит, CI, деплой. История контента остаётся в git, она же резервная копия.
-2. **API**, когда он будет развёрнут. Файлы остаются запасным вариантом при сбое, этот механизм на сайте уже есть.
+1. **The static site.** `pnpm content:export` writes the release into `public/data`. Validation, commit, CI and deploy follow as usual. Git keeps the history of the content and is its backup.
+2. **The API,** once it is deployed. The files stay as the fallback.
 
-## 5. Что изменится в коде
+## 5. Implementation
 
-**База.** Таблицы слов (`0002_lexicon.ts`) не меняются. Рядом появляются служебные:
+**Database.** The word tables stay as they are. Service tables stand next to them:
 
-| Таблица | Что хранит |
+| Table | Holds |
 |---|---|
-| `lexeme_drafts` | незаконченная правка целиком (`jsonb`) |
-| `lexeme_versions` | сколько раз слово меняли. Номер переживает черновик, поэтому старая вкладка не сотрёт новую работу |
-| `content_releases` | снимки выпусков |
-| `lexeme_archive` | какие слова убраны и когда (появится на этапе 3) |
+| `lexeme_drafts` | an unfinished edit as a whole (`jsonb`) |
+| `lexeme_versions` | how often a word was changed; the number outlives the draft, so an old tab cannot overwrite newer work |
+| `content_releases` | the snapshots |
+| `lexeme_archive` | which words were removed and when (stage 3) |
 
-Черновик лежит отдельно, потому что таблицы слов принимают только полные данные: глагол без одной формы туда не записать. «Готово» переносит черновик в таблицы слов.
+A draft is kept apart because the word tables accept complete data only: a verb without one of its forms does not fit. "Ready" moves the draft into the word tables.
 
-**API.** Отдельный модуль под `/api/admin`: слова, дни, выпуски. Публичные адреса сохраняют формат. Модуль не зависит от остальных, чтобы при деплое его можно было вынести в свой сервис.
+**API.** A module of its own under `/api/admin`. The public endpoints keep their format. The module is separate, so that it can become its own service.
 
-**Интерфейс.** Приложение `apps/admin`: Angular, та же дизайн-система, поверхность `learning`. Посетители сайта не скачивают его код. Стили общие: пакет `packages/styles`. Предпросмотр слова повторяет разметку `lexeme-detail` сайта, а не использует её: тот компонент зависит от языка меню и ящика. При правке карточки на сайте поправьте и его.
+**App.** `apps/admin` uses Angular and the design system with the surface `learning`. Visitors of the site never download its code. The preview copies the markup of `lexeme-detail` instead of importing it, because that component depends on the menu language and the drawer. A change to the card on the site needs the same change here.
 
-**Сид.** `pnpm db:seed` удаляет из базы всё, чего нет в JSON, то есть стёр бы работу редактора. Поэтому после первой правки в админке сид отказывается работать. Черновиков и выпусков для такой проверки мало: слово, которое уже готово, но ещё не выпущено, не оставляет ни того, ни другого. Отметка о правке хранится отдельно, в `content_meta`. По той же причине `db:reset` и `db:migrate:down` требуют `--force`.
+**Seed.** `pnpm db:seed` deletes everything the JSON files do not have, which would erase the work of the editor. After the first edit in the admin it therefore refuses to run. Drafts and releases are not enough for this check: a word that is ready but not released leaves neither. The marker lives in `content_meta`. For the same reason `db:reset` and `db:migrate:down` need `--force`.
 
-**Публичный API** отдаёт текущий выпуск, а не таблицы слов. Иначе готовое слово попадало бы на сайт до публикации. Первая же правка сохраняет исходный курс отдельным выпуском «Before the first edit», так что это верно и до первой публикации.
+**Public API.** It serves the current release and not the word tables, otherwise a ready word would appear before its release. The first edit stores the original course as the release "Before the first edit", so this holds from the start.
 
-## 6. Безопасность
+## 6. Security
 
-Пока редактор один и работает на своём компьютере, вход не нужен. Но API без входа не должен быть доступен никому другому:
+One editor on one computer needs no login. An API without a login must not be reachable by anyone else:
 
-- модуль админки выключен по умолчанию и включается переменной окружения;
-- с включённой админкой API слушает только `127.0.0.1` и отвечает только странице админки: чужая страница в том же браузере получает отказ;
-- в `production` без настроенного входа приложение с админкой не запускается.
+- the module is off by default and is switched on by an environment variable;
+- with the admin on, the API listens on `127.0.0.1` only and answers only the page of the admin, so another page in the same browser is refused;
+- in `production` the API does not start with the admin on.
 
-До выхода в интернет обязательны вход, второй фактор и резервные копии базы.
+A login, a second factor and database backups are required before the admin goes online.
 
-## 7. Порядок работ
+## 7. Stages
 
-| Этап | Что | Что получаем |
+| Stage | Work | State |
 |---|---|---|
-| 0 ✅ | Убрать Notion, `words.json` и прежний курс, источник — `lexicon.json` | сайт честно говорит, что курс пуст |
-| 1 ✅ | Защита от сида, общие правила, черновики и выпуски в API, экспорт | правка через API доходит до демо |
-| 2 ✅ | `apps/admin`: список, карточка, публикация | слова больше не правятся руками |
-| 3 | Дни курса, архив, откат | |
-| 4 | Импорт CSV с предпросмотром, подсказки ИИ, загрузка картинок и аудио | быстрое наполнение |
-| 5 | Вход, хостинг, разделение сервисов | работа из любого места и с другими людьми |
-| Позже | Теория и редакторы упражнений | курс целиком без правки файлов |
+| 0 | Remove Notion and the previous course | done |
+| 1 | Drafts, rules, releases and export in the API | done |
+| 2 | `apps/admin`: word list, editor, releases | done |
+| 3 | Course days, archive, rollback, usage in exercises, trainer preview | next |
+| 4 | CSV import with preview, AI suggestions, upload of images and audio | planned |
+| 5 | Login, hosting, split of the services | planned |
+| Later | Editors for theory and exercises | idea |
 
-**Подсказки ИИ:** кнопка «Предложить» заполняет формы, пример и перевод. Это предложение, пока человек его не подтвердит. Ключ только на сервере.
+**AI suggestions:** a button fills in forms, example and translation. The result stays a suggestion until a person confirms it. The key stays on the server.
 
-**Картинки:** у каждого файла храним автора и лицензию в таблице файлов, не в слове. Чужую картинку без прав публиковать нельзя.
+**Images:** author and licence are stored with the file, not with the word. An image without rights is not published.
 
-## 8. Чего не будет
+## 8. Limits
 
-Следствия того, что поля слова не меняются:
+These follow from the decision to keep the fields of a word:
 
-- **Омонимы.** Второе слово `Bank` (банк и скамейка) добавить нельзя. Оба значения пишутся в одном переводе.
-- **Падеж управления.** Пометки `Verb + Dativ`, `Präp + Akk` у 21 слова были только в `words.json`. Ученики их не видели, теперь они есть только в истории git.
-- **Темы** (покупки, врач) и группировка по ним.
+- **Homonyms.** A second *Bank* cannot be added; both meanings go into one translation.
+- **Government.** There is no field for the case that a verb or preposition takes.
+- **Topics.** Words cannot be grouped by situation.
 
-Ещё не входят: роли и приглашения, заявки и клиенты, глоссарии компаний.
+Roles, invitations, customers and company glossaries are also not part of this design.

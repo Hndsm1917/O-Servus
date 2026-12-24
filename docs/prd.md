@@ -1,312 +1,118 @@
----
-title: "Product Requirements Document (PRD): Мультикластерная ИИ-платформа адаптации персонала и изучения немецкого языка"
-version: 1.1
-tags:
-  - prd
-  - product
-  - architecture
-  - b2b
-  - b2c
-  - applied-ai
-  - finops
-status: in-progress
-updated: 2026-11-30
----
+# Product requirements
 
-# Product Requirements Document (PRD): Мультикластерная ИИ-платформа адаптации персонала и изучения немецкого языка
+> **Status:** product vision; only the site, the lexicon and the content admin exist today · **Updated:** 2026-12-24
 
-* **Версия документа:** 1.1 *(публичная версия: коммерческие условия и финансовые расчёты вынесены из репозитория)*
-* **Целевой рынок:** Австрия / DACH-регион (с возможностью масштабирования на ЕС)
-* **Категория:** HR-Tech (Workforce Onboarding) / EdTech / Applied AI
-* **Позиционирование:** AI-powered Workforce Onboarding & German Training for International Employees
-* **Архитектурный принцип:** Single Core — Multi-Tenant Interface (B2B-first)
+This document describes the product O-Servus should become. What the code does now is in the [architecture](./architecture.md), the order of the current work in [`progress.md`](../progress.md). Commercial terms, limits per plan and calculations are not part of this repository.
 
----
+| | |
+|---|---|
+| Positioning | Workforce onboarding and German training for international employees |
+| Market | Upper Austria first, then the rest of Austria and the DACH region |
+| Principle | One core, several tenants, companies first (B2B) |
 
-## 1. Концепция и модель разделения клиентов (B2B / B2C)
+## Two audiences, one core
 
-Платформа строится на базе единого технологического ядра (**Core AI Engine**: голосовой STT/LLM/TTS-пайплайн, кэш аудио, словарь и граф знаний, алгоритм интервальных повторений, трекинг квот и себестоимости), поверх которого работают два продуктовых контура с чётким приоритетом:
+The core holds the lexicon, the exercises and spaced repetition; live voice with quotas and cost tracking comes later. Two products use it:
 
-1. **B2B-контур (основной коммерческий фокус и приоритет разработки):** корпоративная платформа для работодателей и кадровых агентств (*Zeitarbeit* / логистика / ритейл / HoReCa / производство) для ускоренного языкового и рабочего онбординга иностранных сотрудников.
-2. **B2C-контур (вторичный канал и органическая воронка):** сервис для самостоятельного изучения австрийского немецкого, бытовой интеграции и подготовки к экзаменам (ÖIF, Goethe). Развитие платного B2C-биллинга отложено до валидации B2B-пилотов; на статике доступен базовый словарный/карточный тренажёр без live-голоса.
+1. **Companies (B2B), the priority.** Employers and temp agencies (*Zeitarbeit*) in manufacturing, logistics, retail and hospitality bring international staff up to speed in the language of their workplace.
+2. **Learners (B2C), the second channel.** People who study Austrian German for daily life and for the exams. The free word trainer and the lexicon exist. Paid plans wait until company pilots have proved the demand.
 
-### 1.1. Ролевая модель доступа (RBAC) и изоляция данных
+### Roles
 
-Разделение пользователей и данных реализуется на уровне базы данных через привязку к рабочему пространству (`tenant_id`) и политики **Row-Level Security (RLS)**.
+| Role | Scope | Can do |
+|---|---|---|
+| `platform_superadmin` | everything | manage tenants, base content, prompts, limits and quotas |
+| `b2b_hr_admin` | one company | manage staff, import a glossary, see the aggregated report |
+| `b2b_shift_lead` | one department | see the aggregated readiness of the shift, test and approve the content |
+| `b2b_trainee` | one company | train with the situations and the glossary of the company, in the own language |
+| `b2c_learner` | no tenant | study alone: words, lexicon, exercises, recorded audio |
 
-| Роль | Контур (`tenant_id`) | Права и видимый интерфейс | Биллинг и голос |
-| :--- | :--- | :--- | :--- |
-| **`platform_superadmin`** | Глобальный доступ | Управление тенантами, версиями промптов, базовым контентом, FinOps-лимитами и биллингом | Управление тарифами и квотами |
-| **`b2b_hr_admin`** | Конкретная компания | Управление сотрудниками, импорт словарей (MVP: CSV/JSON; Этап 2+: PDF/RAG), просмотр агрегированного HR-дашборда | Оплата пилота / SEPA-инвойсы, общий пул минут |
-| **`b2b_shift_lead`** | Подразделение компании | Просмотр агрегированной готовности смены, тестирование и валидация отраслевых сценариев | Нет доступа |
-| **`b2b_trainee`** | Конкретная компания | Мобильный тренажёр рабочих смен компании + базовый словарь терминов. Интерфейс на родном языке | Скрыт; доступ к общему пулу минут компании (до 150 мин/место/мес) |
-| **`b2c_learner`** | `NULL` (Публичный контур) | Самостоятельное обучение: слова, лексикон, текстовые тренажёры, статическое аудио; в `Pro` — бытовые голосовые сценарии | `Free` (**0 мин live-голоса**)<br>`Pro` (120 мин/мес + докупка) |
+Data is isolated by `tenant_id` and Row-Level Security in PostgreSQL.
 
-### 1.2. Жизненный цикл пользователя и переходы между контурами
+### Life of an account
 
-* **Онбординг в B2B:** `b2b_hr_admin` генерирует инвайт-ссылку или загружает список сотрудников. При регистрации пользователь автоматически получает роль `b2b_trainee`, привязывается к `tenant_id` работодателя и попадает в корпоративный трек.
-* **Гибридный доступ (Этап 3):** сотрудник с ролью `b2b_trainee` может по желанию оплатить личную B2C Pro-подписку на бытовые/экзаменационные модули (B1/B2). При этом корпоративная аналитика не смешивается с личной.
-* **Сохранение прогресса при увольнении (Graceful Downgrade):** при отзыве корпоративной лицензии со стороны HR аккаунт сотрудника не удаляется, а переводится в статус `b2c_learner` (`tenant_id = NULL`, тариф `Free`). Личный словарь и история обучения сохраняются, но **доступ к живому голосовому ИИ отключается (0 мин live-голоса)** — остаются карточки, лексикон и статическое аудио с предложением перейти на B2C Pro.
+- **Joining a company.** The HR admin sends an invite link or uploads a list. The new account gets the role `b2b_trainee` and the tenant of the employer.
+- **Leaving a company.** The account is not deleted. It becomes a `b2c_learner` without a tenant and keeps its words and history. Live voice, once it exists, stays with the company.
+- **Both at once (stage 3).** An employee can add a personal plan. Company reports never include personal study.
 
----
+## Landing page
 
-## 2. Стартовый блок (Рекламный лендинг и точка входа)
+The landing page serves both audiences, with the pilot request of a company as the main action and the free word trainer as the second.
 
-Лендинг выполняет роль маршрутизатора трафика и конверсионной воронки с главным фокусом на B2B-заявки (платные пилоты) и вторичной веткой B2C.
+- **For companies:** international staff become productive faster and mentors have less to repeat. Action: ask for a pilot. Savings are presented as a result to be measured in the pilot, not as a promise.
+- **For learners:** living Austrian German, from the checkout to the doctor. Action: start with the lexicon.
+- **Data protection block:** hosting in the EU, a data processing agreement. Zero data retention is claimed only for providers where the contract confirms it.
+- **Voice demo without sign-up (stage 2, together with live voice).** The first line is a recording, then two or three short replies by push-to-talk. It is protected by a bot check, a limit per visitor and a daily budget; when the budget is used up, the demo plays a recording.
 
-### 2.1. Главный экран (Split-Intent Hero)
+Today the page addresses learners only.
 
-В шапке и первом экране реализован переключатель сценариев:
-* **Ветка A — Для бизнеса и кадровых агентств (B2B, основной CTA):**
-  * *Позиционирование:* «Выводите иностранных сотрудников в рабочую смену быстрее и разгрузите наставников за 2–4 недели».
-  * *CTA:* «Запустить пилот» (заявка на демо и 4-недельный пилот до 25 сотрудников).
-* **Ветка B — Для частных лиц (B2C):**
-  * *Позиционирование:* «Живой австрийский немецкий для работы и жизни — от кассы и склада до врача и магистрата».
-  * *CTA:* «Начать со словаря бесплатно» (переход к статическому тренажёру слов и лексикона; без расхода голосового API).
+## Company content
 
-### 2.2. Интерактивный демо-тренажёр без регистрации (Protected Sandbox, Этап 2)
+| Part | Stage 1 | Later |
+|---|---|---|
+| Occupation preset | one occupation, warehouse and dispatch work in manufacturing and logistics: its words and phrases and 15–20 typical situations as written exercises | more occupations after the first is proved |
+| Glossary | import from CSV or JSON: German term, Austrian variant, simple explanation, context, job tag | editing in the browser |
+| Documents | not included | upload of PDF and DOCX, terms suggested by AI |
+| Spoken scenarios | not included | structured templates for live voice, then an editor with preview for HR |
 
-На лендинге (начиная с Этапа 2) размещается демо-виджет с жёстким FinOps-предохранителем:
-1. Пользователь выбирает ситуацию: *«Работник склада»*, *«Кассир в супермаркете»* или *«Запись к врачу»*.
-2. **Первая реплика ИИ — предзаписанный аудиофайл с CDN (0 COGS).**
-3. Пользователь может провести до **2–3 коротких голосовых реплик в режиме Push-to-Talk** (без фоновых шумов на MVP).
-4. **Обязательная защита от абьюза:** Cloudflare Turnstile (anti-bot), rate-limit по IP/fingerprint и **глобальный дневной бюджетный стоп-кран (circuit breaker)** — при достижении лимита виджет автоматически переключается на предзаписанную демо-последовательность.
+The word trainer works on the glossary without any AI cost at runtime.
 
-### 2.3. Конверсионные блоки, тарифы и локализация
+### Report for HR
 
-* **Для B2B:**
-  * Кейс/калькулятор экономии времени наставников и снижения ошибок адаптации (формулируется как проверяемый KPI пилота).
-  * Блок соответствия **DSGVO / GDPR** (хостинг в ЕС, AVV/DPA; гарантии ZDR заявляются только при подтверждённой конфигурации облачных провайдеров в ЕС).
-  * Форматы:
-    * **Pilot:** 4 недели, до 25 сотрудников, 1 отрасль, 15–20 сценариев, итоговый отчёт.
-    * **Corporate Basic:** подписка по местам или пакетный онбординг для когорт новичков (условия уточняются по итогам B2B-интервью).
-* **Для B2C (запуск монетизации — Этап 3):**
-  * `Free`: тренажёр слов, лексикон австрицизмов, текстовые упражнения и предзаписанное аудио с CDN (**0 минут live-голоса**).
-  * `Pro`: **120 минут живого голоса в месяц** (+ опция докупки `+60 мин`), бытовые сценарии (*Meldezettel*, *e-card*, *AMS*).
-* **Языки интерфейса (i18n):**
-  * **Этап 1 (MVP):** `de`, `en`, `uk`, `ru`.
-  * **Этап 2–3 (по составу пилотных групп):** `tr`, `ar` (RTL), `ro`, `sr/hr`.
+The report shows completed exercises, activity per group and progress with the company's terms; with live voice also the remaining minutes. It is **aggregated only**. The platform does not score individual employees and does not judge whether someone fits a job. The reasons are data protection, Austrian labour law and the EU AI Act.
 
----
+## Voice (stage 2)
 
-## 3. Работа бизнеса со словарным запасом и сценариями (B2B Domain Engine)
+Live voice was planned as the main attraction for learners. With companies first it can wait: a pilot needs the words of the workplace, not a conversation partner. This section describes the plan for the time after the first pilots.
 
-Модуль позволяет HR-директору или старшему смены (`b2b_hr_admin`, `b2b_shift_lead`) адаптировать ИИ-тренажёр под терминологию и процессы конкретного предприятия. Функциональность строго разделена между MVP и последующими этапами.
+- **Mode:** push-to-talk, not an open call. It copes with noise in a warehouse and with weak mobile networks, and it uses fewer minutes.
+- **Pipeline:** speech recognition that handles A1–A2 accents, a fast and inexpensive language model with a sliding window (the last six to eight turns and a short summary), and an Austrian text-to-speech voice. Candidates are Deepgram Nova-3, a Claude Haiku or Gemini Flash model, and Azure `de-AT` voices. The choice is made after measuring.
+- **Audio cache:** repeated phrases are synthesised once and served from storage.
+- **Latency:** at most 1.5 seconds from releasing the button to the start of the answer.
 
-### 3.1. Наполнение базы знаний компании
+### Quotas and cost tracking
 
-1. **Готовый отраслевой пресет (MVP — Этап 1):**
-   * Фокус на **1 пилотную отрасль** (складская логистика или розничная торговля; опционально трек для *Zeitarbeit*-агентств) с **15–20 тщательно проработанными рабочими сценариями**.
-   * Дополнительные отрасли (*Отель/HoReCa*, *Производство*, *Клининг*) подключаются на Этапе 2–4 после валидации первой вертикали.
-2. **Импорт структурированного глоссария (MVP — базовая версия CSV/JSON; UI-таблица — Этап 2):**
-   * Поля таблицы: `Термин (DE)` | `Австрийский/региональный вариант` | `Объяснение простыми словами` | `Контекст употребления` | `Тег должности`.
-   * *Пример (ритейл):* `Pfand` (залог за тару), `Kassensturz` (сверка кассы), `Sackerl` (пакет — австр. вариант вместо *Tüte*).
-   * Статический тренажёр слов (`WordsTrainer` / `Lexicon`) работает поверх этого глоссария без затрат на голосовой API (0 AI COGS).
-3. **Загрузка внутренних документов — RAG-пайплайн (Отложено на Этап 2+):**
-   * Парсинг PDF/DOCX с инструкциями (*Arbeitssicherheit*, регламенты приёмки) и автоматическое извлечение лексики не входят в MVP; на Этапе 1 достаточно ручного/полуавтоматического импорта текста или CSV.
+Every session logs recognised seconds, model tokens, synthesised characters and cache hits, so the cost per user and tenant is known.
 
-### 3.2. Конструктор сценариев и HR-аналитика
+| Who | Live voice |
+|---|---|
+| Free learner, former employee | none |
+| Paying learner (stage 3) | a monthly limit that can be extended |
+| Company | a monthly pool shared by all seats, with notices at 80 % and 100 % |
+| Demo on the landing page | a daily budget for the whole platform |
 
-* **Сценарии на MVP (Этап 1):** 15–20 сценариев задаются через структурированные JSON/промпт-шаблоны без визуального редактора. Визуальный **Scenario Builder** и песочница предпросмотра для HR переносятся на **Этап 2+**.
-* **HR Readiness Dashboard (строго агрегированная аналитика на MVP):**
-  * Показывает работодателю процент завершения сценариев, активность по сменам/группам, освоение корпоративных терминов и остаток общего пула минут.
-  * **Ограничение MVP и комплаенса:** система **не выполняет автоматизированный индивидуальный скоринг или оценку пригодности работников** к должности (во избежание рисков по GDPR, трудовому праву Австрии / *Betriebsrat* и EU AI Act).
+## Data
 
----
+The content tables exist and are described in the [lexicon data model](./lexicon-data-model.md). The product adds:
 
-## 4. Панель администрирования платформы (Super-Admin & FinOps)
+| Entity | Purpose | Stage |
+|---|---|---|
+| `users` | account, native language, current level | 1 |
+| `tenants` | company, seat limit, state of the pilot or contract; the voice pool follows in stage 2 | 1 |
+| `tenant_memberships` | user, tenant, role, department, active or revoked | 1 |
+| Company glossary | terms of one tenant with job tag. It should extend `lexemes` with an owner and not become a second word table | 1 |
+| `scenarios` | spoken scenarios: title, track, prompt, target words, published or not; common or of one tenant | 2 |
+| `simulation_sessions` | duration, usage and cost of a voice session, feedback | 2 |
+| `tts_audio_cache` | text hash and voice, address of the audio | 2 |
+| Progress | per user and word, see the design in the data model | 1 |
+| `company_documents` | uploaded files and their state | 2 |
+| `subscriptions` | plans of paying learners | 3 |
 
-Интерфейс и инструменты для разработчика и владельца платформы (`platform_superadmin`). В MVP (Этап 1) минимизирован до базового управления тенантами, сценариями и телеметрии расходов; полноценный CMS и визуальный брендинг перенесены на Этап 2+.
+## Requirements
 
-### 4.1. Управление тенантами и биллингом
+- **Data protection.** Databases and processing in the EU. A data processing agreement and rules for keeping and deleting recordings and transcripts exist before the first commercial use.
+- **Labour law.** No automated assessment of individual employees. HR sees aggregated progress only.
+- **Accessibility.** WCAG 2.2 AA, see the [design system](./design-system.md).
+- **Mobile first.** The trainee works with one hand on a phone, with text from 16 px and an unstable connection.
+- **Interface languages.** Today English and German. Stage 1 adds Hungarian and Romanian, with about 16,000 workers each in Upper Austria ([Chamber of Commerce, February 2026](https://www.biz-up.at/fileadmin/user_upload/Biz-up/Biz-up/6_News/2026/Q1/mgu-004-26-internationale-fachkraefte_draft_final.pdf)): first the translations of the words, then the interface. Croatian or Serbian, Polish, Ukrainian, Russian, Turkish and Arabic (right to left) follow, depending on the pilot groups.
 
-* **MVP (Этап 1):** создание B2B-организации, установка лимита мест (`seat_limit`), общего пула голосовых минут (`voice_pool_minutes`), срока действия пилота (4 недели), ручное управление статусами оплаты (пилот/SEPA-инвойс).
-* **Этап 2–3:** кастомный брендинг каждого тенанта (`branding_json`), Feature Flags и интеграция вебхуков Stripe для B2C-подписок.
+## Stages
 
-### 4.2. Голосовой движок и ИИ-пайплайн (Hybrid Stack C)
+Demand is tested before the platform is built. The project is at stage 0. This repository holds the prototype and everything one learner needs alone, including a later login. The company part (tenants, company roles, glossaries, reports) is built in a private repository.
 
-* **Целевой голосовой стек (каскад, оптимальный по качеству и стоимости):**
-  * **STT:** `Deepgram Nova-3` (приоритет качества распознавания акцентов A1–A2).
-  * **LLM:** быстрая бюджетная модель (`Claude Haiku` / `Gemini Flash`) со **скользящим окном контекста** (последние 6–8 реплик + краткое summary диалога) для предотвращения «контекстной спирали».
-  * **TTS:** `Azure Neural de-AT` (`de-AT-JonasNeural`, `de-AT-IngridNeural`) — нативное австрийское произношение по низкой цене.
-  * **Обязательный TTS Audio Cache:** кэширование типовых/повторяющихся фраз ИИ (`tts_audio_cache`) и раздача аудио с CDN.
-  * *Стоимость минуты* — ключевая метрика каскада; целевой порог фиксируется во внутренней финансовой модели, фактическая стоимость замеряется на пилотах.
-* **Режим взаимодействия в MVP — Push-to-Talk:**
-  * На первом этапе используется управляемый обмен репликами по нажатию кнопки (Push-to-Talk) вместо непрерывного full-duplex звонка. Это защищает диалог от шума склада/кассы, обрывов VAD на слабом мобильном интернете и лишнего расхода минут.
-* **Фоновые аудиодорожки и сложный редактор промптов:** отложены на Этап 2+; в MVP промпты хранятся и версионируются в репозитории/конфиге.
-
-### 4.3. FinOps, квоты и телеметрия расходов
-
-* **Учёт фактической себестоимости в реальном времени:** логирование минут входящего STT, объёма/длительности некэшированного TTS, входных/выходных токенов LLM и hit-rate TTS-кэша в пересчёте на **€ на пользователя** и **€ на B2B-тенант**.
-* **Жёсткие месячные пулы минут (вместо суточного лимита 30 мин/день):**
-  * **B2C `Free` и `Graceful Downgrade`:** **0 минут** живого голоса (только текстовые тренажёры, лексикон и статическое аудио с CDN).
-  * **B2C `Pro` (Этап 3):** **120 минут** живого голоса в месяц (с возможностью платной докупки +60 мин).
-  * **B2B (`Corporate Basic` / `Pilot`):** **до 150 минут / место / месяц в общем пуле на тенанта** (с мягкими уведомлениями при 80% и 100% расхода, прозрачным остатком для HR и докупкой доп. пакетов минут).
-  * **Landing Sandbox (Этап 2):** жёсткий дневной бюджетный стоп-кран на уровне платформы.
-
-### 4.4. Контент и локализация
-
-* **MVP (Этап 1):** статические и конфигурируемые JSON-словари/сценарии; поддержка языков интерфейса `de`, `en`, `uk`, `ru`.
-* **Этап 2–3:** глобальный веб-редактор курсов/i18n и добавление `tr`, `ar` (RTL), `ro`, `sr/hr`.
-
----
-
-## 5. Базовая схема данных (PostgreSQL + Vector Store)
-
-> **Примечание по MVP (Этап 1):** для первого пилота поднимается минимальное ядро таблиц (`tenants`, `users`, `tenant_memberships`, `vocab_items`, `scenarios`, `simulation_sessions`, `tts_audio_cache`, `user_vocab_progress`). Таблицы `subscriptions` (Stripe B2C) и `company_documents` (RAG) добавляются на Этапах 2–3.
-
-```sql
--- Рабочие пространства (B2B-компании)
-CREATE TABLE tenants (
-    id UUID PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
-    type VARCHAR(50) NOT NULL, -- 'b2b_pilot' | 'b2b_basic' | 'b2b_enterprise'
-    seat_limit INT NOT NULL DEFAULT 25,
-    voice_pool_minutes_limit INT NOT NULL DEFAULT 3750, -- общий месячный пул минут (напр. 150 мин × 25 мест)
-    voice_pool_minutes_used NUMERIC(10, 2) NOT NULL DEFAULT 0,
-    branding_json JSONB, -- Этап 2+
-    billing_status VARCHAR(50) NOT NULL, -- 'pilot_active' | 'active' | 'past_due' | 'suspended'
-    settings_json JSONB,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Пользователи платформы
-CREATE TABLE users (
-    id UUID PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL,
-    native_lang VARCHAR(10) NOT NULL, -- MVP: 'de', 'en', 'uk', 'ru'; Этап 2+: 'ro', 'tr', 'ar', 'sr'
-    current_cefr_level VARCHAR(5) DEFAULT 'A1',
-    is_superadmin BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Привязка пользователей к B2B-тенантам и роли
-CREATE TABLE tenant_memberships (
-    id UUID PRIMARY KEY,
-    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    tenant_id UUID REFERENCES tenants(id) ON DELETE CASCADE,
-    role VARCHAR(50) NOT NULL, -- 'hr_admin' | 'shift_lead' | 'trainee'
-    department VARCHAR(100),
-    status VARCHAR(50) DEFAULT 'active', -- 'active' | 'revoked'
-    joined_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- B2C-подписки и личные голосовые квоты (Этап 3)
-CREATE TABLE subscriptions (
-    id UUID PRIMARY KEY,
-    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    stripe_customer_id VARCHAR(255),
-    plan VARCHAR(50) NOT NULL, -- 'free' (0 voice min) | 'pro_monthly' (120 min) | 'pro_yearly'
-    voice_minutes_limit INT NOT NULL DEFAULT 0,
-    voice_minutes_used NUMERIC(10, 2) NOT NULL DEFAULT 0,
-    status VARCHAR(50) NOT NULL,
-    current_period_end TIMESTAMP WITH TIME ZONE
-);
-
--- Словарь (глобальный B2C при tenant_id IS NULL, корпоративный при наличии tenant_id)
-CREATE TABLE vocab_items (
-    id UUID PRIMARY KEY,
-    tenant_id UUID REFERENCES tenants(id) ON DELETE CASCADE,
-    term_de VARCHAR(255) NOT NULL,
-    austrian_variant VARCHAR(255),
-    definition_de TEXT,
-    context_example TEXT,
-    role_tag VARCHAR(100),
-    is_mandatory BOOLEAN DEFAULT FALSE
-);
-
--- Документы компаний для RAG (Этап 2+)
-CREATE TABLE company_documents (
-    id UUID PRIMARY KEY,
-    tenant_id UUID REFERENCES tenants(id) ON DELETE CASCADE,
-    file_url TEXT NOT NULL,
-    parsed_status VARCHAR(50) DEFAULT 'pending',
-    extracted_terms_count INT DEFAULT 0,
-    uploaded_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Сценарии голосовых симуляций
-CREATE TABLE scenarios (
-    id UUID PRIMARY KEY,
-    tenant_id UUID REFERENCES tenants(id) ON DELETE CASCADE,
-    track_category VARCHAR(100) NOT NULL, -- 'warehouse' | 'retail_cashier' | 'daily_life'
-    title VARCHAR(255) NOT NULL,
-    system_prompt TEXT NOT NULL,
-    target_vocab_ids UUID[],
-    bg_audio_type VARCHAR(50) DEFAULT 'none', -- Этап 2+: 'supermarket' | 'warehouse' | 'office'
-    is_published BOOLEAN DEFAULT FALSE
-);
-
--- Кэш повторяющегося TTS-аудио для снижения COGS (обязательно с MVP)
-CREATE TABLE tts_audio_cache (
-    id UUID PRIMARY KEY,
-    text_hash VARCHAR(64) NOT NULL, -- SHA-256 нормализованного текста
-    voice_id VARCHAR(100) NOT NULL, -- напр. 'de-AT-JonasNeural'
-    audio_url TEXT NOT NULL,
-    char_count INT NOT NULL,
-    hit_count INT NOT NULL DEFAULT 0,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-    UNIQUE (text_hash, voice_id)
-);
-
--- Логи сессий и детальная FinOps-телеметрия расходов API
-CREATE TABLE simulation_sessions (
-    id UUID PRIMARY KEY,
-    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    tenant_id UUID REFERENCES tenants(id) ON DELETE SET NULL,
-    scenario_id UUID REFERENCES scenarios(id) ON DELETE SET NULL,
-    duration_sec INT NOT NULL,
-    stt_audio_sec INT NOT NULL DEFAULT 0,
-    llm_input_tokens INT NOT NULL DEFAULT 0,
-    llm_output_tokens INT NOT NULL DEFAULT 0,
-    tts_chars_billed INT NOT NULL DEFAULT 0,
-    tts_cache_hits INT NOT NULL DEFAULT 0,
-    api_cost_eur NUMERIC(10, 4) NOT NULL,
-    feedback_json JSONB,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Прогресс изучения слов пользователем
-CREATE TABLE user_vocab_progress (
-    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
-    vocab_id UUID REFERENCES vocab_items(id) ON DELETE CASCADE,
-    mastery_score INT DEFAULT 0, -- 0..100
-    spoken_successfully_count INT DEFAULT 0,
-    next_review_at TIMESTAMP WITH TIME ZONE,
-    PRIMARY KEY (user_id, vocab_id)
-);
-```
-
----
-
-## 6. Нефункциональные требования и комплаенс
-
-* **Защита данных (DSGVO / GDPR и EU AI Act):** размещение баз данных и серверов обработки на территории ЕС (например, `eu-central-1` во Франкфурте / Hetzner EU). Перед коммерческим B2B-запуском оформляются **AVV / DPA**, политика хранения/удаления аудиозаписей и транскриптов. Обещания **Zero Data Retention** даются клиентам только при использовании юридически подтверждённых EU-инференс эндпоинтов провайдеров (Azure OpenAI EU / Vertex AI Frankfurt / AWS Bedrock `eu-central-1`).
-* **Трудовое право Австрии (*Betriebsrat* / ArbVG) и этика ИИ:** на этапах 1–2 платформа не используется для автоматизированной оценки производительности конкретных сотрудников — HR видит только агрегированный учебный прогресс и завершение сценариев.
-* **Производительность и надёжность голосового пайплайна:** целевая задержка от завершения фразы пользователя (отжатие кнопки Push-to-Talk) до начала ответа ИИ — **не более 1.5 секунд** за счёт потоковой передачи и TTS-кэша. Качество распознавания акцентов A1–A2 (UK, RU, TR, AR, RO) в шумной среде проверяется на реальных пользователях пилота.
-* **Mobile-First UX для тренажёра:** управление одной рукой на смартфоне (крупная кнопка Push-to-Talk, шрифты от 16 px), устойчивость к нестабильному мобильному интернету, локализация UI на родной язык сотрудника.
-
----
-
-## 7. Поэтапный план реализации и проверки гипотез (Roadmap)
-
-> Порядок этапов изменён с «сначала построить всю платформу → потом искать клиентов» на **валидацию спроса и платных пилотов до масштабной разработки**.
-
-0. **Этап 0 — Проверка проблемы и предпродажа пилотов (2–4 недели, до тяжелой разработки):**
-   * Выбор **одной** стартовой вертикали (складская логистика или ритейл) и тестирование сегмента *Zeitarbeit* (кадровые агентства).
-   * Проведение **15–20 проблемных интервью** с HR, операционными руководителями и сотрудниками; фиксация стоимости и болей текущего онбординга.
-   * Подготовка лёгкого демонстрационного прототипа и продажа **минимум 2 платных пилотов** (4 недели, до 25 человек).
-1. **Этап 1 — Узкий B2B-MVP под пилот (4–6 недель):**
-   * Развёртывание тонкого EU-бэкенда (`apps/api` на Hono/Fastify) и минимальной схемы PostgreSQL (`tenants`, `users`, `tenant_memberships`, `scenarios`, `tts_audio_cache`, `simulation_sessions`).
-   * Реализация Push-to-Talk голосового каскада (`Deepgram Nova-3` + `Haiku/Gemini Flash` со скользящим окном + `Azure de-AT` + обязательный TTS-кэш) и реального FinOps-трекинга себестоимости минуты.
-   * 1 отрасль, 15–20 сценариев, импорт глоссария из CSV/JSON + интеграция с уже готовым в `apps/web` тренажёром слов (`WordsTrainer`/`Lexicon`), языки `de`, `en`, `uk`, `ru`, базовая агрегированная панель прогресса и пула минут.
-   * *Критерий успеха этапа:* фактическая стоимость минуты не выше целевого порога, регулярное использование сотрудниками, конверсия пилота в регулярный B2B-контракт.
-2. **Этап 2 — Повторяемый B2B, Self-Serve и Лендинг-песочница (6–10 недель после первого продления):**
-   * Оформление полного пакета комплаенса (AVV/DPA, EU ZDR, сроки хранения аудио).
-   * Внедрение RAG-загрузки PDF/DOCX, конструктора сценариев для HR, новых языков интерфейса (`tr`, `ar`, `ro`, `sr/hr`) по фактическому составу клиентов.
-   * Запуск защищённого Sandbox на лендинге (Turnstile + статическое 1-е аудио + дневной бюджетный лимит).
-3. **Этап 3 — B2C-экосистема и мост жизненного цикла (после подтверждения повторяемости B2B):**
-   * Запуск платного тарифа B2C Pro (120 мин голоса + докупка) с интеграцией Stripe (учёт 20% AT USt и требований ЕС по отмене подписок).
-   * Наполнение бытовых интеграционных треков (*Meldezettel*, *e-card*, *AMS*) поверх упражнений/юнитов `apps/web`.
-   * Автоматизация **Graceful Downgrade** для бывших B2B-сотрудников в бесплатный контур (`0` live-голоса).
+| Stage | Goal | Content | Done when |
+|---|---|---|---|
+| 0 | Prove the problem | talks with companies and their staff, a light prototype for one occupation | companies agree to a pilot |
+| 1 | Narrow product for the pilot | accounts, tenants, one occupation with 15–20 situations, glossary import with the existing word trainer, aggregated report | pilots are used regularly and companies want to continue |
+| 2 | Repeatable B2B | full compliance package, document upload, more languages; live voice by push-to-talk, the scenario editor and the voice demo if customers ask for them | several customers without custom work |
+| 3 | Learners | paid plan, daily-life tracks (*Meldezettel*, *e-card*, *AMS*), automatic change to a personal account when someone leaves a company | – |

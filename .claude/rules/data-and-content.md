@@ -1,34 +1,30 @@
 ---
-description: Rules for working with data files and content generation in O-Servus
+description: Rules for data files and content generation in O-Servus
 paths: ["apps/web/public/data/**", "scripts/**", "packages/shared/**"]
 trigger: always_on
 ---
 
-# Data & Content Rules
+# Data and content rules
 
-## Работа с JSON-данными
+## JSON files in `apps/web/public/data`
 
-- `lexicon.json` и `units.json` руками не наполняем: слова и дни вводятся через админку (проект — `docs/admin-design.md`), она выгружает эти файлы.
-- `public/data/exercises/day-N.json` генерируется через `pnpm gen:exercises -- --day N`. Не редактируй вручную.
-- После любого изменения данных — обязательно `pnpm validate:data` (units, exercises, lexicon; `roadmap.json` не проверяется). Пустой курс — допустимое состояние.
+- `lexicon.json` and `units.json` are written by `pnpm content:export` from the release of the admin ([`docs/admin-design.md`](../../docs/admin-design.md)). Never edit them by hand.
+- `exercises/<unit id>.json` is written by `pnpm gen:exercises -- --day N`. Never edit it by hand.
+- Run `pnpm validate:data` after every change. It checks units, exercises and lexicon, not `roadmap.json`. An empty course is valid.
 
-## Схемы данных
+## Schemas
 
-- Типы данных зафиксированы в `docs/exercises-architecture.md` (Exercise) и `docs/lexicon-data-model.md` (LexemeView).
-- Не добавляй поля в JSON без обновления TypeScript-интерфейсов.
-- `wordIds` в упражнениях — ссылки на `id` из `lexicon.json`. Проверяет `pnpm validate:data`.
-- Схемы в `scripts/` (JSON Schema генератора, валидатор) не импортируют `@o-servus/shared`, а зеркалят её модели — при изменении модели обновляй их вручную.
+- The types are in `packages/shared`, their meaning in [`docs/exercises-architecture.md`](../../docs/exercises-architecture.md) and [`docs/lexicon-data-model.md`](../../docs/lexicon-data-model.md).
+- A new field in JSON starts with the TypeScript interface.
+- `wordIds` refer to ids in `lexicon.json`. The `dayIds` of a word and the `wordIds` of the days must agree. `pnpm validate:data` does not check this, `pnpm db:seed` stops with an error.
+- The JSON schema of the generator and the validator mirror the models of `@o-servus/shared` and do not import them. Change them together.
 
-## AI-генерация (scripts/)
+## Generation with the Claude API
 
-- Скрипты используют `@anthropic-ai/sdk` (уже в devDependencies).
-- API ключ — только из `.env` файла, никогда не хардкодить.
-- Используй structured outputs для гарантии валидного JSON.
-- Batch API не реализован: скрипт генерирует один день за вызов.
-- После генерации — git diff как ревью перед коммитом.
+- `scripts/` use `@anthropic-ai/sdk` with structured outputs, one day per call.
+- A person reads the git diff before generated content is committed.
 
-## Уязвимости
+## Secrets
 
-- Ключ Anthropic (`ANTHROPIC_API_KEY`) — только в `.env`, в `.gitignore`.
-- Никогда не логируй значения переменных окружения.
-- `.env.example` обновляй при добавлении новых переменных.
+- `ANTHROPIC_API_KEY` is only in `.env`, which git ignores. Values of environment variables are never logged.
+- A new variable goes into `.env.example`, without a value if it is a secret.
