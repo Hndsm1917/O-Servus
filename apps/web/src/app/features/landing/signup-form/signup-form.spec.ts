@@ -51,6 +51,30 @@ describe('SignupForm', () => {
     expect(document.activeElement?.id).toBe('signup-email');
   });
 
+  it('should put errors into live regions that were there before them', async () => {
+    const live = [...host.querySelectorAll('[aria-live="polite"]')];
+    expect(live.map((region) => region.textContent)).toEqual(['', '']);
+
+    await submit();
+
+    expect(live[0].querySelector('#signup-name-error')).not.toBeNull();
+    expect(live[1].querySelector('#signup-email-error')).not.toBeNull();
+  });
+
+  it('should finish quietly when the visitor leaves during the request', async () => {
+    let finish = (): void => undefined;
+    vi.spyOn(TestBed.inject(SignupsService), 'submit').mockReturnValue(
+      new Promise<never>((resolve) => (finish = resolve as () => void))
+    );
+    type('signup-name', 'Anna');
+    type('signup-email', 'anna@example.com');
+    const pending = fixture.componentInstance['submit']();
+    fixture.destroy();
+    finish();
+
+    await expect(pending).resolves.toBeUndefined();
+  });
+
   it('should store a valid sign-up and move focus to the thank-you', async () => {
     type('signup-name', 'Anna');
     type('signup-email', 'anna@example.com');

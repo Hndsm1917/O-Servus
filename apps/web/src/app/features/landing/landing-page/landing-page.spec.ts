@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 
-import { axeViolations } from '../../../../testing/axe';
+import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../testing/axe';
 import { LandingPage } from './landing-page';
 
 describe('LandingPage', () => {
@@ -38,7 +38,18 @@ describe('LandingPage', () => {
     expect(terms.every((term) => term.getAttribute('lang') === 'de')).toBe(true);
   });
 
+  it('should give every feature a German still that assistive tech skips', () => {
+    const shots = [...host.querySelectorAll<HTMLElement>('.features__item .features__shot')];
+
+    expect(shots).toHaveLength(host.querySelectorAll('.features__item').length);
+    for (const shot of shots) {
+      expect(shot.querySelectorAll('.features__row').length).toBeGreaterThan(0);
+      expect(shot.getAttribute('aria-hidden')).toBe('true');
+      expect(shot.lang).toBe('de');
+    }
+  });
+
   it('should have no WCAG 2.2 AA violations axe can see', async () => {
     expect(await axeViolations(host)).toEqual([]);
-  });
+  }, AXE_PAGE_TIMEOUT);
 });

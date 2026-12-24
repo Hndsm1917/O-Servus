@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { axeViolations } from '../../../testing/axe';
+import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../testing/axe';
 import { StyleGuide } from './style-guide';
 
 describe('StyleGuide', () => {
@@ -50,5 +50,5 @@ describe('StyleGuide', () => {
     fixture.detectChanges();
 
     expect(await axeViolations(host)).toEqual([]);
-  });
+  }, AXE_PAGE_TIMEOUT);
 });

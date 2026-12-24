@@ -26,11 +26,14 @@
         (input)="setName($any($event.target).value)"
       />
 
-      @if (nameError()) {
-        <p class="field__error" id="signup-name-error">
-          {{ locale.t().landing.signup.errorName }}
-        </p>
-      }
+      <!-- Always in the DOM: when focus is already in the field, only a live region speaks up. -->
+      <div class="field__live" aria-live="polite">
+        @if (nameError()) {
+          <p class="field__error" id="signup-name-error">
+            {{ locale.t().landing.signup.errorName }}
+          </p>
+        }
+      </div>
     </div>
 
     <div class="field">
@@ -50,15 +53,17 @@
         (input)="setEmail($any($event.target).value)"
       />
 
-      @if (emailError(); as error) {
-        <p class="field__error" id="signup-email-error">
-          {{
-            error === 'email'
-              ? locale.t().landing.signup.errorEmail
-              : locale.t().landing.signup.errorEmailFormat
-          }}
-        </p>
-      }
+      <div class="field__live" aria-live="polite">
+        @if (emailError(); as error) {
+          <p class="field__error" id="signup-email-error">
+            {{
+              error === 'email'
+                ? locale.t().landing.signup.errorEmail
+                : locale.t().landing.signup.errorEmailFormat
+            }}
+          </p>
+        }
+      </div>
     </div>
 
     <div class="field">

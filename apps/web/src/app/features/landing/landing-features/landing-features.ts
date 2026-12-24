@@ -9,7 +9,10 @@ interface ShotRow {
   done?: boolean;
 }
 
-/** What the product shows, in the order of `landing.features.items`. German content, not UI text. */
+/**
+ * Simplified German illustrations, not screenshots: hidden from assistive tech
+ * and the same in every UI language. Same order as `landing.features.items`.
+ */
 const SHOTS: ShotRow[][] = [
   [
     { term: 'Artikel', value: 'das Sackerl' },
@@ -34,8 +37,8 @@ const SHOTS: ShotRow[][] = [
 
 /**
  * The four features, each with a small still of the product next to the claim.
- * The stills carry the learning surface, so they look like the real thing; they
- * are hidden from assistive tech because the text already says what they show.
+ * The stills use the colours of the learning surface; they are hidden from
+ * assistive tech because the text already says what they show.
  */
 @Component({
   selector: 'app-landing-features',

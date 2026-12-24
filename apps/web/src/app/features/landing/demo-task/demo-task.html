@@ -1,8 +1,8 @@
 <form class="demo-task" data-surface="learning" (submit)="$event.preventDefault(); submit()">
-  <fieldset class="choices">
+  <fieldset class="choices" [attr.aria-describedby]="name() + '-sentence'">
     <legend class="choices__legend">{{ locale.t().demoTask.legend }}</legend>
 
-    <p class="demo-task__sentence" lang="de">{{ sentence() }}</p>
+    <p class="demo-task__sentence" [id]="name() + '-sentence'" lang="de">{{ sentence() }}</p>
 
     @for (option of task.options; track option) {
       <label
@@ -51,8 +51,8 @@
       }
     </div>
 
-    <!-- One button with two jobs, so keyboard focus survives the check. -->
-    <button class="btn btn--primary demo-task__action" type="submit">
+    <!-- One button with two jobs. It takes focus on a verdict, see submit(). -->
+    <button #action class="btn btn--primary demo-task__action" type="submit">
       {{ judged() ? locale.t().demoTask.again : locale.t().demoTask.check }}
     </button>
   </div>

@@ -4,6 +4,13 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(16em, 100%), 1fr));
   gap: 1em;
+
+  // Four pairs are two by two until all four fit, never three and a leftover.
+  @media (48em <= width < 82em) {
+    &:has(> :nth-child(4):last-child) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }
 
 .word-pair {

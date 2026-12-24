@@ -2,6 +2,7 @@ import {
   afterNextRender,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   inject,
   Injector,
   signal,
@@ -24,6 +25,7 @@ type FieldError = 'name' | 'email' | 'emailFormat' | null;
 export class SignupForm {
   private readonly signups = inject(SignupsService);
   private readonly injector = inject(Injector);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly nameInput = viewChild<ElementRef<HTMLElement>>('nameInput');
   private readonly emailInput = viewChild<ElementRef<HTMLElement>>('emailInput');
@@ -64,6 +66,9 @@ export class SignupForm {
       { name: this.name(), email: emailValue, message: this.message() },
       this.locale.locale()
     );
+
+    // The visitor may have left the page while the request was running.
+    if (this.destroyRef.destroyed) return;
 
     this.submitting.set(false);
     this.submitted.set(true);

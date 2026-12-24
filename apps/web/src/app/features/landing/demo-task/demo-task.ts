@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+  viewChild
+} from '@angular/core';
+import type { ElementRef } from '@angular/core';
 
 import { LocaleService } from '../../../core/i18n/locale.service';
 
@@ -23,6 +33,8 @@ const TASK = {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DemoTask {
+  private readonly action = viewChild.required<ElementRef<HTMLElement>>('action');
+
   protected readonly locale = inject(LocaleService);
 
   /** Separates the radio groups when the task is on the page twice. */
@@ -61,6 +73,9 @@ export class DemoTask {
 
     const correct = this.selected() === TASK.answer;
     this.verdict.set(correct ? 'correct' : 'incorrect');
+    // Enter on an option also submits, and a verdict disables the options:
+    // move on to the button before focus is lost with them.
+    this.action().nativeElement.focus();
     if (correct) this.solved.emit();
   }
 }

@@ -61,8 +61,8 @@
     }
   }
 
-  // Four cells are two by two on a tablet, not three and a leftover.
-  @media (30em <= width < 60em) {
+  // Four cells are two by two until all four fit, never three and a leftover.
+  @media (30em <= width < 80em) {
     &__items:has(> :nth-child(4):last-child) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
