@@ -20,6 +20,7 @@ pnpm typecheck && pnpm validate:data && pnpm test:scripts   # типы, данн
 pnpm db:migrate     # собрать api и применить миграции
 pnpm db:seed        # сид контента из apps/web/public/data
 pnpm api:start      # API на :3000 (OpenAPI: /api/docs)
+pnpm content:export # текущий выпуск админки → lexicon.json, units.json
 pnpm start:api      # фронт на :4200, читает контент из API
 pnpm build:api      # сборка apps/api
 pnpm test:e2e       # e2e на БД с «test» в имени (откатывает миграции)

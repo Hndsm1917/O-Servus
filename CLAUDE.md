@@ -17,6 +17,7 @@ pnpm lint:styles    # Stylelint (SCSS/BEM)
 pnpm gen:exercises -- --day N [--dry-run]   # Claude → exercises/day-N.json
 pnpm typecheck      # tsc для app (вместе со spec) и shared; шаблоны дополнительно проверяет `ng build`
 pnpm test:scripts   # node:test для scripts/
+pnpm content:export # выпуск из админки (БД) → lexicon.json, units.json
 pnpm validate:data  # целостность units / exercises / lexicon (roadmap.json не проверяется)
 pnpm check:contrast # WCAG AA для всех пар токенов: поверхности × темы × контраст (входит в test:scripts)
 ```
@@ -240,8 +241,8 @@ BEM в SCSS — вложенность через `&__element` и `&--modifier`:
 
 ## Данные
 
-- Курс сейчас пуст: старый (переводы на русском) снят, новый на английском вводится через админку (проект — [`docs/admin-design.md`](./docs/admin-design.md)). Пустые страницы показывают `app-course-empty`
-- `lexicon.json` и `units.json` — источник слов и дней, руками не наполняем: их будет выгружать админка
+- Курс сейчас пуст: старый (переводы на русском) снят, новый на английском вводится через админку ([`docs/admin-design.md`](./docs/admin-design.md); API `/api/admin` готово, интерфейса ещё нет). Пустые страницы показывают `app-course-empty`
+- `lexicon.json` и `units.json` — источник слов и дней, руками не наполняем: их пишет `pnpm content:export` из текущего выпуска
 - `exercises/day-N.json` — только через `pnpm gen:exercises -- --day N` (`scripts/generate-exercises.mjs`)
 - `UnitsService.getUnits()` через `core/api/content-source` — паттерн для новых сервисов данных
 - `wordIds` в упражнениях ссылаются на `id` из `lexicon.json` — проверять через `pnpm validate:data`
