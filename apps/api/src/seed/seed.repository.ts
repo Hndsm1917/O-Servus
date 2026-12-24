@@ -3,7 +3,7 @@ import type { Transaction } from 'kysely';
 import { lexemeRows, type LooseDb, type Row, upsert } from '../database/content-writer.js';
 import type { Database } from '../database/create-db.js';
 import type { DB } from '../database/db.generated.js';
-import { countEdits, lockContent } from '../database/content-lock.js';
+import { isEdited, lockContent } from '../database/content-lock.js';
 import type { SeedSource } from './seed-source.js';
 
 export interface SeedReport {
@@ -90,11 +90,10 @@ export class SeedRepository {
   async seed(source: SeedSource): Promise<SeedReport> {
     return this.db.transaction().execute(async (trx) => {
       await lockContent(trx);
-      const edits = await countEdits(trx);
-      if (edits) {
+      if (await isEdited(trx)) {
         throw new Error(
-          `This database holds work done in the admin (${edits.drafts} drafts, ${edits.releases} releases). ` +
-            'Seeding would delete it, so nothing was changed. Files are written from the database: pnpm content:export.',
+          'This database holds work done in the admin. Seeding would delete it, so nothing was changed. ' +
+            'Files are written from the database: pnpm content:export.',
         );
       }
       return this.run(trx, source);

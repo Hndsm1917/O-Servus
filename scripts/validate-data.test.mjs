@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { validateDataDir, validateDataset, validateExercise } from './validate-data.mjs';
 
@@ -7,6 +8,13 @@ const bad = (e, re) => assert.match(validateExercise(e).join('\n'), re);
 
 test('the committed dataset is valid', async () => {
   assert.deepEqual((await validateDataDir()).errors, []);
+});
+
+test('screen readers are told the language the course really has', async () => {
+  const read = (path) => readFile(new URL(`../apps/web/${path}`, import.meta.url), 'utf8');
+  const { locale } = JSON.parse(await read('public/data/lexicon.json'));
+  const directive = await read('src/app/core/i18n/content-lang.directive.ts');
+  assert.equal(directive.match(/CONTENT_LANG = '([^']+)'/)?.[1], locale);
 });
 
 test('valid exercises of every type pass', () => {

@@ -1,13 +1,27 @@
-import { rename, writeFile } from 'node:fs/promises';
+import { rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Database } from '../database/create-db.js';
 import { currentLexicon, currentUnits, readSnapshot } from '../database/snapshot.js';
 
-/** Never leaves a half-written file behind for the site to load. */
-async function replaceJson(file: string, value: unknown): Promise<void> {
-  const temporary = `${file}.tmp`;
-  await writeFile(temporary, `${JSON.stringify(value, null, 2)}\n`);
-  await rename(temporary, file);
+/**
+ * The files belong together: `units.json` names words of `lexicon.json`. Both
+ * are written in full next to the old ones before the first is replaced.
+ */
+async function replaceFiles(dataDir: string, contents: Record<string, unknown>): Promise<void> {
+  const files = Object.entries(contents).map(([name, value]) => {
+    const target = path.join(dataDir, name);
+    return { target, temporary: `${target}.tmp`, text: `${JSON.stringify(value, null, 2)}\n` };
+  });
+  const written: string[] = [];
+  try {
+    for (const { temporary, text } of files) {
+      await writeFile(temporary, text);
+      written.push(temporary);
+    }
+    for (const { target, temporary } of files) await rename(temporary, target);
+  } finally {
+    for (const temporary of written) await rm(temporary, { force: true });
+  }
 }
 
 /** Writes the current release into the files of the site and returns what it held. */
@@ -18,7 +32,6 @@ export async function exportRelease(db: Database, dataDir: string): Promise<{ le
   });
   if (!release) throw new Error('Nothing has been published yet, so the files were not changed.');
 
-  await replaceJson(path.join(dataDir, 'lexicon.json'), release.lexicon);
-  await replaceJson(path.join(dataDir, 'units.json'), release.units);
+  await replaceFiles(dataDir, { 'lexicon.json': release.lexicon, 'units.json': release.units });
   return { lexemes: release.lexicon.lexemes.length, units: release.units.length };
 }

@@ -27,8 +27,8 @@ export async function isContentLoaded(trx: Transaction<DB>): Promise<boolean> {
 
 /**
  * What the admin published last. Learners see this and never the word tables,
- * where words wait for the next release. null: nothing published yet, so the
- * seeded tables are the content.
+ * where words wait for the next release. null: nobody has worked in the
+ * admin yet, so the seeded tables are the content.
  */
 export async function currentLexicon(trx: Transaction<DB>): Promise<LexiconResponse | null> {
   const row = await trx.selectFrom('content_releases').select('lexicon').where('is_current', '=', true).executeTakeFirst();

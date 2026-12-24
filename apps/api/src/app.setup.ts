@@ -6,6 +6,12 @@ import type { AppConfig } from './config/app-config.js';
 
 export const GLOBAL_PREFIX = 'api';
 
+/** The admin has no login, so with it the API answers this computer only. */
+export async function listen(app: INestApplication, { admin, port }: AppConfig): Promise<void> {
+  if (admin) await app.listen(port, '127.0.0.1');
+  else await app.listen(port);
+}
+
 /** Shared by main.ts and the e2e tests so both run the same HTTP surface. */
 export function configureApp(app: INestApplication, config: AppConfig): void {
   app.setGlobalPrefix(GLOBAL_PREFIX);

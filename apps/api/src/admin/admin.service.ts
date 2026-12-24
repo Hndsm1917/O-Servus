@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -30,6 +31,7 @@ interface Workspace {
   lexicon: LexiconResponse;
   units: Unit[];
   drafts: StoredDraft[];
+  versions: Map<string, number>;
 }
 
 const keyOf = (headword: string, partOfSpeech: string | null) => `${headword.trim()}\u0000${partOfSpeech}`;
@@ -51,35 +53,37 @@ export class AdminService {
   }
 
   createDraft(content: LexemeDraft): Promise<AdminLexeme> {
-    return this.repository.change(async (trx) => {
+    return this.change(async (trx) => {
       const id = randomUUID();
-      await this.repository.insertDraft(trx, id, content);
+      await this.repository.saveDraft(trx, id, content);
+      await this.repository.raiseVersion(trx, id);
       return this.describeOne(trx, id);
     });
   }
 
-  saveDraft(id: string, version: number | null, content: LexemeDraft): Promise<AdminLexeme> {
-    return this.repository.change(async (trx) => {
+  saveDraft(id: string, version: number, content: LexemeDraft): Promise<AdminLexeme> {
+    return this.change(async (trx) => {
       this.assertVersion(await this.describeOne(trx, id), version);
-      if (version === null) await this.repository.insertDraft(trx, id, content);
-      else await this.repository.updateDraft(trx, id, content);
+      await this.repository.saveDraft(trx, id, content);
+      await this.repository.raiseVersion(trx, id);
       return this.describeOne(trx, id);
     });
   }
 
   /** Back to the ready word; a word that was never ready disappears. */
   discardDraft(id: string, version: number): Promise<void> {
-    return this.repository.change(async (trx) => {
-      this.assertVersion(await this.describeOne(trx, id), version);
+    return this.change(async (trx) => {
+      this.assertDraft(await this.describeOne(trx, id), version);
       await this.repository.deleteDraft(trx, id);
+      await this.repository.raiseVersion(trx, id);
     });
   }
 
   markReady(id: string, version: number): Promise<AdminLexeme> {
-    return this.repository.change(async (trx) => {
+    return this.change(async (trx) => {
       const { lexicon, ...workspace } = await this.load(trx);
       const word = this.pick(this.describe({ lexicon, ...workspace }), id);
-      this.assertVersion(word, version);
+      this.assertDraft(word, version);
       if (hasErrors(word.issues)) {
         throw new UnprocessableEntityException({
           statusCode: 422,
@@ -89,10 +93,11 @@ export class AdminService {
       }
       const lexeme = toLexeme(id, word.content, word.dayIds);
       if (await this.repository.hasForeignExample(trx, id, lexeme.examples.map((example) => example.id))) {
-        throw new ConflictException('An example belongs to another word');
+        throw new BadRequestException('The id of an example belongs to another word');
       }
       await writeLexeme(trx, lexeme, lexicon.locale, await this.repository.findPosition(trx, id));
       await this.repository.deleteDraft(trx, id);
+      await this.repository.raiseVersion(trx, id);
       return this.describeOne(trx, id);
     });
   }
@@ -106,7 +111,7 @@ export class AdminService {
   }
 
   publish(note: string): Promise<ContentRelease> {
-    return this.repository.change(async (trx) => {
+    return this.change(async (trx) => {
       const workspace = await this.load(trx);
       const { blocked, lexemes, units } = await this.compare(trx, workspace);
       if (blocked.length > 0) {
@@ -114,10 +119,24 @@ export class AdminService {
       }
       if (isEmpty(lexemes) && isEmpty(units)) throw new ConflictException('Nothing has changed since the last release');
 
-      await this.repository.insertRelease(trx, note, workspace.lexicon, workspace.units);
+      await this.repository.insertRelease(trx, note.trim(), workspace.lexicon, workspace.units);
       const [release] = await this.repository.findReleases(trx);
       if (!release) throw new Error('The release was not stored');
       return release;
+    });
+  }
+
+  /**
+   * The first change keeps the seeded course as a release. From then on learners
+   * read releases only, and the next one is compared with what they see now.
+   */
+  private change<T>(work: (trx: Trx) => Promise<T>): Promise<T> {
+    return this.repository.change(async (trx) => {
+      if (!(await this.repository.isEdited(trx))) {
+        const { lexicon, units } = await this.load(trx);
+        await this.repository.insertRelease(trx, 'Before the first edit', lexicon, units);
+      }
+      return work(trx);
     });
   }
 
@@ -128,6 +147,7 @@ export class AdminService {
       lexicon,
       units: await this.units.readTables(trx),
       drafts: await this.repository.findDrafts(trx),
+      versions: await this.repository.findVersions(trx),
     };
   }
 
@@ -142,7 +162,7 @@ export class AdminService {
   }
 
   /** Ready words in their order, each with its draft on top, then the new ones. */
-  private describe({ lexicon, drafts }: Workspace): AdminLexeme[] {
+  private describe({ lexicon, drafts, versions }: Workspace): AdminLexeme[] {
     const draftById = new Map(drafts.map((draft) => [draft.id, draft]));
     const readyIds = new Set(lexicon.lexemes.map(({ id }) => id));
     const words = [
@@ -151,18 +171,19 @@ export class AdminService {
         return {
           id: lexeme.id,
           content: draft?.content ?? toDraft(lexeme),
-          draftVersion: draft?.version ?? null,
+          hasDraft: draft !== undefined,
           ready: true,
           dayIds: lexeme.dayIds,
         };
       }),
       ...drafts
         .filter(({ id }) => !readyIds.has(id))
-        .map(({ id, content, version }) => ({ id, content, draftVersion: version, ready: false, dayIds: [] })),
+        .map(({ id, content }) => ({ id, content, hasDraft: true, ready: false, dayIds: [] })),
     ];
     const findDuplicate = this.duplicateFinder(lexicon.lexemes, drafts);
     return words.map((word) => ({
       ...word,
+      version: versions.get(word.id) ?? 0,
       issues: [...findDuplicate(word.id, word.content), ...lexemeIssues(word.content, word.dayIds)],
     }));
   }
@@ -189,10 +210,11 @@ export class AdminService {
   }
 
   private async compare(trx: Trx, { lexicon, units, drafts }: Workspace): Promise<ReleasePreview> {
+    // Before the first edit there is no release: the site shows these very words.
     const [published, publishedUnits] = [await currentLexicon(trx), await currentUnits(trx)];
     return {
-      lexemes: diffById(published?.lexemes ?? [], lexicon.lexemes, ['dayIds']),
-      units: diffById(publishedUnits ?? [], units),
+      lexemes: diffById((published ?? lexicon).lexemes, lexicon.lexemes, ['dayIds']),
+      units: diffById(publishedUnits ?? units, units),
       blocked: lexicon.lexemes
         .map((lexeme) => ({
           id: lexeme.id,
@@ -204,9 +226,14 @@ export class AdminService {
     };
   }
 
-  private assertVersion(word: AdminLexeme, version: number | null): void {
-    if (word.draftVersion !== version) {
+  private assertVersion(word: AdminLexeme, version: number): void {
+    if (word.version !== version) {
       throw new ConflictException('The word was changed elsewhere, load it again');
     }
+  }
+
+  private assertDraft(word: AdminLexeme, version: number): void {
+    this.assertVersion(word, version);
+    if (!word.hasDraft) throw new ConflictException('The word has no draft');
   }
 }

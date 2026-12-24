@@ -110,6 +110,35 @@ describe('draft mapper', () => {
     }
   });
 
+  // Compared with what was typed: a field lost on the way in would be lost on the way back too.
+  it('puts every field in its place', () => {
+    const verb = {
+      auxiliary: 'haben',
+      separable: true,
+      irregular: true,
+      present: { ich: 'p1', du: 'p2', er: 'p3', wir: 'p4', ihr: 'p5', sie: 'p6' },
+      praeteritum: 'p7',
+      partizip2: 'p8',
+    } as const;
+    const media = { imageUrl: 'https://example.org/a.jpg', audioUrl: 'https://example.org/a.mp3' };
+    const example = { ...EXAMPLE, audioUrl: 'https://example.org/e.mp3' };
+    const { noun, ...common } = { ...go, ...media, examples: [example] };
+    expect(noun).toBeUndefined();
+
+    expect(toLexeme('w1', { ...common, verb }, [2])).toEqual({ ...common, id: 'w1', dayIds: [2], verb });
+    const adjective = { comparative: 'besser', superlative: 'am besten' };
+    const { verb: ofVerb, ...plain } = common;
+    expect(ofVerb).toBeDefined();
+    expect(toLexeme('w1', { ...plain, partOfSpeech: 'adjective', adjective }, [])).toEqual({
+      ...plain,
+      id: 'w1',
+      dayIds: [],
+      partOfSpeech: 'adjective',
+      adjective,
+    });
+    expect(toLexeme('w1', bag, []).noun).toEqual({ article: 'das', plural: 'die Sackerl', genitive: 'des Sackerls' });
+  });
+
   it('trims texts and turns empty optional ones into null', () => {
     const lexeme = toLexeme('w1', { ...bag, headword: ' Sackerl ', standardVariant: ' ' }, []);
     expect(lexeme.headword).toBe('Sackerl');

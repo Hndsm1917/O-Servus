@@ -28,13 +28,24 @@ import {
 import type { AdminLexeme, ContentRelease, LexemeDraft, ReleasePreview } from '@o-servus/shared';
 import { errorSchema } from '../common/openapi-schemas.js';
 import { AdminAccessGuard } from './admin-access.guard.js';
-import { adminLexemeSchema, contentBody, noteBody, previewSchema, releaseSchema, versionBody } from './admin.openapi.js';
+import {
+  adminLexemeSchema,
+  blockedErrorSchema,
+  createBody,
+  incompleteErrorSchema,
+  malformedErrorSchema,
+  noteBody,
+  previewSchema,
+  releaseSchema,
+  saveBody,
+  versionBody,
+} from './admin.openapi.js';
 import { BodyPipe, createSchema, LexemeIdPipe, publishSchema, saveSchema, versionSchema } from './admin.schemas.js';
 import { AdminService } from './admin.service.js';
 
 const conflict = { description: 'The word was changed elsewhere since it was read.', schema: errorSchema };
 const notFound = { description: 'No such word.', schema: errorSchema };
-const malformed = { description: 'Malformed id or body; the message names the field.', schema: errorSchema };
+const malformed = { description: 'Malformed id or body; the message names the fields.', schema: malformedErrorSchema };
 
 @ApiTags('admin')
 @ApiForbiddenResponse({ description: 'Called from another page or by another host name.', schema: errorSchema })
@@ -61,7 +72,7 @@ export class AdminController {
   }
 
   @Post('lexemes')
-  @ApiBody({ schema: contentBody })
+  @ApiBody({ schema: createBody })
   @ApiCreatedResponse({ description: 'A new word, as a draft.', schema: adminLexemeSchema })
   @ApiBadRequestResponse(malformed)
   createDraft(@Body(new BodyPipe(createSchema)) body: { content: LexemeDraft }): Promise<AdminLexeme> {
@@ -69,14 +80,14 @@ export class AdminController {
   }
 
   @Put('lexemes/:id/draft')
-  @ApiBody({ schema: { ...contentBody, description: '`version` is null for the first draft of a ready word.' } })
+  @ApiBody({ schema: saveBody })
   @ApiOkResponse({ schema: adminLexemeSchema })
   @ApiBadRequestResponse(malformed)
   @ApiNotFoundResponse(notFound)
   @ApiConflictResponse(conflict)
   saveDraft(
     @Param('id', LexemeIdPipe) id: string,
-    @Body(new BodyPipe(saveSchema)) body: { content: LexemeDraft; version: number | null },
+    @Body(new BodyPipe(saveSchema)) body: { content: LexemeDraft; version: number },
   ): Promise<AdminLexeme> {
     return this.service.saveDraft(id, body.version, body.content);
   }
@@ -101,7 +112,7 @@ export class AdminController {
   @ApiBadRequestResponse(malformed)
   @ApiNotFoundResponse(notFound)
   @ApiConflictResponse(conflict)
-  @ApiUnprocessableEntityResponse({ description: 'The word is not complete; `issues` says why.', schema: errorSchema })
+  @ApiUnprocessableEntityResponse({ description: 'The word is not complete; `issues` says why.', schema: incompleteErrorSchema })
   markReady(
     @Param('id', LexemeIdPipe) id: string,
     @Body(new BodyPipe(versionSchema)) body: { version: number },
@@ -128,7 +139,7 @@ export class AdminController {
   @ApiCreatedResponse({ description: 'Published: the site shows this release now.', schema: releaseSchema })
   @ApiBadRequestResponse(malformed)
   @ApiConflictResponse({ description: 'Nothing has changed since the last release.', schema: errorSchema })
-  @ApiUnprocessableEntityResponse({ description: 'Some words are not complete; `blocked` lists them.', schema: errorSchema })
+  @ApiUnprocessableEntityResponse({ description: 'Some words are not complete; `blocked` lists them.', schema: blockedErrorSchema })
   publish(@Body(new BodyPipe(publishSchema)) body: { note: string }): Promise<ContentRelease> {
     return this.service.publish(body.note);
   }

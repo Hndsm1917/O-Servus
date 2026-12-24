@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
-import { configureApp } from './app.setup.js';
+import { configureApp, listen } from './app.setup.js';
 import { ConfigError, loadConfig } from './config/app-config.js';
 
 async function bootstrap(): Promise<void> {
@@ -10,9 +10,7 @@ async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule.forRoot(config));
   configureApp(app, config);
   app.enableShutdownHooks();
-  // The admin has no login, so with it the API answers this computer only.
-  if (config.admin) await app.listen(config.port, '127.0.0.1');
-  else await app.listen(config.port);
+  await listen(app, config);
   console.log(`O-Servus API listening on port ${config.port} (docs: /api/docs)${config.admin ? ', admin on, this computer only' : ''}`);
 }
 

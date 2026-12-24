@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { ContentRelease, LexemeDraft, LexiconResponse, Unit } from '@o-servus/shared';
 import { sql, type Transaction } from 'kysely';
-import { EDITED_KEY, lockContent } from '../database/content-lock.js';
+import { EDITED_KEY, isEdited, lockContent } from '../database/content-lock.js';
 import type { Database } from '../database/create-db.js';
 import { DATABASE } from '../database/database.module.js';
 import type { DB } from '../database/db.generated.js';
@@ -11,7 +11,6 @@ export type Trx = Transaction<DB>;
 
 export interface StoredDraft {
   id: string;
-  version: number;
   content: LexemeDraft;
 }
 
@@ -38,34 +37,47 @@ export class AdminRepository {
     });
   }
 
+  isEdited(trx: Trx): Promise<boolean> {
+    return isEdited(trx);
+  }
+
+  /** How often each word was changed here; words nobody touched are not in it. */
+  async findVersions(trx: Trx): Promise<Map<string, number>> {
+    const rows = await trx.selectFrom('lexeme_versions').select(['lexeme_id', 'version']).execute();
+    return new Map(rows.map((row) => [row.lexeme_id, row.version]));
+  }
+
+  /** Part of every change of a word. Rows are never deleted, so no number comes back. */
+  async raiseVersion(trx: Trx, id: string): Promise<void> {
+    await trx
+      .insertInto('lexeme_versions')
+      .values({ lexeme_id: id, version: 1 })
+      .onConflict((oc) =>
+        oc.column('lexeme_id').doUpdateSet((eb) => ({ version: eb('lexeme_versions.version', '+', 1) })),
+      )
+      .execute();
+  }
+
   async findDrafts(trx: Trx): Promise<StoredDraft[]> {
     const rows = await trx
       .selectFrom('lexeme_drafts')
-      .select(['lexeme_id', 'version', 'content'])
+      .select(['lexeme_id', 'content'])
       .orderBy('created_at')
       .orderBy('lexeme_id')
       .execute();
     // Every draft was checked by draftSchema on its way in.
-    return rows.map((row) => ({
-      id: row.lexeme_id,
-      version: row.version,
-      content: row.content as unknown as LexemeDraft,
-    }));
+    return rows.map((row) => ({ id: row.lexeme_id, content: row.content as unknown as LexemeDraft }));
   }
 
-  async insertDraft(trx: Trx, id: string, content: LexemeDraft): Promise<void> {
-    await trx.insertInto('lexeme_drafts').values({ lexeme_id: id, content: JSON.stringify(content) }).execute();
-  }
-
-  async updateDraft(trx: Trx, id: string, content: LexemeDraft): Promise<void> {
+  async saveDraft(trx: Trx, id: string, content: LexemeDraft): Promise<void> {
     await trx
-      .updateTable('lexeme_drafts')
-      .set((eb) => ({
-        content: JSON.stringify(content),
-        version: eb('version', '+', 1),
-        updated_at: sql<Date>`now()`,
-      }))
-      .where('lexeme_id', '=', id)
+      .insertInto('lexeme_drafts')
+      .values({ lexeme_id: id, content: JSON.stringify(content) })
+      .onConflict((oc) =>
+        oc
+          .column('lexeme_id')
+          .doUpdateSet((eb) => ({ content: eb.ref('excluded.content'), updated_at: sql<Date>`now()` })),
+      )
       .execute();
   }
 
