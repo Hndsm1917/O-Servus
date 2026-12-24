@@ -15,10 +15,10 @@ trigger: always_on
 
 ## Переменные и токены
 
-- Цвета, типографику и spacing берём из `src/styles/_tokens.scss`. Не хардкодь цвета.
-- Брейкпоинты — через миксины из `src/styles/_mixins.scss`.
+- Цвета, типографику и spacing берём из `packages/styles/_tokens.scss`. Не хардкодь цвета.
+- Брейкпоинты — через миксины: `@use '@o-servus/styles/mixins' as mixins`.
 - Новые токены добавляй в `_tokens.scss`, а не локально в компонент.
-- Вид лендинга и обучения различается только токенами: `src/styles/_surfaces.scss`, атрибут `data-surface="landing|learning"`. Не пиши в компонентах условий «если это лендинг». Правила и роли — в `docs/design-system.md`.
+- Вид лендинга и обучения различается только токенами: `packages/styles/_surfaces.scss`, атрибут `data-surface="landing|learning"`. Не пиши в компонентах условий «если это лендинг». Правила и роли — в `docs/design-system.md`.
 - Новая пара «текст / фон» — строка в `PAIRS` в `scripts/check-contrast.mjs`; `pnpm check:contrast` должен быть зелёным (его гоняет и `pnpm test:scripts` в CI).
 - В `_tokens.scss` и `_surfaces.scss` только плоские блоки `селектор { --токен: значение; }`: их разбирает проверка контраста.
 

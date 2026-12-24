@@ -10,6 +10,7 @@
 
 ```bash
 pnpm start          # dev-сервер → http://localhost:4200
+pnpm start:admin    # админка → http://localhost:4300 вместе с API (нужна БД)
 pnpm build          # production build → dist/
 pnpm test           # Vitest unit tests
 pnpm lint           # ESLint (TypeScript + Angular)
@@ -40,10 +41,12 @@ apps/
 │   │   ├── core/       # i18n, layout, resizer, storage, theme
 │   │   └── features/   # landing, learning (words, lexicon, units, roadmap), legal, style-guide
 │   └── public/data/    # lexicon.json, units.json, roadmap.json, exercises/
+├── admin/              # Админка контента (Angular 22): слова, публикация
 └── api/                # Бэкенд (NestJS 12 + Kysely + PostgreSQL): config, database/migrations, seed, health, lexicon, units
 
 packages/
-└── shared/             # @o-servus/shared — общие TypeScript-модели (Word, Unit, Exercise, Lexeme)
+├── shared/             # @o-servus/shared — общие TypeScript-модели (Word, Unit, Exercise, Lexeme)
+└── styles/             # @o-servus/styles — дизайн-система: токены, поверхности, компоненты, шрифты
 ```
 
 ### Ключевые соглашения
@@ -85,7 +88,7 @@ Developer-роль разделена на агентов с **непересе�
 | `data-pipeline` | Developer | `scripts/**`, `scripts` в корневом `package.json`, `.env.example` |
 | `api-dev` | Developer | `apps/api/**`, `docker-compose.yml`, переменные API/БД в `.env.example` (только добавление), корневые скрипты `api:*` / `db:*` / `test:e2e` |
 | `platform` | Developer | `.github/**`, deploy-опции в `apps/web/angular.json` |
-| `quality` | Developer | `core/storage/**`, `core/theme/**`, `locale.service.ts`, все `*.service.ts` в words / lexicon / landing и `*-progress.service.ts` (вместе со spec-файлами); для замены DOM-доступа — `playlist-editor/**`, `roadmap-page/**`, `lexicon-page/**`; в Wave 3 (линия I) — `core/api/**`, environments, serve/build-конфигурации `api` в `angular.json`, `proxy.conf.json`, `units/units.service.ts`, `roadmap/roadmap.service.ts`; в Wave 2 (линия G) — стили лендинга, `styles/_tokens.scss`, `styles/_mixins.scss`, `styles/components/_card.scss`, `style-guide.scss`, `app.ts` |
+| `quality` | Developer | `core/storage/**`, `core/theme/**`, `locale.service.ts`, все `*.service.ts` в words / lexicon / landing и `*-progress.service.ts` (вместе со spec-файлами); для замены DOM-доступа — `playlist-editor/**`, `roadmap-page/**`, `lexicon-page/**`; в Wave 3 (линия I) — `core/api/**`, environments, serve/build-конфигурации `api` в `angular.json`, `proxy.conf.json`, `units/units.service.ts`, `roadmap/roadmap.service.ts`; в Wave 2 (линия G) — стили лендинга, `packages/styles/_tokens.scss`, `packages/styles/_mixins.scss`, `packages/styles/components/_card.scss`, `style-guide.scss`, `app.ts` |
 | `docs-writer` | Developer (docs) | `README.md`, `docs/**`, `CLAUDE.md`, `AGENTS.md`, `.claude/rules/**`, `.claude/skills/**` |
 | `reviewer` | Reviewer | только `drafts/checks.md` (и комментарии к PR) |
 | `content-generator` | Generator | `apps/web/public/data/exercises/**`, только через `pnpm gen:exercises` |

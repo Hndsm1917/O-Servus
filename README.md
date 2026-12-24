@@ -31,12 +31,13 @@ Taken with the previous course, as released in `v0.2.0`.
 - **UI kit** (`/style-guide`) with two surfaces, an expressive one for the landing page and a quiet one for learning, built from the same components. `pnpm check:contrast` checks every text/background token pair against WCAG AA and runs in CI. See [`docs/design-system.md`](./docs/design-system.md).
 - **Content pipeline:** a Claude structured-output exercise generator and a data validator that checks units, exercises and lexicon (not `roadmap.json`); see [Data pipeline](#data-pipeline).
 - **Content API** (`apps/api`, NestJS 12 + Kysely + PostgreSQL): `GET /api/lexicon`, `/api/units`, `/api/units/:unitId/exercises`, `/api/health`, OpenAPI docs, idempotent seed from the JSON files, 503 when the database is down or content is not loaded, Dockerfile and `docker-compose.yml`. Responses equal the static files as JSON values. See [API endpoints](#api-endpoints). The web app reads content from it when `apiBaseUrl` is set (`pnpm start:api`) and falls back once to the static files on a network error, 5xx or timeout.
+- **Admin app for the content** (`apps/admin`, `pnpm start:admin`): a word table with search and "what is missing" selections, an editor with a live preview of what learners see, and releases with a before/after comparison. Words start as drafts, may stay incomplete, and reach the site only with a release; `pnpm content:export` writes it into the JSON files. There is no login yet, so it answers only on the computer it runs on.
 - **CI** (lint, styles, typecheck, tests, data validation, build) gating a GitHub Pages deploy; a separate `api` job runs migrate, seed and e2e tests against Postgres 17 and builds and smoke-tests the Docker image (the Pages deploy skips it).
 
 ### In progress / planned
 
 - Backend beyond content: the API is groundwork. The remaining launch criteria are in [`AGENTS.md`](./AGENTS.md) and the design is in [`docs/backend-architecture.md`](./docs/backend-architecture.md).
-- **Admin app for the content:** the API is there (`/api/admin`: drafts, checks, releases, `pnpm content:export` into the JSON files), the interface comes next, then the word lists of the days. Design: [`docs/admin-design.md`](./docs/admin-design.md).
+- **Admin app:** the word lists of the course days, an archive and going back to an earlier release come next. Design: [`docs/admin-design.md`](./docs/admin-design.md).
 - **The course in English:** `lexicon.json`, `units.json` and `roadmap.json` are empty until the words are entered; the pages say so and offer your own word lists.
 
 ### Not built yet
@@ -110,6 +111,7 @@ pnpm test             # Vitest (web, shared and api unit tests; no database need
 pnpm test:scripts     # node:test for the data scripts
 pnpm validate:data    # integrity of units, exercises and lexicon JSON
 pnpm build            # production build of apps/web
+pnpm build:admin      # production build of apps/admin
 ```
 
 The exercise generator needs the day in `units.json` and, for a real call, a `.env` (copy [`.env.example`](./.env.example)); it is not needed to run the app:
@@ -131,6 +133,7 @@ cp -n .env.example .env               # or add DATABASE_URL=postgres://localhost
 pnpm db:migrate                       # builds apps/api, applies migrations
 pnpm db:seed                          # idempotent: lexicon, units, exercises from apps/web/public/data
 pnpm api:start                        # API in watch mode, http://localhost:3000
+pnpm start:admin                      # instead of api:start: API and admin app, http://localhost:4300
 pnpm start:api                        # second terminal: web app on :4200, reads content from the API via the /api proxy
 ```
 
