@@ -1,8 +1,11 @@
 @if (submitted()) {
   <div class="signup-form__done" role="status">
-    <span class="badge badge--label">{{ locale.t().landing.signup.successBadge }}</span>
-    <h3 #doneTitle class="signup-form__done-title" tabindex="-1">{{ locale.t().landing.signup.successHeading }}</h3>
-    <p class="signup-form__done-text">{{ locale.t().landing.signup.successText }}</p>
+    <h3 #doneTitle class="signup-form__done-title" tabindex="-1">
+      {{ connected ? locale.t().landing.signup.successHeading : locale.t().landing.signup.storedHeading }}
+    </h3>
+    <p class="signup-form__done-text">
+      {{ connected ? locale.t().landing.signup.successText : locale.t().landing.signup.storedText }}
+    </p>
 
     <button class="btn btn--secondary" type="button" (click)="reset()">
       {{ locale.t().landing.signup.addAnother }}
@@ -20,10 +23,9 @@
         name="name"
         autocomplete="name"
         [value]="name()"
-        [attr.placeholder]="locale.t().landing.signup.namePlaceholder"
         [attr.aria-invalid]="nameError() ? 'true' : null"
         [attr.aria-describedby]="nameError() ? 'signup-name-error' : null"
-        (input)="setName($any($event.target).value)"
+        (input)="setName(nameInput.value)"
       />
 
       <!-- Always in the DOM: when focus is already in the field, only a live region speaks up. -->
@@ -47,10 +49,9 @@
         autocomplete="email"
         inputmode="email"
         [value]="email()"
-        [attr.placeholder]="locale.t().landing.signup.emailPlaceholder"
         [attr.aria-invalid]="emailError() ? 'true' : null"
         [attr.aria-describedby]="emailError() ? 'signup-email-error' : null"
-        (input)="setEmail($any($event.target).value)"
+        (input)="setEmail(emailInput.value)"
       />
 
       <div class="field__live" aria-live="polite">
@@ -66,26 +67,35 @@
       </div>
     </div>
 
-    <div class="field">
-      <label class="field__label" for="signup-message">
-        {{ locale.t().landing.signup.messageLabel }}
-        <span class="signup-form__optional">{{ locale.t().landing.signup.messageOptional }}</span>
-      </label>
-      <textarea
-        class="field__textarea"
-        id="signup-message"
-        name="message"
-        rows="4"
-        [value]="message()"
-        [attr.placeholder]="locale.t().landing.signup.messagePlaceholder"
-        (input)="message.set($any($event.target).value)"
-      ></textarea>
-    </div>
+    <details class="signup-form__wish">
+      <summary class="signup-form__wish-toggle">{{ locale.t().landing.signup.messageToggle }}</summary>
+      <div class="field">
+        <label class="field__label" for="signup-message">{{ locale.t().landing.signup.messageLabel }}</label>
+        <textarea
+          #messageInput
+          class="field__textarea"
+          id="signup-message"
+          name="message"
+          rows="3"
+          [value]="message()"
+          (input)="message.set(messageInput.value)"
+        ></textarea>
+      </div>
+    </details>
 
-    <button class="btn btn--primary btn--lg" type="submit" [disabled]="submitting()">
-      {{ locale.t().landing.signup.submit }}
+    <!-- Not `disabled`: that would drop keyboard focus, and a failed try needs the button again. -->
+    <button class="btn btn--primary btn--lg" type="submit" [attr.aria-disabled]="submitting() || null">
+      {{ locale.t().landing.cta }}
     </button>
 
-    <p class="signup-form__privacy">{{ locale.t().landing.signup.privacy }}</p>
+    <div class="field__live" aria-live="polite">
+      @if (failed()) {
+        <p class="field__error">{{ locale.t().landing.signup.errorSend }}</p>
+      }
+    </div>
+
+    <p class="signup-form__privacy">
+      {{ connected ? locale.t().landing.signup.privacy : locale.t().landing.signup.notConnected }}
+    </p>
   </form>
 }

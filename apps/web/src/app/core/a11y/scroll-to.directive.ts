@@ -1,12 +1,13 @@
-import { Directive, input } from '@angular/core';
+import { Directive, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 
 /**
  * Scrolls to an element by id on click.
  *
- * The obvious `<a href="#signup">` doesn't work here: with <base href="/"> it
- * means "/#signup", so from any other page it would leave for the landing. The
- * href stays on the element anyway, so the link still means something without
- * JavaScript and can be opened or copied like any other.
+ * With <base href="/"> a plain `<a href="#signup">` means "/#signup" and would
+ * reload the site. When the element is not on this page, the directive goes to
+ * that address inside the app. The href stays on the link, so it can be opened
+ * or copied like any other.
  *
  * Smoothness comes from `scroll-behavior` in the global reset, which the
  * reduced-motion block already turns off — so there is nothing to check here.
@@ -16,6 +17,8 @@ import { Directive, input } from '@angular/core';
   host: { '(click)': 'onClick($event)' }
 })
 export class ScrollTo {
+  private readonly router = inject(Router);
+
   readonly appScrollTo = input.required<string>();
 
   protected onClick(event: MouseEvent): void {
@@ -25,9 +28,12 @@ export class ScrollTo {
     }
 
     const target = document.getElementById(this.appScrollTo());
-    if (!target) return;
-
     event.preventDefault();
+
+    if (!target) {
+      void this.router.navigate(['/'], { fragment: this.appScrollTo() });
+      return;
+    }
 
     // Focus first: the target carries tabindex="-1" so keyboard focus lands on
     // the section the visitor asked for, and focusing after the scroll would

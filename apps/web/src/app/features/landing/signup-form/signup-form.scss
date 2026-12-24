@@ -7,8 +7,15 @@
   flex-direction: column;
   gap: 1.25em;
 
-  &__optional {
-    font-weight: 400;
+  &__wish-toggle {
+    width: fit-content;
+    padding-block: 0.25em;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &__wish[open] > &__wish-toggle {
+    margin-bottom: 0.75em;
   }
 
   &__privacy {

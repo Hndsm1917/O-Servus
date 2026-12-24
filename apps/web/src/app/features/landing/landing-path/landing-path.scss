@@ -1,0 +1,158 @@
+:host {
+  display: block;
+}
+
+.path {
+  gap: 1.5em 4em;
+
+  &__scene {
+    position: relative;
+    min-width: 0;
+  }
+
+  &__drawing {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-panel);
+  }
+
+  // Darker than the stage, like the ridges behind the sign-up.
+  &__ridge {
+    fill: var(--art-ridge);
+    opacity: 0.72;
+
+    &--far {
+      opacity: 0.3;
+    }
+  }
+
+  &__moon {
+    fill: var(--art-moon);
+    opacity: 0.85;
+  }
+
+  &__snow {
+    fill: var(--color-text-on-dark-secondary);
+  }
+
+  &__pole {
+    fill: none;
+    stroke: var(--color-text-on-dark);
+    stroke-width: 3;
+  }
+
+  &__flag {
+    fill: var(--art-flag);
+
+    &--white {
+      fill: var(--art-glow);
+    }
+  }
+
+  &__trail {
+    fill: none;
+    stroke: var(--color-text-on-dark);
+    stroke-dasharray: 2 11;
+    stroke-linecap: round;
+    stroke-width: 4;
+  }
+
+  &__stop {
+    position: absolute;
+    display: grid;
+    width: 3.25em;
+    height: 3.25em;
+    padding: 0;
+    border: 0.125em solid var(--color-text-on-dark);
+    border-radius: 50%;
+    color: var(--color-text-on-dark);
+    font: inherit;
+    font-weight: 700;
+    background: var(--stage-base);
+    cursor: pointer;
+    place-items: center;
+    transform: translate(-50%, -50%);
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background: var(--stage-glow);
+    }
+
+    // Filled and larger: the chosen level is not told by colour alone.
+    &--active,
+    &--active:hover {
+      width: 4em;
+      height: 4em;
+      color: var(--on-stage-action);
+      background: var(--stage-action);
+    }
+  }
+
+  &__detail {
+    display: grid;
+    min-height: 8em;
+    gap: 0.75em;
+    align-content: start;
+  }
+
+  &__level {
+    display: block;
+    font-size: var(--fs-h1);
+    font-weight: var(--fw-display);
+    line-height: 1.2;
+  }
+
+  &__can {
+    max-width: 22em;
+    font-size: var(--fs-h4);
+    line-height: 1.4;
+  }
+
+  &__exam {
+    color: var(--color-text-on-dark-secondary);
+  }
+
+  @media (width >= 60em) {
+    grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 7fr);
+
+    &__scene {
+      grid-area: 1 / 2 / span 2;
+    }
+
+    &__title {
+      align-self: end;
+    }
+
+    &__detail {
+      align-self: start;
+    }
+  }
+
+  @media (width < 30em) {
+    &__stop {
+      width: 2.75em;
+      height: 2.75em;
+
+      &--active,
+      &--active:hover {
+        width: 3.25em;
+        height: 3.25em;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    &__stop--active,
+    &__stop--active:hover {
+      border-color: CanvasText;
+      color: Canvas;
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+// The stage turns white on the dark theme: the trail has to stay visible.
+:host-context([data-contrast='high']) .path__ridge {
+  opacity: 0.2;
+}

@@ -1,0 +1,40 @@
+<div class="stage stage--grow">
+  <div class="stage__inner path">
+    <h2 class="stage__title stage__title--section path__title">{{ locale.t().landing.path.heading }}</h2>
+
+    <div class="path__scene" role="group" [attr.aria-label]="locale.t().landing.path.choose">
+      <svg class="path__drawing" viewBox="0 0 600 360" aria-hidden="true" focusable="false">
+        <circle class="path__moon" cx="150" cy="96" r="44" />
+        <path class="path__ridge path__ridge--far" d="M0 360V214l70-56 58 44 84-92 66 74 60-42 74 60 90-96 98 76v178z" />
+        <path class="path__ridge" d="M0 360v-38l60-14 60-34 54-10 64-28 62-10 58-30 62-42 48-74 54-72 40 64 38 40v258z" />
+        <path class="path__snow" d="M522 48l40 64-16-8-12 14-16-16-14 12-14-6z" />
+        <path class="path__pole" d="M522 50V10" />
+        <path class="path__flag" d="M522 10h34v24h-34z" />
+        <path class="path__flag path__flag--white" d="M522 18h34v8h-34z" />
+        <path class="path__trail" d="M60 310l114-44 126-39 120-72 102-54" />
+      </svg>
+
+      @for (stop of stops; track stop.level; let i = $index) {
+        <button
+          class="path__stop"
+          type="button"
+          [class.path__stop--active]="current() === i"
+          [style.left.%]="stop.x"
+          [style.top.%]="stop.y"
+          [attr.aria-pressed]="current() === i"
+          (click)="current.set(i)"
+        >
+          {{ stop.level }}
+        </button>
+      }
+    </div>
+
+    <div class="path__detail" aria-live="polite">
+      <p class="path__can">
+        <strong class="path__level">{{ selected().level }}</strong>
+        {{ selected().canDo }}
+      </p>
+      <p class="path__exam">{{ locale.t().landing.path.examLabel }}: {{ selected().exam }}</p>
+    </div>
+  </div>
+</div>

@@ -11,8 +11,23 @@
     height: 100vh;
   }
 
-  &__main {
+  &__content {
+    display: flex;
     min-width: 0;
+    flex-direction: column;
+  }
+
+  &__main {
+    flex-grow: 1;
+  }
+
+  // The same side padding as `.page`.
+  &__footer {
+    padding: 1em clamp(1.25em, 3vw, 2.5em) 1.5em;
+  }
+
+  &__legal {
+    font-size: var(--fs-caption);
   }
 
   @media (width < 60em) {

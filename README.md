@@ -18,14 +18,15 @@ O-Servus (Austrian German for a casual "hello / goodbye") is a study companion f
 
 ### Implemented
 
-- **Landing page** with a language switcher; the theme (light, dark, high contrast) is switched in the learning area.
+- **Landing page** (English, German) that shows rather than tells: a three-phrase quiz in the first screen, illustrated Austrian and German word pairs and a clickable trail from A1 to C1. The theme (light, dark, high contrast) follows the system and is switched in the learning area.
 - **Lexicon** with CEFR level gating (words above your level stay locked).
 - **Word trainer** with translation, gender (der/die/das) and plural modes; decks by course day, level or playlist; your own playlists with custom words.
 - **15-day A1 course** (`/learning/units`, `/learning/units/:day`) with 6 exercise types: transform, gap-fill, multiple-choice, speaking and free-production (self-check against a checklist), and word-drill. Per-day progress, day summary and a "reset day" button.
 - **A1–C1 roadmap** with topics and exams per level.
-- **i18n** (English, German) via a typed dictionary; the landing page is currently English only.
+- **i18n** (English, German) via a typed dictionary.
 - **Accessibility:** skip link, `lang="de"` on German text, `aria-live` regions, `prefers-reduced-motion`, a high-contrast theme.
-- **UI kit** (`/style-guide`) with two surfaces, an expressive one for the landing page and a quiet one for learning, built from the same components. `pnpm check:contrast` checks every text/background token pair against WCAG AA and runs in CI. The real pages move to these surfaces next; see [`docs/design-system.md`](./docs/design-system.md).
+- **Impressum and privacy page** (`/impressum`, `/datenschutz`, German), linked from the footer of every page. The owner's details live in one file, `features/legal/legal.config.ts`. A test fails when the code stores something in the browser that the privacy page does not list.
+- **UI kit** (`/style-guide`) with two surfaces, an expressive one for the landing page and a quiet one for learning, built from the same components. `pnpm check:contrast` checks every text/background token pair against WCAG AA and runs in CI. See [`docs/design-system.md`](./docs/design-system.md).
 - **Content pipeline:** Notion sync for words and units, a Claude structured-output exercise generator, a lexicon builder (`pnpm build:lexicon`: `words.json` plus hand-written seeds in `scripts/lexicon-seeds.json` become `lexicon.json`), and a data validator that checks units, exercises, words and lexicon (not `roadmap.json`); see [Data pipeline](#data-pipeline).
 - **Content API** (`apps/api`, NestJS 12 + Kysely + PostgreSQL): `GET /api/lexicon`, `/api/units`, `/api/units/:unitId/exercises`, `/api/health`, OpenAPI docs, idempotent seed from the JSON files, 503 when the database is down or content is not loaded, Dockerfile and `docker-compose.yml`. Responses equal the static files as JSON values. See [API endpoints](#api-endpoints). The web app reads content from it when `apiBaseUrl` is set (`pnpm start:api`) and falls back once to the static files on a network error, 5xx or timeout.
 - **CI** (lint, styles, typecheck, tests, data validation, build) gating a GitHub Pages deploy; a separate `api` job runs migrate, seed and e2e tests against Postgres 17 and builds and smoke-tests the Docker image (the Pages deploy skips it).
@@ -34,7 +35,6 @@ O-Servus (Austrian German for a casual "hello / goodbye") is a study companion f
 
 - Backend beyond content: the API is groundwork. The remaining launch criteria are in [`AGENTS.md`](./AGENTS.md) and the design is in [`docs/backend-architecture.md`](./docs/backend-architecture.md).
 - Course days 16–28 (the data covers days 1–15).
-- German translation of the landing page.
 
 ### Not built yet
 
@@ -170,7 +170,7 @@ Content endpoints answer 503 (not an empty 200) when the database is unreachable
 apps/
   web/                 Angular app (@o-servus/web)
     src/app/core/      api (content source), i18n, layout, resizer, storage, theme
-    src/app/features/  landing, learning (words incl. playlists, lexicon, units, roadmap, profile), style-guide
+    src/app/features/  landing, learning (words incl. playlists, lexicon, units, roadmap, profile), legal, style-guide
     public/data/       words.json, units.json, lexicon.json, roadmap.json, exercises/day-N.json
   api/                 NestJS content API (@o-servus/api)
     src/               config, database (Kysely, migrations), seed, health, lexicon, units, common

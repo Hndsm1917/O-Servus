@@ -9,12 +9,12 @@
         <p class="stage__title">{{ locale.t().landing.hero.title }}</p>
         <p class="stage__lead">{{ locale.t().landing.hero.lead }}</p>
         <div class="stage__actions">
-          <button class="btn btn--stage btn--lg" type="button">{{ locale.t().landing.ctaInterested }}</button>
-          <button class="btn btn--stage-outline btn--lg" type="button">{{ locale.t().landing.ctaSecondary }}</button>
+          <button class="btn btn--stage btn--lg" type="button">{{ locale.t().landing.cta }}</button>
+          <button class="btn btn--stage-outline btn--lg" type="button">{{ locale.t().landing.day.open }}</button>
         </div>
       </div>
 
-      <app-demo-task name="kit-landing-task" />
+      <app-landing-quiz />
     </div>
   </div>
 </app-kit-section>
@@ -26,15 +26,12 @@
   <ul class="word-pairs">
     @for (pair of pairs(); track pair.austrian) {
       <li class="word-pair">
-        <p class="word-pair__side">
-          <span class="word-pair__label">{{ locale.t().styleGuide.landing.austriaLabel }}</span>
-          <span class="word-pair__term" lang="de">{{ pair.austrian }}</span>
+        <app-picture class="word-pair__picture" [name]="pair.picture" [label]="pair.meaning" />
+        <p class="word-pair__term" lang="de">{{ pair.austrian }}</p>
+        <p class="word-pair__other">
+          {{ locale.t().styleGuide.landing.germanyLabel }}:
+          <span class="word-pair__standard" lang="de">{{ pair.german }}</span>
         </p>
-        <p class="word-pair__side">
-          <span class="word-pair__label">{{ locale.t().styleGuide.landing.germanyLabel }}</span>
-          <span class="word-pair__term word-pair__term--standard" lang="de">{{ pair.german }}</span>
-        </p>
-        <p class="word-pair__note">{{ pair.meaning }}</p>
       </li>
     }
   </ul>
@@ -44,17 +41,9 @@
   [heading]="locale.t().styleGuide.landing.growHeading"
   [lead]="locale.t().styleGuide.landing.growLead"
 >
-  <div class="stage stage--split stage--grow">
+  <div class="stage stage--grow">
     <div class="stage__inner">
       <p class="stage__title stage__title--section">{{ locale.t().styleGuide.landing.growTitle }}</p>
-      <dl class="stats stats--lead">
-        @for (stat of locale.t().styleGuide.landing.stats; track stat.label) {
-          <div class="stat">
-            <dt class="stat__label">{{ stat.label }}</dt>
-            <dd class="stat__value">{{ stat.value }}</dd>
-          </div>
-        }
-      </dl>
     </div>
   </div>
 </app-kit-section>
@@ -64,19 +53,7 @@
   [lead]="locale.t().styleGuide.landing.offsetLead"
 >
   <div class="offset-grid">
-    <div class="offset-grid__lead">
-      <p class="eyebrow">{{ locale.t().landing.status.eyebrow }}</p>
-      <p class="offset-grid__title">{{ locale.t().landing.status.heading }}</p>
-      <p class="offset-grid__text">{{ locale.t().landing.status.lead }}</p>
-    </div>
-    <div class="offset-grid__action">
-      <button class="btn btn--primary btn--lg" type="button">{{ locale.t().landing.ctaInterested }}</button>
-    </div>
-    <p class="offset-grid__label">{{ locale.t().landing.status.builtHeading }}</p>
-    <ul class="offset-grid__items">
-      @for (item of locale.t().landing.status.built; track item) {
-        <li class="offset-grid__item">{{ item }}</li>
-      }
-    </ul>
+    <p class="offset-grid__lead offset-grid__title">{{ locale.t().landing.faq.heading }}</p>
+    <p class="offset-grid__body">{{ locale.t().landing.faq.items[0].answer }}</p>
   </div>
 </app-kit-section>

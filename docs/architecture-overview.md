@@ -105,6 +105,7 @@ flowchart TB
 | **Lexicon** | `src/app/features/learning/lexicon/` | Интерактивный словарь: фильтры по уровням A1–C1, парадигмы склонения и спряжения. Подробнее в [[lexicon-data-model]]. |
 | **Units & Exercises** | `src/app/features/learning/units/` | Пошаговое обучение по дням курса. Архитектура раннеров описана в [[exercises-architecture]]. |
 | **Roadmap** | `src/app/features/learning/roadmap/` | Карта тем подготовки к языковым сертификатам (ÖIF/Goethe). |
+| **Legal** | `src/app/features/legal/` | `/impressum` и `/datenschutz` на немецком. Данные владельца только в `legal.config.ts`; `scripts/legal-pages.test.mjs` сверяет текст с ключами `localStorage` и с `signupsEndpoint`. |
 | **Core** | `src/app/core/` | Инфраструктурные сервисы: локализация (`LocaleService`), темы (`ThemeService`), масштабирование (`ResizerService`), хранилище (`core/storage`: `persistedSignal` — единственная точка доступа к `localStorage`). |
 
 ---

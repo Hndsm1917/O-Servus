@@ -41,9 +41,15 @@ export class SignupForm {
   protected readonly emailError = signal<FieldError>(null);
   protected readonly submitting = signal(false);
   protected readonly submitted = signal(false);
+  /** The request did not go through; cleared by the next try, so it is announced again. */
+  protected readonly failed = signal(false);
+
+  /** Without an endpoint nothing leaves the browser, and the form has to say so. */
+  protected readonly connected = this.signups.hasRemoteEndpoint;
 
   protected async submit(): Promise<void> {
     if (this.submitting()) return;
+    this.failed.set(false);
 
     const nameOk = this.name().trim().length > 0;
     const emailValue = this.email().trim();
@@ -60,9 +66,7 @@ export class SignupForm {
 
     this.submitting.set(true);
 
-    // A failed POST still leaves the sign-up stored locally, so the visitor is
-    // told they're on the list either way rather than being asked to retype it.
-    await this.signups.submit(
+    const result = await this.signups.submit(
       { name: this.name(), email: emailValue, message: this.message() },
       this.locale.locale()
     );
@@ -71,6 +75,13 @@ export class SignupForm {
     if (this.destroyRef.destroyed) return;
 
     this.submitting.set(false);
+
+    // The fields keep what was typed: one more press is all it takes.
+    if (result === 'failed') {
+      this.failed.set(true);
+      return;
+    }
+
     this.submitted.set(true);
     this.focusAfterRender(this.doneTitle);
   }

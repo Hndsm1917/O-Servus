@@ -19,12 +19,6 @@
     gap: 2.5em;
     margin-inline: auto;
     padding-inline: var(--landing-edge);
-    scroll-margin-top: 3em;
-
-    // A scroll target, not a control: focus only moves the reading position.
-    &:focus {
-      outline: none;
-    }
   }
 
   &__head {
@@ -46,9 +40,5 @@
     max-width: 38em;
     color: var(--color-text-secondary);
     font-size: var(--fs-body-lg);
-  }
-
-  &__note {
-    color: var(--color-text-secondary);
   }
 }

@@ -1,19 +1,16 @@
-@use '../mixins' as mixins;
-
-// Landing. The broken grid, for secondary sections only (early access, status)
-// and never for the sign-up itself. DOM order is reading order; below 60em it
-// is a plain stack.
+// Landing. The broken grid, for secondary sections only (questions, status) and
+// never for the sign-up itself. DOM order is reading order; below 60em it is a
+// plain stack.
 .offset-grid {
   display: grid;
-  gap: 1.5em;
+  gap: 2em;
 
   &__lead,
-  &__items {
+  &__body {
     min-width: 0;
   }
 
   &__title {
-    margin: 0.25em 0 0;
     font-size: var(--fs-h1);
     font-weight: var(--fw-display);
     line-height: var(--lh-display);
@@ -21,72 +18,17 @@
     text-wrap: balance;
   }
 
-  &__text {
-    max-width: 34em;
-    margin: 1em 0 0;
-    color: var(--color-text-secondary);
-    font-size: var(--fs-body-lg);
-  }
-
-  &__label {
-    margin: 0;
-    font-size: var(--fs-h4);
-    font-weight: var(--fw-heading);
-  }
-
-  &__items {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(12em, 100%), 1fr));
-    border: var(--border-width) solid var(--color-border);
-    border-radius: var(--radius-panel);
-    overflow: hidden;
-  }
-
-  &__item {
-    // Hairlines between cells whatever the number of columns.
-    margin: 0 calc(-1 * var(--border-width)) calc(-1 * var(--border-width)) 0;
-    padding: 1.5em;
-    border: solid var(--color-border);
-    border-width: 0 var(--border-width) var(--border-width) 0;
-
-    &--done {
-      display: flex;
-      gap: 0.75em;
-
-      &::before {
-        @include mixins.icon('check');
-
-        margin-top: 0.175em;
-      }
-    }
-  }
-
-  // Four cells are two by two until all four fit, never three and a leftover.
-  @media (30em <= width < 80em) {
-    &__items:has(> :nth-child(4):last-child) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   @media (width >= 60em) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    row-gap: 4em;
 
     &__lead {
-      grid-column: 1 / span 8;
+      grid-column: 1 / span 4;
     }
 
-    &__action {
-      grid-column: 10 / -1;
-      place-self: end;
-    }
-
-    &__label {
-      grid-column: 1 / span 3;
-    }
-
-    &__items {
-      grid-column: 4 / -1;
+    // Starts below the heading's line, not level with it.
+    &__body {
+      grid-column: 6 / -1;
+      margin-top: 2.5em;
     }
   }
 }

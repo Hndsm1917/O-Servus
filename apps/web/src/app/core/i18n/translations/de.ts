@@ -1,15 +1,16 @@
-import { en } from './en';
 import type { Translations } from './types';
 
 export const de: Translations = {
-  header: {
-    navHome: 'Startseite'
-  },
   footer: {
-    languagesHeading: 'Sprachen der Seite:',
-    tagline: 'Ein Deutschtrainer für die ÖIF- und ÖSD-Prüfungen — mit österreichischem Sprachgebrauch.',
-    madeIn: 'Gemacht in Linz',
+    tagline: 'Deutsch für das Leben in Österreich.',
+    madeIn: 'Gemacht in Oberösterreich',
     projectName: 'Ö-Servus'
+  },
+  legal: {
+    navLabel: 'Rechtliches',
+    imprint: 'Impressum',
+    privacy: 'Datenschutz',
+    germanOnly: 'Diese Seite gibt es nur auf Deutsch.'
   },
   aside: {
     menu: 'Menü',
@@ -26,10 +27,6 @@ export const de: Translations = {
   },
   languageSwitcher: {
     ariaLabel: 'Sprachauswahl'
-  },
-  landingPage: {
-    title: 'Über das Produkt',
-    text: 'unser Produkt kann dies und das'
   },
   unitsPage: {
     title: 'Einheiten',
@@ -218,8 +215,129 @@ export const de: Translations = {
     removeAria: 'Wort entfernen ',
     deletePlaylist: 'Liste löschen'
   },
-  // TODO: übersetzen — die Landingpage ist vorerst nur auf Englisch.
-  landing: en.landing,
+  landing: {
+    cta: 'Auf die Liste',
+    hero: {
+      eyebrow: 'Früher Zugang · gebaut in Oberösterreich',
+      title: 'Das Deutsch, das Sie in Österreich wirklich hören',
+      lead: 'Wörter aus dem Alltag, kurze tägliche Übungen und ein klarer Weg zur ÖIF\u2011Prüfung.'
+    },
+    quiz: {
+      label: 'Drei Sätze aus einem ganz normalen Tag',
+      stepLabel: 'Satz',
+      rounds: [
+        {
+          place: 'An der Kassa',
+          question: 'Was werden Sie gefragt?',
+          answer: 'Brauchen Sie eine Tüte?',
+          wrong: ['Sammeln Sie Punkte?', 'Möchten Sie den Beleg?'],
+          meaning: 'eine kleine Tragetasche'
+        },
+        {
+          place: 'In der Arbeit',
+          question: 'Was schlägt die Kollegin vor?',
+          answer: 'Eine Kleinigkeit essen',
+          wrong: ['Nach Hause gehen', 'Eine Besprechung beginnen'],
+          meaning: 'eine Kleinigkeit zu essen'
+        },
+        {
+          place: 'An der Haltestelle',
+          question: 'Was hat die Nachbarin gerade gesagt?',
+          answer: 'Tschüss, bis morgen!',
+          wrong: ['Papa kommt morgen!', 'Guten Morgen, Baby!'],
+          meaning: 'ein Gruß zum Abschied'
+        }
+      ],
+      right: 'Genau!',
+      wrong: 'Diesmal nicht.',
+      germanyLabel: 'In Deutschland',
+      next: 'Nächster Satz',
+      finish: 'Fertig',
+      doneTitle: 'Sie haben gerade drei österreichische Wörter gelernt.',
+      again: 'Noch einmal'
+    },
+    words: {
+      heading: 'Gleiche Sache, anderes Wort',
+      lead: 'Beide Wörter sind richtig. Das große ist österreichisch.',
+      germanyLabel: 'In Deutschland',
+      meanings: {
+        apricot: 'orangefarbene Steinfrucht',
+        bag: 'Tragetasche',
+        calendar: 'erster Monat im Jahr',
+        potato: 'essbare Knolle',
+        roll: 'kleines rundes Gebäck',
+        tomato: 'rotes Fruchtgemüse'
+      }
+    },
+    day: {
+      heading: 'Jeden Tag ein bisschen',
+      items: [
+        {
+          title: 'Jedes Nomen mit Artikel',
+          text: 'Vom ersten Tag an, damit Sie kein Wort doppelt lernen.'
+        },
+        { title: 'Antworten sofort geprüft', text: 'Sie wissen gleich, ob es stimmt.' },
+        { title: 'Ihre eigene Wortliste', text: 'In der Bim gehört? Gleich speichern.' }
+      ],
+      open: 'Trainer öffnen',
+      openNote: 'Ohne Konto. Die Übersetzungen sind vorerst auf Russisch.'
+    },
+    path: {
+      heading: 'Vom ersten „Servus“ bis zur Prüfung',
+      choose: 'Niveau wählen',
+      examLabel: 'Prüfung',
+      levels: [
+        { canDo: 'Sich vorstellen und einfache Fragen stellen.', exam: 'ÖIF oder ÖSD, A1' },
+        { canDo: 'Arzt, Amt, Arbeit und Einkauf meistern.', exam: 'ÖIF-Integrationsprüfung A2' },
+        { canDo: 'Über Vertrautes sprechen und Gründe nennen.', exam: 'ÖIF-Integrationsprüfung B1' },
+        { canDo: 'Über abstrakte Themen diskutieren und klare Texte schreiben.', exam: 'ÖSD-Zertifikat B2' },
+        { canDo: 'Deutsch genau einsetzen, im Beruf und an der Uni.', exam: 'ÖSD-Zertifikat C1' }
+      ]
+    },
+    faq: {
+      heading: 'Gut zu wissen',
+      items: [
+        {
+          question: 'Was funktioniert schon?',
+          answer:
+            'Der Worttrainer, die ersten 15 Lerntage mit Übungen, eigene Wortlisten und die Karte von A1 bis C1. Als Nächstes kommen Hören, Sprechen und ganze Probeprüfungen.'
+        },
+        {
+          question: 'Was kostet es?',
+          answer: 'Im Moment nichts, und wir fragen nicht nach Kartendaten. Spätere Preise stehen noch nicht fest.'
+        },
+        {
+          question: 'In welcher Sprache sind die Erklärungen?',
+          answer:
+            'Die Menüs gibt es auf Deutsch und Englisch. Übersetzungen und Grammatik sind vorerst auf Russisch.'
+        },
+        {
+          question: 'Wann geht es los?',
+          answer: 'Einen Termin gibt es noch nicht. Den Trainer können Sie schon heute ausprobieren.'
+        }
+      ]
+    },
+    signup: {
+      heading: 'Von Anfang an dabei',
+      lead: 'Wir bauen noch. Jeder Name sagt uns: weitermachen.',
+      nameLabel: 'Name',
+      emailLabel: 'E-Mail',
+      messageToggle: 'Wunsch hinzufügen (freiwillig)',
+      messageLabel: 'Was würde Ihnen am meisten helfen?',
+      privacy: 'Eine E-Mail zum Start. Sonst nichts, und nichts an Dritte.',
+      notConnected: 'Vorschau: Dieses Formular ist noch nicht angeschlossen. Ihre Eingaben bleiben in Ihrem Browser.',
+      errorName: 'Bitte geben Sie Ihren Namen an.',
+      errorEmail: 'Bitte geben Sie Ihre E-Mail-Adresse an.',
+      errorEmailFormat: 'Diese E-Mail-Adresse sieht nicht richtig aus.',
+      errorSend: 'Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.',
+      successHeading: 'Sie stehen auf der Liste.',
+      successText: 'Wir schreiben Ihnen einmal, wenn Ö-Servus startet.',
+      storedHeading: 'Danke fürs Ausprobieren.',
+      storedText:
+        'Das Formular ist noch nicht angeschlossen. Ihr Eintrag liegt nur in diesem Browser, wir haben ihn nicht erhalten.',
+      addAnother: 'Noch jemanden eintragen'
+    }
+  },
   demoTask: {
     legend: 'Welcher Artikel passt?',
     correct: 'Richtig',
@@ -244,7 +362,7 @@ export const de: Translations = {
       'Eine ruhige, warme Seite mit wenigen roten Bühnen. Wenn alles leuchtet, leuchtet nichts.',
       'Das Markenrot gehört der einen Aktion, die wir uns wünschen. Altrosa ist nur Licht: ein Hauch oder eine weiche Kante.',
       'Die Überschrift wirkt durch Größe, nicht durch Fettung. Einfache Sätze, kein Entwickler-Look.',
-      'Das Produkt zeigen, nicht ein Bild davon: Oben steht eine echte Übung.'
+      'Das Produkt zeigen, nicht ein Bild davon: Oben steht ein kleines Spiel.'
     ],
     learningPrinciples: [
       'Eine einzige Aktionsfarbe. Petrol heißt: Hier kann man drücken.',
@@ -302,20 +420,14 @@ export const de: Translations = {
     },
     landing: {
       stageHeading: 'Bühne',
-      stageLead: 'Die Fläche ganz oben. Weißer Text bleibt auch auf dem hellsten Rot lesbar. Die Übung rechts funktioniert und bringt ihre eigene Oberfläche mit.',
+      stageLead: 'Die Fläche ganz oben. Weißer Text bleibt auch auf dem hellsten Rot lesbar. Das Spiel rechts funktioniert und bringt seine eigene Oberfläche mit.',
       pairsHeading: 'Wortpaare',
-      pairsLead: 'Zuerst das österreichische Wort, darunter das Gegenstück aus Deutschland. Beides ist richtiges Deutsch, deshalb ist nichts durchgestrichen.',
-      austriaLabel: 'In Österreich',
+      pairsLead: 'Die Zeichnung sagt, was es ist, zuerst kommt das österreichische Wort. Beides ist richtiges Deutsch, deshalb ist nichts durchgestrichen.',
       germanyLabel: 'In Deutschland',
-      longPairNote: 'reinigt den Kamin',
+      longPairNote: 'Beilage aus Erdäpfeln',
       growHeading: 'Wachsende Bühne',
       growLead: 'Wird beim Scrollen etwas breiter. Bei reduzierter Bewegung, am Handy oder in älteren Browsern hat sie einfach die volle Breite.',
       growTitle: 'In kleinen Schritten bis zur Prüfung',
-      stats: [
-        { value: 'A1–C1', label: 'fünf Niveaus auf einer Roadmap' },
-        { value: '3', label: 'Übungen pro Nomen: Bedeutung, Artikel, Plural' },
-        { value: '6', label: 'Arten von Übungen' }
-      ],
       offsetHeading: 'Versetztes Raster',
       offsetLead: 'Für Nebenabschnitte wie den Early Access. Auf kleinen Bildschirmen einfach untereinander.'
     },
@@ -353,7 +465,6 @@ export const de: Translations = {
   },
   a11y: {
     skipToContent: 'Zum Inhalt springen',
-    headerNavLabel: 'Hauptnavigation',
     asideNavLabel: 'Navigation der Lernbereiche'
   }
 };
