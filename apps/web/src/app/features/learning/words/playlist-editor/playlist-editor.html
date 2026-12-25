@@ -45,13 +45,13 @@
                 <select
                   #article
                   class="field__select playlist-editor__cell"
-                  [value]="row.word.article ?? ''"
                   [attr.aria-label]="locale.t().playlistEditor.colArticle"
                   (change)="setArticle(row.id, article.value)"
                 >
-                  <option value="">—</option>
+                  <!-- Not [value] on the select: it is set before these options exist, and shows "—". -->
+                  <option value="" [selected]="!row.word.article">—</option>
                   @for (gender of genders; track gender) {
-                    <option [value]="gender">{{ gender }}</option>
+                    <option [value]="gender" [selected]="row.word.article === gender">{{ gender }}</option>
                   }
                 </select>
 
@@ -61,6 +61,7 @@
                   type="text"
                   lang="de"
                   autocomplete="off"
+                  [maxLength]="maxLength.term"
                   [attr.data-term-for]="row.id"
                   [value]="row.word.term"
                   [attr.placeholder]="locale.t().playlistEditor.termPlaceholder"
@@ -74,6 +75,7 @@
                   type="text"
                   lang="de"
                   autocomplete="off"
+                  [maxLength]="maxLength.plural"
                   [value]="row.word.plural ?? ''"
                   [attr.placeholder]="locale.t().playlistEditor.colPlural"
                   [attr.aria-label]="locale.t().playlistEditor.colPlural"
@@ -86,11 +88,71 @@
                   class="field__input playlist-editor__cell"
                   type="text"
                   autocomplete="off"
+                  [maxLength]="maxLength.translation"
                   [value]="row.word.translation"
                   [attr.placeholder]="locale.t().playlistEditor.colTranslation"
                   [attr.aria-label]="locale.t().playlistEditor.colTranslation"
                   (input)="setTranslation(row.id, translation.value)"
                 />
+
+                <button
+                  class="btn btn--ghost btn--sm playlist-editor__more"
+                  type="button"
+                  [attr.aria-label]="locale.t().playlistEditor.details + ': ' + row.word.term"
+                  [attr.aria-expanded]="detailsOf() === row.id"
+                  [attr.aria-controls]="detailsOf() === row.id ? 'word-details' : null"
+                  (click)="toggleDetails(row.id)"
+                ></button>
+
+                @if (detailsOf() === row.id) {
+                  <div
+                    class="playlist-editor__details"
+                    id="word-details"
+                    role="group"
+                    [attr.aria-label]="locale.t().playlistEditor.details + ': ' + row.word.term"
+                  >
+                    <div class="field">
+                      <label class="field__label" for="word-example">{{ locale.t().playlistEditor.example }}</label>
+                      <input
+                        #example
+                        class="field__input"
+                        id="word-example"
+                        type="text"
+                        lang="de"
+                        autocomplete="off"
+                        [maxLength]="maxLength.example"
+                        [value]="row.word.example ?? ''"
+                        (input)="setExample(row.id, example.value)"
+                      />
+                    </div>
+                    <div class="field">
+                      <label class="field__label" for="word-example-translation">
+                        {{ locale.t().playlistEditor.exampleTranslation }}
+                      </label>
+                      <input
+                        #exampleTranslation
+                        class="field__input"
+                        id="word-example-translation"
+                        type="text"
+                        dir="auto"
+                        autocomplete="off"
+                        [maxLength]="maxLength.exampleTranslation"
+                        [value]="row.word.exampleTranslation ?? ''"
+                        (input)="setExampleTranslation(row.id, exampleTranslation.value)"
+                      />
+                    </div>
+                    <label class="choice">
+                      <input
+                        #austrian
+                        class="choice__input"
+                        type="checkbox"
+                        [checked]="row.word.isAustrian ?? false"
+                        (change)="setAustrian(row.id, austrian.checked)"
+                      />
+                      <span class="choice__text">{{ locale.t().playlistEditor.austrian }}</span>
+                    </label>
+                  </div>
+                }
               } @else {
                 <span class="playlist-editor__static" lang="de">{{ row.word.gender ?? '—' }}</span>
                 <span class="playlist-editor__static" lang="de">{{ row.word.term }}</span>
@@ -114,6 +176,7 @@
 
         @if (rows().length > 0) {
           <p class="playlist-editor__hint">{{ locale.t().playlistEditor.articleHint }}</p>
+          <p class="playlist-editor__hint">{{ locale.t().playlistEditor.detailsHint }}</p>
         }
       }
     </section>

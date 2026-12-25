@@ -102,7 +102,23 @@ export const de: Translations = {
     empty: 'Noch keine Listen. Legen Sie eine an und sammeln Sie, was Sie behalten wollen.',
     train: 'Üben',
     load: 'Aus Datei laden',
-    loaded: 'Liste hinzugefügt:'
+    loaded: 'Liste hinzugefügt:',
+    save: 'Als Datei speichern',
+    saved: 'Datei erstellt:',
+    missing: 'Wörter aus dem Lexikon, die gerade nicht verfügbar sind und in der Datei fehlen:'
+  },
+  // Loading a list has to know these names, see `word-list-file.ts`.
+  wordListFile: {
+    columns: {
+      term: 'Wort',
+      article: 'Artikel',
+      plural: 'Plural',
+      translation: 'Übersetzung',
+      example: 'Beispiel',
+      exampleTranslation: 'Übersetzung des Beispiels',
+      isAustrian: 'Österreichisch'
+    },
+    yes: 'ja'
   },
   wordListImport: {
     title: 'Wortliste aus einer Datei',
@@ -262,6 +278,11 @@ export const de: Translations = {
     addRow: 'Wort hinzufügen',
     addHint: 'Neue Zeile: „Wort hinzufügen“ oder einfach die Taste „+“.',
     articleHint: 'Artikel und Plural sind nötig, damit das Wort in diesen beiden Modi vorkommt.',
+    details: 'Beispiel und Hinweis „Österreichisch“',
+    detailsHint: 'Der Pfeil in einer Zeile öffnet das Beispiel und den Hinweis „Österreichisch“. Im Trainer erscheint beides mit der Lösung.',
+    example: 'Beispiel',
+    exampleTranslation: 'Übersetzung des Beispiels',
+    austrian: 'Das Wort ist österreichisch',
     addExistingHeading: 'Aus dem Wortschatz wählen',
     searchLabel: 'Nach Wort oder Übersetzung suchen',
     noWords: 'Noch leer — fügen Sie das erste Wort hinzu.',

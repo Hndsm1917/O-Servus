@@ -37,8 +37,9 @@ Warehouse and dispatch work. The vocabulary itself is not part of this repositor
 
 - [x] Load an own word list from a file: CSV or JSON, with a preview and the rows that cannot be used
 - [x] Keep the example sentence and the Austrian mark for own words, and show both in the trainer
-- [ ] Edit the example and the Austrian mark of an own word on the page. They come from a file only, and stay when the word itself is changed
-- [ ] Save a list to a file from the page. `PlaylistsService.exportJson` exists without a button, and loading its output again gives one list: the names of the lists and the words from the lexicon are lost
+- [x] Edit the example and the Austrian mark of an own word on the page (`feat/own-word-lists`, waits for review)
+- [x] Save a list to a file from the page (`feat/own-word-lists`, waits for review): CSV that can be loaded again
+- [x] Show the article of a saved word in the list editor; it always showed "—" (`feat/own-word-lists`, waits for review)
 - [ ] Try the trainer on a phone with one hand and a weak connection
 
 ## Next: accounts
