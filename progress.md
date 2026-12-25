@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.4.0`, the new structure of the learning area and the repetition by date are in `dev`
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.4.0`, tasks 1 to 4 are in `dev`, next the test on a real phone
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -30,8 +30,8 @@ In `v0.3.0` a word marked as known never comes back. After two days with a short
 |---|---|---|---|
 | 1 | **New structure of the learning area** | done | in `dev`, reviewed: Today, Words, Course, Profile, a session without the menu ([architecture](./docs/architecture.md#the-learning-area)) |
 | 2 | **Repetition by date** | done | in `dev`, reviewed ([rules](./docs/architecture.md#repetition-by-date)). A right answer brings the word back after 1, 3, 7, 14 and 30 days, a wrong one tomorrow; Today says how many words are due and offers them first; progress stored by `v0.3.0` is taken over; two open tabs no longer overwrite each other's progress; specs move the calendar instead of waiting |
-| 3 | **No own word is lost without a message** | in review | branch `feat/say-what-failed`: when the browser has no room, the editor, the page of the lists and the session say that the last change is not saved |
-| 4 | **Pages that explain themselves** | in review | branch `feat/say-what-failed`: an unknown address has a "not found" page; days and roadmap say when they could not be loaded; the tab of a day that does not exist has the right name |
+| 3 | **No own word is lost without a message** | done | in `dev`, reviewed ([rules](./docs/architecture.md#what-the-browser-stores)): when the browser has no room, the learning area says so, keeps the changes and saves them as soon as there is room, also when another tab made it |
+| 4 | **Pages that explain themselves** | done | in `dev`, reviewed: an unknown address has a "not found" page; days and roadmap say when they could not be loaded; the tab of a day that does not exist has the right name |
 | 5 | **A real phone** | open | the owner learns on an iPhone and an Android phone on two days in a row, with one hand and a weak connection, once with VoiceOver; what stops them is fixed |
 | 6 | **Promise of the landing page** | open | the owner decides about "From the first “Servus” to the exam": there are no course days, so the exam is out of reach for now |
 | 7 | **Release** | open | independent review, both languages at 320 and 1280 px, lists and progress of `v0.3.0` open unchanged, the owner says yes |
@@ -94,7 +94,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 - [ ] Placeholders and labels in the menu language inside fields with `lang="de"`
 - [ ] Safari deletes what a site stored when nobody opened the site for seven days of using the browser. Own word lists are affected; saving them as files helps, and so might `navigator.storage.persist()`
 - [ ] A list document that cannot be read is replaced by an empty one with the next change. Keep a copy before the word schema changes
-- [ ] A page whose code cannot be loaded (weak connection, new release while the site is open) does not open, and nothing says so
+- [ ] A page whose code cannot be loaded (weak connection, new release while the site is open) does not open, and nothing says so. An address with an outlet, such as `/nowhere(x:y)`, stays blank for the same reason: errors of the router are not handled
 - [ ] Finished exercises: two open tabs overwrite each other's progress (`persistedSignal` can do it right with `shared` and `update`)
 
 **API**
