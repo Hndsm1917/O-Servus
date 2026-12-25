@@ -239,8 +239,8 @@ export const en: Translations = {
     toHome: 'Go to the start page'
   },
   saveStatus: {
-    title: 'Your last changes are not saved.',
-    text: 'The browser is full or stores nothing here. Delete an old list, or save your lists as files.'
+    title: 'Not everything is saved.',
+    text: 'The browser is full or stores nothing here. After a reload the latest changes are gone. Delete an old list to make room. Lists can also be saved as files.'
   },
   courseEmpty: {
     title: 'We are rebuilding the course.',

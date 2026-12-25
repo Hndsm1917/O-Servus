@@ -38,7 +38,7 @@
     </section>
 
     @if (lexiconFailed()) {
-      <div class="notice notice--warning">
+      <div class="notice notice--warning" role="alert">
         <p class="notice__title">{{ locale.t().lexicon.loadError }}</p>
       </div>
     }
@@ -148,7 +148,7 @@
     <h1 class="page__title">{{ locale.t().unitsPage.dayPrefix }} {{ day() }}</h1>
 
     @if (failed()) {
-      <div class="notice notice--warning">
+      <div class="notice notice--warning" role="alert">
         <p class="notice__title">{{ locale.t().unitsPage.loadError }}</p>
       </div>
     } @else {

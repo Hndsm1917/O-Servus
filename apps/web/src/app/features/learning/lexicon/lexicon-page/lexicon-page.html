@@ -11,7 +11,7 @@
   @if (catalogEmpty()) {
     <app-course-empty />
   } @else if (failed()) {
-    <div class="notice notice--warning">
+    <div class="notice notice--warning" role="alert">
       <p class="notice__title">{{ locale.t().lexicon.loadError }}</p>
     </div>
   } @else {

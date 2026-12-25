@@ -239,8 +239,8 @@ export const de: Translations = {
     toHome: 'Zur Startseite'
   },
   saveStatus: {
-    title: 'Letzte Änderungen nicht gespeichert.',
-    text: 'Der Browser ist voll oder speichert hier nichts. Löschen Sie eine alte Liste, oder speichern Sie Ihre Listen als Datei.'
+    title: 'Nicht alles ist gespeichert.',
+    text: 'Der Browser ist voll oder speichert hier nichts. Nach dem Neuladen fehlen die letzten Änderungen. Löschen Sie eine alte Liste, um Platz zu schaffen. Listen können Sie auch als Datei speichern.'
   },
   courseEmpty: {
     title: 'Wir bauen den Kurs neu auf.',

@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { allSaved } from '../../../../core/storage';
 
 /**
- * Says that the last change is only in memory, because the browser is full or
- * stores nothing. It goes away by itself: the next change that can be saved
- * takes everything along.
+ * Says that something is only in memory, because the browser is full or stores
+ * nothing. It goes away by itself as soon as everything could be written.
  */
 @Component({
   selector: 'app-save-status',
@@ -17,7 +17,7 @@ import { LocaleService } from '../../../../core/i18n/locale.service';
 export class SaveStatus {
   protected readonly locale = inject(LocaleService);
 
-  readonly saved = input.required<boolean>();
+  protected readonly saved = allSaved;
   /** Without the advice, where the message must not cover what is being typed. */
   readonly brief = input(false);
 }

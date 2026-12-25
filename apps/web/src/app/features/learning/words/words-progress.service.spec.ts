@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { Word } from '@o-servus/shared';
 
+import { fillStorage } from '../../../../testing/full-storage';
 import { WordsProgressService } from './words-progress.service';
 
 describe('WordsProgressService', () => {
@@ -117,20 +118,18 @@ describe('WordsProgressService', () => {
     expect(ids(service.known('plural')())).toEqual(['w1']);
   });
 
-  it('says when the answers of any mode are not saved', () => {
-    const service = create();
-    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('full', 'QuotaExceededError');
-    });
-    service.markKnown('plural', 'w1');
-    setItem.mockRestore();
-    expect(service.saved()).toBe(false);
-    // Another mode has its own entry: that one being saved is no comfort.
-    service.markKnown('gender', 'w1');
-    expect(service.saved()).toBe(false);
+  it('saves answers that found no room with the next one, whatever its mode', () => {
+    const [here, there] = [create(), create()];
+    const { makeRoom } = fillStorage();
+    here.markKnown('plural', 'w1');
+    here.markMissed('plural', 'w2');
+    makeRoom();
 
-    service.markKnown('plural', 'w2');
-    expect(service.saved()).toBe(true);
+    // Without a report from the browser: the next answer finds what the other tab stored.
+    there.markKnown('plural', 'w3');
+    here.markKnown('gender', 'w1');
+    expect(ids(here.known('plural')())).toEqual(['w1', 'w3']);
+    expect(Object.keys(JSON.parse(localStorage.getItem(KEY + 'plural')!)).sort()).toEqual(['w1', 'w2', 'w3']);
   });
 
   it('adds to what another tab has stored, and follows it', () => {

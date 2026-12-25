@@ -46,8 +46,6 @@ export class TrainerPage {
 
   protected readonly locale = inject(LocaleService);
   protected readonly editingId = signal<string | null>(null);
-  /** Both the answers and the list that is edited here. */
-  protected readonly saved = computed(() => this.progress.saved() && this.playlists.saved());
   protected readonly mode = linkedSignal<TrainerMode>(
     () => TRAINER_MODES.find((mode) => mode === this.query().get('mode')) ?? 'translation'
   );

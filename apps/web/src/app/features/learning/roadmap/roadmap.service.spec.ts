@@ -78,6 +78,9 @@ describe('RoadmapService', () => {
 
     // What arrived is kept: only the map and the day that failed are asked for again.
     service.retry();
+    // The old error says nothing about the new try.
+    expect(service.failed()).toBe(false);
+    expect(service.loaded()).toBe(false);
     http.expectOne('data/roadmap.json').flush(ROADMAP);
     http.expectOne('data/exercises/day-2.json').flush(EXERCISES);
     expect(service.failed()).toBe(false);

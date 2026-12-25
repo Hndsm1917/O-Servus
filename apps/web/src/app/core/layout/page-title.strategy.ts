@@ -34,7 +34,7 @@ const PAGE_TITLES = new Map<string, (t: Translations, params: Params) => string>
 export class PageTitleStrategy extends TitleStrategy {
   private readonly documentTitle = inject(Title);
   private readonly locale = inject(LocaleService);
-  private readonly page = signal<{ key: string | undefined; params: Params } | null>(null);
+  private readonly page = signal<{ path: string; key: string | undefined; params: Params } | null>(null);
 
   readonly title = computed(() => {
     const page = this.page();
@@ -61,6 +61,10 @@ export class PageTitleStrategy extends TitleStrategy {
   override updateTitle(state: RouterStateSnapshot): void {
     let route: ActivatedRouteSnapshot = state.root;
     while (route.firstChild) route = route.firstChild;
-    this.page.set({ key: this.buildTitle(state), params: route.params });
+    const [path] = state.url.split(/[?#]/);
+    // A new anchor or parameter is the same page: a name it was given stays.
+    if (this.page()?.path === path) return;
+
+    this.page.set({ path, key: this.buildTitle(state), params: route.params });
   }
 }

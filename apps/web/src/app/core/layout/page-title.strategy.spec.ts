@@ -3,7 +3,7 @@ import { Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { provideLearningData } from '../../../testing/learning-data';
+import { NO_ANSWER_YET, provideLearningData } from '../../../testing/learning-data';
 import { appConfig } from '../../app.config';
 import { LocaleService } from '../i18n/locale.service';
 
@@ -73,6 +73,29 @@ describe('PageTitleStrategy', () => {
       expect(title()).toBe(`${name} · Ö-Servus`);
     }
   });
+
+  it('should keep the name of a missing day when only the anchor changes', async () => {
+    const harness = await RouterTestingHarness.create('/learning/course/99');
+    await harness.fixture.whenStable();
+    await harness.navigateByUrl('/learning/course/99#x');
+    await harness.fixture.whenStable();
+
+    expect(title()).toBe('Day not found · Ö-Servus');
+  });
+
+  it.each([['failed', undefined], ['still on their way', NO_ANSWER_YET]])(
+    'should not call a day missing when the days are %s',
+    async (_, units) => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [...appConfig.providers, provideLearningData({ 'data/units.json': units })]
+      });
+      const { fixture } = await RouterTestingHarness.create('/learning/course/99');
+      fixture.detectChanges();
+
+      expect(title()).toBe('Day 99 · Ö-Servus');
+    }
+  );
 
   it('should not keep the name of the previous page', async () => {
     const harness = await RouterTestingHarness.create('/impressum');

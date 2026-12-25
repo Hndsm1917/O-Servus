@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { effect, type WritableSignal } from '@angular/core';
 
-import { type PersistedSignal, persistedSignal, storageCodecs } from './persisted-signal';
+import { fillStorage } from '../../../testing/full-storage';
+import { allSaved, type PersistedSignal, persistedSignal, storageCodecs } from './persisted-signal';
 
 const KEY = 'o-servus-test-value';
 
@@ -70,16 +71,57 @@ describe('persistedSignal', () => {
   it('says that a change is only in memory, until the next one saves both', () => {
     const state = create();
     expect(state.saved()).toBe(true);
-    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('full', 'QuotaExceededError');
-    });
+    const { makeRoom } = fillStorage();
     state.set(new Set(['a']));
     expect(state.saved()).toBe(false);
+    expect(allSaved()).toBe(false);
 
-    setItem.mockRestore();
+    makeRoom();
     state.update((items) => new Set([...items, 'b']));
     expect(state.saved()).toBe(true);
+    expect(allSaved()).toBe(true);
     expect(localStorage.getItem(KEY)).toBe('["a","b"]');
+  });
+
+  it('saves it as soon as anything else could be written, or another tab made room', () => {
+    const state = create();
+    const other = persistedSignal<ReadonlySet<string>>('o-servus-test-other', {
+      fallback: new Set<string>(),
+      ...storageCodecs.stringSet
+    });
+    const first = fillStorage();
+    state.set(new Set(['a']));
+    first.makeRoom();
+    other.set(new Set(['x']));
+    expect(allSaved()).toBe(true);
+    expect(localStorage.getItem(KEY)).toBe('["a"]');
+
+    const second = fillStorage();
+    state.set(new Set(['b']));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'o-servus-test-other' }));
+    expect(allSaved()).toBe(false);
+    second.makeRoom();
+    window.dispatchEvent(new StorageEvent('storage', { key: 'o-servus-test-other' }));
+    expect(allSaved()).toBe(true);
+    expect(localStorage.getItem(KEY)).toBe('["b"]');
+  });
+
+  it('gives up a change that is worth nothing unsaved, and only that one', () => {
+    const state = create();
+    const { makeRoom } = fillStorage();
+    expect(state.tryUpdate(() => new Set(['too big']))).toBe(false);
+    expect(state().size).toBe(0);
+    expect(allSaved()).toBe(true);
+
+    state.set(new Set(['a']));
+    expect(state.tryUpdate((items) => new Set([...items, 'too big']))).toBe(false);
+    expect([...state()]).toEqual(['a']);
+    expect(allSaved()).toBe(false);
+
+    makeRoom();
+    expect(state.tryUpdate((items) => new Set([...items, 'b']))).toBe(true);
+    expect([...state()]).toEqual(['a', 'b']);
+    expect(allSaved()).toBe(true);
   });
 
   it('restricts string values to the allowed list with oneOf', () => {
@@ -115,7 +157,7 @@ describe('persistedSignal', () => {
   });
 
   describe('shared between tabs', () => {
-    const open = (): WritableSignal<ReadonlySet<string>> =>
+    const open = (): PersistedSignal<ReadonlySet<string>> =>
       persistedSignal<ReadonlySet<string>>(KEY, {
         fallback: new Set<string>(),
         ...storageCodecs.stringSet,
@@ -141,6 +183,29 @@ describe('persistedSignal', () => {
       expect(second().size).toBe(0);
       tell(KEY);
       expect([...second()]).toEqual(['a']);
+    });
+
+    it('makes its unsaved changes again on top of what another tab stored', () => {
+      const [first, second] = [open(), open()];
+      add(first, 'old');
+      add(second, 'old');
+      const full = fillStorage();
+      add(first, 'mine');
+      add(first, 'mine too');
+      first.update((items) => new Set([...items].filter((item) => item !== 'mine')));
+      full.makeRoom();
+
+      // The other tab makes room and adds something.
+      second.update(() => new Set(['theirs']));
+      tell(KEY);
+      expect([...first()]).toEqual(['theirs', 'mine too']);
+      expect(first.saved()).toBe(true);
+      expect(localStorage.getItem(KEY)).toBe('["theirs","mine too"]');
+
+      // Once saved they are not made a second time.
+      second.update(() => new Set(['theirs']));
+      tell(KEY);
+      expect([...first()]).toEqual(['theirs']);
     });
 
     it('keeps what it has when the storage is emptied, damaged or full', () => {

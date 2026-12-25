@@ -21,7 +21,11 @@
     flex-grow: 1;
   }
 
-  // The same side padding as `.page`.
+  // The same side padding as `.page`, here and in the footer.
+  &__status {
+    margin: clamp(1.25em, 3vw, 2.5em) clamp(1.25em, 3vw, 2.5em) 0;
+  }
+
   &__footer {
     padding: 1em clamp(1.25em, 3vw, 2.5em) 1.5em;
   }

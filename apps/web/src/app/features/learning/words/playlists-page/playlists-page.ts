@@ -12,7 +12,6 @@ import type { Playlist } from '@o-servus/shared';
 
 import { saveFile } from '../../../../core/files/save-file';
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { SaveStatus } from '../../layout/save-status/save-status';
 import { SectionTabs } from '../../layout/section-tabs/section-tabs';
 import { LexiconService } from '../../lexicon/lexicon.service';
 import { deckLink } from '../deck-link';
@@ -46,7 +45,7 @@ interface Notice {
  */
 @Component({
   selector: 'app-playlists-page',
-  imports: [PlaylistEditor, RouterLink, SaveStatus, SectionTabs, WordListImport],
+  imports: [PlaylistEditor, RouterLink, SectionTabs, WordListImport],
   templateUrl: './playlists-page.html',
   styleUrl: './playlists-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,7 +60,6 @@ export class PlaylistsPage {
 
   protected readonly locale = inject(LocaleService);
   protected readonly deckLink = deckLink;
-  protected readonly saved = this.playlists.saved;
   /** Words of the lexicon in a list are not counted then. */
   protected readonly lexiconFailed = this.lexicon.failed;
   protected readonly editingId = signal<string | null>(null);

@@ -9,7 +9,7 @@
   @if (units() === null) {
     <p class="page__empty">{{ locale.t().today.loading }}</p>
   } @else if (units() === 'failed') {
-    <div class="notice notice--warning">
+    <div class="notice notice--warning" role="alert">
       <p class="notice__title">{{ locale.t().unitsPage.loadError }}</p>
     </div>
   } @else if (weeks().length === 0) {

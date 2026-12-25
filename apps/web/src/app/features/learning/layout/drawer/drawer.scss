@@ -11,6 +11,9 @@
   background: var(--color-surface);
   overscroll-behavior: contain;
 
+  // A field that gets the focus stays clear of a message that is stuck to the top.
+  scroll-padding-top: 7em;
+
   &::backdrop {
     background: rgb(0 0 0 / 45%);
   }

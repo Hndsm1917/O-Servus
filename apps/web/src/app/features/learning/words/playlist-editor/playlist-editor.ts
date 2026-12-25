@@ -50,7 +50,6 @@ export class PlaylistEditor {
   private readonly injector = inject(Injector);
 
   protected readonly locale = inject(LocaleService);
-  protected readonly saved = this.playlists.saved;
   /** Without course words there is nothing to search in. */
   protected readonly catalogEmpty = inject(LexiconService).empty;
 

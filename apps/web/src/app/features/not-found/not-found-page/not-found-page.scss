@@ -1,17 +1,16 @@
+// The landing page sets its own edge, the one of its header and footer. In the
+// learning area the values of `.page` hold.
 .not-found {
+  width: 100%;
+  max-width: var(--landing-width, none);
   gap: 2.5em;
+  margin-inline: auto;
+  padding-inline: var(--landing-edge, clamp(1.25em, 3vw, 2.5em));
+  padding-bottom: var(--section-space);
 
   &__ways {
     display: flex;
     flex-wrap: wrap;
     gap: 0.75em;
   }
-}
-
-// On the edge of the header and the footer of the landing page.
-:host-context([data-surface='landing']) .not-found {
-  width: 100%;
-  max-width: var(--landing-width);
-  margin-inline: auto;
-  padding: var(--space-xl) var(--landing-edge) var(--section-space);
 }

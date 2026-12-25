@@ -38,8 +38,6 @@ export class PlaylistsService {
 
   readonly playlists = computed(() => this.doc().playlists);
   readonly ownWords = computed(() => this.doc().ownWords);
-  /** False while the last change would be gone after a reload. */
-  readonly saved = this.doc.saved;
 
   playlist(id: string): Playlist | undefined {
     return this.doc().playlists.find((list) => list.id === id);
@@ -59,15 +57,11 @@ export class PlaylistsService {
   addList(title: string, drafts: readonly OwnWordDraft[]): boolean {
     const words = drafts.map((draft) => this.newWord(draft));
     const playlist = this.newPlaylist(title, words.map(({ id }) => id));
-    let before = this.doc();
-    this.doc.update((doc) => {
-      before = doc;
-      return { ...doc, ownWords: [...doc.ownWords, ...words], playlists: [...doc.playlists, playlist] };
-    });
-    if (this.saved()) return true;
-
-    this.doc.set(before);
-    return false;
+    return this.doc.tryUpdate((doc) => ({
+      ...doc,
+      ownWords: [...doc.ownWords, ...words],
+      playlists: [...doc.playlists, playlist]
+    }));
   }
 
   renamePlaylist(id: string, title: string): void {

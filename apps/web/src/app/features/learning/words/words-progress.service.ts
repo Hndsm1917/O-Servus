@@ -14,7 +14,7 @@ import {
 
 export type { TrainerMode };
 
-export const REPETITION_PREFIX = 'o-servus-words-repetition-';
+const REPETITION_PREFIX = 'o-servus-words-repetition-';
 
 type WordIds = Signal<ReadonlySet<string>>;
 
@@ -55,9 +55,6 @@ export class WordsProgressService {
       }
     ])
   ) as Record<TrainerMode, ModeProgress>;
-
-  /** False while the last answers would be gone after a reload. */
-  readonly saved = computed(() => TRAINER_MODES.every((mode) => this.stores[mode].saved()));
 
   constructor() {
     const lookAtTheClock = (): void => this.day.set(learningDay());
@@ -106,6 +103,13 @@ export class WordsProgressService {
   /** A word answered wrong stays on the hard list until it's answered right. */
   markMissed(mode: TrainerMode, wordId: string): void {
     this.record(mode, wordId, false);
+  }
+
+  /** Adds words that were learned elsewhere. Returns false while they are only in memory. */
+  adopt(mode: TrainerMode, words: Repetitions): boolean {
+    // What was answered here is newer.
+    this.stores[mode].update((all) => new Map([...words, ...all]));
+    return this.stores[mode].saved();
   }
 
   /** These words become new again. */

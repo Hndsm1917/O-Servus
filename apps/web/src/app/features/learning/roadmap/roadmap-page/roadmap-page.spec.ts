@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
-import { FILES, provideLearningData } from '../../../../../testing/learning-data';
+import { FILES, NO_ANSWER_YET, provideLearningData } from '../../../../../testing/learning-data';
 import { RoadmapPage } from './roadmap-page';
 
 describe('RoadmapPage', () => {
@@ -20,29 +20,40 @@ describe('RoadmapPage', () => {
     await fixture.whenStable();
   });
 
-  it('should say that the roadmap could not be loaded, and ask again on the next visit', async () => {
-    let answers = false;
-    TestBed.resetTestingModule();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        provideLearningData({ 'data/roadmap.json': () => (answers ? FILES['data/roadmap.json'] : undefined) })
-      ]
-    });
-    const visit = async (): Promise<HTMLElement> => {
-      const page = TestBed.createComponent(RoadmapPage);
-      await page.whenStable();
-      return page.nativeElement as HTMLElement;
+  describe('without an answer', () => {
+    const visit = (): ComponentFixture<RoadmapPage> => {
+      fixture = TestBed.createComponent(RoadmapPage);
+      host = fixture.nativeElement as HTMLElement;
+      return fixture;
     };
-    const failed = await visit();
-    expect(failed.querySelector('.notice--warning')?.textContent).toContain('The roadmap could not be loaded.');
-    // "We are rebuilding the course" would be wrong, and so would be "click a topic".
-    expect(failed.querySelector('app-course-empty, .page__lead')).toBeNull();
-    expect(await axeViolations(failed)).toEqual([]);
+    const answer = (file: unknown): void => {
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [provideRouter([]), provideLearningData({ 'data/roadmap.json': file })]
+      });
+    };
 
-    answers = true;
-    expect((await visit()).querySelectorAll('details')).toHaveLength(2);
-  }, AXE_PAGE_TIMEOUT);
+    it('should say that the roadmap could not be loaded, and ask again on the next visit', async () => {
+      let answers = false;
+      answer(() => (answers ? FILES['data/roadmap.json'] : undefined));
+      await visit().whenStable();
+      expect(host.querySelector('[role="alert"]')?.textContent).toContain('The roadmap could not be loaded.');
+      // "We are rebuilding the course" would be wrong, and so would be "click a topic".
+      expect(host.querySelector('app-course-empty, .page__lead')).toBeNull();
+      expect(await axeViolations(host)).toEqual([]);
+
+      answers = true;
+      await visit().whenStable();
+      expect(host.querySelectorAll('details')).toHaveLength(2);
+    }, AXE_PAGE_TIMEOUT);
+
+    it('should say that it is on its way', () => {
+      answer(NO_ANSWER_YET);
+      visit().detectChanges();
+
+      expect(host.querySelector('.page__empty')?.textContent).toContain('Loading');
+    });
+  });
 
   it('should start with only the level open that has something to do', () => {
     const levels = [...host.querySelectorAll('details')];

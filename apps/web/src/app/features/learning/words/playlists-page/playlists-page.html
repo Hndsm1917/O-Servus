@@ -4,11 +4,10 @@
   <header class="page__head">
     <h1 #pageTitle class="page__title" tabindex="-1">{{ locale.t().playlistsPage.title }}</h1>
     <p class="page__lead">{{ locale.t().playlistsPage.lead }}</p>
-    <app-save-status [saved]="saved()" />
   </header>
 
   @if (lexiconFailed()) {
-    <div class="notice notice--warning">
+    <div class="notice notice--warning" role="alert">
       <p class="notice__title">{{ locale.t().lexicon.loadError }}</p>
     </div>
   }

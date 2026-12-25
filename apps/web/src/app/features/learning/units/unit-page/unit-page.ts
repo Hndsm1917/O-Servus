@@ -140,7 +140,7 @@ export class UnitPage {
     this.lexicon.retry();
 
     // The route names the tab "Day 99" before anybody knows that there is none.
-    // It does so on every change of the day, so the day is read here as well.
+    // It does so for every day, so the day is read here as well.
     effect(() => {
       this.day();
       this.pageTitle.rename(this.missing() ? 'unit-missing' : 'unit');

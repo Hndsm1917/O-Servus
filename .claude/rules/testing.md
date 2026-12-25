@@ -24,7 +24,7 @@ trigger: always_on
 
 - The title of a test states the behaviour, and a wrong behaviour makes it fail. Remove the fix once and see the test turn red.
 - Test data are `const`s above `describe`.
-- Spec files of the site share a worker. `src/testing/clean-storage.ts` empties `localStorage` after every test; anything else a test changes, it puts back itself.
+- Spec files of the site share a worker. `src/testing/clean-storage.ts` empties `localStorage` and forgets unsaved changes after every test; anything else a test changes, it puts back itself.
 - After a change wait with `await fixture.whenStable()`. The app has no zone.js, so `fakeAsync` and `tick` do not work. For timers use `vi.useFakeTimers()`, never a real delay.
 - No `any`.
 

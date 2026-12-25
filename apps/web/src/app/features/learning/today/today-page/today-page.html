@@ -5,7 +5,7 @@
     <p class="page__empty">{{ locale.t().today.loading }}</p>
   } @else {
     @if (lexiconFailed()) {
-      <div class="notice notice--warning">
+      <div class="notice notice--warning" role="alert">
         <p class="notice__title">{{ locale.t().lexicon.loadError }}</p>
       </div>
     }

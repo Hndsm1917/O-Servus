@@ -225,9 +225,9 @@ export interface Translations {
       expression: string;
     };
   };
-  /** In place of course content while there is none. */
   notFoundPage: { title: string; text: string; toLearning: string; toHome: string };
   saveStatus: { title: string; text: string };
+  /** In place of course content while there is none. */
   courseEmpty: {
     title: string;
     text: string;

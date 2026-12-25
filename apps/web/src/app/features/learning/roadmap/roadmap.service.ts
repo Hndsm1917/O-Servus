@@ -34,7 +34,13 @@ export class RoadmapService {
   private readonly answer = toSignal(
     this.retries.pipe(
       startWith(undefined),
-      switchMap(() => this.load().pipe(catchError(() => of('failed' as const))))
+      // Null while it is asked for again: an old error says nothing about the new try.
+      switchMap(() =>
+        this.load().pipe(
+          catchError(() => of('failed' as const)),
+          startWith(null)
+        )
+      )
     ),
     { initialValue: null }
   );

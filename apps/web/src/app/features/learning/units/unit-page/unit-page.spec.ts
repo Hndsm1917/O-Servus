@@ -45,6 +45,7 @@ describe('UnitPage', () => {
   let progress: UnitsProgressService;
   const words = signal<Word[]>([]);
   const lexiconFailed = signal(false);
+  const retryLexicon = vi.fn();
   let units: ReturnType<UnitsService['getUnits']>;
 
   async function setup() {
@@ -58,7 +59,7 @@ describe('UnitPage', () => {
           useValue: { paramMap: day.pipe(map((value) => convertToParamMap({ day: value }))) }
         },
         { provide: WordIndexService, useValue: { all: words } },
-        { provide: LexiconService, useValue: { failed: lexiconFailed, retry: () => undefined } },
+        { provide: LexiconService, useValue: { failed: lexiconFailed, retry: retryLexicon } },
         {
           provide: UnitsService,
           useValue: { getUnits: () => units, getExercises: (id: string) => getExercises(id) }
@@ -186,7 +187,8 @@ describe('UnitPage', () => {
     lexiconFailed.set(true);
     const host = (await setup()).nativeElement as HTMLElement;
 
-    expect(host.querySelector('.notice--warning')?.textContent).toContain('The lexicon could not be loaded.');
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain('The lexicon could not be loaded.');
+    expect(retryLexicon).toHaveBeenCalled();
   });
 
   it('should not show the previous day while the next day is loading', async () => {
