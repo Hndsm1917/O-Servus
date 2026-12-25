@@ -29,7 +29,7 @@ export interface Translations {
     title: string;
     loading: string;
     known: { translation: string; gender: string; plural: string };
-    due: { translation: string; gender: string; plural: string };
+    due: string;
     start: string;
     continue: string;
     others: string;
@@ -250,7 +250,7 @@ export interface Translations {
     didNotKnow: string;
     scoreLabel: string;
     remainingLabel: string;
-    doneToday: string;
+    allDone: string;
     /** Around "tomorrow" or "in 3 days". */
     comesBack: { before: string; after: string };
     resetProgress: string;

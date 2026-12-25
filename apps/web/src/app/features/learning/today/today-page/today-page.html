@@ -22,9 +22,14 @@
         <div class="progress today__progress">
           @if (isDue(deck.ref)) {
             <p class="progress__head">
-              <span>{{ locale.t().today.due[deck.mode] }}</span>
-              <span class="progress__value">{{ deck.total }}</span>
+              <span>{{ locale.t().today.due }}</span>
+              <span class="progress__value">{{ dueTotal() }}</span>
             </p>
+            <ul class="today__modes">
+              @for (part of due(); track part.mode) {
+                <li>{{ locale.t().wordsTrainer[modeLabels[part.mode]] }}: {{ part.count }}</li>
+              }
+            </ul>
           } @else {
             <p class="progress__head" id="today-progress">
               <span>{{ locale.t().today.known[deck.mode] }}</span>

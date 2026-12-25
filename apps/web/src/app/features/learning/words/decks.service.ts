@@ -95,6 +95,11 @@ export class DecksService {
   /** The mode in which there are words to repeat. */
   private readonly dueMode = computed(() => this.modeWith('due'));
 
+  /** How much there is to repeat, by mode. Modes without anything are left out. */
+  readonly due = computed(() =>
+    TRAINER_MODES.map((mode) => ({ mode, count: this.eligible('due', mode).length })).filter(({ count }) => count > 0)
+  );
+
   /**
    * What to learn now: first the words to repeat, before they are forgotten. Then
    * the deck that was opened last, as long as something in it is left, then
@@ -122,7 +127,9 @@ export class DecksService {
 
   /** Days until there is something to repeat again. Null when no word was learned yet. */
   readonly daysToNext = computed(() => {
-    const days = TRAINER_MODES.map((mode) => this.progress.daysToNext(mode, this.index.all()));
+    const days = TRAINER_MODES.map((mode) =>
+      this.progress.daysToNext(mode, this.index.all().filter((word) => isEligible(word, mode)))
+    );
     const known = days.filter((day) => day !== null);
     return known.length > 0 ? Math.min(...known) : null;
   });
@@ -273,8 +280,11 @@ export class DecksService {
   }
 
   private modeWith(id: FilterDeckId): TrainerMode {
-    const words = (mode: TrainerMode): Word[] => this.filterWords(id, mode).filter((word) => isEligible(word, mode));
-    return TRAINER_MODES.find((mode) => words(mode).length > 0) ?? 'translation';
+    return TRAINER_MODES.find((mode) => this.eligible(id, mode).length > 0) ?? 'translation';
+  }
+
+  private eligible(id: FilterDeckId, mode: TrainerMode): Word[] {
+    return this.filterWords(id, mode).filter((word) => isEligible(word, mode));
   }
 
   private summarise(

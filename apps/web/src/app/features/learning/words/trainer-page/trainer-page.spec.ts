@@ -184,6 +184,51 @@ describe('TrainerPage', () => {
       expect(document.activeElement?.textContent?.trim()).toBe('Next');
     });
 
+    describe('answered wrong', () => {
+      const asksForTram = (): boolean => !!host.querySelector('.trainer__term')?.textContent?.includes('Straßenbahn');
+
+      it('should still ask after a reload, until the answer was right', async () => {
+        await open('filter/due?mode=gender');
+        await press('das');
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({ providers: [provideRouter(routes), provideLearningData()] });
+        await open('filter/due?mode=gender');
+        expect(asksForTram()).toBe(true);
+
+        await press('die');
+        await press('Next');
+        expect(host.querySelector('.trainer__done')?.textContent).toContain('tomorrow');
+      });
+
+      it('should still ask after the mode was switched to and fro', async () => {
+        await open('filter/due?mode=gender');
+        await press('das');
+        await press('Plural');
+        expect(host.querySelector('.trainer__note')?.textContent).toBe('Nothing to repeat in this mode today.');
+        await press('Gender');
+        expect(asksForTram()).toBe(true);
+      });
+
+      it('should still ask when that answer was the first of a new day', async () => {
+        await open('filter/due?mode=gender');
+        vi.setSystemTime(new Date(2026, 11, 3, 12));
+        await press('das');
+        expect(host.querySelector('.trainer__result .notice--danger')).not.toBeNull();
+
+        await press('Next');
+        expect(asksForTram()).toBe(true);
+      });
+    });
+
+    it('should not lose the focus when nothing is left on the day that began meanwhile', async () => {
+      await open('filter/due?mode=gender');
+      vi.setSystemTime(new Date(2026, 11, 3, 12));
+      await press('die');
+      await press('Next');
+
+      expect(document.activeElement?.textContent).toBe('Nothing to repeat in this mode today.');
+    });
+
     it('should make only the words of this deck new again', async () => {
       const progress = TestBed.inject(WordsProgressService);
       progress.markKnown('gender', 'elsewhere');

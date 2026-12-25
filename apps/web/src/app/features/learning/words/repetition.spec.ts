@@ -38,8 +38,14 @@ describe('repetition', () => {
     expect(rests({ step: 1, due: '2026-12-29' }, TODAY)).toBe(true);
     expect(rests({ step: 1, due: TODAY }, TODAY)).toBe(false);
     expect(rests({ step: 5, due: addDays(TODAY, 30) }, TODAY)).toBe(true);
-    // The clock was wrong when it was answered.
-    expect(rests({ step: 1, due: '2031-01-01' }, TODAY)).toBe(false);
+  });
+
+  it('does not wait longer than the step of a word when the clock was wrong', () => {
+    expect(rests({ step: 1, due: '2027-01-19' }, TODAY)).toBe(false);
+    expect(rests({ step: 0, due: '2027-01-18' }, TODAY)).toBe(false);
+    // Over a time zone to the west it is yesterday again: no reason to ask at once.
+    expect(rests(answered(undefined, true, TODAY), addDays(TODAY, -1))).toBe(true);
+    expect(rests({ step: 5, due: addDays(TODAY, 30) }, addDays(TODAY, -1))).toBe(true);
   });
 
   it('begins a day at four in the morning, for those who learn after a late shift', () => {

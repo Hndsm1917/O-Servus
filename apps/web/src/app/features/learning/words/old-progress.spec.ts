@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideLearningData } from '../../../../testing/learning-data';
 import { appConfig } from '../../../app.config';
 import { takeOverOldProgress } from './old-progress';
+import { rests } from './repetition';
 import { WordsProgressService } from './words-progress.service';
 
 describe('takeOverOldProgress', () => {
@@ -30,11 +31,13 @@ describe('takeOverOldProgress', () => {
     const words = stored('translation');
     expect(Object.keys(words)).toHaveLength(16);
     expect(words['w0']).toEqual({ step: 1, due: '2026-12-29' });
-    expect(words['w6'].due).toBe('2027-01-04');
+    expect(words['w2']).toEqual({ step: 2, due: '2026-12-31' });
+    expect(words['w6']).toEqual({ step: 3, due: '2027-01-04' });
+    // Nothing is due on the first day but the mistake.
+    expect(Object.keys(words).filter((id) => !rests(words[id], '2026-12-28'))).toEqual(['hard']);
     expect(Object.values(words).filter(({ due }) => due === '2026-12-29')).toHaveLength(3);
-    // Due since yesterday: a mistake of today would only come back tomorrow.
-    expect(words['hard']).toEqual({ step: 0, due: '2026-12-27' });
-    expect(stored('gender')).toEqual({ w1: { step: 0, due: '2026-12-27' } });
+    expect(words['hard']).toEqual({ step: 0, due: '2026-12-28' });
+    expect(stored('gender')).toEqual({ w1: { step: 0, due: '2026-12-28' } });
     expect(Object.keys(localStorage).sort()).toEqual([
       'o-servus-words-repetition-gender',
       'o-servus-words-repetition-translation'
@@ -56,7 +59,7 @@ describe('takeOverOldProgress', () => {
 
     expect(stored('plural')).toEqual({
       w1: { step: 4, due: '2027-01-10' },
-      w2: { step: 1, due: '2026-12-30' }
+      w2: { step: 2, due: '2026-12-30' }
     });
   });
 

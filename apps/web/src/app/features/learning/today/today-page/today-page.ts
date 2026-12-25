@@ -30,6 +30,7 @@ export class TodayPage {
   protected readonly deckLink = deckLink;
   protected readonly deckParams = deckParams;
   protected readonly isDue = isDue;
+  protected readonly modeLabels = { translation: 'modeTranslation', gender: 'modeGender', plural: 'modePlural' } as const;
 
   protected readonly ready = this.decks.ready;
   protected readonly lexiconFailed = this.lexicon.failed;
@@ -38,6 +39,9 @@ export class TodayPage {
 
   protected readonly next = this.decks.next;
   protected readonly continues = this.decks.continues;
+  protected readonly due = this.decks.due;
+  /** Of all modes: the button opens the first, and the next one follows when that is done. */
+  protected readonly dueTotal = computed(() => this.due().reduce((sum, { count }) => sum + count, 0));
   /** "tomorrow", "in 3 days": when there is something to repeat again. */
   protected readonly comesBack = computed(() => {
     const days = this.decks.daysToNext();

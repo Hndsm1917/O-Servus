@@ -50,8 +50,7 @@ export class WordsProgressService {
       {
         known: this.idsOf(mode, ({ step }) => step > 0),
         missed: this.idsOf(mode, ({ step }) => step === 0),
-        // A mistake of today is still a part of the deck it was made in.
-        due: this.idsOf(mode, (word, today) => !rests(word, today) && (word.step > 0 || word.due !== today)),
+        due: this.idsOf(mode, (word, today) => !rests(word, today)),
         resting: this.idsOf(mode, rests)
       }
     ])
@@ -78,7 +77,7 @@ export class WordsProgressService {
     return this.progress[mode].missed;
   }
 
-  /** Answered on an earlier day, and it is time to ask again. */
+  /** Answered before and to be asked again now: the day has come, or the answer was wrong. */
   due(mode: TrainerMode): WordIds {
     return this.progress[mode].due;
   }

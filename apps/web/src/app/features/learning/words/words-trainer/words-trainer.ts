@@ -59,6 +59,8 @@ export class WordsTrainer {
 
   /** Takes focus when a state begins: its first control, or the closing message. */
   private readonly action = viewChild<ElementRef<HTMLElement>>('action');
+  /** The question, or the end of the session. */
+  private readonly card = viewChild<ElementRef<HTMLElement>>('card');
 
   protected readonly locale = inject(LocaleService);
 
@@ -130,8 +132,14 @@ export class WordsTrainer {
       untracked(() => {
         const shown = words.find((word) => word.id === this.currentWord()?.id);
         const answered = this.lastAnswerCorrect() !== null;
-        if (this.cardMode() !== mode || !(shown || answered)) this.pickNext();
-        else if (shown) this.currentWord.set(shown);
+        if (this.cardMode() === mode && (shown || answered)) {
+          if (shown) this.currentWord.set(shown);
+          return;
+        }
+        // Overnight nobody pressed anything: the focus must not get lost with the old card.
+        const hadFocus = this.card()?.nativeElement.contains(document.activeElement);
+        this.pickNext();
+        if (hadFocus) this.focusAction();
       });
     });
   }

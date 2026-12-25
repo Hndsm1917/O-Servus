@@ -59,12 +59,12 @@ When the lexicon cannot be loaded, Today, the lexicon, the lists and a session s
 
 ### Repetition by date
 
-A right answer brings a word back after 1, 3, 7, 14 and 30 days, and every 30 days from then on. After a mistake the word stays in the session until it was right once, and comes back the next day. `repetition.ts` holds these rules as pure functions, `WordsProgressService` stores the result: per mode, by the id of the word, the number of right answers in a row (`step`) and the day on which the word is asked again (`due`).
+A right answer brings a word back after 1, 3, 7, 14 and 30 days, and every 30 days from then on. After a mistake the word is asked until it was right once, also after a reload, and comes back the next day. `repetition.ts` holds these rules as pure functions, `WordsProgressService` stores the result: per mode, by the id of the word, the number of right answers in a row (`step`) and the day on which the word is asked again (`due`).
 
 - A word belongs to the learner and not to a deck. A right answer counts once a day, in whatever deck it is given.
 - A day begins at four in the morning, local time, so that a session after a late shift belongs to the evening before. A page that stays open notices the new day.
-- The words to repeat are a deck of their own (`filter/due`). It is put together when the session opens. Opening it does not change which deck Today continues with.
-- A date further away than the longest step comes from a clock that was wrong. Such a word is asked at once.
+- The words to repeat are a deck of their own (`filter/due`), one mode at a time. Today shows the number for every mode. It is put together when the session opens. Opening it does not change which deck Today continues with.
+- A date further away than the step of the word allows comes from a clock that was wrong. Such a word is asked at once. One day more is accepted, because a journey to the west can bring back yesterday.
 - Ids that no word has any more stay stored and are counted nowhere.
 - `old-progress.ts` takes over the lists of known and missed words that `v0.3.0` stored without a date. Known words come back over seven days and not all on one.
 

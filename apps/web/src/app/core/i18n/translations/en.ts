@@ -26,11 +26,7 @@ export const en: Translations = {
       gender: 'Words whose gender you know:',
       plural: 'Words whose plural you know:'
     },
-    due: {
-      translation: 'Words to repeat today:',
-      gender: 'Words whose gender to repeat today:',
-      plural: 'Words whose plural to repeat today:'
-    },
+    due: 'To repeat today:',
     start: 'Start',
     continue: 'Continue',
     others: 'Choose something else',
@@ -260,7 +256,7 @@ export const en: Translations = {
     didNotKnow: "Didn't know",
     scoreLabel: 'Score: ',
     remainingLabel: ' · Left to review: ',
-    doneToday: 'All done here for today.',
+    allDone: 'All done here for today.',
     comesBack: { before: 'The next words come back', after: '.' },
     resetProgress: 'Reset the progress of these words'
   },
@@ -277,7 +273,7 @@ export const en: Translations = {
       hard: 'Hard ones'
     },
     filterSubtitles: {
-      due: 'words from earlier days',
+      due: 'learned words and mistakes',
       all: 'the whole dictionary',
       nouns: 'everything with a gender',
       austrian: 'used instead of standard German',

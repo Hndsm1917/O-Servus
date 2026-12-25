@@ -26,11 +26,7 @@ export const de: Translations = {
       gender: 'Wörter, deren Genus Sie können:',
       plural: 'Wörter, deren Plural Sie können:'
     },
-    due: {
-      translation: 'Wörter, die heute wiederkommen:',
-      gender: 'Wörter, deren Genus heute wiederkommt:',
-      plural: 'Wörter, deren Plural heute wiederkommt:'
-    },
+    due: 'Heute zu wiederholen:',
     start: 'Starten',
     continue: 'Weiterlernen',
     others: 'Etwas anderes wählen',
@@ -260,7 +256,7 @@ export const de: Translations = {
     didNotKnow: 'Wusste es nicht',
     scoreLabel: 'Punktzahl: ',
     remainingLabel: ' · Noch zu wiederholen: ',
-    doneToday: 'Hier ist für heute alles erledigt.',
+    allDone: 'Hier ist für heute alles erledigt.',
     comesBack: { before: 'Die nächsten Wörter kommen', after: ' wieder.' },
     resetProgress: 'Fortschritt dieser Wörter zurücksetzen'
   },
@@ -277,7 +273,7 @@ export const de: Translations = {
       hard: 'Schwierige'
     },
     filterSubtitles: {
-      due: 'Wörter von früheren Tagen',
+      due: 'gelernte Wörter und Fehler',
       all: 'der ganze Wortschatz',
       nouns: 'alles mit Genus',
       austrian: 'statt Standarddeutsch',

@@ -168,6 +168,41 @@ describe('DecksService', () => {
       expect(group('days').decks[0]).toMatchObject({ total: 2, known: 2, due: 2, left: 2 });
     });
 
+    it('are offered again after a mistake, until the answer was right', () => {
+      const progress = TestBed.inject(WordsProgressService);
+      for (const id of ['tag', 'milch', 'gehen']) progress.markKnown('translation', id);
+      progress.markMissed('gender', 'tag');
+
+      expect(service.next()).toMatchObject({ ref: { id: 'due' }, mode: 'gender', total: 1 });
+      progress.markKnown('gender', 'tag');
+      expect(service.next()).toBeNull();
+      expect(service.daysToNext()).toBe(1);
+    });
+
+    it('are counted in all modes, but only where a mode can ask them', () => {
+      const progress = TestBed.inject(WordsProgressService);
+      const playlists = TestBed.inject(PlaylistsService);
+      const list = playlists.createPlaylist('Mine');
+      const own = playlists.addOwnWord(list, { term: 'Regal', translation: 'shelf', article: 'das' });
+      progress.markKnown('gender', own);
+      expect(service.daysToNext()).toBe(1);
+
+      // Without the article there is no question left.
+      playlists.updateOwnWord(own, { article: null });
+      expect(service.daysToNext()).toBeNull();
+      progress.markKnown('plural', 'tag');
+      progress.markKnown('translation', 'tag');
+      progress.markKnown('translation', 'milch');
+      today(2);
+      expect(service.due()).toEqual([
+        { mode: 'translation', count: 2 },
+        { mode: 'plural', count: 1 }
+      ]);
+      progress.markKnown('translation', 'tag');
+      progress.markKnown('translation', 'milch');
+      expect(service.next()).toMatchObject({ ref: { id: 'due' }, mode: 'plural', total: 1 });
+    });
+
     it('do not include words that are gone or above the level', () => {
       TestBed.inject(WordsProgressService).markKnown('translation', 'removed');
       expect(service.daysToNext()).toBeNull();

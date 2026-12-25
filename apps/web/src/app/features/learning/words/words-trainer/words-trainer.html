@@ -18,7 +18,7 @@
   @if (allWords().length === 0) {
     <p class="trainer__note">{{ locale.t().wordsShared.noWordsYet }}</p>
   } @else if (currentWord(); as word) {
-    <div class="card trainer__card">
+    <div #card class="card trainer__card">
       <p class="trainer__term" lang="de" aria-live="polite">
         @if (mode() === 'plural') {
           <span class="trainer__article">{{ word.gender }}</span>
@@ -149,12 +149,13 @@
       }}{{ locale.t().wordsTrainer.remainingLabel }}{{ availableWords().length }} / {{ totalCount() }}
     </p>
   } @else if (totalCount() === 0) {
-    <p class="trainer__note">{{ emptyNote() ?? locale.t().wordsTrainer.noWordsForMode }}</p>
+    <!-- Takes focus when the deck ran empty while its last card was open. -->
+    <p #action class="trainer__note" tabindex="-1">{{ emptyNote() ?? locale.t().wordsTrainer.noWordsForMode }}</p>
   } @else {
-    <div class="card trainer__card">
+    <div #card class="card trainer__card">
       <!-- Focus goes to the message: on the button, one more Enter would wipe the progress. -->
       <p #action class="trainer__done" tabindex="-1">
-        {{ locale.t().wordsTrainer.doneToday }}
+        {{ locale.t().wordsTrainer.allDone }}
         @if (comesBack(); as when) {
           {{ locale.t().wordsTrainer.comesBack.before }} {{ when }}{{ locale.t().wordsTrainer.comesBack.after }}
         }

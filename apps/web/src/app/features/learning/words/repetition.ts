@@ -29,10 +29,12 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 }
 
-/** Nothing to do for this word today. */
-export function rests({ due }: Repetition, today: string): boolean {
-  // A date further away than the longest step comes from a clock that was wrong.
-  return due > today && due <= addDays(today, STEPS[STEPS.length - 1]);
+/** Nothing to do for this word today. A mistake never rests: it is asked until it was right. */
+export function rests({ step, due }: Repetition, today: string): boolean {
+  if (step === 0 || due <= today) return false;
+  // Further away than its step allows: the clock was wrong when it was answered.
+  // One day more is fine, a journey to the west can take the learner back to yesterday.
+  return due <= addDays(today, STEPS[step - 1] + 1);
 }
 
 /**

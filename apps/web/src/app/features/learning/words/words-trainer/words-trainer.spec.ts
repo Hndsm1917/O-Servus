@@ -55,11 +55,15 @@ describe('WordsTrainer in a page that names the words itself', () => {
     fixture.componentRef.setInput('fixedMode', 'gender');
     await fixture.whenStable();
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('.trainer__done')).not.toBeNull();
+    document.body.append(host);
+    host.querySelector<HTMLElement>('.trainer__done')?.focus();
 
     vi.setSystemTime(new Date(2026, 11, 2, 12));
     document.dispatchEvent(new Event('visibilitychange'));
     await fixture.whenStable();
     expect(host.querySelector('.trainer__term')?.textContent).toContain('Straßenbahn');
+    // The message that had the focus is gone.
+    expect(document.activeElement?.textContent?.trim()).toBe('der');
+    host.remove();
   });
 });

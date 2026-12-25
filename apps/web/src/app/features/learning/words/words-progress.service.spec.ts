@@ -57,14 +57,15 @@ describe('WordsProgressService', () => {
     expect(service.daysToNext('gender', words('w1'))).toBe(1);
   });
 
-  it('leaves a mistake of today to the deck it was made in, and repeats it tomorrow', () => {
+  it('repeats a mistake until it was right, today as well as on the days after', () => {
     const service = create();
     service.markMissed('gender', 'w1');
-    expect(service.due('gender')().size).toBe(0);
-    expect(service.resting('gender')().size).toBe(0);
+    expect(ids(service.due('gender')())).toEqual(['w1']);
 
     goTo(12, 2);
     expect(ids(service.due('gender')())).toEqual(['w1']);
+    service.markKnown('gender', 'w1');
+    expect(service.due('gender')().size).toBe(0);
   });
 
   it('knows the day of the first word that comes back', () => {
