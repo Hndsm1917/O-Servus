@@ -6,7 +6,7 @@ O-Servus teaches Austrian German. Today it is a learning site with a content pip
 
 **Stack:** Angular 22, TypeScript 6, SCSS with BEM, NestJS 12, Kysely, PostgreSQL, pnpm workspaces, Vitest.
 
-**State:** the site runs on static files (`apps/web/public/data/*.json` and `localStorage`). `apps/api` serves the same content from PostgreSQL and carries the content admin. There are no accounts and no progress on the server, and the API is not deployed. The course is empty until its words are entered in the admin.
+**State:** the site runs on static files (`apps/web/public/data/*.json` and `localStorage`). `apps/api` serves the same content from PostgreSQL and carries the content admin. There are no accounts and no progress on the server, and the API is not deployed. The course holds ten words for the demo and no days; words are entered in the admin.
 
 ## Commands
 

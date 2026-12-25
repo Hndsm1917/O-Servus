@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.3.0`, an empty course and the content admin
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.3.0`, ten words for the demo and own word lists
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -10,7 +10,7 @@ Every agent reads this file at the start and updates its task at the end of a st
 |---|---|---|
 | Word trainer, decks, playlists, lexicon, roadmap | done | `apps/web/src/app/features/learning` |
 | Course days and runners for six exercise types | done | progress in `localStorage` |
-| Course data | empty | removed on 2026-12-24, entered again through the admin; the previous course is in the tag `v0.2.0` |
+| Course data | ten words, no days | entered through the admin; the previous course is in the tag `v0.2.0` |
 | Landing page | partly | English and German; the sign-up form is not connected (`signupsEndpoint` is empty) |
 | Impressum, Datenschutz | done | describe a private, non-commercial project |
 | Design system, accessibility | done | two surfaces, WCAG 2.2 AA as the target; VoiceOver and Safari not checked |
@@ -26,8 +26,10 @@ Every agent reads this file at the start and updates its task at the end of a st
 - [x] **1. Admin API.** Drafts, rules, releases, preview, export; seed and reset do not erase the editor's work.
 - [x] **2. Admin app.** Word list with "what is missing" selections, editor with live preview, releases with a comparison. Styles moved to `packages/styles`. Tried in Chrome with the previous course of 210 words, from a new word to a release.
 - [x] **Documentation for open source.** Every `.md` file in English and in one form ([rule](./.claude/rules/documentation.md)), checked against the code.
-- [ ] **3. Course days,** archive, return to an earlier release. Before that: a way to load only exercises into the database, because after the first edit the seed does not run at all.
-- [ ] **4. Enter words and days,** then merge into `main` and tag `v0.3.0`.
+- [x] **3. Ten words for the demo** (`feat/demo-words`, waits for review): entered through the admin API and exported. The landing page no longer promises "short daily exercises".
+- [ ] **4. Release:** merge into `main` and tag `v0.3.0`.
+
+Moved behind the release: **course days,** archive, return to an earlier release. Before that a way to load only exercises into the database is needed, because after the first edit the seed does not run at all. No more words are entered either, until it is decided whether the word schema changes (see the decisions).
 
 ## Next: prototype for one occupation
 
@@ -37,7 +39,6 @@ Warehouse and dispatch work. The vocabulary itself is not part of this repositor
 - [x] Keep the example sentence and the Austrian mark for own words, and show both in the trainer
 - [ ] Edit the example and the Austrian mark of an own word on the page. They come from a file only, and stay when the word itself is changed
 - [ ] Save a list to a file from the page. `PlaylistsService.exportJson` exists without a button, and loading its output again gives one list: the names of the lists and the words from the lexicon are lost
-- [ ] A small general word set, so the public demo is not empty
 - [ ] Try the trainer on a phone with one hand and a weak connection
 
 ## Next: accounts
@@ -52,12 +53,12 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 
 | Blocker | Affects | Way out |
 |---|---|---|
-| The course is empty | release `v0.3.0` | do not merge `dev` into `main` before the words are entered, otherwise the learning section of the public demo is empty |
+| The word schema may change, and the words with it | course content, everything built on the word types | the owner tests the idea in another project; until then ten words are enough |
 | No `ANTHROPIC_API_KEY` in CI or locally | generating exercises | `--dry-run` works; the owner runs the real generation |
 
 ## Waiting for a person
 
-- [ ] Owner: the first screen and the search description promise "short daily exercises" (`en.ts`, `de.ts`, `index.html`), which do not exist now. Decide before the merge into `main`
+- [ ] Owner: read the ten words before the release. The landing page still promises "a clear path to the ÖIF exam" and "from A1 to C1", while there are no days and no roadmap
 - [ ] Go through the site with VoiceOver and in Safari
 - [ ] A native speaker reads the German text of the landing page
 - [ ] Legal status, full address and trade licence, closer to the launch of the prototype
@@ -109,6 +110,9 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 | 2026-12-24 | Companies in Upper Austria are the first market. The B2B direction is a draft until companies confirm the need |
 | 2026-12-24 | The first occupation is warehouse and dispatch work. Hungarian and Romanian come before Ukrainian and Russian |
 | 2026-12-24 | This repository stays public under MIT as the prototype. The company part and everything sensitive go into a private repository |
+| 2026-12-25 | Ten words are enough for `v0.3.0`; course days are no condition for the release |
+| 2026-12-25 | The word schema may be replaced after a test in another project. Then the words are removed once more and all parts change. Own word lists in the browser have to survive that |
+| 2026-12-25 | Phones get an application of their own, probably in Flutter. A word list inside a link was turned down for that |
 
 ## Finished
 
