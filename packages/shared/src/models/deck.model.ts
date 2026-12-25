@@ -22,6 +22,10 @@ export interface DeckSummary {
   /** Words in the deck that this mode can actually drill. */
   total: number;
   known: number;
+  /** Words that were answered before and are to be repeated today. */
+  due: number;
+  /** Words to do today: new ones and those to repeat. */
+  left: number;
   percent: number;
   editable: boolean;
 }

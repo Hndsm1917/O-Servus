@@ -125,6 +125,103 @@ describe('DecksService', () => {
     });
   });
 
+  describe('words to repeat', () => {
+    const today = (day: number): void => {
+      vi.setSystemTime(new Date(2026, 11, day, 12));
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      today(1);
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('come first, and afterwards the learner goes on where they were', () => {
+      const progress = TestBed.inject(WordsProgressService);
+      service.start({ kind: 'level', id: 'A1' }, 'translation');
+      progress.markKnown('translation', 'tag');
+      expect(service.next()?.ref).toEqual({ kind: 'level', id: 'A1' });
+
+      today(2);
+      expect(service.next()).toMatchObject({ ref: { kind: 'filter', id: 'due' }, title: 'Repeat', total: 1, left: 1 });
+      service.start(service.next()!.ref, 'translation');
+      progress.markKnown('translation', 'tag');
+      expect(service.next()?.ref).toEqual({ kind: 'level', id: 'A1' });
+      expect(service.continues()).toBe(true);
+    });
+
+    it('are asked in the mode in which they were learned', () => {
+      TestBed.inject(WordsProgressService).markKnown('gender', 'milch');
+      today(2);
+
+      expect(service.next()).toMatchObject({ ref: { id: 'due' }, mode: 'gender', total: 1 });
+      expect(service.resolve({ kind: 'filter', id: 'due' }, 'gender')?.words.map(({ id }) => id)).toEqual(['milch']);
+      expect(service.resolve({ kind: 'filter', id: 'due' }, 'translation')?.words).toEqual([]);
+    });
+
+    it('are counted in every deck, and are something to do there', () => {
+      const progress = TestBed.inject(WordsProgressService);
+      for (const id of ['tag', 'gehen']) progress.markKnown('translation', id);
+      expect(group('days').decks[0]).toMatchObject({ total: 2, known: 2, due: 0, left: 0 });
+
+      today(2);
+      expect(group('days').decks[0]).toMatchObject({ total: 2, known: 2, due: 2, left: 2 });
+    });
+
+    it('are offered again after a mistake, until the answer was right', () => {
+      const progress = TestBed.inject(WordsProgressService);
+      for (const id of ['tag', 'milch', 'gehen']) progress.markKnown('translation', id);
+      progress.markMissed('gender', 'tag');
+
+      expect(service.next()).toMatchObject({ ref: { id: 'due' }, mode: 'gender', total: 1 });
+      progress.markKnown('gender', 'tag');
+      expect(service.next()).toBeNull();
+      expect(service.daysToNext()).toBe(1);
+    });
+
+    it('are counted in all modes, but only where a mode can ask them', () => {
+      const progress = TestBed.inject(WordsProgressService);
+      const playlists = TestBed.inject(PlaylistsService);
+      const list = playlists.createPlaylist('Mine');
+      const own = playlists.addOwnWord(list, { term: 'Regal', translation: 'shelf', article: 'das' });
+      progress.markKnown('gender', own);
+      expect(service.daysToNext()).toBe(1);
+
+      // Without the article there is no question left.
+      playlists.updateOwnWord(own, { article: null });
+      expect(service.daysToNext()).toBeNull();
+      progress.markKnown('plural', 'tag');
+      progress.markKnown('translation', 'tag');
+      progress.markKnown('translation', 'milch');
+      today(2);
+      expect(service.due()).toEqual([
+        { mode: 'translation', count: 2 },
+        { mode: 'plural', count: 1 }
+      ]);
+      progress.markKnown('translation', 'tag');
+      progress.markKnown('translation', 'milch');
+      expect(service.next()).toMatchObject({ ref: { id: 'due' }, mode: 'plural', total: 1 });
+    });
+
+    it('do not include words that are gone or above the level', () => {
+      TestBed.inject(WordsProgressService).markKnown('translation', 'removed');
+      expect(service.daysToNext()).toBeNull();
+      today(2);
+
+      expect(group('filters').decks.map(({ ref }) => ref.id)).not.toContain('due');
+    });
+
+    it('say when the next one comes, in any mode', () => {
+      const progress = TestBed.inject(WordsProgressService);
+      progress.markKnown('translation', 'tag');
+      today(2);
+      progress.markKnown('translation', 'tag');
+      expect(service.daysToNext()).toBe(3);
+      progress.markKnown('gender', 'milch');
+      expect(service.daysToNext()).toBe(1);
+    });
+  });
+
   it('summarises a day deck with progress for the mode', () => {
     TestBed.inject(WordsProgressService).markKnown('translation', 'tag');
 

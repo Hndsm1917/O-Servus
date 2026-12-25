@@ -1,17 +1,33 @@
-import { Injectable, type WritableSignal } from '@angular/core';
-import { TRAINER_MODES, type TrainerMode } from '@o-servus/shared';
+import { computed, DestroyRef, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
+import { TRAINER_MODES, type TrainerMode, type Word } from '@o-servus/shared';
 
-import { persistedSignal, storageCodecs } from '../../../core/storage';
+import { persistedSignal } from '../../../core/storage';
+import {
+  answered,
+  daysBetween,
+  learningDay,
+  type Repetition,
+  type Repetitions,
+  repetitionsCodec,
+  rests
+} from './repetition';
 
 export type { TrainerMode };
 
-const KNOWN_PREFIX = 'o-servus-words-known-';
-const MISSED_PREFIX = 'o-servus-words-missed-';
+export const REPETITION_PREFIX = 'o-servus-words-repetition-';
+
+type WordIds = Signal<ReadonlySet<string>>;
+
+interface ModeProgress {
+  known: WordIds;
+  missed: WordIds;
+  due: WordIds;
+  resting: WordIds;
+}
 
 /**
- * Tracks which words the user already knows, per trainer mode, so the trainer
- * can stop re-quizzing them, plus the ones they've got wrong at least once —
- * that's what the "hard words" deck is built from.
+ * Tracks per trainer mode how well the user knows a word and when it is asked
+ * again, so the trainer can leave out what is known and bring it back in time.
  *
  * Knowing a word belongs to the word, not to the deck it was met in: learning
  * "möchten" on day 2 shouldn't leave it waiting in every playlist that also
@@ -22,53 +38,102 @@ const MISSED_PREFIX = 'o-servus-words-missed-';
  */
 @Injectable({ providedIn: 'root' })
 export class WordsProgressService {
-  private readonly knownByMode = this.createStore(KNOWN_PREFIX);
-  private readonly missedByMode = this.createStore(MISSED_PREFIX);
+  private readonly stores = this.createStore(REPETITION_PREFIX);
 
-  known(mode: TrainerMode): WritableSignal<ReadonlySet<string>> {
-    return this.knownByMode[mode];
+  /** A page can stay open overnight, so the clock is looked at again and again. */
+  private readonly day = signal(learningDay());
+  readonly today = this.day.asReadonly();
+
+  private readonly progress = Object.fromEntries(
+    TRAINER_MODES.map((mode) => [
+      mode,
+      {
+        known: this.idsOf(mode, ({ step }) => step > 0),
+        missed: this.idsOf(mode, ({ step }) => step === 0),
+        due: this.idsOf(mode, (word, today) => !rests(word, today)),
+        resting: this.idsOf(mode, rests)
+      }
+    ])
+  ) as Record<TrainerMode, ModeProgress>;
+
+  constructor() {
+    const lookAtTheClock = (): void => this.day.set(learningDay());
+    document.addEventListener('visibilitychange', lookAtTheClock);
+    // A laptop that wakes up with this page in front of it reports nothing.
+    const timer = setInterval(lookAtTheClock, 60_000);
+    inject(DestroyRef).onDestroy(() => {
+      document.removeEventListener('visibilitychange', lookAtTheClock);
+      clearInterval(timer);
+    });
   }
 
-  missed(mode: TrainerMode): WritableSignal<ReadonlySet<string>> {
-    return this.missedByMode[mode];
+  /** Answered right the last time. */
+  known(mode: TrainerMode): WordIds {
+    return this.progress[mode].known;
+  }
+
+  /** Answered wrong the last time: the hard words. */
+  missed(mode: TrainerMode): WordIds {
+    return this.progress[mode].missed;
+  }
+
+  /** Answered before and to be asked again now: the day has come, or the answer was wrong. */
+  due(mode: TrainerMode): WordIds {
+    return this.progress[mode].due;
+  }
+
+  /** Known, and not to be asked today. */
+  resting(mode: TrainerMode): WordIds {
+    return this.progress[mode].resting;
+  }
+
+  /** Days until the first of these words is asked again. Null when none of them rests. */
+  daysToNext(mode: TrainerMode, words: readonly Word[]): number | null {
+    const resting = this.resting(mode)();
+    const dates = words
+      .filter(({ id }) => resting.has(id))
+      .map(({ id }) => daysBetween(this.today(), this.stores[mode]().get(id)!.due));
+    return dates.length > 0 ? dates.reduce((a, b) => Math.min(a, b)) : null;
   }
 
   markKnown(mode: TrainerMode, wordId: string): void {
-    this.add(this.knownByMode, mode, wordId);
+    this.record(mode, wordId, true);
   }
 
   /** A word answered wrong stays on the hard list until it's answered right. */
   markMissed(mode: TrainerMode, wordId: string): void {
-    this.add(this.missedByMode, mode, wordId);
+    this.record(mode, wordId, false);
   }
 
-  reset(mode: TrainerMode): void {
-    this.knownByMode[mode].set(new Set());
+  /** These words become new again. */
+  reset(mode: TrainerMode, wordIds: readonly string[]): void {
+    const gone = new Set(wordIds);
+    this.stores[mode].update((all) => new Map([...all].filter(([id]) => !gone.has(id))));
   }
 
-  private add(
-    store: Record<TrainerMode, WritableSignal<ReadonlySet<string>>>,
-    mode: TrainerMode,
-    wordId: string
-  ): void {
-    const current = store[mode]();
-    if (current.has(wordId)) return;
-
-    const next = new Set(current);
-    next.add(wordId);
-    store[mode].set(next);
+  private record(mode: TrainerMode, wordId: string, right: boolean): void {
+    const today = learningDay();
+    this.day.set(today);
+    this.stores[mode].update((all) => {
+      const before = all.get(wordId);
+      const after = answered(before, right, today);
+      return after === before ? all : new Map(all).set(wordId, after);
+    });
   }
 
-  private createStore(prefix: string): Record<TrainerMode, WritableSignal<ReadonlySet<string>>> {
+  private idsOf(mode: TrainerMode, matches: (word: Repetition, today: string) => boolean): WordIds {
+    return computed(() => {
+      const today = this.day();
+      return new Set([...this.stores[mode]()].filter(([, word]) => matches(word, today)).map(([id]) => id));
+    });
+  }
+
+  private createStore(prefix: string): Record<TrainerMode, WritableSignal<Repetitions>> {
     return Object.fromEntries(
       TRAINER_MODES.map((mode) => [
         mode,
-        persistedSignal<ReadonlySet<string>>(prefix + mode, {
-          fallback: new Set<string>(),
-          ...storageCodecs.stringSet
-        })
+        persistedSignal<Repetitions>(prefix + mode, { fallback: new Map(), ...repetitionsCodec, shared: true })
       ])
-    ) as Record<TrainerMode, WritableSignal<ReadonlySet<string>>>;
+    ) as Record<TrainerMode, WritableSignal<Repetitions>>;
   }
-
 }

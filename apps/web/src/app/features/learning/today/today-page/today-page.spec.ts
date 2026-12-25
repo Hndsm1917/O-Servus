@@ -5,6 +5,7 @@ import type { LexiconResponse } from '@o-servus/shared';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { FILES, NO_ANSWER_YET, provideLearningData } from '../../../../../testing/learning-data';
+import { LocaleService } from '../../../../core/i18n/locale.service';
 import { DecksService } from '../../words/decks.service';
 import { PlaylistsService } from '../../words/playlists.service';
 import { WordsProgressService } from '../../words/words-progress.service';
@@ -18,6 +19,8 @@ describe('TodayPage', () => {
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideLearningData(files)] });
   };
+  afterEach(() => vi.useRealTimers());
+
   const open = async (): Promise<void> => {
     fixture = TestBed.createComponent(TodayPage);
     host = fixture.nativeElement as HTMLElement;
@@ -63,14 +66,48 @@ describe('TodayPage', () => {
     expect(links).toContain('/learning/train/level/A1');
   });
 
-  it('should say so when every word is known, and open the other decks', async () => {
+  it('should end the day when nothing is left, and say when the words come back', async () => {
     setUp();
     know('tram', 'bag');
     await open();
 
     expect(start()).toBeNull();
     expect(host.querySelector('.notice--success a')?.getAttribute('href')).toBe('/learning/words/lists');
-    expect(host.querySelector('details')?.open).toBe(true);
+    const text = host.querySelector('.notice--success')?.textContent?.replace(/\s+/g, ' ');
+    expect(text).toContain('Done for today. The next words come back tomorrow.');
+    TestBed.inject(LocaleService).setLocale('de');
+    await fixture.whenStable();
+    expect(host.querySelector('.notice--success')?.textContent).toContain('Die nächsten Wörter kommen morgen wieder.');
+    expect(await axeViolations(host)).toEqual([]);
+  }, AXE_PAGE_TIMEOUT);
+
+  it('should bring the words back on the next day, before anything new', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 1, 12) });
+    setUp();
+    know('tram');
+    TestBed.inject(WordsProgressService).markKnown('gender', 'tram');
+    TestBed.inject(WordsProgressService).markKnown('gender', 'bag');
+    await open();
+    expect(host.querySelector('.today__deck')?.textContent).toBe('Day 1');
+
+    // The page stayed open overnight.
+    vi.setSystemTime(new Date(2026, 11, 2, 7));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await fixture.whenStable();
+    expect(host.querySelector('.today__deck')?.textContent).toBe('Repeat');
+    const line = [...host.querySelectorAll('.progress__head span')].map((part) => part.textContent);
+    expect(line).toEqual(['To repeat today:', '3']);
+    expect([...host.querySelectorAll('.today__modes li')].map((mode) => mode.textContent)).toEqual([
+      'Translation: 1',
+      'Gender: 2'
+    ]);
+    // Known or not says nothing here, so there is no bar.
+    expect(host.querySelector('.today__next progress')).toBeNull();
+    expect(start()?.getAttribute('href')).toBe('/learning/train/filter/due');
+    const counts = [...host.querySelectorAll('.deck__count')].map((deck) => deck.textContent?.replace(/\s+/g, ' ').trim());
+    expect(counts).toContain('2 words · 1 known · 1 to repeat');
+    // The words to repeat themselves: everything in that deck is one.
+    expect(counts).toContain('1 word');
     expect(await axeViolations(host)).toEqual([]);
   }, AXE_PAGE_TIMEOUT);
 

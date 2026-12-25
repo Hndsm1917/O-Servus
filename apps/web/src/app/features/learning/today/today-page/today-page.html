@@ -20,16 +20,28 @@
         </div>
 
         <div class="progress today__progress">
-          <p class="progress__head" id="today-progress">
-            <span>{{ locale.t().today.known[deck.mode] }}</span>
-            <span class="progress__value">{{ deck.known }} / {{ deck.total }}</span>
-          </p>
-          <progress
-            class="progress__bar"
-            aria-labelledby="today-progress"
-            [max]="deck.total"
-            [value]="deck.known"
-          ></progress>
+          @if (isDue(deck.ref)) {
+            <p class="progress__head">
+              <span>{{ locale.t().today.due }}</span>
+              <span class="progress__value">{{ dueTotal() }}</span>
+            </p>
+            <ul class="today__modes">
+              @for (part of due(); track part.mode) {
+                <li>{{ locale.t().wordsTrainer[modeLabels[part.mode]] }}: {{ part.count }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="progress__head" id="today-progress">
+              <span>{{ locale.t().today.known[deck.mode] }}</span>
+              <span class="progress__value">{{ deck.known }} / {{ deck.total }}</span>
+            </p>
+            <progress
+              class="progress__bar"
+              aria-labelledby="today-progress"
+              [max]="deck.total"
+              [value]="deck.known"
+            ></progress>
+          }
         </div>
 
         <a
@@ -42,7 +54,12 @@
       </div>
     } @else if (hasDecks()) {
       <div class="notice notice--success">
-        <p class="notice__title">{{ locale.t().today.allKnown }}</p>
+        <p class="notice__title">{{ locale.t().today.doneToday }}</p>
+        @if (comesBack(); as when) {
+          <p class="notice__text">
+            {{ locale.t().wordsTrainer.comesBack.before }} {{ when }}{{ locale.t().wordsTrainer.comesBack.after }}
+          </p>
+        }
         <p class="notice__text">
           <a class="link" routerLink="/learning/words/lists">{{ locale.t().courseEmpty.link }}</a>
         </p>
@@ -57,7 +74,7 @@
     }
 
     @if (hasDecks()) {
-      <details class="today__others" [open]="next() === null">
+      <details class="today__others">
         <summary class="today__summary">{{ locale.t().today.others }}</summary>
         <app-deck-picker />
       </details>

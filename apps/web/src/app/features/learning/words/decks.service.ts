@@ -26,7 +26,7 @@ import { WordIndexService } from './word-index.service';
 import { WordsProgressService } from './words-progress.service';
 
 /** Ids of the built-in filter decks. */
-export type FilterDeckId = 'all' | 'nouns' | 'austrian' | 'hard';
+export type FilterDeckId = 'due' | 'all' | 'nouns' | 'austrian' | 'hard';
 
 /** The deck that was opened last. */
 interface StartedDeck {
@@ -90,14 +90,21 @@ export class DecksService {
   });
 
   /** The mode in which there are mistakes to work on. */
-  private readonly hardMode = computed(
-    () => TRAINER_MODES.find((mode) => this.filterWords('hard', mode).length > 0) ?? 'translation'
+  private readonly hardMode = computed(() => this.modeWith('hard'));
+
+  /** The mode in which there are words to repeat. */
+  private readonly dueMode = computed(() => this.modeWith('due'));
+
+  /** How much there is to repeat, by mode. Modes without anything are left out. */
+  readonly due = computed(() =>
+    TRAINER_MODES.map((mode) => ({ mode, count: this.eligible('due', mode).length })).filter(({ count }) => count > 0)
   );
 
   /**
-   * What to learn now: the deck that was opened last, as long as something in it
-   * is left. Then whatever comes first: own lists, the days of the course, the
-   * Austrian words, the levels from the lowest. Null when every word is known.
+   * What to learn now: first the words to repeat, before they are forgotten. Then
+   * the deck that was opened last, as long as something in it is left, then
+   * whatever comes first: own lists, the days of the course, the Austrian words,
+   * the levels from the lowest. Null when there is nothing left for today.
    */
   readonly next = computed<DeckSummary | null>(() => {
     const groups = this.groups('translation');
@@ -105,17 +112,27 @@ export class DecksService {
 
     return (
       [
+        ...decks('filters').filter(({ ref }) => ref.id === 'due'),
         this.last(),
         ...decks('playlists'),
         ...decks('days'),
         ...decks('filters').filter(({ ref }) => ref.id === 'austrian'),
         ...decks('levels')
-      ].find((deck) => deck && deck.known < deck.total) ?? null
+      ].find((deck) => deck && deck.left > 0) ?? null
     );
   });
 
   /** The suggested deck is the one that was opened last. */
   readonly continues = computed(() => sameDeck(this.next()?.ref ?? null, this.started()?.ref ?? null));
+
+  /** Days until there is something to repeat again. Null when no word was learned yet. */
+  readonly daysToNext = computed(() => {
+    const days = TRAINER_MODES.map((mode) =>
+      this.progress.daysToNext(mode, this.index.all().filter((word) => isEligible(word, mode)))
+    );
+    const known = days.filter((day) => day !== null);
+    return known.length > 0 ? Math.min(...known) : null;
+  });
 
   private readonly last = computed<DeckSummary | undefined>(() => {
     const started = this.started();
@@ -144,12 +161,14 @@ export class DecksService {
 
   /** Remembers what is being learned, for the next visit. */
   start(ref: DeckRef, mode: TrainerMode): void {
+    // Repetition comes in between: afterwards the learner goes on where they were.
+    if (isDue(ref)) return;
     this.started.set({ ref, mode });
   }
 
   /**
-   * Every deck with at least one word for the mode. Mistakes are the exception:
-   * they are counted in the mode in which they were made.
+   * Every deck with at least one word for the mode. Mistakes and words to repeat
+   * are the exception: they are counted in the mode in which they were answered.
    */
   groups(mode: TrainerMode): DeckGroup[] {
     const t = this.locale.t().decks;
@@ -185,8 +204,8 @@ export class DecksService {
       {
         id: 'filters',
         title: t.groupFilters,
-        decks: (['all', 'nouns', 'austrian', 'hard'] as FilterDeckId[]).map((id) => {
-          const own = id === 'hard' ? this.hardMode() : mode;
+        decks: (['due', 'all', 'nouns', 'austrian', 'hard'] as FilterDeckId[]).map((id) => {
+          const own = id === 'hard' ? this.hardMode() : id === 'due' ? this.dueMode() : mode;
           return this.summarise(
             { kind: 'filter', id },
             t.filterTitles[id],
@@ -248,13 +267,24 @@ export class DecksService {
       case 'austrian':
         return all.filter((word) => word.isAustrian);
       case 'hard': {
-        // Wrong at least once and not since learned — the list shrinks as the
-        // user gets them right, which is the point of drilling it.
+        // Wrong the last time — the list shrinks as the user gets them right,
+        // which is the point of drilling it.
         const missed = this.progress.missed(mode)();
-        const known = this.progress.known(mode)();
-        return all.filter((word) => missed.has(word.id) && !known.has(word.id));
+        return all.filter((word) => missed.has(word.id));
+      }
+      case 'due': {
+        const due = this.progress.due(mode)();
+        return all.filter((word) => due.has(word.id));
       }
     }
+  }
+
+  private modeWith(id: FilterDeckId): TrainerMode {
+    return TRAINER_MODES.find((mode) => this.eligible(id, mode).length > 0) ?? 'translation';
+  }
+
+  private eligible(id: FilterDeckId, mode: TrainerMode): Word[] {
+    return this.filterWords(id, mode).filter((word) => isEligible(word, mode));
   }
 
   private summarise(
@@ -266,8 +296,8 @@ export class DecksService {
     editable = false
   ): DeckSummary {
     const eligible = this.index.resolve(wordIds).filter((word) => isEligible(word, mode));
-    const known = this.progress.known(mode)();
-    const knownCount = eligible.filter((word) => known.has(word.id)).length;
+    const count = (ids: ReadonlySet<string>): number => eligible.filter((word) => ids.has(word.id)).length;
+    const knownCount = count(this.progress.known(mode)());
 
     return {
       ref,
@@ -276,10 +306,17 @@ export class DecksService {
       mode,
       total: eligible.length,
       known: knownCount,
+      due: count(this.progress.due(mode)()),
+      left: eligible.length - count(this.progress.resting(mode)()),
       percent: eligible.length === 0 ? 0 : Math.round((knownCount / eligible.length) * 100),
       editable
     };
   }
+}
+
+/** The words to repeat today, from all decks together. */
+export function isDue({ kind, id }: DeckRef): boolean {
+  return kind === 'filter' && id === ('due' satisfies FilterDeckId);
 }
 
 /** Undefined for anything that is not a deck, for example from an older version. */

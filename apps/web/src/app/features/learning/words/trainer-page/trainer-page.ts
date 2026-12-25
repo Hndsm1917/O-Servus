@@ -16,9 +16,10 @@ import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { LegalLinks } from '../../../../core/layout/legal-links/legal-links';
 import { deckParams } from '../deck-link';
-import { DecksService } from '../decks.service';
+import { DecksService, type FilterDeckId, isDue } from '../decks.service';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { PlaylistsService } from '../playlists.service';
+import { WordsProgressService } from '../words-progress.service';
 import { WordsTrainer } from '../words-trainer/words-trainer';
 
 /**
@@ -35,6 +36,7 @@ import { WordsTrainer } from '../words-trainer/words-trainer';
 export class TrainerPage {
   private readonly decks = inject(DecksService);
   private readonly playlists = inject(PlaylistsService);
+  private readonly progress = inject(WordsProgressService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -54,8 +56,9 @@ export class TrainerPage {
 
   /**
    * Computed rather than stored, so that a playlist edited during the session
-   * feeds straight back into it. The mistakes are the exception: a right answer
-   * takes a word off that list, and the card would be gone before its result.
+   * feeds straight back into it. Mistakes and words to repeat are the exception: a
+   * right answer takes a word off these lists, and the card would be gone before
+   * its result. They are put together anew when the next day begins.
    */
   protected readonly deck = computed(() => {
     const ref = this.ref();
@@ -63,10 +66,19 @@ export class TrainerPage {
     if (!ref || this.decks.state(ref) === 'loading') return null;
 
     const resolve = () => this.decks.resolve(ref, mode);
-    return ref.kind === 'filter' && ref.id === 'hard' ? untracked(resolve) : resolve();
+    this.progress.today();
+    return isDue(ref) || isHard(ref) ? untracked(resolve) : resolve();
   });
 
   protected readonly deckWordIds = computed(() => this.deck()?.words.map((word) => word.id) ?? null);
+
+  /** Why a deck of the trainer itself has no words: "no words fit this mode" would be wrong. */
+  protected readonly emptyNote = computed(() => {
+    const ref = this.ref();
+    const t = this.locale.t().trainerPage;
+    if (ref && isDue(ref)) return t.nothingDue;
+    return ref && isHard(ref) ? t.noMistakes : null;
+  });
 
   protected readonly view = computed<'loading' | 'failed' | 'gone' | 'words'>(() => {
     const ref = this.ref();
@@ -119,4 +131,8 @@ export class TrainerPage {
     // Deleted from inside the drawer: there is nothing left to train here.
     if (id && !this.playlists.playlist(id)) void this.router.navigateByUrl('/learning');
   }
+}
+
+function isHard({ kind, id }: DeckRef): boolean {
+  return kind === 'filter' && id === ('hard' satisfies FilterDeckId);
 }
