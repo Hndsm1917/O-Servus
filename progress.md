@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.3.0`, ten words for the demo and own word lists
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** `v0.3.0` is released; the structure of the learning area is next
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -27,7 +27,7 @@ Every agent reads this file at the start and updates its task at the end of a st
 - [x] **2. Admin app.** Word list with "what is missing" selections, editor with live preview, releases with a comparison. Styles moved to `packages/styles`. Tried in Chrome with the previous course of 210 words, from a new word to a release.
 - [x] **Documentation for open source.** Every `.md` file in English and in one form ([rule](./.claude/rules/documentation.md)), checked against the code.
 - [x] **3. Ten words for the demo**: entered through the admin API and exported. The landing page no longer promises "short daily exercises".
-- [ ] **4. Release:** merge into `main` and tag `v0.3.0`.
+- [x] **4. Release:** the owner has read the ten words, and the landing page no longer promises a path to the ÖIF exam. Merged into `main`, tag `v0.3.0`.
 
 Moved behind the release: **course days,** archive, return to an earlier release. Before that a way to load only exercises into the database is needed, because after the first edit the seed does not run at all. No more words are entered either, until it is decided whether the word schema changes (see the decisions).
 
@@ -59,7 +59,6 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 
 ## Waiting for a person
 
-- [ ] Owner: read the ten words before the release. The landing page still promises "a clear path to the ÖIF exam" and "from A1 to C1", while there are no days and no roadmap
 - [ ] Go through the site with VoiceOver and in Safari
 - [ ] Save a word list and open it in Excel by double click, once with German and once with English regional settings: the semicolons may end up in one column there
 - [ ] A native speaker reads the German text of the landing page
@@ -124,5 +123,6 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 | Waves 0–2, `v0.1.0` | 2026-12-23 | shared models, runner tests, validator and generator, storage helper, CI, Pages demo, documentation |
 | Wave 3 | 2026-12-23 | `apps/api`: content API, seed, Docker image, API job in CI |
 | Wave 4, `v0.2.0` | 2026-12-24 | redesign with two surfaces, new landing page, legal pages, accessibility |
+| `v0.3.0` | 2026-12-25 | English course with ten words, content admin, own word lists from and to a file, documentation in English |
 
 Details are in the git history, in [`docs/ai-workflow.md`](./docs/ai-workflow.md) and in the [review log](./drafts/checks.md).
