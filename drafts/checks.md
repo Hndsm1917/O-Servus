@@ -44,6 +44,7 @@ Written by the `reviewer` agent only; authors add the commit that fixes a findin
 | 2026-12-24 | `v0.3.0` step 1: admin API | `feat/admin-api` | REJECTED | WARNINGS, merged after fixes |
 | 2026-12-24 | `v0.3.0` step 2: admin app | `feat/admin-app` | REJECTED | WARNINGS, merged after fixes |
 | 2026-12-24 | Documentation for open source | `docs/open-source` | WARNINGS | merged after fixes |
+| 2026-12-24 | Word list from a file | `feat/word-list-import` | REJECTED | WARNINGS on second review, merged after fixes |
 
 ## Wave 1
 
@@ -282,3 +283,32 @@ The reviewed commits were squashed into 13314ec before the first push.
 | Every agent updates `progress.md`, so parallel branches conflict there | minor | open, known cost |
 
 **Verdict:** merge after the important fixes, no second full review. **Checked:** facts against the code, old and new versions, links, anchors, front matter, `lint`, `typecheck`, `test:scripts`. **Not checked:** external links, how GitHub renders the diagrams, the condensed log sentence by sentence. The fixes had no further review.
+
+### 2026-12-24 · REJECTED, then WARNINGS · Word list from a file (`feat/word-list-import` @ 4a4108c, second review @ 599111b)
+
+| Finding | Severity | Fixed in |
+|---|---|---|
+| `playlists.service.ts:56`: a file loaded in one tab erased the lists made in another tab since, and the other way round | blocker | 599111b |
+| `word-list-file.ts:137`: the delimiter was guessed from the first row only; a tab file that starts with `sehen⇥to see; to look` gave one wrong word and skipped the rest | important | 599111b |
+| `word-list-file.ts:158`: two cells that start with a quotation mark swallowed all rows between them without a report | important | 599111b for word and translation, 5a67dc7 for every column |
+| `word-list-file.ts:219, 230, 255`: cells beyond the named columns, unnamed columns and an example translation without an example were dropped without a report | important | 599111b |
+| `word-list-file.ts:256`: any unknown text in the Austrian column meant yes; `Deutsch;Österreich;Englisch` marked "Tüte" as Austrian and lost "Sackerl" | important | 599111b |
+| `word-list-file.ts:206, 217, 221`: unknown column names, keys of JSON and repeated headers became words; a wrong article hid a duplicate | minor | 599111b |
+| `word-list-file.ts:207`: the `#separator:` lines of Anki got the file refused | minor | 599111b |
+| `playlists-page.ts:64`: "List added" stayed after that list was deleted | minor | 599111b |
+| `word-list-import.html:61, 106`: the encoding warning was outside the live region; a held Enter opened the drawer again | minor | 599111b |
+| `word-list-import.html:26, 91`, `words-trainer.html:42, 51`: no `dir="auto"` for right-to-left translations; `accept` left out workbooks | minor | 599111b |
+| `de.ts`: two unidiomatic or ambiguous sentences; `progress.md:39`: said that an export can be loaded again without a loss | minor | 599111b |
+| Tests: 19 of 31 mutations survived; the drawer spec used real delays | minor | 599111b |
+| *Second review:* `words-trainer.ts:110`: any change to a list in another tab replaced the current card and deleted the typed answer | important | 5a67dc7 |
+| *Second review:* `word-list-file.ts:322`: rows swallowed by quotation marks in the example column and other columns were still not reported | important | 5a67dc7 |
+| *Second review:* `word-list-file.ts:168, 243`: a file without names was refused when its first row contained a known name (`zurück;back`) | minor | 5a67dc7 |
+| *Second review:* `word-list-file.ts:218`: columns that differ only in brackets were mixed up; `Beispiel (Englisch);Beispiel (Deutsch)` took the English sentence | minor | 5a67dc7 |
+| *Second review:* `playlist-editor.html:1`: a list deleted in another tab closed the open editor without a word, and focus was lost | minor | 5a67dc7 |
+| *Second review:* `persisted-signal.ts:64`: words typed while the storage is full vanish when another tab writes | minor | backlog |
+| *Second review:* `word-list-file.ts:139, 154, 185, 299`: nested JSON values were dropped silently, HTML of Anki was loaded as text, a space before a quotation mark broke the cell, two different articles were not reported | minor | 5a67dc7 |
+| *Second review:* `word-list-import.scss:31`: at 320 px the list of rows could end between two entries and hide that it goes on | minor | 5a67dc7, only reports of more than eight entries scroll by themselves |
+| *Second review:* tests: 11 of 60 mutations survived, one of them harmless; the important one is the rollback to a stale document in `playlists.service.ts:62` | minor | 5a67dc7 |
+
+**Verdict:** first not to be merged because of the blocker; then merge after the two important findings of the second review, no third review. The fixes in 5a67dc7 were checked by the author only.
+**Checked:** lint, lint:styles, typecheck, test, test:scripts, validate:data and build, green in both reviews. More than 100 files through the parser, up to 2 MB. Production build in Chrome: two real tabs in both directions, a tab without `storage` events, an editor and a trainer open while another tab changes or deletes lists, full storage, a document of the version before, 2000 words, 320 px, keyboard, German and English; 200 % text, dark and high contrast in the first review only. Only GET requests for site files. **Not checked:** files saved by the real Excel, Google Sheets, LibreOffice, Anki and Quizlet, Safari, Firefox, phones, the native file picker, screen readers, the German texts by a native speaker, `test:e2e` (API unchanged).

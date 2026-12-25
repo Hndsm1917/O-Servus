@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-24 by the Orchestrator · **Now:** sprint to `v0.3.0`, an empty course and the content admin
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.3.0`, an empty course and the content admin
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -33,7 +33,7 @@ Every agent reads this file at the start and updates its task at the end of a st
 
 Warehouse and dispatch work. The vocabulary itself is not part of this repository.
 
-- [x] Load an own word list from a file (`feat/word-list-import`, waits for review): CSV or JSON, with a preview and the rows that cannot be used
+- [x] Load an own word list from a file: CSV or JSON, with a preview and the rows that cannot be used
 - [x] Keep the example sentence and the Austrian mark for own words, and show both in the trainer
 - [ ] Edit the example and the Austrian mark of an own word on the page. They come from a file only, and stay when the word itself is changed
 - [ ] Save a list to a file from the page. `PlaylistsService.exportJson` exists without a button, and loading its output again gives one list: the names of the lists and the words from the lexicon are lost
