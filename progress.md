@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.4.0`, the new structure of the learning area is in `dev`
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.4.0`, the new structure of the learning area and the repetition by date are in `dev`
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -29,7 +29,7 @@ In `v0.3.0` a word marked as known never comes back. After two days with a short
 | # | Task | State | Done when |
 |---|---|---|---|
 | 1 | **New structure of the learning area** | done | in `dev`, reviewed: Today, Words, Course, Profile, a session without the menu ([architecture](./docs/architecture.md#the-learning-area)) |
-| 2 | **Repetition by date** | in review | branch `feat/repetition` ([rules](./docs/architecture.md#repetition-by-date)). A right answer brings the word back after 1, 3, 7, 14 and 30 days, a wrong one tomorrow; Today says how many words are due and offers them first; progress stored by `v0.3.0` is taken over; two open tabs no longer overwrite each other's progress; specs move the calendar instead of waiting |
+| 2 | **Repetition by date** | done | in `dev`, reviewed ([rules](./docs/architecture.md#repetition-by-date)). A right answer brings the word back after 1, 3, 7, 14 and 30 days, a wrong one tomorrow; Today says how many words are due and offers them first; progress stored by `v0.3.0` is taken over; two open tabs no longer overwrite each other's progress; specs move the calendar instead of waiting |
 | 3 | **No own word is lost without a message** | open | when the browser has no room, the editor says that the word was not saved. Today only loading a file says so |
 | 4 | **Pages that explain themselves** | open | an unknown address has a "not found" page; days and roadmap say when they could not be loaded; the tab of a day that does not exist has the right name |
 | 5 | **A real phone** | open | the owner learns on an iPhone and an Android phone on two days in a row, with one hand and a weak connection, once with VoiceOver; what stops them is fixed |
