@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-25 by the Orchestrator · **Now:** `v0.3.0` is released; the new structure of the learning area waits for its review
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** `v0.3.0` is released, the new structure of the learning area is in `dev`
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -33,14 +33,14 @@ Moved behind the release: **course days,** archive, return to an earlier release
 
 ## Next: structure of the learning area
 
-The menu had six equal entries and four settings, and no page said what to do first. Branch `feat/learning-structure`.
+The menu had six equal entries and four settings, and no page said what to do first.
 
 - [x] Menu with Today, Words and Profile; Course appears with the first day. On a phone it is a bar at the lower edge
 - [x] Today: one deck, one button, continues with the deck that was opened last
 - [x] Lexicon and own lists in one section, each with a button that starts the training
 - [x] Training on a screen of its own, with the deck in the address
 - [x] Settings on the profile page; the old addresses redirect
-- [ ] Independent review, then merge into `dev`
+- [x] Independent review, merged into `dev` after the fixes ([review](./drafts/checks.md))
 - [ ] New screenshots for the README, after the review
 - [ ] Spaced repetition, so that Today has something to offer when every word is known. Waits for the decision about the word schema
 
@@ -84,6 +84,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 - [ ] Show the correct answer after a mistake
 - [ ] Restore the state "completed" in runners for exercises finished in earlier sessions
 - [ ] A failed load of days or roadmap is not explained, the pages stay empty (the lexicon says so)
+- [ ] An unknown address shows a blank page: there is no "not found" page yet
 - [ ] A day that does not exist: the tab says "Day 1" while the page says "Unit not found"
 - [ ] German inside course texts is marked with the language of the course (hints, some roadmap topics)
 - [ ] Placeholders and labels in the menu language inside fields with `lang="de"`
