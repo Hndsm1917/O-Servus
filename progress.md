@@ -26,7 +26,7 @@ Every agent reads this file at the start and updates its task at the end of a st
 - [x] **1. Admin API.** Drafts, rules, releases, preview, export; seed and reset do not erase the editor's work.
 - [x] **2. Admin app.** Word list with "what is missing" selections, editor with live preview, releases with a comparison. Styles moved to `packages/styles`. Tried in Chrome with the previous course of 210 words, from a new word to a release.
 - [x] **Documentation for open source.** Every `.md` file in English and in one form ([rule](./.claude/rules/documentation.md)), checked against the code.
-- [x] **3. Ten words for the demo** (`feat/demo-words`, waits for review): entered through the admin API and exported. The landing page no longer promises "short daily exercises".
+- [x] **3. Ten words for the demo**: entered through the admin API and exported. The landing page no longer promises "short daily exercises".
 - [ ] **4. Release:** merge into `main` and tag `v0.3.0`.
 
 Moved behind the release: **course days,** archive, return to an earlier release. Before that a way to load only exercises into the database is needed, because after the first edit the seed does not run at all. No more words are entered either, until it is decided whether the word schema changes (see the decisions).
@@ -37,9 +37,9 @@ Warehouse and dispatch work. The vocabulary itself is not part of this repositor
 
 - [x] Load an own word list from a file: CSV or JSON, with a preview and the rows that cannot be used
 - [x] Keep the example sentence and the Austrian mark for own words, and show both in the trainer
-- [x] Edit the example and the Austrian mark of an own word on the page (`feat/own-word-lists`, waits for review)
-- [x] Save a list to a file from the page (`feat/own-word-lists`, waits for review): CSV that can be loaded again
-- [x] Show the article of a saved word in the list editor; it always showed "—" (`feat/own-word-lists`, waits for review)
+- [x] Edit the example and the Austrian mark of an own word on the page
+- [x] Save a list to a file from the page: CSV that can be loaded again
+- [x] Show the article of a saved word in the list editor; it always showed "—"
 - [ ] Try the trainer on a phone with one hand and a weak connection
 
 ## Next: accounts
@@ -54,7 +54,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 
 | Blocker | Affects | Way out |
 |---|---|---|
-| The word schema may change, and the words with it | course content, everything built on the word types | the owner tests the idea in another project; until then ten words are enough |
+| The word schema may change, and the words with it | course content, everything built on the word types | a test shows first how vocabulary is best presented; until then ten words are enough |
 | No `ANTHROPIC_API_KEY` in CI or locally | generating exercises | `--dry-run` works; the owner runs the real generation |
 
 ## Waiting for a person
@@ -113,7 +113,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 | 2026-12-24 | The first occupation is warehouse and dispatch work. Hungarian and Romanian come before Ukrainian and Russian |
 | 2026-12-24 | This repository stays public under MIT as the prototype. The company part and everything sensitive go into a private repository |
 | 2026-12-25 | Ten words are enough for `v0.3.0`; course days are no condition for the release |
-| 2026-12-25 | The word schema may be replaced after a test in another project. Then the words are removed once more and all parts change. Own word lists in the browser have to survive that |
+| 2026-12-25 | The word schema may be replaced after a test of how vocabulary is best presented. Then the words are removed once more and all parts change. Own word lists in the browser have to survive that |
 | 2026-12-25 | Phones get an application of their own, probably in Flutter. A word list inside a link was turned down for that |
 
 ## Finished
