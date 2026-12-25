@@ -21,6 +21,7 @@
     font-size: var(--fs-h3);
     font-weight: var(--fw-heading);
     line-height: var(--lh-heading);
+    overflow-wrap: anywhere;
   }
 
   &__text {

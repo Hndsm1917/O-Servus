@@ -1,5 +1,5 @@
 import { Injectable, type WritableSignal } from '@angular/core';
-import type { TrainerMode } from '@o-servus/shared';
+import { TRAINER_MODES, type TrainerMode } from '@o-servus/shared';
 
 import { persistedSignal, storageCodecs } from '../../../core/storage';
 
@@ -7,7 +7,6 @@ export type { TrainerMode };
 
 const KNOWN_PREFIX = 'o-servus-words-known-';
 const MISSED_PREFIX = 'o-servus-words-missed-';
-const MODES: TrainerMode[] = ['translation', 'gender', 'plural'];
 
 /**
  * Tracks which words the user already knows, per trainer mode, so the trainer
@@ -62,7 +61,7 @@ export class WordsProgressService {
 
   private createStore(prefix: string): Record<TrainerMode, WritableSignal<ReadonlySet<string>>> {
     return Object.fromEntries(
-      MODES.map((mode) => [
+      TRAINER_MODES.map((mode) => [
         mode,
         persistedSignal<ReadonlySet<string>>(prefix + mode, {
           fallback: new Set<string>(),

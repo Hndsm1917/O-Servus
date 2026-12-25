@@ -34,7 +34,7 @@ describe('LandingPage', () => {
   });
 
   it('should lead into the product itself', () => {
-    expect(host.querySelector('app-landing-day a')?.getAttribute('href')).toBe('/learning/trainer');
+    expect(host.querySelector('app-landing-day a')?.getAttribute('href')).toBe('/learning');
   });
 
   it('should show every word pair with a named drawing and mark both words as German', () => {

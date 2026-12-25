@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { provideLearningData } from '../../../testing/learning-data';
@@ -11,13 +12,14 @@ describe('PageTitleStrategy', () => {
     ['/', 'Ö-Servus: the German you hear in Austria', 'Ö-Servus: das Deutsch, das Sie in Österreich hören'],
     ['/impressum', 'Impressum · Ö-Servus', 'Impressum · Ö-Servus'],
     ['/datenschutz', 'Datenschutzerklärung · Ö-Servus', 'Datenschutzerklärung · Ö-Servus'],
-    ['/learning', 'Lexicon · Ö-Servus', 'Lexikon · Ö-Servus'],
-    ['/learning/trainer', 'Trainer · Ö-Servus', 'Trainer · Ö-Servus'],
-    ['/learning/playlists', 'Playlists · Ö-Servus', 'Wortlisten · Ö-Servus'],
-    ['/learning/units', 'Units · Ö-Servus', 'Einheiten · Ö-Servus'],
-    ['/learning/units/1', 'Day 1 · Ö-Servus', 'Tag 1 · Ö-Servus'],
+    ['/learning', 'Today · Ö-Servus', 'Heute · Ö-Servus'],
+    ['/learning/train/level/A1', 'Trainer · Ö-Servus', 'Trainer · Ö-Servus'],
+    ['/learning/words', 'Lexicon · Ö-Servus', 'Lexikon · Ö-Servus'],
+    ['/learning/words/lists', 'Playlists · Ö-Servus', 'Wortlisten · Ö-Servus'],
+    ['/learning/course', 'Units · Ö-Servus', 'Einheiten · Ö-Servus'],
+    ['/learning/course/1', 'Day 1 · Ö-Servus', 'Tag 1 · Ö-Servus'],
+    ['/learning/course/map', 'Roadmap · Ö-Servus', 'Roadmap · Ö-Servus'],
     ['/learning/profile', 'Profile · Ö-Servus', 'Profil · Ö-Servus'],
-    ['/learning/roadmap', 'Roadmap · Ö-Servus', 'Roadmap · Ö-Servus'],
     ['/style-guide', 'UI Kit · Ö-Servus', 'UI Kit · Ö-Servus']
   ];
 
@@ -44,6 +46,19 @@ describe('PageTitleStrategy', () => {
     TestBed.inject(LocaleService).setLocale('de');
     await fixture.whenStable();
     expect(title()).toBe(german);
+  });
+
+  it.each([
+    ['lexicon', '/learning/words'],
+    ['playlists', '/learning/words/lists'],
+    ['trainer', '/learning'],
+    ['units', '/learning/course'],
+    ['units/1', '/learning/course/1'],
+    ['roadmap', '/learning/course/map']
+  ])('should lead from the old address /learning/%s to %s', async (old, url) => {
+    await RouterTestingHarness.create(`/learning/${old}`);
+
+    expect(TestBed.inject(Router).url).toBe(url);
   });
 
   it('should not keep the name of the previous page', async () => {

@@ -21,6 +21,7 @@ The course is being rewritten in English. It holds ten words and no days yet; wo
 **For learners** (`apps/web`)
 
 - Lexicon with CEFR gating: words above the learner's level stay locked.
+- A first page that says what to learn now and continues where the learner stopped.
 - Word trainer for translation, gender (der/die/das) and plural, with decks by day and level and the learner's own playlists, typed in or loaded from a CSV file, and saved as one.
 - Course days with six exercise types: transform, gap-fill, multiple-choice, speaking, free production and word drill.
 - Roadmap from A1 to C1 with topics and exams.

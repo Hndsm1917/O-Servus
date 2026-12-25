@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import type { Lexeme, LexiconResponse, Unit } from '@o-servus/shared';
 
+import { FILES, NO_ANSWER_YET, provideLearningData } from '../../../../testing/learning-data';
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { DecksService } from './decks.service';
 import { PlaylistsService } from './playlists.service';
@@ -71,13 +72,57 @@ describe('DecksService', () => {
   const group = (id: string, mode: 'translation' | 'gender' | 'plural' = 'translation') =>
     service.groups(mode).find((g) => g.id === id)!;
 
-  it('offers playlists, days, levels and filters', () => {
-    expect(service.groups('translation').map((g) => g.id)).toEqual([
-      'playlists',
-      'days',
-      'levels',
-      'filters'
-    ]);
+  it('offers playlists, days, levels and filters, and leaves out what is empty', () => {
+    const ids = () => service.groups('translation').map((g) => g.id);
+    const playlists = TestBed.inject(PlaylistsService);
+    const id = playlists.createPlaylist('Mine');
+    expect(ids()).toEqual(['days', 'levels', 'filters']);
+    expect(group('filters').decks.map((d) => d.ref.id)).toEqual(['all', 'nouns', 'austrian']);
+
+    playlists.addExistingWord(id, 'tag');
+    expect(ids()).toEqual(['playlists', 'days', 'levels', 'filters']);
+  });
+
+  it('offers mistakes in the mode in which they were made', () => {
+    TestBed.inject(WordsProgressService).markMissed('gender', 'tag');
+
+    expect(group('filters').decks.at(-1)).toMatchObject({ ref: { id: 'hard' }, mode: 'gender', total: 1 });
+  });
+
+  describe('what to learn now', () => {
+    const know = (...ids: string[]): void =>
+      ids.forEach((id) => TestBed.inject(WordsProgressService).markKnown('translation', id));
+
+    it('goes through own lists, days, Austrian words and levels', () => {
+      const playlists = TestBed.inject(PlaylistsService);
+      const id = playlists.createPlaylist('Mine');
+      playlists.addExistingWord(id, 'tag');
+
+      expect(service.next()?.ref).toEqual({ kind: 'playlist', id });
+      know('tag');
+      expect(service.next()?.ref).toEqual({ kind: 'day', id: '1' });
+      know('gehen');
+      expect(service.next()?.ref).toEqual({ kind: 'filter', id: 'austrian' });
+      know('milch');
+      expect(service.next()).toBeNull();
+    });
+
+    it('stays with the deck that was opened last until it is done', () => {
+      service.start({ kind: 'level', id: 'A2' }, 'translation');
+      expect(service.next()?.ref).toEqual({ kind: 'level', id: 'A2' });
+      expect(service.continues()).toBe(true);
+
+      know('gehen');
+      expect(service.next()?.ref).toEqual({ kind: 'day', id: '1' });
+      expect(service.continues()).toBe(false);
+    });
+
+    it('forgets a deck that does not exist any more', () => {
+      service.start({ kind: 'playlist', id: 'gone' }, 'translation');
+
+      expect(service.next()?.ref).toEqual({ kind: 'day', id: '1' });
+      expect(service.continues()).toBe(false);
+    });
   });
 
   it('summarises a day deck with progress for the mode', () => {
@@ -143,5 +188,74 @@ describe('DecksService', () => {
     expect(service.resolve({ kind: 'level', id: 'C1' }, 'translation')).toBeNull();
     expect(service.resolve({ kind: 'playlist', id: 'nope' }, 'translation')).toBeNull();
     expect(service.resolve({ kind: 'filter', id: 'nope' }, 'translation')).toBeNull();
+  });
+});
+
+describe('DecksService and what the browser kept', () => {
+  const next = (stored: string): unknown => {
+    localStorage.clear();
+    localStorage.setItem('o-servus-current-deck', stored);
+    TestBed.configureTestingModule({ providers: [provideLearningData()] });
+    TestBed.inject(LocaleService).setLocale('en');
+    const service = TestBed.inject(DecksService);
+    TestBed.tick();
+    return [service.next()?.ref.kind, service.continues()];
+  };
+
+  it('continues after a reload', () => {
+    expect(next('{"ref":{"kind":"level","id":"A1"},"mode":"plural"}')).toEqual(['level', true]);
+  });
+
+  it.each([
+    'null',
+    '{}',
+    'no JSON',
+    '{"ref":{"kind":"book","id":"1"},"mode":"plural"}',
+    '{"ref":{"kind":"level"},"mode":"plural"}',
+    '{"ref":{"kind":"level","id":"A1"},"mode":"dative"}'
+  ])(
+    'is not confused by %s',
+    (stored) => {
+      expect(next(stored)).toEqual(['day', false]);
+    }
+  );
+});
+
+describe('DecksService and a bad connection', () => {
+  const create = (files: Record<string, unknown>): DecksService => {
+    localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideLearningData(files)] });
+    const service = TestBed.inject(DecksService);
+    TestBed.tick();
+    return service;
+  };
+
+  it('waits with a suggestion for the days, and with an own list for nothing but the lexicon', () => {
+    const service = create({ 'data/units.json': NO_ANSWER_YET });
+
+    expect(service.ready()).toBe(false);
+    expect(service.state({ kind: 'day', id: '1' })).toBe('loading');
+    expect(service.state({ kind: 'playlist', id: 'pl-1' })).toBe('ready');
+  });
+
+  it('asks again for what failed', () => {
+    let online = false;
+    const answer = (file: string) => () => (online ? FILES[file] : undefined);
+    const service = create({
+      'data/units.json': answer('data/units.json'),
+      'data/lexicon.json': answer('data/lexicon.json')
+    });
+    expect(service.state({ kind: 'day', id: '1' })).toBe('failed');
+
+    online = true;
+    service.retry();
+    expect(service.state({ kind: 'day', id: '1' })).toBe('ready');
+    expect(service.next()?.ref).toEqual({ kind: 'day', id: '1' });
+  });
+
+  it('does not know a deck by the name of a method', () => {
+    const service = create({});
+
+    expect(service.resolve({ kind: 'filter', id: 'constructor' }, 'translation')).toBeNull();
   });
 });

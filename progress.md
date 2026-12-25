@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-25 by the Orchestrator · **Now:** `v0.3.0` is released; the structure of the learning area is next
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** `v0.3.0` is released, the new structure of the learning area is in `dev`
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -30,6 +30,19 @@ Every agent reads this file at the start and updates its task at the end of a st
 - [x] **4. Release:** the owner has read the ten words, and the landing page no longer promises a path to the ÖIF exam. Merged into `main`, tag `v0.3.0`.
 
 Moved behind the release: **course days,** archive, return to an earlier release. Before that a way to load only exercises into the database is needed, because after the first edit the seed does not run at all. No more words are entered either, until it is decided whether the word schema changes (see the decisions).
+
+## Next: structure of the learning area
+
+The menu had six equal entries and four settings, and no page said what to do first.
+
+- [x] Menu with Today, Words and Profile; Course appears with the first day. On a phone it is a bar at the lower edge
+- [x] Today: one deck, one button, continues with the deck that was opened last
+- [x] Lexicon and own lists in one section, each with a button that starts the training
+- [x] Training on a screen of its own, with the deck in the address
+- [x] Settings on the profile page; the old addresses redirect
+- [x] Independent review, merged into `dev` after the fixes ([review](./drafts/checks.md))
+- [ ] New screenshots for the README, after the review
+- [ ] Spaced repetition, so that Today has something to offer when every word is known. Waits for the decision about the word schema
 
 ## Next: prototype for one occupation
 
@@ -70,8 +83,8 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 
 - [ ] Show the correct answer after a mistake
 - [ ] Restore the state "completed" in runners for exercises finished in earlier sessions
-- [ ] Deck of difficult words: a correct answer removes the word before the result is shown, and focus is lost after the last word (`decks.service.ts`)
-- [ ] A failed load is not explained: the lexicon stays at "Loading…", days and roadmap are empty, and own word lists do not open without `lexicon.json`
+- [ ] A failed load of days or roadmap is not explained, the pages stay empty (the lexicon says so)
+- [ ] An unknown address shows a blank page: there is no "not found" page yet
 - [ ] A day that does not exist: the tab says "Day 1" while the page says "Unit not found"
 - [ ] German inside course texts is marked with the language of the course (hints, some roadmap topics)
 - [ ] Placeholders and labels in the menu language inside fields with `lang="de"`
@@ -113,6 +126,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 | 2026-12-24 | This repository stays public under MIT as the prototype. The company part and everything sensitive go into a private repository |
 | 2026-12-25 | Ten words are enough for `v0.3.0`; course days are no condition for the release |
 | 2026-12-25 | The word schema may be replaced after a test of how vocabulary is best presented. Then the words are removed once more and all parts change. Own word lists in the browser have to survive that |
+| 2026-12-25 | One learning app for private learners and staff of companies, with different content; a company gets a cabinet of its own, configured and not generated per customer. It is built in the private repository |
 | 2026-12-25 | Phones get an application of their own, probably in Flutter. A word list inside a link was turned down for that |
 
 ## Finished

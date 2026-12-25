@@ -13,13 +13,23 @@ export const de: Translations = {
     germanOnly: 'Diese Seite gibt es nur auf Deutsch.'
   },
   aside: {
-    menu: 'Menü',
-    navLexicon: 'Lexikon',
-    navTrainer: 'Trainer',
-    navPlaylists: 'Wortlisten',
-    navUnits: 'Einheiten',
-    navProfile: 'Profil',
-    navRoadmap: 'Roadmap'
+    today: 'Heute',
+    words: 'Wörter',
+    course: 'Kurs',
+    profile: 'Profil'
+  },
+  today: {
+    title: 'Heute',
+    loading: 'Wird geladen…',
+    known: {
+      translation: 'Wörter, die Sie können:',
+      gender: 'Wörter, deren Genus Sie können:',
+      plural: 'Wörter, deren Plural Sie können:'
+    },
+    start: 'Starten',
+    continue: 'Weiterlernen',
+    others: 'Etwas anderes wählen',
+    allKnown: 'Sie können hier schon alle Wörter.'
   },
   themeToggle: {
     dark: 'Dunkel',
@@ -71,9 +81,11 @@ export const de: Translations = {
   },
   profilePage: {
     title: 'Profil',
-    text: 'Entwurf: Ein Bereich über den Benutzer erscheint hier später.',
+    text: 'Ihr Niveau und das Aussehen der Website. Alles hier bleibt in diesem Browser.',
     levelHeading: 'Ihr Niveau',
-    levelHint: 'Bestimmt, was das Lexikon zeigt: dieses Niveau und alles darunter. Später kommt es aus der Einstufung — vorerst wird es hier gesetzt.'
+    levelHint: 'Bestimmt, was das Lexikon zeigt: dieses Niveau und alles darunter. Später kommt es aus der Einstufung — vorerst wird es hier gesetzt.',
+    languageHeading: 'Sprache der Menüs',
+    displayHeading: 'Darstellung'
   },
   roadmapPage: {
     title: 'Roadmap',
@@ -94,7 +106,12 @@ export const de: Translations = {
     exercisesLabel: 'Übungen'
   },
   trainerPage: {
-    title: 'Trainer'
+    title: 'Trainer',
+    leave: 'Zurück zu „Heute“',
+    gone: 'Diese Wörter gibt es hier nicht mehr.',
+    loadError: 'Diese Wörter konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.',
+    noMistakes: 'In diesem Modus sind keine Fehler mehr übrig.',
+    toWords: 'Zu den Wörtern'
   },
   playlistsPage: {
     title: 'Wortlisten',
@@ -177,6 +194,7 @@ export const de: Translations = {
     tabWords: 'Wörter',
     tabPhrases: 'Wendungen',
     loading: 'Lexikon wird geladen…',
+    loadError: 'Das Lexikon konnte nicht geladen werden. Bitte versuchen Sie es später noch einmal. Ihre eigenen Wortlisten funktionieren weiter.',
     empty: 'Für dieses Niveau ist hier noch nichts.',
     austrian: 'Österreichisch',
     close: 'Schließen',
@@ -258,13 +276,9 @@ export const de: Translations = {
     },
     wordsLabel: { one: 'Wort', other: 'Wörter' },
     knownLabel: 'gekonnt',
-    nothingForMode: 'Nichts für diesen Modus',
-    noPlaylists: 'Noch keine Listen — legen Sie die erste an.',
     createPlaylist: 'Liste anlegen',
-    createHint: 'eigene Wörter und Übersetzungen',
     edit: 'Bearbeiten',
-    editAria: 'Liste bearbeiten ',
-    changeDeck: 'Liste wechseln'
+    editAria: 'Liste bearbeiten '
   },
   playlistEditor: {
     title: 'Wortliste',

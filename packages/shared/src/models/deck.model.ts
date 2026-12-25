@@ -1,9 +1,11 @@
 import type { Word } from './word.model';
 
 /** The four axes a set of words can come from. */
-export type DeckKind = 'playlist' | 'day' | 'level' | 'filter';
+export const DECK_KINDS = ['playlist', 'day', 'level', 'filter'] as const;
+export type DeckKind = (typeof DECK_KINDS)[number];
 
-export type TrainerMode = 'translation' | 'gender' | 'plural';
+export const TRAINER_MODES = ['translation', 'gender', 'plural'] as const;
+export type TrainerMode = (typeof TRAINER_MODES)[number];
 
 export interface DeckRef {
   kind: DeckKind;
@@ -15,7 +17,9 @@ export interface DeckSummary {
   ref: DeckRef;
   title: string;
   subtitle: string | null;
-  /** Words in the deck that the current mode can actually drill. */
+  /** The mode the counts are for, and the one a session starts in. */
+  mode: TrainerMode;
+  /** Words in the deck that this mode can actually drill. */
   total: number;
   known: number;
   percent: number;

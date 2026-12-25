@@ -30,11 +30,12 @@ export class PageNavigation {
   }
 
   private onNavigated(url: string): void {
-    const [path] = url.split('#');
+    const [path] = url.split(/[?#]/);
     const previous = this.path;
     this.path = path;
 
-    // The first page is the browser's own business; a new anchor is the same page.
+    // The first page is the browser's own business; a new
+    // anchor or parameter, like the mode of a training session, is the same page.
     if (previous === null || previous === path) return;
 
     this.navigated.set(true);

@@ -103,6 +103,8 @@ describe('ContentLang', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    // Menus in another language than the course: <html> does not cover up a missing mark then.
+    localStorage.setItem('o-servus-locale', 'de');
     vi.restoreAllMocks();
     stubDialog();
     const files = marked({ ...FILES, 'data/units.json': UNITS, 'data/exercises/day-1.json': EXERCISES });
@@ -110,11 +112,12 @@ describe('ContentLang', () => {
   });
 
   it.each([
-    ['/learning/lexicon', 2],
-    ['/learning/units', 1],
-    ['/learning/units/1', 11],
-    ['/learning/trainer', 1],
-    ['/learning/roadmap', 7]
+    ['/learning', 2],
+    ['/learning/words', 2],
+    ['/learning/course', 1],
+    ['/learning/course/1', 11],
+    ['/learning/train/day/1', 1],
+    ['/learning/course/map', 7]
   ])('should mark every course text on %s', async (url, count) => {
     await open(url);
 
@@ -122,9 +125,9 @@ describe('ContentLang', () => {
   });
 
   it.each([
-    ['/learning/lexicon', '.lexeme-row', 4],
-    ['/learning/roadmap', '.roadmap__level:first-of-type li .roadmap-node', 11],
-    ['/learning/roadmap', '.roadmap-node--exam', 9]
+    ['/learning/words', '.lexeme-row', 4],
+    ['/learning/course/map', '.roadmap__level:first-of-type li .roadmap-node', 11],
+    ['/learning/course/map', '.roadmap-node--exam', 9]
   ])('should mark the details opened on %s with %s', async (url, button, count) => {
     const { fixture } = await open(url);
     [...host.querySelectorAll<HTMLElement>(button)].at(-1)?.click();
@@ -137,9 +140,7 @@ describe('ContentLang', () => {
   it('should mark a day deck and the answer of the trainer', async () => {
     // The first word, the one with an example.
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const { fixture } = await open('/learning/trainer');
-    [...host.querySelectorAll<HTMLElement>('.deck')].find((deck) => deck.textContent?.includes(MARK))?.click();
-    await fixture.whenStable();
+    const { fixture } = await open('/learning/train/day/1');
     host.querySelector<HTMLElement>('.trainer .btn--primary')?.click();
     await fixture.whenStable();
 
@@ -149,11 +150,7 @@ describe('ContentLang', () => {
 
   it('should mark the translation next to an answer', async () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
-    const { fixture } = await open('/learning/trainer');
-    [...host.querySelectorAll<HTMLElement>('.deck-picker .toggle')].at(1)?.click();
-    await fixture.whenStable();
-    [...host.querySelectorAll<HTMLElement>('.deck')].find((deck) => deck.textContent?.includes(MARK))?.click();
-    await fixture.whenStable();
+    const { fixture } = await open('/learning/train/day/1?mode=gender');
     host.querySelector<HTMLElement>('.trainer__card button')?.click();
     await fixture.whenStable();
 
@@ -162,7 +159,8 @@ describe('ContentLang', () => {
   });
 
   it("should not claim a language for the learner's own words", async () => {
-    TestBed.inject(PlaylistsService).addList('Mine', [
+    const lists = TestBed.inject(PlaylistsService);
+    lists.addList('Mine', [
       {
         term: 'Rucksack',
         article: 'der',
@@ -173,9 +171,7 @@ describe('ContentLang', () => {
         isAustrian: true
       }
     ]);
-    const { fixture } = await open('/learning/trainer');
-    host.querySelector<HTMLElement>('.deck--editable')?.click();
-    await fixture.whenStable();
+    const { fixture } = await open(`/learning/train/playlist/${lists.playlists()[0].id}`);
     host.querySelector<HTMLElement>('.trainer .btn--primary')?.click();
     await fixture.whenStable();
 
@@ -187,11 +183,11 @@ describe('ContentLang', () => {
     expect(example?.textContent).toBe('The backpack is heavy.');
     expect(example?.closest('[lang]')).toBe(document.documentElement);
     expect(host.querySelector('.trainer__example')?.textContent).toBe('Der Rucksack ist schwer.');
-    expect(host.querySelector('.trainer .badge')?.textContent).toBe('Austrian');
+    expect(host.querySelector('.trainer .badge')?.textContent).toBe('Österreichisch');
   });
 
   it('should mark the translations in the playlist editor', async () => {
-    const { fixture } = await open('/learning/playlists');
+    const { fixture } = await open('/learning/words/lists');
     host.querySelector<HTMLElement>('.playlists__create')?.click();
     await fixture.whenStable();
     const search = host.querySelector<HTMLInputElement>('#dict-search');
