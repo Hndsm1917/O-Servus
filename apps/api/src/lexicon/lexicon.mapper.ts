@@ -52,6 +52,19 @@ export interface LexemeUnitRow {
   day: number;
 }
 
+/** Joins the rows of all words; examples and days arrive already sorted. */
+export function toLexemes(rows: LexemeRow[], exampleRows: ExampleRow[], unitRows: LexemeUnitRow[]): Lexeme[] {
+  const examples = groupBy(exampleRows, (row) => row.lexeme_id);
+  const days = groupBy(unitRows, (row) => row.lexeme_id);
+  return rows.map((row) =>
+    toLexeme(
+      row,
+      examples.get(row.id) ?? [],
+      (days.get(row.id) ?? []).map(({ day }) => day),
+    ),
+  );
+}
+
 // The CHECK constraints in the migrations guarantee these values, so the
 // string columns are narrowed to the shared union types here and only here.
 export function toLexeme(

@@ -1,0 +1,454 @@
+<section class="page word-editor">
+  <header class="word-editor__head">
+    <a class="link" routerLink="/words" queryParamsHandling="preserve">
+      {{ inSelection() ? texts.editor.backToSelection : texts.editor.back }}
+    </a>
+    <h1 class="page__title">
+      @if (title(); as name) {
+        <span lang="de">{{ name }}</span>
+      } @else {
+        {{ isNew() ? texts.editor.newTitle : texts.list.untitled }}
+      }
+    </h1>
+  </header>
+
+  @if (failure(); as problem) {
+    <div class="notice notice--danger" role="alert">
+      <p class="notice__title">{{ texts.failures[problem.reason] }}</p>
+      @if (problem.detail) {
+        <p class="notice__text">{{ problem.detail }}</p>
+      }
+      @if (problem.reason === 'conflict' || (!loaded() && problem.reason !== 'gone')) {
+        <p class="notice__text">
+          <button class="btn btn--secondary btn--sm" type="button" (click)="reload()">
+            {{ problem.reason === 'conflict' ? texts.editor.reload : texts.retry }}
+          </button>
+        </p>
+      }
+    </div>
+  }
+
+  @if (!loaded()) {
+    @if (!failure()) {
+      <p class="page__empty">{{ texts.loading }}</p>
+    }
+  } @else {
+    <div class="word-editor__columns">
+      <!-- Enter in a field saves a draft; finishing a word takes the button. -->
+      <form class="word-editor__form" id="word-form" novalidate (submit)="$event.preventDefault(); save()">
+        <section class="panel" aria-labelledby="word-main">
+          <h2 class="panel__title" id="word-main">{{ texts.editor.main }}</h2>
+
+          <app-text-field
+            textLang="de"
+            [label]="texts.editor.headword"
+            [hint]="texts.editor.headwordHint"
+            [error]="errorOf('headword-missing') ?? errorOf('duplicate')"
+            [value]="content().headword"
+            (valueChange)="patch({ headword: $event })"
+          />
+
+          <div aria-live="polite">
+            @if (twins().length + renaming().length > 0) {
+              <p class="word-editor__twins">
+                {{ texts.editor.duplicate }}
+                @for (twin of twins(); track twin.id) {
+                  <a class="link" [routerLink]="['/words', twin.id]" queryParamsHandling="preserve">
+                    <span lang="de">{{ displayTitle(twin.content) }}</span>
+                    @if (twin.content.partOfSpeech; as part) {
+                      ({{ texts.partsOfSpeech[part] }})
+                    }
+                  </a>
+                }
+                @for (word of renaming(); track word.id) {
+                  <a class="link" [routerLink]="['/words', word.id]" queryParamsHandling="preserve" lang="de">{{
+                    displayTitle(word.content)
+                  }}</a>
+                  {{ texts.editor.renaming }}
+                }
+              </p>
+            }
+          </div>
+
+          <app-text-field
+            [label]="texts.editor.translation"
+            [maxLength]="200"
+            [error]="errorOf('translation-missing')"
+            [value]="content().translation"
+            (valueChange)="patch({ translation: $event })"
+          />
+
+          <div class="word-editor__row">
+            <app-select-field
+              [label]="texts.editor.partOfSpeech"
+              [options]="parts"
+              [empty]="texts.editor.choose"
+              [error]="errorOf('part-of-speech-missing')"
+              [value]="content().partOfSpeech ?? ''"
+              (valueChange)="setPartOfSpeech($event)"
+            />
+            <app-select-field
+              [label]="texts.editor.level"
+              [options]="levels"
+              [empty]="texts.editor.choose"
+              [error]="errorOf('level-missing')"
+              [value]="content().level ?? ''"
+              (valueChange)="setLevel($event)"
+            />
+            <app-select-field
+              [label]="texts.editor.kind"
+              [options]="kinds"
+              [value]="content().kind"
+              (valueChange)="setKind($event)"
+            />
+          </div>
+        </section>
+
+        @switch (content().partOfSpeech) {
+          @case ('noun') {
+            <section class="panel" aria-labelledby="word-noun">
+              <h2 class="panel__title" id="word-noun">{{ texts.editor.noun }}</h2>
+
+              <fieldset
+                class="choices choices--row"
+                [attr.aria-describedby]="errorOf('article-missing') ? 'word-article-error' : null"
+              >
+                <legend class="field__label word-editor__legend">{{ texts.editor.article }}</legend>
+                @for (article of articles; track article) {
+                  <label class="choice">
+                    <input
+                      class="choice__input"
+                      type="radio"
+                      name="article"
+                      [checked]="noun().article === article"
+                      (change)="patchNoun({ article })"
+                    />
+                    <span class="choice__text" lang="de">{{ article }}</span>
+                  </label>
+                }
+                @if (errorOf('article-missing'); as message) {
+                  <p class="field__error" id="word-article-error">{{ message }}</p>
+                }
+              </fieldset>
+
+              <div class="word-editor__row">
+                <app-text-field
+                  textLang="de"
+                  [label]="texts.editor.plural"
+                  [hint]="texts.editor.pluralHint"
+                  [disabled]="noun().noPlural"
+                  [error]="errorOf('plural-unconfirmed')"
+                  [value]="noun().plural ?? ''"
+                  (valueChange)="patchNoun({ plural: $event || null })"
+                />
+                <label class="choice word-editor__beside">
+                  <input
+                    #noPlural
+                    class="choice__input"
+                    type="checkbox"
+                    [checked]="noun().noPlural"
+                    (change)="setNoPlural(noPlural.checked)"
+                  />
+                  <span class="choice__text">{{ texts.editor.noPlural }}</span>
+                </label>
+              </div>
+
+              <app-text-field
+                textLang="de"
+                [label]="texts.editor.genitive"
+                [hint]="texts.editor.genitiveHint"
+                [value]="noun().genitive ?? ''"
+                (valueChange)="patchNoun({ genitive: $event || null })"
+              />
+            </section>
+          }
+          @case ('verb') {
+            <section class="panel" aria-labelledby="word-verb">
+              <h2 class="panel__title" id="word-verb">{{ texts.editor.verb }}</h2>
+              @if (errorOf('verb-forms-incomplete'); as message) {
+                <p class="field__error">{{ message }}</p>
+              }
+
+              <h3 class="word-editor__subtitle">{{ texts.editor.present }}</h3>
+              <div class="word-editor__row">
+                @for (person of persons; track person) {
+                  <app-text-field
+                    textLang="de"
+                    labelLang="de"
+                    [label]="texts.editor.pronouns[person]"
+                    [value]="verb().present[person]"
+                    (valueChange)="patchPresent(person, $event)"
+                  />
+                }
+              </div>
+
+              <div class="word-editor__row">
+                <app-text-field
+                  textLang="de"
+                  labelLang="de"
+                  [label]="texts.editor.praeteritum"
+                  [value]="verb().praeteritum"
+                  (valueChange)="patchVerb({ praeteritum: $event })"
+                />
+                <app-text-field
+                  textLang="de"
+                  labelLang="de"
+                  [label]="texts.editor.partizip2"
+                  [value]="verb().partizip2"
+                  (valueChange)="patchVerb({ partizip2: $event })"
+                />
+                <app-select-field
+                  [label]="texts.editor.auxiliary"
+                  [options]="auxiliaries"
+                  [empty]="texts.editor.choose"
+                  [value]="verb().auxiliary ?? ''"
+                  (valueChange)="setAuxiliary($event)"
+                />
+              </div>
+
+              <div class="word-editor__row">
+                <label class="choice">
+                  <input
+                    #separable
+                    class="choice__input"
+                    type="checkbox"
+                    [checked]="verb().separable"
+                    (change)="patchVerb({ separable: separable.checked })"
+                  />
+                  <span class="choice__text">{{ texts.editor.separable }}</span>
+                </label>
+                <label class="choice">
+                  <input
+                    #irregular
+                    class="choice__input"
+                    type="checkbox"
+                    [checked]="verb().irregular"
+                    (change)="patchVerb({ irregular: irregular.checked })"
+                  />
+                  <span class="choice__text">{{ texts.editor.irregular }}</span>
+                </label>
+              </div>
+            </section>
+          }
+          @case ('adjective') {
+            <section class="panel" aria-labelledby="word-adjective">
+              <h2 class="panel__title" id="word-adjective">{{ texts.editor.adjective }}</h2>
+              <div class="word-editor__row">
+                <app-text-field
+                  textLang="de"
+                  [label]="texts.editor.comparative"
+                  [value]="adjective().comparative ?? ''"
+                  (valueChange)="patchDegrees({ comparative: $event || null })"
+                />
+                <app-text-field
+                  textLang="de"
+                  [label]="texts.editor.superlative"
+                  [hint]="texts.editor.superlativeHint"
+                  [value]="adjective().superlative ?? ''"
+                  (valueChange)="patchDegrees({ superlative: $event || null })"
+                />
+              </div>
+            </section>
+          }
+        }
+
+        <section class="panel" aria-labelledby="word-austria">
+          <h2 class="panel__title" id="word-austria">{{ texts.editor.austria }}</h2>
+          <label class="choice">
+            <input
+              #austrian
+              class="choice__input"
+              type="checkbox"
+              [checked]="content().isAustrian"
+              (change)="patch({ isAustrian: austrian.checked })"
+            />
+            <span class="choice__text">{{ texts.editor.isAustrian }}</span>
+          </label>
+          @if (content().isAustrian || content().standardVariant) {
+            <app-text-field
+              textLang="de"
+              [label]="texts.editor.standardVariant"
+              [value]="content().standardVariant ?? ''"
+              (valueChange)="patch({ standardVariant: $event || null })"
+            />
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="word-examples">
+          <h2 class="panel__title" id="word-examples">{{ texts.editor.examples }}</h2>
+          @if (errorOf('example-incomplete'); as message) {
+            <p class="field__error">{{ message }}</p>
+          }
+
+          @if (content().examples.length > 0) {
+            <ol class="word-editor__examples">
+              @for (example of content().examples; track example.id) {
+                <li class="word-editor__example">
+                  <fieldset #box class="word-editor__fieldset" tabindex="-1">
+                    <legend class="field__label word-editor__legend">{{ texts.editor.example($index + 1) }}</legend>
+                    <app-text-field
+                      textLang="de"
+                      [label]="texts.editor.sentence"
+                      [maxLength]="500"
+                      [value]="example.text"
+                      (valueChange)="patchExample(example.id, { text: $event })"
+                    />
+                    <app-text-field
+                      [label]="texts.editor.sentenceTranslation"
+                      [maxLength]="500"
+                      [value]="example.translation"
+                      (valueChange)="patchExample(example.id, { translation: $event })"
+                    />
+                    <div class="word-editor__buttons">
+                      @if (!$first) {
+                        <button
+                          class="btn btn--ghost btn--sm"
+                          type="button"
+                          [attr.aria-label]="texts.editor.up($index + 1)"
+                          (click)="moveExample($index, -1, box)"
+                        >
+                          ↑
+                        </button>
+                      }
+                      @if (!$last) {
+                        <button
+                          class="btn btn--ghost btn--sm"
+                          type="button"
+                          [attr.aria-label]="texts.editor.down($index + 1)"
+                          (click)="moveExample($index, 1, box)"
+                        >
+                          ↓
+                        </button>
+                      }
+                      <button
+                        class="btn btn--ghost btn--sm"
+                        type="button"
+                        [attr.aria-label]="texts.editor.remove($index + 1)"
+                        (click)="removeExample(example.id)"
+                      >
+                        {{ texts.editor.removeShort }}
+                      </button>
+                    </div>
+                  </fieldset>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="panel__text">{{ texts.editor.noExamples }}</p>
+          }
+
+          @if (content().examples.length < 20) {
+            <div>
+              <button #add class="btn btn--secondary btn--sm" type="button" (click)="addExample()">
+                {{ texts.editor.addExample }}
+              </button>
+            </div>
+          }
+        </section>
+
+        <section class="panel" aria-labelledby="word-media">
+          <h2 class="panel__title" id="word-media">{{ texts.editor.media }}</h2>
+          <app-text-field
+            type="url"
+            [label]="texts.editor.imageUrl"
+            [hint]="texts.editor.mediaHint"
+            [maxLength]="500"
+            [error]="mediaError(content().imageUrl)"
+            [value]="content().imageUrl ?? ''"
+            (valueChange)="patch({ imageUrl: $event.trim() || null })"
+          />
+          <app-text-field
+            type="url"
+            [label]="texts.editor.audioUrl"
+            [hint]="texts.editor.mediaHint"
+            [maxLength]="500"
+            [error]="mediaError(content().audioUrl)"
+            [value]="content().audioUrl ?? ''"
+            (valueChange)="patch({ audioUrl: $event.trim() || null })"
+          />
+        </section>
+
+        <section class="panel" aria-labelledby="word-usage">
+          <h2 class="panel__title" id="word-usage">{{ texts.editor.usage }}</h2>
+          <p class="panel__text">{{ texts.editor.days(word()?.dayIds ?? []) }}</p>
+        </section>
+      </form>
+
+      <div class="word-editor__side">
+        <section class="word-editor__status" [attr.aria-label]="texts.editor.statusLabel">
+          <p>{{ texts.editor.states[state()] }}</p>
+
+          <div class="word-editor__buttons">
+            <button class="btn btn--primary" type="button" (click)="markReady()">{{ texts.editor.markReady }}</button>
+            <button class="btn btn--secondary" type="submit" form="word-form">{{ texts.editor.save }}</button>
+          </div>
+
+          <!-- Stays in the DOM while empty: a live region only announces changes. -->
+          <div #result class="word-editor__result" role="status" tabindex="-1">
+            @if (outcome(); as result) {
+              <div
+                class="notice"
+                [class.notice--success]="result === 'saved' || result === 'ready'"
+                [class.notice--warning]="result === 'incomplete' || result === 'media'"
+              >
+                <p class="notice__title">{{ texts.editor.outcomes[result] }}</p>
+                @if (result === 'incomplete') {
+                  <ul class="notice__text word-editor__issues">
+                    @for (issue of errors(); track issue.code) {
+                      <li>{{ texts.issues[issue.code] }}</li>
+                    }
+                  </ul>
+                }
+              </div>
+            } @else if (busy()) {
+              <p class="word-editor__unsaved">{{ texts.editor.busy }}</p>
+            } @else if (dirty()) {
+              <p class="word-editor__unsaved">{{ texts.editor.unsaved }}</p>
+            }
+          </div>
+
+          @if (outcome() !== 'incomplete' && errors().length > 0) {
+            <h2 class="word-editor__subtitle">{{ texts.editor.errorsHeading }}</h2>
+            <ul class="word-editor__issues">
+              @for (issue of errors(); track issue.code) {
+                <li>{{ texts.issues[issue.code] }}</li>
+              }
+            </ul>
+          }
+          @if (warnings().length > 0) {
+            <h2 class="word-editor__subtitle">{{ texts.editor.warningsHeading }}</h2>
+            <ul class="word-editor__issues">
+              @for (issue of warnings(); track issue.code) {
+                <li>{{ texts.issues[issue.code] }}</li>
+              }
+            </ul>
+          }
+
+          <div class="word-editor__buttons">
+            @if (next(); as following) {
+              <a class="btn btn--ghost btn--sm" [routerLink]="['/words', following.id]" queryParamsHandling="preserve">
+                {{ inSelection() ? texts.editor.nextInSelection : texts.editor.next }}
+              </a>
+            }
+            @if (word()) {
+              <a class="btn btn--ghost btn--sm" routerLink="/words/new" queryParamsHandling="preserve">
+                {{ texts.list.add }}
+              </a>
+            }
+            @if (canDiscard()) {
+              <button class="btn btn--ghost btn--sm" type="button" (click)="discard()">
+                {{ word()?.ready ? texts.editor.discard : texts.editor.deleteDraft }}
+              </button>
+            }
+          </div>
+        </section>
+
+        <app-word-preview
+          [content]="content()"
+          [imageUrl]="word()?.content?.imageUrl ?? null"
+          [audioUrl]="word()?.content?.audioUrl ?? null"
+        />
+      </div>
+    </div>
+  }
+</section>

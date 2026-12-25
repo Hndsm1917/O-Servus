@@ -12,7 +12,7 @@
 // numeric/length bounds (correctIndex range, minSentences > 0) are enforced afterwards by the
 // validator (scripts/validate-data.mjs). The JSON Schema mirrors packages/shared/src/models/unit.model.ts.
 import Anthropic from '@anthropic-ai/sdk';
-import { readFile, writeFile, access } from 'node:fs/promises';
+import { readFile, writeFile, access, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateDataset, validateExerciseFile } from './validate-data.mjs';
@@ -71,18 +71,18 @@ export function buildExerciseSchema() {
   return obj({ exercises: nonEmptyArray({ anyOf: variants }) });
 }
 
-export function buildPrompt(unit, words) {
+export function buildPrompt(unit, lexemes) {
   const theory = unit.grammarSummary
     .map((b) => (b.type === 'example' ? `Example: ${b.text}` : b.text))
     .join('\n');
-  const wordLines = words
-    .map((w) => `- ${w.id} | ${[w.gender, w.term].filter(Boolean).join(' ')} | ${w.translation}`)
+  const wordLines = lexemes
+    .map((l) => `- ${l.id} | ${[l.noun?.article, l.headword].filter(Boolean).join(' ')} | ${l.translation}`)
     .join('\n');
 
   const system =
-    'You are a content author for an Austrian-German (Austrian standard, A1-A2) course for Russian speakers. ' +
+    'You are a content author for an Austrian-German (Austrian standard, A1-A2) course taught in English. ' +
     'Write exercises strictly grounded in the unit theory and vocabulary given. German content is correct, ' +
-    'natural and Austrian where relevant; instructions and checklists are in Russian. Return only JSON matching the schema.';
+    'natural and Austrian where relevant; instructions and checklists are in English. Return only JSON matching the schema.';
 
   const user = [
     `Unit id: ${unit.id} (day ${unit.day}, week ${unit.week})`,
@@ -97,7 +97,7 @@ export function buildPrompt(unit, words) {
     'Produce 4-6 exercises as {"exercises": [...]}. Requirements:',
     `- Every "id" starts with "${unit.id}-" and all ids are unique (e.g. "${unit.id}-gap").`,
     '- Include a mix of types: transform and/or gap-fill, multiple-choice, one free-production (minSentences >= 3, with sampleAnswers and checklist), one speaking (prompts + checklist), and one word-drill (mode "gender" or "translation").',
-    '- transform/gap-fill/multiple-choice: 4-8 items each; gap-fill "textBefore"/"textAfter" surround the gap, "answer" fills it, "hint" is a short Russian/grammar hint; use "accepted" only for genuinely equivalent answers.',
+    '- transform/gap-fill/multiple-choice: 4-8 items each; gap-fill "textBefore"/"textAfter" surround the gap, "answer" fills it, "hint" is a short English/grammar hint; use "accepted" only for genuinely equivalent answers.',
     '- multiple-choice: 3-4 options, "correctIndex" is the zero-based index of the one correct option.',
     '- word-drill "wordIds" may only contain ids from the word list above (or be omitted).',
     '- Do not teach grammar that is absent from the theory.'
@@ -164,13 +164,12 @@ export function parseModelOutput(unitId, text) {
  */
 export async function generate({ day, dryRun = false, force = false, dataDir = DATA_DIR, client, model, log = console.log }) {
   const units = await readJson(path.join(dataDir, 'units.json'));
-  const words = await readJson(path.join(dataDir, 'words.json'));
   const lexicon = await readJson(path.join(dataDir, 'lexicon.json'));
   const unit = units.find((u) => u.day === day);
   if (!unit) throw new Error(`No unit with day ${day} in units.json`);
 
-  const wordById = new Map(words.map((w) => [w.id, w]));
-  const unitWords = unit.wordIds.map((id) => wordById.get(id)).filter(Boolean);
+  const lexemeById = new Map(lexicon.lexemes.map((l) => [l.id, l]));
+  const unitWords = unit.wordIds.map((id) => lexemeById.get(id)).filter(Boolean);
   const { system, user } = buildPrompt(unit, unitWords);
   const schema = buildExerciseSchema();
   model = model || process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
@@ -219,8 +218,7 @@ export async function generate({ day, dryRun = false, force = false, dataDir = D
     if (Array.isArray(list)) for (const e of list) if (e && typeof e.id === 'string') seenIds.set(e.id, file);
   }
   const errors = validateExerciseFile(unit.id, exercises, {
-    wordIdSet: new Set(words.map((w) => w.id)),
-    lexemeIdSet: new Set(lexicon.lexemes.map((l) => l.id)),
+    lexemeIdSet: new Set(lexemeById.keys()),
     seenIds
   });
   if (errors.length > 0) {
@@ -230,9 +228,10 @@ export async function generate({ day, dryRun = false, force = false, dataDir = D
   }
 
   // Problems elsewhere are not this run's fault: report as warnings only.
-  const rest = validateDataset({ units, words, lexicon, exercisesByFile: others });
+  const rest = validateDataset({ units, lexicon, exercisesByFile: others });
   const warnings = rest.errors.map((e) => `(other data) ${e}`);
 
+  await mkdir(path.dirname(outPath), { recursive: true });
   await writeFile(outPath, JSON.stringify(exercises, null, 2) + '\n');
   log(`Wrote ${exercises.length} exercises to ${path.relative(process.cwd(), outPath)}. Review with git diff.`);
   for (const w of warnings) console.warn(`  warning: ${w}`);

@@ -1,0 +1,202 @@
+<section class="page release">
+  <header class="page__head">
+    <h1 class="page__title">{{ texts.release.title }}</h1>
+    <p class="page__lead">{{ texts.release.lead }}</p>
+  </header>
+
+  @if (failure(); as problem) {
+    <div class="notice notice--danger" role="alert">
+      <p class="notice__title">
+        {{ problem.reason === 'conflict' ? texts.release.conflict : texts.failures[problem.reason] }}
+      </p>
+      @if (problem.detail) {
+        <p class="notice__text">{{ problem.detail }}</p>
+      }
+      <p class="notice__text">
+        <button class="btn btn--secondary btn--sm" type="button" (click)="load()">{{ texts.retry }}</button>
+      </p>
+    </div>
+  }
+
+  @if (outdated()) {
+    <div class="notice notice--warning" role="alert">
+      <p class="notice__title">{{ texts.release.outdated }}</p>
+    </div>
+  }
+
+  <!-- Stays in the DOM while empty: a live region only announces changes. -->
+  <div role="status">
+    @if (done(); as release) {
+      <div class="notice notice--success">
+        <p class="notice__title">{{ texts.release.done(release.id) }}</p>
+        <p class="notice__text">{{ texts.release.doneHint }}</p>
+      </div>
+    }
+  </div>
+
+  @if (preview(); as next) {
+    <section class="page__section" aria-labelledby="release-changes">
+      <h2 class="page__heading" id="release-changes">{{ texts.release.changes }}</h2>
+
+      @if (next.drafts > 0) {
+        <p>
+          {{ texts.release.drafts(next.drafts) }}
+          <a class="link" routerLink="/words" [queryParams]="{ gap: 'drafts' }">{{ texts.release.showDrafts }}</a>
+        </p>
+      }
+
+      @if (nothing()) {
+        <div class="notice">
+          <p class="notice__title">{{ texts.release.nothing }}</p>
+          <p class="notice__text">{{ texts.release.nothingHint }}</p>
+        </div>
+      }
+
+      @if (next.lexemes.added.length > 0) {
+        <!-- Closed when long: the first release has every word of the course. -->
+        <details [open]="next.lexemes.added.length <= 30">
+          <summary class="release__summary">
+            <h3 class="release__subtitle">{{ texts.release.added(next.lexemes.added.length) }}</h3>
+          </summary>
+          <ul class="release__words release__words--columns">
+            @for (word of next.lexemes.added; track word.id) {
+              <li>
+                <a class="link" lang="de" [routerLink]="['/words', word.id]">{{ title(word) }}</a>
+                {{ word.translation }}
+              </li>
+            }
+          </ul>
+        </details>
+      }
+
+      @if (next.lexemes.removed.length > 0) {
+        <h3 class="release__subtitle">{{ texts.release.removed(next.lexemes.removed.length) }}</h3>
+        <ul class="release__words">
+          @for (word of next.lexemes.removed; track word.id) {
+            <li>
+              <span lang="de">{{ title(word) }}</span>
+              {{ word.translation }}
+            </li>
+          }
+        </ul>
+      }
+
+      @if (changedWords().length > 0) {
+        <h3 class="release__subtitle">{{ texts.release.changed(changedWords().length) }}</h3>
+        @for (word of changedWords(); track word.id) {
+          <div class="release__scroll" role="region" tabindex="0" [attr.aria-label]="word.title">
+            <table class="release__table">
+              <caption>
+                <a class="link" lang="de" [routerLink]="['/words', word.id]">{{ word.title }}</a>
+              </caption>
+              <thead>
+                <tr>
+                  <td></td>
+                  <th scope="col">{{ texts.release.before }}</th>
+                  <th scope="col">{{ texts.release.after }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (field of word.fields; track field.label) {
+                  <tr>
+                    <th scope="row">{{ field.label }}</th>
+                    <td>{{ field.before }}</td>
+                    <td>{{ field.after }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+
+      @if (next.units.added.length + next.units.removed.length + changedUnits().length > 0) {
+        <h3 class="release__subtitle">{{ texts.release.units }}</h3>
+        <ul class="release__words">
+          @for (unit of next.units.added; track unit.id) {
+            <li>{{ unit.title }} ({{ texts.release.unitAdded }})</li>
+          }
+          @for (unit of next.units.removed; track unit.id) {
+            <li>{{ unit.title }} ({{ texts.release.unitRemoved }})</li>
+          }
+          @for (unit of changedUnits(); track unit.id) {
+            <li>
+              {{ unit.title }} ({{ texts.release.unitChanged }})
+              @for (field of unit.fields; track field.label) {
+                <p class="release__field">{{ field.label }}: {{ field.before }} → {{ field.after }}</p>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      @if (next.blocked.length > 0) {
+        <div class="notice notice--warning">
+          <p class="notice__title">{{ texts.release.blocked }}</p>
+          <ul class="notice__text release__words">
+            @for (word of next.blocked; track word.id) {
+              <li>
+                <a class="link" lang="de" [routerLink]="['/words', word.id]">{{ word.headword }}</a>
+                @for (issue of word.issues; track issue.code) {
+                  {{ texts.issues[issue.code] }}
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      } @else if (!nothing()) {
+        <form class="release__form" novalidate (submit)="$event.preventDefault(); publish()">
+          <app-text-field
+            [label]="texts.release.note"
+            [hint]="texts.release.noteHint"
+            [maxLength]="500"
+            [(value)]="note"
+          />
+          <div>
+            <button class="btn btn--primary" type="submit">{{ texts.release.publish }}</button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <section class="page__section" aria-labelledby="release-history">
+      <h2 class="page__heading" id="release-history">{{ texts.release.history }}</h2>
+
+      @if (releases().length === 0) {
+        <p class="page__empty">{{ texts.release.noHistory }}</p>
+      } @else {
+        <div class="release__scroll" role="region" tabindex="0" [attr.aria-label]="texts.release.history">
+          <table class="release__table">
+            <thead>
+              <tr>
+                <th scope="col">{{ texts.release.columns.id }}</th>
+                <th scope="col">{{ texts.release.columns.date }}</th>
+                <th scope="col">{{ texts.release.columns.note }}</th>
+                <th scope="col">{{ texts.release.columns.words }}</th>
+                <th scope="col">{{ texts.release.columns.days }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (release of releases(); track release.id) {
+                <tr>
+                  <th scope="row">
+                    {{ release.id }}
+                    @if (release.current) {
+                      <span class="badge badge--neutral">{{ texts.release.current }}</span>
+                    }
+                  </th>
+                  <td>{{ date(release.createdAt) }}</td>
+                  <td>{{ release.note || texts.none }}</td>
+                  <td>{{ release.lexemes }}</td>
+                  <td>{{ release.units }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  } @else if (!failure()) {
+    <p class="page__empty">{{ texts.loading }}</p>
+  }
+</section>

@@ -24,7 +24,7 @@ export type FilterDeckId = 'all' | 'nouns' | 'austrian' | 'hard';
 
 /**
  * Turns the four axes the user can pick from — their own playlists, the days
- * of the course, the Lektionen the vocabulary is grouped by, and a few
+ * of the course, the levels the vocabulary is grouped by, and a few
  * standing filters — into one uniform list of decks.
  *
  * Days and levels deliberately coexist: a day is the unit of work, a level is
@@ -41,8 +41,7 @@ export class DecksService {
 
   private readonly units = toSignal(this.unitsService.getUnits(), { initialValue: [] as Unit[] });
 
-  // Lexemes carry a CEFR level rather than a Notion "Lektion", so this axis
-  // now groups by level — which is also the gradation the learner sees.
+  // By CEFR level, the gradation the learner sees.
   private readonly levels = computed(() => {
     const byLevel = new Map<string, string[]>();
 
@@ -56,11 +55,15 @@ export class DecksService {
     );
   });
 
-  /** Every deck the picker shows, with counts already narrowed to one mode. */
+  /**
+   * Every deck the picker shows, with counts already narrowed to one mode. A group
+   * with nothing in it is left out; playlists stay, new ones are made there.
+   */
   groups(mode: TrainerMode): DeckGroup[] {
     const t = this.locale.t().decks;
+    const noWords = this.index.all().length === 0;
 
-    return [
+    const groups: DeckGroup[] = [
       {
         id: 'playlists',
         title: t.groupPlaylists,
@@ -91,7 +94,7 @@ export class DecksService {
       {
         id: 'filters',
         title: t.groupFilters,
-        decks: (['all', 'nouns', 'austrian', 'hard'] as FilterDeckId[]).map((id) =>
+        decks: (noWords ? [] : (['all', 'nouns', 'austrian', 'hard'] as FilterDeckId[])).map((id) =>
           this.summarise(
             { kind: 'filter', id },
             t.filterTitles[id],
@@ -102,6 +105,8 @@ export class DecksService {
         )
       }
     ];
+
+    return groups.filter((group) => group.id === 'playlists' || group.decks.length > 0);
   }
 
   /** Resolves a picked deck to its words. Null when it no longer exists. */

@@ -1,5 +1,5 @@
 // WCAG 2.2 contrast gate for the design tokens (docs/design-system.md).
-// Resolves apps/web/src/styles/_tokens.scss + _surfaces.scss for every
+// Resolves packages/styles/_tokens.scss + _surfaces.scss for every
 // surface × theme × contrast mode the way a browser would, then checks PAIRS.
 // Usage: pnpm check:contrast [--all]   (exit 1 on failures; --all prints every pair)
 import { readFile } from 'node:fs/promises';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const STYLES_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  '../apps/web/src/styles'
+  '../packages/styles'
 );
 
 // 'core' is the page without data-surface: what the app uses until a layout opts in.

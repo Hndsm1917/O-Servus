@@ -19,8 +19,8 @@ test('schema covers every exercise type and is strict', () => {
 
 test('prompt mentions unit id and words; ids get prefixed', () => {
   const unit = { id: 'day-9', day: 9, week: 2, title: 'T', grammarSummary: [{ type: 'paragraph', text: 'x' }] };
-  const { user } = buildPrompt(unit, [{ id: 'w1', term: 'Haus', gender: 'das', translation: 'дом' }]);
-  assert.match(user, /w1 \| das Haus \| дом/);
+  const { user } = buildPrompt(unit, [{ id: 'w1', headword: 'Haus', noun: { article: 'das' }, translation: 'house' }]);
+  assert.match(user, /w1 \| das Haus \| house/);
   assert.deepEqual(normalizeExercises('day-9', [{ id: 'gap' }, { id: 'day-9-x' }]).map((e) => e.id), ['day-9-gap', 'day-9-x']);
 });
 
@@ -43,8 +43,7 @@ async function fixture({ withDay2File = false } = {}) {
   tempDirs.push(dir);
   await mkdir(path.join(dir, 'exercises'));
   await writeFile(path.join(dir, 'units.json'), JSON.stringify([unitOf(1), unitOf(2), unitOf(3)]));
-  await writeFile(path.join(dir, 'words.json'), JSON.stringify([{ id: 'w1', term: 'Haus', gender: 'das', translation: 'дом' }]));
-  await writeFile(path.join(dir, 'lexicon.json'), JSON.stringify({ lexemes: [{ id: 'w1', headword: 'Haus', translation: 'дом' }] }));
+  await writeFile(path.join(dir, 'lexicon.json'), JSON.stringify({ lexemes: [{ id: 'w1', headword: 'Haus', translation: 'house' }] }));
   await writeFile(path.join(dir, 'exercises', 'day-1.json'), JSON.stringify([goodDrill('day-1-words')]));
   if (withDay2File) await writeFile(path.join(dir, 'exercises', 'day-2.json'), JSON.stringify([goodDrill('day-2-words')]));
   return dir;

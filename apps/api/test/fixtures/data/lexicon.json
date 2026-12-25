@@ -1,0 +1,173 @@
+{
+  "locale": "en",
+  "userLevel": "A2",
+  "lexemes": [
+    {
+      "id": "please",
+      "kind": "word",
+      "level": "A1",
+      "headword": "bitte",
+      "partOfSpeech": "expression",
+      "translation": "please",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1
+      ],
+      "examples": []
+    },
+    {
+      "id": "tram",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Straßenbahn",
+      "partOfSpeech": "noun",
+      "translation": "tram",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        1,
+        4
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Straßenbahnen",
+        "genitive": "der Straßenbahn"
+      },
+      "examples": [
+        {
+          "id": "ex-tram-1",
+          "text": "Die Straßenbahn kommt.",
+          "translation": "The tram is coming.",
+          "audioUrl": null
+        },
+        {
+          "id": "ex-tram-2",
+          "text": "Wo hält die Straßenbahn?",
+          "translation": "Where does the tram stop?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "milk",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Milch",
+      "partOfSpeech": "noun",
+      "translation": "milk",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2
+      ],
+      "noun": {
+        "article": "die",
+        "plural": null,
+        "genitive": null
+      },
+      "examples": []
+    },
+    {
+      "id": "go",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gehen",
+      "partOfSpeech": "verb",
+      "translation": "to go",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        2,
+        4
+      ],
+      "verb": {
+        "auxiliary": "sein",
+        "separable": false,
+        "irregular": true,
+        "present": {
+          "ich": "gehe",
+          "du": "gehst",
+          "er": "geht",
+          "wir": "gehen",
+          "ihr": "geht",
+          "sie": "gehen"
+        },
+        "praeteritum": "ging",
+        "partizip2": "gegangen"
+      },
+      "examples": []
+    },
+    {
+      "id": "good",
+      "kind": "word",
+      "level": "A1",
+      "headword": "gut",
+      "partOfSpeech": "adjective",
+      "translation": "good",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3
+      ],
+      "adjective": {
+        "comparative": "besser",
+        "superlative": "am besten"
+      },
+      "examples": []
+    },
+    {
+      "id": "bag",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Sackerl",
+      "partOfSpeech": "noun",
+      "translation": "bag",
+      "isAustrian": true,
+      "standardVariant": "Tüte",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [
+        3,
+        4
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Sackerl",
+        "genitive": null
+      },
+      "examples": [
+        {
+          "id": "ex-bag-1",
+          "text": "Brauchen Sie ein Sackerl?",
+          "translation": "Do you need a bag?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "order",
+      "kind": "phrase",
+      "level": "A2",
+      "headword": "Ich hätte gern …",
+      "partOfSpeech": "expression",
+      "translation": "I would like …",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": []
+    }
+  ]
+}

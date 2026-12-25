@@ -41,6 +41,9 @@ export class LexiconService {
   /** Everything the catalog holds, including levels the learner has not reached. */
   readonly all = computed<Lexeme[]>(() => this.response()?.lexemes ?? []);
 
+  /** The catalog has arrived and holds nothing: the course is being rebuilt. */
+  readonly empty = computed(() => this.loaded() && this.all().length === 0);
+
   /** What this learner is allowed to see — their level and every level below. */
   readonly unlocked = computed(() =>
     this.all().filter((lexeme) => isUnlocked(lexeme.level, this.userLevel.level()))

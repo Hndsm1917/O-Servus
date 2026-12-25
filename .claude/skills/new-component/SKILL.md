@@ -1,97 +1,88 @@
 ---
 name: new-component
-description: Создаёт новый standalone Angular компонент по стандарту O-Servus (TS + HTML + SCSS + spec)
+description: Creates a new Angular component in the O-Servus style (TS, HTML, SCSS, spec). Use when a new component is needed in apps/web or apps/admin.
 ---
 
-# Навык: Создание нового компонента
+# New component
 
-## Когда использовать
+## 1. Choose the place
 
-Когда нужно создать новый Angular standalone компонент в проекте O-Servus.
+- Used by several features: `src/app/core/`
+- Part of one feature: `src/app/features/<feature>/`
+- The folder and the files have the name of the component in kebab-case: `word-card/word-card.ts`.
 
-## Шаги
+Look into `packages/styles/components/` and `/style-guide` first. A class like `.card` or `.notice` may already do the job.
 
-### 1. Определи расположение
+## 2. Create the files
 
-- Переиспользуемый UI → `src/app/core/`
-- Фича-специфичный → `src/app/features/<feature>/`
-- Имя в kebab-case: `word-card`, `exercise-runner`, `progress-bar`
+`word-card.ts`
 
-### 2. Создай файлы
-
-**`<name>.ts`**
 ```typescript
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import type { Word } from '@o-servus/shared';
 
 @Component({
-  selector: 'os-<name>',
-  templateUrl: './<name>.html',
-  styleUrl: './<name>.scss',
-  standalone: true,
-  imports: [],
+  selector: 'app-word-card',
+  templateUrl: './word-card.html',
+  styleUrl: './word-card.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class <NamePascalCase>Component {
-  // signals-based state here
+export class WordCard {
+  readonly word = input.required<Word>();
 }
 ```
 
-**`<name>.html`** — шаблон с BEM-классами:
+`word-card.html`
+
 ```html
-<div class="<name>">
-  <!-- content -->
-</div>
+<article class="word-card">
+  <p class="word-card__term" lang="de">{{ word().term }}</p>
+</article>
 ```
 
-**`<name>.scss`** — строго BEM:
+`word-card.scss`
+
 ```scss
-.{name} {
-  // block styles
+.word-card {
+  padding: var(--space-md);
 
-  &__element {
-    // element styles
-  }
-
-  &--modifier {
-    // modifier styles
+  &__term {
+    font-size: var(--fs-h3);
   }
 }
 ```
 
-**`<name>.spec.ts`**:
+`word-card.spec.ts`
+
 ```typescript
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { <NamePascalCase>Component } from './<name>';
+import { TestBed } from '@angular/core/testing';
+import type { Word } from '@o-servus/shared';
 
-describe('<NamePascalCase>Component', () => {
-  let component: <NamePascalCase>Component;
-  let fixture: ComponentFixture<<NamePascalCase>Component>;
+import { axeViolations } from '../../../../testing/axe';
+import { WordCard } from './word-card';
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [<NamePascalCase>Component],
-    }).compileComponents();
+const WORD: Word = {
+  id: 'w1', term: 'Tag', plural: 'die Tage', gender: 'der', article: 'der', partOfSpeech: 'Nomen',
+  translation: 'day', example: null, exampleTranslation: null, unit: null, isAustrian: false
+};
 
-    fixture = TestBed.createComponent(<NamePascalCase>Component);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+describe('WordCard', () => {
+  it('shows the German word and marks it as German', async () => {
+    const fixture = TestBed.createComponent(WordCard);
+    fixture.componentRef.setInput('word', WORD);
+    await fixture.whenStable();
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[lang="de"]')?.textContent).toBe('Tag');
+    expect(await axeViolations(host)).toEqual([]);
   });
 });
 ```
 
-### 3. Зарегистрируй в родительском компоненте
+A test that only checks that the component exists is not enough.
 
-Добавь в `imports: []` родительского компонента.
+## 3. Finish
 
-### 4. Проверь
-
-```bash
-pnpm lint && pnpm lint:styles && pnpm test
-```
-
-### 5. Обнови progress.md
-
-Запиши созданный компонент и его путь.
+- Texts of the site go into `core/i18n/translations/en.ts`, `de.ts` and `types.ts`; texts of the admin into `core/texts.ts`.
+- Add the component to `imports` of its parent. A page also needs a lazy route with a `title` key.
+- Run `pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test`.

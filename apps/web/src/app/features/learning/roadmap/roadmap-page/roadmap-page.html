@@ -1,8 +1,14 @@
 <section class="page page--narrow">
   <header class="page__head">
     <h1 class="page__title">{{ locale.t().roadmapPage.title }}</h1>
-    <p class="page__lead">{{ locale.t().roadmapPage.text }}</p>
+    @if (!empty()) {
+      <p class="page__lead">{{ locale.t().roadmapPage.text }}</p>
+    }
   </header>
+
+  @if (empty()) {
+    <app-course-empty />
+  }
 
   <div class="roadmap">
     @for (level of levels(); track level.id) {

@@ -1,23 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
+import type { LevelId, LexiconResponse } from '@o-servus/shared';
 import { type Kysely, sql, type Transaction } from 'kysely';
 import type { DB } from '../database/db.generated.js';
-import { readSnapshot } from '../database/snapshot.js';
+import { currentLexicon, readSnapshot } from '../database/snapshot.js';
 import type { Database } from '../database/create-db.js';
 import { DATABASE } from '../database/database.module.js';
-import type { ExampleRow, LexemeRow, LexemeUnitRow } from './lexicon.mapper.js';
+import { type ExampleRow, type LexemeRow, type LexemeUnitRow, toLexemes } from './lexicon.mapper.js';
 
 export interface LexiconMeta {
   /** Locale the content was authored in; the fallback for every other request. */
   defaultLocale: string;
   userLevel: string;
-}
-
-export interface LexiconSnapshot {
-  locale: string;
-  userLevel: string;
-  lexemes: LexemeRow[];
-  examples: ExampleRow[];
-  lexemeUnits: LexemeUnitRow[];
 }
 
 type Q = Kysely<DB> | Transaction<DB>;
@@ -27,25 +20,31 @@ export class LexiconRepository {
   constructor(@Inject(DATABASE) private readonly db: Database) {}
 
   /**
-   * Everything the response needs, read in one read-only REPEATABLE READ
-   * transaction so a concurrent seed cannot produce a half-old, half-new body.
-   * `null` means the content has not been seeded.
+   * What learners read, in one read-only REPEATABLE READ transaction so a
+   * concurrent seed cannot produce a half-old, half-new body: the current
+   * release, or the tables until there is one. `null` means nothing is loaded.
    */
-  loadSnapshot(requestedLocale: string | undefined): Promise<LexiconSnapshot | null> {
-    return readSnapshot(this.db, async (trx) => {
-        const meta = await this.findMeta(trx);
-        if (!meta) return null;
-        const locale =
-          requestedLocale && (await this.hasTranslations(trx, requestedLocale))
-            ? requestedLocale
-            : meta.defaultLocale;
-        const [lexemes, examples, lexemeUnits] = await Promise.all([
-          this.findLexemes(trx, locale, meta.defaultLocale),
-          this.findExamples(trx, locale, meta.defaultLocale),
-          this.findLexemeUnits(trx),
-        ]);
-        return { locale, userLevel: meta.userLevel, lexemes, examples, lexemeUnits };
-      });
+  loadPublished(requestedLocale: string | undefined): Promise<LexiconResponse | null> {
+    return readSnapshot(
+      this.db,
+      async (trx) => (await currentLexicon(trx)) ?? (await this.readTables(trx, requestedLocale)),
+    );
+  }
+
+  /** The word tables, including words that are ready but not published yet. */
+  async readTables(trx: Transaction<DB>, requestedLocale?: string): Promise<LexiconResponse | null> {
+    const meta = await this.findMeta(trx);
+    if (!meta) return null;
+    const locale =
+      requestedLocale && (await this.hasTranslations(trx, requestedLocale))
+        ? requestedLocale
+        : meta.defaultLocale;
+    const [lexemes, examples, lexemeUnits] = await Promise.all([
+      this.findLexemes(trx, locale, meta.defaultLocale),
+      this.findExamples(trx, locale, meta.defaultLocale),
+      this.findLexemeUnits(trx),
+    ]);
+    return { locale, userLevel: meta.userLevel as LevelId, lexemes: toLexemes(lexemes, examples, lexemeUnits) };
   }
 
   private async findMeta(db: Q): Promise<LexiconMeta | null> {

@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
 import type { EnvironmentProviders } from '@angular/core';
 import type { Exercise, Lexeme, LexiconResponse, Roadmap, RoadmapTopic, Unit } from '@o-servus/shared';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 
 const LEXEME: Lexeme = {
   id: 'tram',
@@ -65,6 +65,9 @@ const ROADMAP: Roadmap = {
   }))
 };
 
+/** As an answer: the request stays open. `whenStable` then waits forever, use `detectChanges`. */
+export const NO_ANSWER_YET = Symbol('no answer yet');
+
 /** Every answer by its address. */
 export const FILES: Record<string, unknown> = {
   'data/lexicon.json': LEXICON,
@@ -82,10 +85,13 @@ export function provideLearningData(files: Record<string, unknown> = {}): Enviro
 
   return provideHttpClient(
     withInterceptors([
-      (request) =>
-        request.url in answers
-          ? of(new HttpResponse({ body: answers[request.url] }))
-          : throwError(() => new HttpErrorResponse({ status: 404, url: request.url }))
+      (request) => {
+        if (!(request.url in answers)) {
+          return throwError(() => new HttpErrorResponse({ status: 404, url: request.url }));
+        }
+        const answer = answers[request.url];
+        return answer === NO_ANSWER_YET ? NEVER : of(new HttpResponse({ body: answer }));
+      }
     ])
   );
 }

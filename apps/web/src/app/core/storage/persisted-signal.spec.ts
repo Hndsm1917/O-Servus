@@ -98,4 +98,54 @@ describe('persistedSignal', () => {
     expect(runs).toBe(1);
     expect([...state()]).toEqual(['a']);
   });
+
+  describe('shared between tabs', () => {
+    const open = (): WritableSignal<ReadonlySet<string>> =>
+      persistedSignal<ReadonlySet<string>>(KEY, {
+        fallback: new Set<string>(),
+        ...storageCodecs.stringSet,
+        shared: true
+      });
+    const add = (state: WritableSignal<ReadonlySet<string>>, item: string): void =>
+      state.update((items) => new Set([...items, item]));
+    const tell = (key: string | null): boolean => window.dispatchEvent(new StorageEvent('storage', { key }));
+
+    it('adds to what another tab has stored in the meantime', () => {
+      const [first, second] = [open(), open()];
+      add(first, 'a');
+      add(second, 'b');
+      add(first, 'c');
+      expect([...first()]).toEqual(['a', 'b', 'c']);
+      expect(localStorage.getItem(KEY)).toBe('["a","b","c"]');
+    });
+
+    it('follows a change of another tab as soon as the browser reports it', () => {
+      const [first, second] = [open(), open()];
+      add(first, 'a');
+      tell('o-servus-other');
+      expect(second().size).toBe(0);
+      tell(KEY);
+      expect([...second()]).toEqual(['a']);
+    });
+
+    it('keeps what it has when the storage is emptied, damaged or full', () => {
+      const state = open();
+      add(state, 'a');
+      localStorage.clear();
+      tell(KEY);
+      add(state, 'b');
+      localStorage.setItem(KEY, '{not json');
+      tell(KEY);
+      expect([...state()]).toEqual(['a', 'b']);
+
+      add(state, 'c');
+      const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('quota');
+      });
+      add(state, 'd');
+      add(state, 'e');
+      setItem.mockRestore();
+      expect([...state()]).toEqual(['a', 'b', 'c', 'd', 'e']);
+    });
+  });
 });

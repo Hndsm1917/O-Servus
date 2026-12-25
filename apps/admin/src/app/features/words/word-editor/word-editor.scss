@@ -1,0 +1,122 @@
+.word-editor {
+  max-width: 84em;
+  gap: 1.5em;
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    align-items: flex-start;
+  }
+
+  &__columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24em);
+    gap: 2em;
+    align-items: start;
+  }
+
+  &__form,
+  &__side,
+  &__status,
+  &__examples,
+  &__fieldset {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  // The state and the buttons stay in sight while the form scrolls.
+  &__side {
+    position: sticky;
+    top: 1em;
+    max-height: calc(100vh - 2em);
+    gap: 1.5em;
+    overflow-y: auto;
+
+    // Room for focus rings, which the scroll box would cut.
+    padding: 0.25em;
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(11em, 100%), 1fr));
+    gap: 1em;
+    align-items: start;
+  }
+
+  // Next to a field that has a label above.
+  &__beside {
+    margin-top: 1.75em;
+  }
+
+  &__legend {
+    margin-bottom: 0.5em;
+    padding: 0;
+  }
+
+  &__fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  &__example {
+    padding: 1em;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+  }
+
+  &__subtitle {
+    font-size: var(--fs-body);
+    font-weight: 700;
+  }
+
+  &__twins {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 0.75em;
+    font-size: var(--fs-caption);
+  }
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+  }
+
+  &__issues {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25em;
+    padding-left: 1.25em;
+    list-style: disc;
+  }
+
+  // Takes focus to be read out, it is not a control.
+  &__result:focus {
+    outline: none;
+  }
+
+  &__result:empty {
+    margin-top: -1em;
+  }
+
+  &__unsaved {
+    color: var(--color-text-secondary);
+  }
+
+  @media (width < 60em) {
+    &__columns {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__side {
+      position: static;
+      max-height: none;
+      overflow: visible;
+    }
+  }
+}

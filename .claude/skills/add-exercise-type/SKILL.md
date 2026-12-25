@@ -1,62 +1,59 @@
 ---
 name: add-exercise-type
-description: Добавляет новый тип раннера упражнений (transform, gap-fill, multiple-choice и т.д.) в O-Servus
+description: Adds a new exercise type to O-Servus, from the shared model to the runner. Use when the course needs a type besides transform, gap-fill, multiple-choice, free-production, speaking and word-drill.
 ---
 
-# Навык: Добавление типа упражнения
+# New exercise type
 
-## Когда использовать
+Read [`docs/exercises-architecture.md`](../../../docs/exercises-architecture.md) first. A new type crosses several ownership areas, so the Orchestrator does it or splits it up.
 
-Когда нужно реализовать один из типов из `docs/exercises-architecture.md`:
-`transform` | `gap-fill` | `multiple-choice` | `free-production` | `speaking`
+## 1. Model
 
-(тип `word-drill` уже реализован через существующий WordsTrainer)
+Add an interface with a literal `type` to `packages/shared/src/models/unit.model.ts` and put it into the union `Exercise`.
 
-## Шаги
+## 2. Data tools
 
-### 1. Прочитай архитектуру
+- `scripts/validate-data.mjs`: `EXERCISE_TYPES`, `ALLOWED_KEYS`, `ALLOWED_ITEM_KEYS` and a case in the check of an exercise.
+- `scripts/generate-exercises.mjs`: a variant in `buildExerciseSchema` and a sentence in the prompt.
+- The tests of both scripts.
 
-Прочитай `docs/exercises-architecture.md` §2 и §3 — типы и модель данных.
+## 3. API
 
-### 2. Проверь наличие тестового JSON
+- A new migration that extends the `CHECK` constraint on `exercises.type`, with a working `down`. Existing migrations are not edited.
+- The enum in `apps/api/src/common/openapi-schemas.ts`.
 
-```bash
-ls public/data/exercises/
-```
+## 4. Runner
 
-Если `day-15.json` нет — сначала сгенерируй (skill: generate-exercises).
+Folder: `apps/web/src/app/features/learning/units/exercises/exercise-<type>/`. Create the files with the skill `new-component`. If the type can be checked item by item, extend `ExerciseItems` instead of writing a runner.
 
-### 3. Создай компонент раннера
+Every runner has the same interface:
 
-Путь: `src/app/features/learning/exercises/<type>-runner/`
-
-Файлы: `.ts`, `.html`, `.scss`, `.spec.ts` (см. skill: new-component)
-
-**Интерфейс раннера** — все раннеры принимают одинаковый Input:
 ```typescript
-@Input() exercise!: Extract<Exercise, { type: '<type>' }>;
-@Output() completed = new EventEmitter<{ score?: number }>();
+readonly exercise = input.required<MyExercise>();
+/** Persisted completion state; a true -> false flip (day reset) resets the runner. */
+readonly done = input(false);
+readonly completed = output<void>();
 ```
 
-### 4. Зарегистрируй в ExerciseRunnerComponent
+- `completed` fires once.
+- The main button is never disabled. Pressed too early, it says what is missing.
+- Course texts carry `appContentLang`, German carries `lang="de"`.
+- A message that replaces the pressed button takes the focus (`appFocusOnRender`).
 
-Файл: `src/app/features/learning/exercises/exercise-runner/`
+Then add a `@case` to the `@switch` in `unit-page.html` and the texts to `core/i18n/translations/`.
 
-Добавь в switch-case или `@if` по `exercise.type`.
+## 5. Tests
 
-### 5. Напиши тесты
+- a correct and an incorrect answer, `accepted[]` if the type has it
+- `completed` fires exactly once
+- a reset of the day clears the runner
+- `axeViolations(host)` is empty
 
-Минимум:
-- Рендерится с валидными данными
-- Эмитит `completed` при правильном ответе
-- Эмитит `completed` при пропуске (если применимо)
-
-### 6. Проверь
+## 6. Finish
 
 ```bash
-pnpm lint && pnpm lint:styles && pnpm test
+pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm test && pnpm test:scripts && pnpm validate:data
+DATABASE_URL=postgres:///o_servus_test pnpm test:e2e
 ```
 
-### 7. Обнови progress.md
-
-Запиши реализованный тип, путь к компоненту, статус тестов.
+Add the type to the table in `docs/exercises-architecture.md`.

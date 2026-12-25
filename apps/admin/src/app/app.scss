@@ -1,0 +1,46 @@
+.shell {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em 2em;
+    align-items: center;
+    padding: 0.75em clamp(1.25em, 3vw, 2.5em);
+    border-bottom: var(--border-width) solid var(--color-border);
+    background: var(--color-surface-sunken);
+  }
+
+  &__logo {
+    font-weight: 700;
+  }
+
+  &__nav {
+    display: flex;
+    gap: 0.25em;
+  }
+
+  &__link {
+    padding: 0.5em 0.75em;
+    border-bottom: 0.1875em solid transparent;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+
+    &:hover {
+      color: var(--color-text-primary);
+    }
+
+    // The line marks the current page without relying on colour.
+    &--active {
+      border-bottom-color: var(--border-selected);
+      color: var(--text-accent);
+      font-weight: 700;
+    }
+  }
+
+  &__main {
+    flex-grow: 1;
+  }
+}

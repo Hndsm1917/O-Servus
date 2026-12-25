@@ -1,0 +1,115 @@
+<section class="preview" aria-labelledby="preview-title">
+  <h2 class="preview__label" id="preview-title">{{ texts.editor.preview }}</h2>
+
+  @if (title(); as name) {
+    <div>
+      @if (content().level; as level) {
+        <p class="preview__level">{{ level }}</p>
+      }
+      <p class="preview__word" lang="de">{{ name }}</p>
+      <p class="preview__translation">{{ content().translation || texts.none }}</p>
+    </div>
+
+    <div class="preview__badges">
+      @if (content().partOfSpeech; as part) {
+        <span class="badge badge--neutral">{{ texts.partsOfSpeech[part] }}</span>
+      }
+      @if (content().isAustrian) {
+        <span class="badge badge--label">{{ texts.editor.austrianBadge }}</span>
+      }
+      @if (verb()?.irregular) {
+        <span class="badge badge--neutral">{{ texts.editor.irregular }}</span>
+      }
+      @if (verb()?.separable) {
+        <span class="badge badge--neutral">{{ texts.editor.separable }}</span>
+      }
+    </div>
+
+    @if (content().standardVariant; as standard) {
+      <p>
+        {{ texts.editor.standardVariant }}
+        <strong lang="de">{{ standard }}</strong>
+      </p>
+    }
+
+    @if (imageUrl(); as url) {
+      <img class="preview__image" [src]="url" [alt]="content().headword" />
+    }
+    @if (audioUrl(); as url) {
+      <audio controls [src]="url"></audio>
+    }
+
+    @if (noun(); as forms) {
+      <h3 class="preview__heading">{{ texts.editor.formsHeading }}</h3>
+      <dl class="preview__rows">
+        <div class="preview__row">
+          <dt>{{ texts.editor.plural }}</dt>
+          @if (forms.plural) {
+            <dd lang="de">{{ forms.plural }}</dd>
+          } @else {
+            <dd>{{ forms.noPlural ? texts.editor.noPlural : texts.none }}</dd>
+          }
+        </div>
+        @if (forms.genitive) {
+          <div class="preview__row">
+            <dt>{{ texts.editor.genitive }}</dt>
+            <dd lang="de">{{ forms.genitive }}</dd>
+          </div>
+        }
+      </dl>
+    }
+
+    @if (verb(); as forms) {
+      <h3 class="preview__heading">{{ texts.editor.presentHeading }}</h3>
+      <dl class="preview__rows">
+        @for (row of present(forms); track row.pronoun) {
+          <div class="preview__row">
+            <dt lang="de">{{ row.pronoun }}</dt>
+            <dd lang="de">{{ row.form || texts.none }}</dd>
+          </div>
+        }
+      </dl>
+      <h3 class="preview__heading">{{ texts.editor.formsHeading }}</h3>
+      <dl class="preview__rows">
+        <div class="preview__row">
+          <dt lang="de">{{ texts.editor.praeteritum }}</dt>
+          <dd lang="de">{{ forms.praeteritum || texts.none }}</dd>
+        </div>
+        <div class="preview__row">
+          <dt lang="de">{{ texts.editor.perfekt }}</dt>
+          <dd lang="de">{{ forms.auxiliary ?? texts.none }} {{ forms.partizip2 || texts.none }}</dd>
+        </div>
+      </dl>
+    }
+
+    @if (degrees(); as forms) {
+      <h3 class="preview__heading">{{ texts.editor.degreesHeading }}</h3>
+      <dl class="preview__rows">
+        <div class="preview__row">
+          <dt>{{ texts.editor.comparative }}</dt>
+          <dd lang="de">{{ forms.comparative ?? texts.none }}</dd>
+        </div>
+        <div class="preview__row">
+          <dt>{{ texts.editor.superlative }}</dt>
+          <dd lang="de">{{ forms.superlative ?? texts.none }}</dd>
+        </div>
+      </dl>
+    }
+
+    <h3 class="preview__heading">{{ texts.editor.examples }}</h3>
+    @if (content().examples.length === 0) {
+      <p class="page__empty">{{ texts.editor.noExamples }}</p>
+    } @else {
+      <ul class="preview__examples">
+        @for (example of content().examples; track example.id) {
+          <li class="preview__example">
+            <p lang="de">{{ example.text || texts.none }}</p>
+            <p class="preview__example-translation">{{ example.translation || texts.none }}</p>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="page__empty">{{ texts.editor.previewNoWord }}</p>
+  }
+</section>

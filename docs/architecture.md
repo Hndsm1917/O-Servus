@@ -1,0 +1,94 @@
+# Architecture
+
+> **Status:** site, admin and content API are built; accounts, server progress and AI at runtime are not · **Updated:** 2026-12-25
+
+## Overview
+
+```mermaid
+flowchart LR
+  subgraph Editor["Editor's computer"]
+    Admin[apps/admin]
+    Api[apps/api]
+    Db[(PostgreSQL)]
+    Gen[scripts/generate-exercises]
+  end
+  subgraph Repo["Git repository"]
+    Json["apps/web/public/data<br/>lexicon, units, exercises, roadmap"]
+  end
+  subgraph Public["GitHub Pages"]
+    Web[apps/web]
+    Store[(localStorage)]
+  end
+  Admin -->|/api/admin| Api
+  Api --> Db
+  Db -->|pnpm content:export| Json
+  Claude[Claude API] --> Gen
+  Json -->|theory and words| Gen
+  Gen -->|validated exercises| Json
+  Json -->|build and deploy| Web
+  Api -.->|"/api, when apiBaseUrl is set"| Web
+  Web <--> Store
+```
+
+The public site is static. It needs neither the API nor the database, which today run only on the editor's computer and in CI.
+
+| Package | Contains |
+|---|---|
+| `apps/web` | Landing, learning area (lexicon, trainer, playlists, units, roadmap, profile), legal pages, UI kit at `/style-guide` |
+| `apps/admin` | Word list, word editor with preview, releases |
+| `apps/api` | Public content endpoints and the admin module; see its [README](../apps/api/README.md) |
+| `packages/shared` | Domain models used by all three apps |
+| `packages/styles` | Design tokens, surfaces, components and fonts; see the [design system](./design-system.md) |
+| `scripts` | Exercise generator, data validator, contrast check, check of the legal pages |
+
+## How content reaches the learner
+
+1. A word is written in the admin as a draft and marked ready ([content admin](./admin-design.md)).
+2. A **release** is an immutable snapshot of `lexicon.json` and `units.json`. Learners see releases only.
+3. `pnpm content:export` writes the current release into `apps/web/public/data`. The next commit and deploy bring it to the public site.
+4. Exercises are generated per day from the theory and the words of that day ([exercises](./exercises-architecture.md)). A person reads the diff before the commit.
+
+`core/api/content-source` is the single place where the site reads content. With an empty `apiBaseUrl`, the default, it loads the static files. With an API configured it asks the API and falls back to the static files on a network error, a 5xx answer or a timeout of 8 seconds. A 4xx answer passes through, so an unknown day is "not found" and not a silent fallback.
+
+`GET /api/lexicon`, `GET /api/units` and `GET /api/units/:unitId/exercises` return the same JSON values as the static files. Moving to the API therefore changes the source and no component.
+
+## What the browser stores
+
+Settings, playlists and progress live in `localStorage`, reached only through `persistedSignal` in `core/storage`. The privacy page lists every key, and `scripts/legal-pages.test.mjs` fails when code and page differ. The stored shapes are chosen so that they can move to a server unchanged.
+
+A word list can come from a file: `word-list-file.ts` reads CSV (semicolon, comma or tab; UTF-8, UTF-16 or Windows-1252) and JSON in the browser, without a library and without a request. The first row names the columns in English or German; a word and a translation are enough. Every row that is skipped or not taken over completely is listed with its number, and so is every column that is not used. A file always becomes a new list and changes no other. The word lists are `shared` between tabs: a change starts from what is stored, not from what the tab once read. Workbooks (`.xlsx`) are refused with advice to save as CSV, because reading them would need a new dependency. The sample is `public/samples/word-list.csv`.
+
+The page saves every list as such a file (`word-list-csv.ts`): UTF-8 with a byte order mark and semicolons, because a German Excel opens that by double click, with the names of the columns in the language of the menus. Words from the lexicon and unfinished rows are in it, rows without any text are not. The name of the list becomes the name of the file, without the characters that Windows does not allow and with at most 100 characters.
+
+Loaded again, the file gives the same words; those from the lexicon become own words. Two marks make that possible (`word-list-cell.ts`). An apostrophe in front of a text means "take it as it is": a spreadsheet would calculate `=1+1`, and the reader would take a lone dash for an empty cell. A dash in the column of the article means "none", so that *die Eltern* does not become a feminine noun. Unfinished rows, texts over the limits of the reader, exact copies and files over 2000 words or 2 MB cannot be loaded again. The editor accepts them, and the page says so when it saves: it reads each file once before it reports success.
+
+## Decisions
+
+| Decision | Why | Turned down |
+|---|---|---|
+| One TypeScript monorepo | Site, admin and API share the models in `packages/shared`; a mismatch is a compile error | Separate repositories |
+| NestJS | Dependency injection, modules and decorators work like in Angular | Fastify and Hono (no structure of their own), Express |
+| PostgreSQL | The data is relational; `jsonb` holds the polymorphic exercises | A table per exercise type |
+| Kysely, no ORM | The queries are simple, SQL stays visible, column names are checked by the compiler | Prisma, Drizzle, raw SQL with hand-written types |
+| Migrations as a separate command | The app never changes the schema when it starts | Migrating on start |
+| Static files as the default source | No infrastructure and no cost for a public demo; git keeps the content history | Serving the demo from the API |
+| Own admin | Shows what a word lacks, checks it by the same rules as the build, publishes in releases | Notion as the source of content |
+| Exercises generated offline | The API key cannot live in a browser, and a person reviews every exercise | Generation at runtime |
+| Email and password with JWT for accounts (not built) | No dependency on another provider. The price is that hashing and recovery of passwords are our own responsibility | OAuth or magic links in the first version |
+| No Kubernetes | One service and one database; a container on a platform or a server is enough | Managed cluster |
+
+## Not built yet
+
+The API was built ahead of need. It becomes necessary for the public product when at least one of these arrives:
+
+1. accounts and progress on several devices;
+2. AI feedback on free answers, because the key must stay on a server;
+3. listening exercises with audio;
+4. content that changes without a rebuild. The admin covers the editing part, but the API behind it is not deployed.
+
+Design notes for the first two:
+
+- **Progress.** Tables with composite keys `(user_id, lexeme_id, mode)` and `(user_id, exercise_id)`, which rule out duplicates. `localStorage` stays as an offline cache; on conflict the last write wins.
+- **AI feedback.** `POST /api/exercises/:id/check` calls Claude with structured outputs. Every check is stored with its answer, verdict, model and token counts: this avoids paying twice for the same answer, shows the cost and gives the learner a history. A limit per user is required.
+
+Deployment and its prerequisites are in [deployment](./deployment.md), multi-tenancy and voice in the [product requirements](./prd.md).

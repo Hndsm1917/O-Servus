@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   Injector,
   input,
@@ -17,13 +18,14 @@ import { isComplete, isOwnWord, type OwnWord, type Word, type WordGender } from 
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { Drawer } from '../../layout/drawer/drawer';
+import { LexiconService } from '../../lexicon/lexicon.service';
 import { PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
 
 const MAX_SUGGESTIONS = 8;
 
 /** A row is either a word the user owns and can edit, or a read-only one
- * borrowed from the synced dictionary. */
+ * borrowed from the course dictionary. */
 export type PlaylistRow =
   | { kind: 'own'; id: string; word: OwnWord; complete: boolean }
   | { kind: 'dictionary'; id: string; word: Word };
@@ -47,6 +49,8 @@ export class PlaylistEditor {
   private readonly injector = inject(Injector);
 
   protected readonly locale = inject(LocaleService);
+  /** Without course words there is nothing to search in. */
+  protected readonly catalogEmpty = inject(LexiconService).empty;
 
   readonly playlistId = input.required<string>();
   readonly closed = output<void>();
@@ -73,6 +77,9 @@ export class PlaylistEditor {
     });
   });
 
+  /** The row whose example is open, one at a time: a list can have 2000 of them. */
+  protected readonly detailsOf = signal<string | null>(null);
+
   protected readonly search = signal('');
 
   /** Dictionary words matching the search box, minus the ones already added. */
@@ -96,13 +103,20 @@ export class PlaylistEditor {
 
   private readonly drawer = viewChild(Drawer);
   private readonly termInputs = viewChildren<ElementRef<HTMLInputElement>>('termInput');
+  /** Says that the list was deleted in another tab. */
+  private readonly gone = viewChild<ElementRef<HTMLElement>>('gone');
+
+  constructor() {
+    // The field that had the focus went away with the list.
+    effect(() => this.gone()?.nativeElement.focus());
+  }
 
   /** "+" anywhere in the drawer adds a row, unless you're typing in a field. */
   protected onKeydown(event: KeyboardEvent): void {
     if (event.key !== '+') return;
 
     const target = event.target as HTMLElement | null;
-    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+    if (target?.matches('input:not([type=checkbox]), textarea, select')) return;
 
     event.preventDefault();
     this.addRow();
@@ -139,6 +153,22 @@ export class PlaylistEditor {
 
   protected setArticle(wordId: string, value: string): void {
     this.playlists.updateOwnWord(wordId, { article: value === '' ? null : (value as WordGender) });
+  }
+
+  protected setExample(wordId: string, example: string): void {
+    this.playlists.updateOwnWord(wordId, { example: example.trim() ? example : null });
+  }
+
+  protected setExampleTranslation(wordId: string, text: string): void {
+    this.playlists.updateOwnWord(wordId, { exampleTranslation: text.trim() ? text : null });
+  }
+
+  protected setAustrian(wordId: string, isAustrian: boolean): void {
+    this.playlists.updateOwnWord(wordId, { isAustrian });
+  }
+
+  protected toggleDetails(wordId: string): void {
+    this.detailsOf.update((open) => (open === wordId ? null : wordId));
   }
 
   protected addExisting(wordId: string): void {

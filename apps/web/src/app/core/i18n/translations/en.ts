@@ -100,7 +100,72 @@ export const en: Translations = {
     title: 'Playlists',
     lead: 'Your own lists — words from the lexicon and any phrase you picked up along the way.',
     empty: 'No playlists yet. Create one and add whatever you want to remember.',
-    train: 'Train'
+    train: 'Train',
+    load: 'Load from a file',
+    loaded: 'List added:',
+    save: 'Save as file',
+    saved: 'File created:',
+    missing: 'Words of the lexicon that are not available now and not in the file:',
+    skipped: 'Rows in the file that cannot be loaded again, because a text is missing, too long or there twice:',
+    notLoadable: 'Everything is in the file, but it cannot be loaded here again.'
+  },
+  // Loading a list has to know these names, see `word-list-file.ts`.
+  wordListFile: {
+    columns: {
+      term: 'Word',
+      article: 'Article',
+      plural: 'Plural',
+      translation: 'Translation',
+      example: 'Example',
+      exampleTranslation: 'Example translation',
+      isAustrian: 'Austrian'
+    },
+    yes: 'yes'
+  },
+  wordListImport: {
+    title: 'Word list from a file',
+    lead: 'Save your table as CSV: Excel, Google Sheets and LibreOffice can do that. The first row names the columns.',
+    required: 'Needed:',
+    requiredColumns: 'Word, Translation',
+    optional: 'If you have them:',
+    optionalColumns: 'Article, Plural, Example, Example translation, Austrian (yes)',
+    excelHint: 'In Excel choose “CSV UTF-8” when you save. Other kinds of CSV can lose letters.',
+    privacy: 'The file is read in your browser and is not sent anywhere.',
+    choose: 'Choose a file',
+    sample: 'Download a sample',
+    row: 'Row',
+    problems: 'rows to check:',
+    problemsHeading: 'Rows to check',
+    encoding: 'This file is not UTF-8. If letters look wrong below, save it again as “CSV UTF-8”.',
+    noNames: 'No names of columns were found, so the first row is taken as a word too.',
+    unused: 'Columns that are not used:',
+    preview: 'What will be added',
+    more: 'More words:',
+    add: 'Add the list',
+    noRoom: 'Your browser has no room for this list. Delete an old list or load a smaller file.',
+    fileProblems: {
+      'too-big': 'The file is larger than 2 MB.',
+      workbook: 'This is a whole workbook. Save the table as “CSV UTF-8” and choose that file.',
+      unreadable: 'This file is not a table in text form.',
+      empty: 'The file is empty.',
+      columns: 'The columns “Word” and “Translation” were not found. Their names belong in the first row.',
+      json: 'This looks like JSON but has a mistake in it.',
+      'too-many': 'The file has more than 2000 words. Split it into several lists.'
+    },
+    rowProblems: {
+      term: 'skipped, the word is missing',
+      translation: 'skipped, the translation is missing',
+      'too-long': 'skipped, one of the texts is too long',
+      extra: 'skipped, it has more cells than there are columns. Put a text with a comma or semicolon in quotation marks',
+      names: 'skipped, it repeats the names of the columns',
+      duplicate: 'skipped, the same word is there already',
+      article: 'added without the article, it is not der, die or das',
+      austrian: 'added without the mark “Austrian”, the cell says neither yes nor no',
+      example: 'the example itself is missing, so the trainer does not show its translation',
+      lines: 'one cell covers several lines. Check that no word is missing',
+      articles: 'the article before the word is not the one in its column. The column counts',
+      nested: 'one of the values is not a text and was left out'
+    }
   },
   lexicon: {
     title: 'Lexicon',
@@ -145,8 +210,13 @@ export const en: Translations = {
       expression: 'expression'
     }
   },
+  courseEmpty: {
+    title: 'We are rebuilding the course.',
+    text: 'New words and lessons, explained in English, are on the way. Until then you can practise with your own words.',
+    link: 'Make a word list'
+  },
   wordsShared: {
-    noWordsYet: 'No words yet — run the Notion sync.'
+    noWordsYet: 'No words yet.'
   },
   wordsTrainer: {
     modeTranslation: 'Translation',
@@ -200,6 +270,7 @@ export const en: Translations = {
     title: 'Playlist',
     nameLabel: 'Name',
     newPlaylistName: 'New playlist',
+    gone: 'This playlist was deleted in another tab.',
     wordsHeading: 'Words',
     colArticle: 'Article',
     colTerm: 'Word',
@@ -209,6 +280,12 @@ export const en: Translations = {
     addRow: 'Add a word',
     addHint: 'New row: “Add a word”, or just press “+”.',
     articleHint: 'The article and plural are what let a word appear in those two trainer modes.',
+    details: 'Example and Austrian mark',
+    detailsHint: 'The arrow in a row opens the example and the mark “Austrian”. In the mode “Translation” the trainer shows both with the answer.',
+    exampleMissing: 'Without an example the trainer does not show this translation.',
+    example: 'Example',
+    exampleTranslation: 'Translation of the example',
+    austrian: 'This word is Austrian',
     addExistingHeading: 'Take from the dictionary',
     searchLabel: 'Search by word or translation',
     noWords: 'Empty so far — add the first word.',
@@ -221,7 +298,7 @@ export const en: Translations = {
     hero: {
       eyebrow: 'Early access · built in Upper Austria',
       title: 'The German you actually hear in Austria',
-      lead: 'Everyday words, short daily exercises and a clear path to the ÖIF exam.'
+      lead: 'Everyday words and a trainer for your own word lists.'
     },
     quiz: {
       label: 'Three phrases from an ordinary day',
@@ -281,7 +358,7 @@ export const en: Translations = {
         { title: 'Your own word list', text: 'Heard it on the tram? Save it.' }
       ],
       open: 'Open the trainer',
-      openNote: 'No account needed. Translations are in Russian for now.'
+      openNote: 'No account needed. Try our first words or bring your own.'
     },
     path: {
       heading: 'From the first “Servus” to the exam',
@@ -301,7 +378,7 @@ export const en: Translations = {
         {
           question: 'What already works?',
           answer:
-            'The word trainer, the first 15 days of lessons with exercises, your own word lists and the map from A1 to C1. Listening, speaking and full practice exams come next.'
+            'The word trainer with your own word lists. We are rebuilding the course: words, daily lessons and the map from A1 to C1 come back step by step.'
         },
         {
           question: 'What does it cost?',
@@ -309,7 +386,7 @@ export const en: Translations = {
         },
         {
           question: 'Which language are the explanations in?',
-          answer: 'The menus are in English and German. Word translations and grammar notes are in Russian for now.'
+          answer: 'The menus are in English and German. The new course will be explained in English, other languages come later.'
         },
         { question: 'When does it open?', answer: 'There is no date yet. You can try the trainer today.' }
       ]

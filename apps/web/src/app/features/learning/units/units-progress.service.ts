@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 
 import { persistedSignal, storageCodecs } from '../../../core/storage';
 
-const STORAGE_KEY = 'o-servus-exercise-progress';
+// One key per course, this is the English one. Exercise ids repeat ("day-1-gap"),
+// so with the key of the course before it this one would open half done.
+const STORAGE_KEY = 'o-servus-exercise-progress-en';
 
 /**
  * Tracks which exercises are completed. Same single-device localStorage

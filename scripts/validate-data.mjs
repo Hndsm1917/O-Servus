@@ -1,9 +1,10 @@
-// Validates apps/web/public/data: units.json, exercises/<unit.id>.json, words.json.
+// Validates apps/web/public/data: units.json, exercises/<unit.id>.json, lexicon.json.
 // Shapes mirror packages/shared/src/models/unit.model.ts (keep in sync).
 // Usage: pnpm validate:data [--strict]   (exit 1 on errors; --strict also fails on warnings)
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lexemeIssues } from '../apps/api/src/admin/lexeme-rules.ts';
 
 const DATA_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -186,7 +187,7 @@ export function validateUnit(unit, where = 'unit') {
  * Checks one exercises file. `seenIds` (Map id -> file) is shared across files to enforce
  * global id uniqueness and is updated in place.
  */
-export function validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, seenIds }) {
+export function validateExerciseFile(file, exercises, { lexemeIdSet, seenIds }) {
   const errors = [];
   if (!Array.isArray(exercises)) return [`exercises/${file}.json: must contain an array`];
   exercises.forEach((exercise, i) => {
@@ -200,11 +201,29 @@ export function validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, 
     }
     if (exercise.type === 'word-drill' && Array.isArray(exercise.wordIds)) {
       for (const id of exercise.wordIds) {
-        if (!wordIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in words.json`);
-        else if (!lexemeIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in lexicon.json (run pnpm build:lexicon)`);
+        if (!lexemeIdSet.has(id)) errors.push(`${where}: wordId ${id} not found in lexicon.json`);
       }
     }
   });
+  return errors;
+}
+
+/** What the rules rely on: known values and lists that are there. */
+function validateLexemeShape(lexeme, at) {
+  const errors = [];
+  if (!LEXEME_LEVELS.includes(lexeme.level)) errors.push(`${at}: "level" must be one of ${LEXEME_LEVELS.join(' | ')}`);
+  if (!LEXEME_KINDS.includes(lexeme.kind)) errors.push(`${at}: "kind" must be one of ${LEXEME_KINDS.join(' | ')}`);
+  if (!PARTS_OF_SPEECH.includes(lexeme.partOfSpeech)) {
+    errors.push(`${at}: "partOfSpeech" must be one of ${PARTS_OF_SPEECH.join(' | ')}`);
+  }
+  for (const key of ['headword', 'translation']) {
+    if (typeof lexeme[key] !== 'string') errors.push(`${at}: "${key}" must be a string`);
+  }
+  if (!Array.isArray(lexeme.examples) || !lexeme.examples.every(isObject)) errors.push(`${at}: "examples" must be a list of objects`);
+  if (!Array.isArray(lexeme.dayIds)) errors.push(`${at}: "dayIds" must be an array`);
+  if (lexeme.verb !== undefined && !(isObject(lexeme.verb) && isObject(lexeme.verb.present))) {
+    errors.push(`${at}: "verb" must have its forms, "present" among them`);
+  }
   return errors;
 }
 
@@ -213,34 +232,32 @@ export function validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, 
  * Returns { errors, warnings }. A unit without an exercises file is only a warning
  * (it is "not generated yet").
  */
-export function validateDataset({ units, exercisesByFile, words, lexicon }) {
+export function validateDataset({ units, exercisesByFile, lexicon }) {
   const errors = [];
   const warnings = [];
   if (!Array.isArray(units)) return { errors: ['units.json: must contain an array'], warnings };
-  if (!Array.isArray(words)) return { errors: ['words.json: must contain an array'], warnings };
-  const wordIdSet = new Set(words.filter(isObject).map((w) => w.id));
-  // The app resolves wordIds through the lexicon (WordIndexService), so they must exist
-  // there too; words.json stays the upstream source (pnpm build:lexicon bridges them).
+  // The app resolves wordIds through the lexicon (WordIndexService), so they must exist there.
   const lexemes = isObject(lexicon) && Array.isArray(lexicon.lexemes) ? lexicon.lexemes : null;
   if (!lexemes) return { errors: ['lexicon.json: must contain {"lexemes": [...]}'], warnings };
   const lexemeIdSet = new Set();
+  const seenWords = new Map();
   lexemes.forEach((lexeme, i) => {
     const where = `lexicon.json[${i}]`;
     if (!isObject(lexeme) || !isNonEmptyString(lexeme.id)) return errors.push(`${where}: "id" must be a non-empty string`);
+    const at = `${where} "${lexeme.id}"`;
     if (lexemeIdSet.has(lexeme.id)) errors.push(`${where}: duplicate lexeme id "${lexeme.id}"`);
     lexemeIdSet.add(lexeme.id);
-    if (!isNonEmptyString(lexeme.headword)) errors.push(`${where} "${lexeme.id}": "headword" must be a non-empty string`);
-    const at = `${where} "${lexeme.id}"`;
-    if (!LEXEME_LEVELS.includes(lexeme.level)) errors.push(`${at}: "level" must be one of ${LEXEME_LEVELS.join(' | ')}`);
-    if (!LEXEME_KINDS.includes(lexeme.kind)) errors.push(`${at}: "kind" must be one of ${LEXEME_KINDS.join(' | ')}`);
-    if (lexeme.partOfSpeech !== null && !PARTS_OF_SPEECH.includes(lexeme.partOfSpeech)) {
-      errors.push(`${at}: "partOfSpeech" must be null or one of ${PARTS_OF_SPEECH.join(' | ')}`);
+    const malformed = validateLexemeShape(lexeme, at);
+    if (malformed.length > 0) return errors.push(...malformed);
+    // Completeness is judged by the same rules as in the admin.
+    for (const { code, severity } of lexemeIssues(lexeme, lexeme.dayIds)) {
+      if (severity === 'error') errors.push(`${at}: ${code}`);
     }
-    if (!isNonEmptyString(lexeme.translation)) errors.push(`${where} "${lexeme.id}": "translation" must be a non-empty string`);
+    // The database takes a word and part of speech only once.
+    const key = `${lexeme.headword} (${lexeme.partOfSpeech})`;
+    if (seenWords.has(key)) errors.push(`${at}: ${key} is already there as "${seenWords.get(key)}"`);
+    else seenWords.set(key, lexeme.id);
   });
-  for (const word of words.filter(isObject)) {
-    if (!lexemeIdSet.has(word.id)) errors.push(`words.json: word ${word.id} (${word.term}) has no lexeme in lexicon.json (run pnpm build:lexicon)`);
-  }
 
   const seenDays = new Map();
   const seenUnitIds = new Set();
@@ -254,8 +271,7 @@ export function validateDataset({ units, exercisesByFile, words, lexicon }) {
     if (seenDays.has(unit.day)) errors.push(`${label}: day ${unit.day} already used by "${seenDays.get(unit.day)}"`);
     else seenDays.set(unit.day, unit.id);
     for (const id of Array.isArray(unit.wordIds) ? unit.wordIds : []) {
-      if (!wordIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in words.json`);
-      else if (!lexemeIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in lexicon.json (run pnpm build:lexicon)`);
+      if (!lexemeIdSet.has(id)) errors.push(`${label}: wordId ${id} not found in lexicon.json`);
     }
     if (!(unit.id in exercisesByFile)) warnings.push(`unit "${unit.id}": no exercises/${unit.id}.json yet (not generated)`);
   });
@@ -263,7 +279,7 @@ export function validateDataset({ units, exercisesByFile, words, lexicon }) {
   const seenIds = new Map();
   for (const [file, exercises] of Object.entries(exercisesByFile)) {
     if (!seenUnitIds.has(file)) errors.push(`exercises/${file}.json: no unit "${file}" in units.json`);
-    errors.push(...validateExerciseFile(file, exercises, { wordIdSet, lexemeIdSet, seenIds }));
+    errors.push(...validateExerciseFile(file, exercises, { lexemeIdSet, seenIds }));
   }
   return { errors, warnings };
 }
@@ -279,13 +295,17 @@ export async function loadDataset(dataDir = DATA_DIR) {
     }
   };
   const units = await readJson('units.json');
-  const words = await readJson('words.json');
   const lexicon = await readJson('lexicon.json');
   const exercisesByFile = {};
-  for (const file of (await readdir(path.join(dataDir, 'exercises'))).sort()) {
+  // git keeps no empty folder: without exercises there is none.
+  const files = await readdir(path.join(dataDir, 'exercises')).catch((error) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  for (const file of files.sort()) {
     if (file.endsWith('.json')) exercisesByFile[file.slice(0, -5)] = await readJson('exercises', file);
   }
-  return { units, words, lexicon, exercisesByFile };
+  return { units, lexicon, exercisesByFile };
 }
 
 export async function validateDataDir(dataDir = DATA_DIR) {
@@ -309,7 +329,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       0
     );
     console.log(
-      `OK: ${dataset.units.length} units, ${exerciseCount} exercises, ${dataset.words.length} words, ${dataset.lexicon.lexemes.length} lexemes validated` +
+      `OK: ${dataset.units.length} units, ${exerciseCount} exercises, ${dataset.lexicon.lexemes.length} lexemes validated` +
         (warnings.length ? ` (${warnings.length} warning(s)).` : '.')
     );
   } catch (error) {

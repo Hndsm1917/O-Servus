@@ -1,14 +1,10 @@
-import type { Exercise, Lexeme } from '@o-servus/shared';
-import { type Kysely, sql, type Transaction } from 'kysely';
+import type { Exercise } from '@o-servus/shared';
+import type { Transaction } from 'kysely';
+import { lexemeRows, type LooseDb, type Row, upsert } from '../database/content-writer.js';
 import type { Database } from '../database/create-db.js';
 import type { DB } from '../database/db.generated.js';
+import { isEdited, lockContent } from '../database/content-lock.js';
 import type { SeedSource } from './seed-source.js';
-
-type Row = Record<string, unknown>;
-/** Tables addressed by name at runtime; the typed Kysely<DB> cannot express that. */
-type LooseDb = Kysely<Record<string, Row>>;
-
-const CHUNK = 500;
 
 export interface SeedReport {
   /** Rows inserted or actually modified by this run, per table. */
@@ -32,52 +28,6 @@ const TABLES = [
   'unit_lexemes',
   'content_meta',
 ] as const;
-
-function chunks<T>(items: T[], size: number): T[][] {
-  const out: T[][] = [];
-  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
-  return out;
-}
-
-/**
- * Insert-or-update that only touches rows whose values really differ, so a
- * second run over unchanged files writes nothing (no new row versions).
- */
-async function upsert(
-  db: LooseDb,
-  table: string,
-  conflictColumns: string[],
-  rows: Row[],
-  touchUpdatedAt = false,
-): Promise<number> {
-  const first = rows[0];
-  if (!first) return 0;
-  const columns = Object.keys(first);
-  const updateColumns = columns.filter((c) => !conflictColumns.includes(c));
-  let written = 0;
-
-  for (const part of chunks(rows, CHUNK)) {
-    const result = await db
-      .insertInto(table)
-      .values(part)
-      .onConflict((oc) => {
-        const target = oc.columns(conflictColumns);
-        if (updateColumns.length === 0) return target.doNothing();
-        const changed = sql<boolean>`(${sql.join(
-          updateColumns.map((c) => sql.ref(`${table}.${c}`)),
-        )}) is distinct from (${sql.join(updateColumns.map((c) => sql.ref(`excluded.${c}`)))})`;
-        return target
-          .doUpdateSet((eb) => ({
-            ...Object.fromEntries(updateColumns.map((c) => [c, eb.ref(`excluded.${c}`)])),
-            ...(touchUpdatedAt ? { updated_at: sql`now()` } : {}),
-          }))
-          .where(changed);
-      })
-      .executeTakeFirst();
-    written += Number(result.numInsertedOrUpdatedRows ?? 0n);
-  }
-  return written;
-}
 
 /** Deletes rows of `table` whose key is not in `desired` (keys are joined with \u0000). */
 async function deleteMissing(
@@ -129,84 +79,25 @@ async function vacateChangedHeadwords(db: LooseDb, desired: Row[]): Promise<void
   }
 }
 
-function lexemeRows(lexemes: Lexeme[], locale: string) {
-  const rows = {
-    lexemes: [] as Row[],
-    nouns: [] as Row[],
-    verbs: [] as Row[],
-    adjectives: [] as Row[],
-    translations: [] as Row[],
-    examples: [] as Row[],
-    exampleTranslations: [] as Row[],
-  };
-
-  lexemes.forEach((lexeme, position) => {
-    rows.lexemes.push({
-      id: lexeme.id,
-      kind: lexeme.kind,
-      level: lexeme.level,
-      headword: lexeme.headword,
-      part_of_speech: lexeme.partOfSpeech,
-      is_austrian: lexeme.isAustrian,
-      standard_variant: lexeme.standardVariant,
-      image_url: lexeme.imageUrl,
-      audio_url: lexeme.audioUrl,
-      position,
-    });
-    rows.translations.push({ lexeme_id: lexeme.id, locale, value: lexeme.translation });
-
-    if (lexeme.noun) {
-      rows.nouns.push({
-        lexeme_id: lexeme.id,
-        article: lexeme.noun.article,
-        plural: lexeme.noun.plural,
-        genitive: lexeme.noun.genitive,
-      });
-    }
-    if (lexeme.verb) {
-      const v = lexeme.verb;
-      rows.verbs.push({
-        lexeme_id: lexeme.id,
-        auxiliary: v.auxiliary,
-        is_separable: v.separable,
-        is_irregular: v.irregular,
-        present_ich: v.present.ich,
-        present_du: v.present.du,
-        present_er: v.present.er,
-        present_wir: v.present.wir,
-        present_ihr: v.present.ihr,
-        present_sie: v.present.sie,
-        praeteritum: v.praeteritum,
-        partizip_2: v.partizip2,
-      });
-    }
-    if (lexeme.adjective) {
-      rows.adjectives.push({
-        lexeme_id: lexeme.id,
-        comparative: lexeme.adjective.comparative,
-        superlative: lexeme.adjective.superlative,
-      });
-    }
-    lexeme.examples.forEach((example, order) => {
-      rows.examples.push({
-        id: example.id,
-        lexeme_id: lexeme.id,
-        text: example.text,
-        audio_url: example.audioUrl,
-        sort_order: order,
-      });
-      rows.exampleTranslations.push({ example_id: example.id, locale, value: example.translation });
-    });
-  });
-  return rows;
-}
-
 /** Writes the content tables from the source files. All SQL for seeding lives here. */
 export class SeedRepository {
   constructor(private readonly db: Database) {}
 
+  /**
+   * The seed deletes what the files do not have. Once words are edited in the
+   * admin the database is the source, so from then on it refuses to run.
+   */
   async seed(source: SeedSource): Promise<SeedReport> {
-    return this.db.transaction().execute((trx) => this.run(trx, source));
+    return this.db.transaction().execute(async (trx) => {
+      await lockContent(trx);
+      if (await isEdited(trx)) {
+        throw new Error(
+          'This database holds work done in the admin. Seeding would delete it, so nothing was changed. ' +
+            'Files are written from the database: pnpm content:export.',
+        );
+      }
+      return this.run(trx, source);
+    });
   }
 
   async counts(): Promise<Record<string, number>> {

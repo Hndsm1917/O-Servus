@@ -79,4 +79,8 @@
       </ul>
     </section>
   }
+
+  @if (catalogEmpty()) {
+    <app-course-empty />
+  }
 </div>

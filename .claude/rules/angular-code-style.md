@@ -1,41 +1,38 @@
 ---
-description: Angular/TypeScript code style rules for O-Servus
-paths: ["apps/web/src/**/*.ts", "apps/web/src/**/*.html"]
+description: Angular and TypeScript code style for O-Servus
+paths: ["apps/web/src/**/*.ts", "apps/web/src/**/*.html", "apps/admin/src/**/*.ts", "apps/admin/src/**/*.html"]
 trigger: always_on
 ---
 
-# Angular & TypeScript Rules
+# Angular and TypeScript rules
 
-## Компоненты
+## Components
 
-- Только standalone компоненты (`standalone: true`).
-- `changeDetection: ChangeDetectionStrategy.OnPush` во всех компонентах, включая корневой `App`.
-- Не используй `NgModules` — проект полностью на standalone API.
-- Шаблон в отдельном файле `.html`, стили в `.scss`, не инлайн.
-- Декоратор `@Component` всегда содержит `selector`, `templateUrl`, `styleUrl`.
+- Standalone only, no `NgModules`. `standalone: true` is the default and is not written.
+- `changeDetection: ChangeDetectionStrategy.OnPush` everywhere, the root `App` included.
+- `selector` with the prefix `app-`, `templateUrl` and `styleUrl`; nothing inline.
+- The class name has no `Component` suffix.
 
-## Сигналы и состояние
+## Signals and state
 
-- Используй `signal()`, `computed()`, `effect()` для локального состояния компонентов.
-- `BehaviorSubject` не используется ни в компонентах, ни в сервисах: состояние — `signal()`; для RxJS-интеропа — `toObservable()` / `toSignal()`.
-- Не используй `ChangeDetectorRef.detectChanges()` — переходи на signals.
-- Доступ к `localStorage` — только через `persistedSignal` / `readStorage` / `writeStorage` из `core/storage`.
+- Local state is `signal()`, `computed()` and `effect()`. For RxJS there are `toObservable()` and `toSignal()`.
+- No `BehaviorSubject`, in components or services. No `ChangeDetectorRef.detectChanges()`.
+- `localStorage` only through `persistedSignal`, `readStorage` and `writeStorage` from `core/storage`. Data that exists nowhere else is `shared: true` and changes through `update`, otherwise a second tab overwrites it.
 
-## Типизация
+## Types
 
-- `any` запрещён. Используй `unknown` и сужай тип через type guard.
-- Все публичные методы сервисов должны иметь явные возвращаемые типы.
-- Формы объектов — `interface` (как в `@o-servus/shared`); union-типы и алиасы (в том числе дискриминированный `Exercise`) — `type`.
+- `any` is forbidden. Use `unknown` and narrow it with a type guard.
+- Public methods of services declare their return type.
+- `interface` for object shapes, `type` for unions and aliases, `import type` for what is needed only at compile time.
 
-## Импорты
+## Imports
 
-- Все импорты Angular из `@angular/core`, `@angular/common`, `@angular/router` и т.д.
-- Импорты проекта через относительные пути (`./`, `../`), не через aliases.
-- Порядок импортов: Angular → RxJS → сторонние → внутренние проекта.
+- Order: Angular, RxJS, third party, `@o-servus/*`, relative.
+- Inside an app imports are relative (`./`, `../`).
 
-## Запрещено
+## Forbidden
 
-- Не используй `document.querySelector` или прямые DOM-манипуляции — используй Angular refs.
-- Не используй `eval()` или `Function()`.
-- Не логируй данные пользователя или токены (`console.log` с чувствительными данными).
-- Не добавляй новые npm-пакеты без явного обсуждения в `progress.md`.
+- `document.querySelector` and direct DOM changes: use template refs.
+- `eval()` and `Function()`.
+- Logging user data or tokens.
+- A new npm package that was not agreed in `progress.md`.

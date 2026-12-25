@@ -1,48 +1,57 @@
 ---
-description: Backend rules for apps/api (NestJS + Kysely + PostgreSQL)
+description: Backend rules for apps/api (NestJS, Kysely, PostgreSQL)
 paths: ["apps/api/**"]
 trigger: always_on
 ---
 
-# Backend Rules (`apps/api`)
+# Backend rules (`apps/api`)
 
-Стек: NestJS 12 (ESM, сборка swc), Kysely + `pg`, PostgreSQL, zod для env, Vitest. Описание и эндпоинты — в [`apps/api/README.md`](../../apps/api/README.md).
+NestJS 12 (ESM, built with swc), Kysely with `pg`, PostgreSQL, zod for the environment, Vitest. Endpoints and scripts are in the [API README](../../apps/api/README.md).
 
-## Структура и DI
+## Structure
 
-- Один модуль на фичу: тонкий controller → (service) → repository + чистый `*.mapper.ts`.
-- Здесь DI через **конструктор с `private readonly`** — так принято в Nest. Правило «только `inject()`» из `CLAUDE.md` относится к Angular-коду (`apps/web`), а не к `apps/api`.
-- `any` запрещён (в `apps/api/eslint.config.js` `no-explicit-any` = error).
-- В рантайме из `@o-servus/shared` только `import type`: собранный сервер не зависит от TS-исходников пакета.
+- One module per feature: thin controller, service if needed, repository, pure `*.mapper.ts`.
+- Dependency injection goes through the **constructor with `private readonly`**. The rule "only `inject()`" is for the Angular apps.
+- `any` is forbidden (`no-explicit-any` is an error).
+- From `@o-servus/shared` only `import type`: the compiled server does not depend on the TypeScript sources of the package.
 
-## SQL и база
+## SQL and database
 
-- SQL — **только в репозиториях**, в `seed/seed.repository.ts`, `database/snapshot.ts` и миграциях. Контроллеры валидируют вход пайпами и делегируют.
-- Миграции Kysely: `src/database/migrations/NNNN_name.ts` с `up` **и рабочим `down`**, регистрируются в `migrations/index.ts`. Применяются только скриптами (`pnpm db:migrate`, `pnpm db:migrate:down`, `pnpm db:reset`), никогда при старте приложения и никогда руками через `psql`.
-- Типы строк — `src/database/db.generated.ts` (`pnpm --filter @o-servus/api db:codegen`), файл коммитится.
-- Сид идемпотентен (повторный запуск ничего не пишет) и выполняется в одной транзакции.
-- Контент читается в одном read-only снимке (REPEATABLE READ), чтобы параллельный сид не смешал данные в ответе.
+- SQL lives in repositories, `seed/seed.repository.ts`, `database/` (`snapshot.ts`, `content-writer.ts`, `content-lock.ts`, `commands.ts`) and migrations. Nowhere else.
+- Migrations are `src/database/migrations/NNNN_name.ts` with `up` **and a working `down`**, registered in `migrations/index.ts`. They run through `pnpm db:migrate`, `db:migrate:down` and `db:reset`, never when the app starts and never by hand in `psql`.
+- Row types are generated: `pnpm --filter @o-servus/api db:codegen` writes `db.generated.ts`, which is committed.
+- Use nothing newer than PostgreSQL 14. CI runs 17.
+- Content is read in one read-only snapshot (REPEATABLE READ), so a parallel seed cannot mix the data of an answer.
 
-## Конфигурация и секреты
+## Content and the admin
 
-- Env валидируется при старте через zod (`src/config/app-config.ts`); при ошибке — читаемое сообщение и выход. Значения в лог не печатаются.
-- Секреты только из окружения / `.env` (в git не попадает). В `.env.example` — только локальные значения без секретов. Реальные пароли не коммитить, в `docker-compose.yml` пароль задаётся через `POSTGRES_PASSWORD` с локальным значением по умолчанию.
+- The seed is idempotent and runs in one transaction. After the first edit in the admin it refuses to run, because the database is the source from then on. Do not work around this.
+- Edits go only through `AdminService.change` and `AdminRepository.change`: they share a lock with the seed, set the marker "content was edited" and store the original course as a release on the first edit.
+- Every change of a word raises its `version`. The number never starts over, otherwise an old tab could erase newer work.
+- Learners see the current release (`content_releases`). Drafts and word tables are never served to them.
+- The rules for a complete word are in `admin/lexeme-rules.ts` only. `scripts/validate-data.mjs` and the admin app load the same file, so it has nothing but `import type`.
 
-## Ошибки и HTTP
+## Configuration and secrets
 
-- Каждый параметр запроса валидируется; неизвестный id → 404, битый ввод → 400, а не 500.
-- Недоступная БД (SQLSTATE) → 503 через `common/unavailable.filter.ts`; «контент не загружен» → 503 по проверке `isContentLoaded` из `database/snapshot.ts` (бросается в `units.controller` / `lexicon.service`). Не пустой 200 и не зависание.
-- Ответы эндпоинтов описаны в OpenAPI (`/api/docs`); при изменении ответа обновляй схемы в `common/openapi-schemas.ts`.
+- `ADMIN_ENABLED=true` turns on `/api/admin`. There is no login, so the API then listens on `127.0.0.1` only and does not start in production. Do not relax this before a login exists.
+- The environment is validated at startup (`src/config/app-config.ts`). An error gives a readable message and stops the app. Values are not logged.
+- Secrets come from the environment or `.env`. `.env.example` has local values without secrets. `docker-compose.yml` takes the password from `POSTGRES_PASSWORD` with a local default.
 
-## Тесты
+## Errors
 
-- `pnpm --filter @o-servus/api test` — unit-тесты без БД (входят в корневой `pnpm test`).
-- `pnpm test:e2e` — HTTP + БД из `DATABASE_URL`. Набор **откатывает все миграции**, поэтому он отказывается работать, если имя БД не содержит `test` (или нет `CI=true` / `E2E_ALLOW_ANY_DB=1`). Не снимай эту защиту и не запускай e2e на dev-базе с данными.
-- Эндпоинты контента сравниваются с `apps/web/public/data/*.json` как JSON-значения.
+- Every request parameter is validated: malformed input is 400, an unknown id is 404, neither is 500.
+- An unreachable database is 503 (`common/unavailable.filter.ts`). Content that is not loaded is 503 too (`isContentLoaded` in `database/snapshot.ts`), never an empty 200.
+- Responses are described in OpenAPI (`/api/docs`). Change `common/openapi-schemas.ts` together with a response.
 
-## Перед коммитом
+## Tests
+
+- `pnpm --filter @o-servus/api test`: unit tests without a database, part of `pnpm test`.
+- `pnpm test:e2e`: HTTP and database. The suite **rolls back every migration** and therefore refuses a database without `test` in its name, unless `CI=true` or `E2E_ALLOW_ANY_DB=1` is set. Do not remove this protection.
+- The suite has a small course of its own in `apps/api/test/fixtures/data`, so changes to the real content do not break it.
+
+## Before the commit
 
 ```bash
 pnpm lint && pnpm typecheck && pnpm test && pnpm build:api
-createdb o_servus_test && DATABASE_URL=postgres:///o_servus_test pnpm test:e2e   # при изменениях в БД и эндпоинтах
+DATABASE_URL=postgres:///o_servus_test pnpm test:e2e   # after changes to the database or endpoints
 ```

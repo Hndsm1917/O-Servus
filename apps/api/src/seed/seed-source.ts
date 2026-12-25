@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 import type { Exercise, LexiconResponse, Unit } from '@o-servus/shared';
 
 export interface SeedSource {
-  /** The lexicon file without its file-only `note` field. */
   lexicon: LexiconResponse;
   units: Unit[];
   /** unit id -> exercises in file order. */
@@ -29,7 +28,12 @@ export async function readSeedSource(dataDir: string = defaultDataDir()): Promis
   const exercises = new Map<string, Exercise[]>();
   const exerciseDir = path.join(dataDir, 'exercises');
   const unitIds = new Set(units.map((unit) => unit.id));
-  for (const file of (await readdir(exerciseDir)).sort()) {
+  // git keeps no empty folder: without exercises there is none.
+  const files = await readdir(exerciseDir).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  for (const file of files.sort()) {
     if (!file.endsWith('.json')) continue;
     const unitId = file.slice(0, -'.json'.length);
     if (!unitIds.has(unitId)) {

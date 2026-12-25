@@ -1,0 +1,144 @@
+<section class="page word-list">
+  <header class="word-list__head">
+    <h1 class="page__title">{{ texts.list.title }}</h1>
+    <a class="btn btn--primary" routerLink="/words/new">{{ texts.list.add }}</a>
+  </header>
+
+  @if (failure(); as problem) {
+    <div class="notice notice--danger" role="alert">
+      <p class="notice__title">{{ texts.failures[problem.reason] }}</p>
+      @if (problem.detail) {
+        <p class="notice__text">{{ problem.detail }}</p>
+      }
+      <p class="notice__text">
+        <button class="btn btn--secondary btn--sm" type="button" (click)="load()">{{ texts.retry }}</button>
+      </p>
+    </div>
+  }
+
+  @if (words(); as all) {
+    @if (all.length === 0) {
+      <div class="notice">
+        <p class="notice__title">{{ texts.list.empty }}</p>
+        <p class="notice__text">{{ texts.list.emptyHint }}</p>
+      </div>
+    } @else {
+      <search class="word-list__filters" [attr.aria-label]="texts.list.filtersLabel">
+        <app-text-field
+          class="word-list__search"
+          [label]="texts.list.search"
+          [hint]="texts.list.searchHint"
+          [value]="filter().q ?? ''"
+          (valueChange)="select({ q: $event })"
+        />
+
+        <app-select-field
+          [label]="texts.list.show"
+          [options]="gaps"
+          [empty]="texts.list.everything"
+          [value]="filter().gap ?? ''"
+          (valueChange)="select({ gap: $event })"
+        />
+
+        <app-select-field
+          [label]="texts.list.level"
+          [options]="levels"
+          [empty]="texts.list.all"
+          [value]="filter().level ?? ''"
+          (valueChange)="select({ level: $event })"
+        />
+
+        <app-select-field
+          [label]="texts.list.partOfSpeech"
+          [options]="parts"
+          [empty]="texts.list.all"
+          [value]="filter().pos ?? ''"
+          (valueChange)="select({ pos: $event })"
+        />
+
+        @if (days().length > 0) {
+          <app-select-field
+            [label]="texts.list.day"
+            [options]="days()"
+            [empty]="texts.list.all"
+            [value]="filter().day ?? ''"
+            (valueChange)="select({ day: $event })"
+          />
+        }
+
+        <div class="word-list__summary">
+          <label class="choice">
+            <input
+              #austrian
+              class="choice__input"
+              type="checkbox"
+              [checked]="filter().austrian === 'yes'"
+              (change)="select({ austrian: austrian.checked ? 'yes' : '' })"
+            />
+            <span class="choice__text">{{ texts.list.austrian }}</span>
+          </label>
+          <p role="status">{{ texts.list.count(visible().length, all.length) }}</p>
+          <button
+            class="btn btn--ghost btn--sm"
+            type="button"
+            [class.word-list__reset--idle]="!filtered()"
+            (click)="reset()"
+          >
+            {{ texts.list.reset }}
+          </button>
+        </div>
+      </search>
+
+      @if (visible().length === 0) {
+        <p class="page__empty">{{ texts.list.nothingFound }}</p>
+      } @else {
+        <!-- Focusable, so a narrow window can be scrolled sideways with the keyboard. -->
+        <div class="word-list__scroll" role="region" tabindex="0" [attr.aria-label]="texts.list.tableLabel">
+          <table class="word-list__table">
+            <thead>
+              <tr>
+                <th scope="col">{{ texts.list.columns.word }}</th>
+                <th scope="col">{{ texts.list.columns.translation }}</th>
+                <th scope="col">{{ texts.list.columns.level }}</th>
+                <th scope="col">{{ texts.list.columns.partOfSpeech }}</th>
+                <th scope="col">{{ texts.list.columns.days }}</th>
+                <th scope="col">{{ texts.list.columns.missing }}</th>
+                <th scope="col">{{ texts.list.columns.state }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (word of visible(); track word.id) {
+                <tr>
+                  <th scope="row">
+                    <a class="link" [routerLink]="['/words', word.id]" queryParamsHandling="preserve">
+                      @if (title(word.content); as name) {
+                        <span lang="de">{{ name }}</span>
+                      } @else {
+                        {{ texts.list.untitled }}
+                      }
+                    </a>
+                  </th>
+                  <td>{{ word.content.translation || texts.none }}</td>
+                  <td>{{ word.content.level ?? texts.none }}</td>
+                  <td>{{ word.content.partOfSpeech ? texts.partsOfSpeech[word.content.partOfSpeech] : texts.none }}</td>
+                  <td>{{ word.dayIds.join(', ') || texts.none }}</td>
+                  <td>{{ missing(word) || texts.none }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.badge--neutral]="state(word) === 'ready'"
+                      [class.badge--label]="state(word) !== 'ready'"
+                      >{{ texts.list.states[state(word)] }}</span
+                    >
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  } @else if (!failure()) {
+    <p class="page__empty">{{ texts.loading }}</p>
+  }
+</section>

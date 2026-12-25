@@ -8,11 +8,28 @@ import {
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { Playlist } from '@o-servus/shared';
 
+import { saveFile } from '../../../../core/files/save-file';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
-import { PlaylistsService } from '../playlists.service';
+import { type OwnWordDraft, PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
+import { wordListCsv, wordListFileName } from '../word-list-csv';
+import { type FileProblem, readWordList } from '../word-list-file';
+import { type LoadedList, WordListImport } from '../word-list-import/word-list-import';
+
+interface Notice {
+  text: 'loaded' | 'saved';
+  name: string;
+  count: number;
+  /** Words of the list that are not in the file. */
+  missing?: number;
+  /** Rows of the file that give no word when it is loaded. */
+  skipped?: number;
+  /** Why the file cannot be loaded at all. */
+  problem?: FileProblem;
+}
 
 /**
  * Playlists on their own route. They started as a way to drill words from the
@@ -25,10 +42,11 @@ import { WordIndexService } from '../word-index.service';
  */
 @Component({
   selector: 'app-playlists-page',
-  imports: [PlaylistEditor, RouterLink],
+  imports: [PlaylistEditor, RouterLink, WordListImport],
   templateUrl: './playlists-page.html',
   styleUrl: './playlists-page.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(keydown)': 'onKeydown($event)' }
 })
 export class PlaylistsPage {
   private readonly playlists = inject(PlaylistsService);
@@ -38,6 +56,9 @@ export class PlaylistsPage {
 
   protected readonly locale = inject(LocaleService);
   protected readonly editingId = signal<string | null>(null);
+  protected readonly loading = signal(false);
+  /** What has just been done, at most one. A list, so that the same message again is announced again. */
+  protected readonly notices = signal<readonly Notice[]>([]);
 
   protected readonly items = computed(() =>
     this.playlists.playlists().map((list) => ({
@@ -47,11 +68,53 @@ export class PlaylistsPage {
     }))
   );
 
+  /**
+   * A drawer that closes gives the focus back to the button that opened it. Enter
+   * still held down would press that button and open the drawer again.
+   */
+  protected onKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
+  }
+
+  protected load(): void {
+    this.notices.set([]);
+    this.loading.set(true);
+  }
+
+  protected onLoaded({ title, count }: LoadedList): void {
+    this.notices.set([{ text: 'loaded', name: title, count }]);
+  }
+
+  /**
+   * Every row of the editor goes into the file, unfinished ones and words of the
+   * lexicon as well. The file is read once, to say now what loading it would leave out.
+   */
+  protected save(list: Playlist): void {
+    const own = new Map(this.playlists.ownWords().map((word) => [word.id, word]));
+    const lexicon = this.index.byId();
+    const words = list.wordIds.flatMap<OwnWordDraft>((id) => own.get(id) ?? lexicon.get(id) ?? []);
+    const t = this.locale.t();
+    const name = wordListFileName(list.title, t.playlistEditor.newPlaylistName);
+
+    const csv = wordListCsv(words, t.wordListFile);
+    const file = readWordList(new TextEncoder().encode(csv).buffer);
+    const missing = list.wordIds.length - words.length;
+
+    saveFile(name, csv, 'text/csv;charset=utf-8');
+    this.notices.set([
+      'error' in file
+        ? { text: 'saved', name, count: this.index.resolve(list.wordIds).length, missing, problem: file.error }
+        : { text: 'saved', name, count: file.words.length, missing, skipped: file.skipped }
+    ]);
+  }
+
   protected create(): void {
+    this.notices.set([]);
     this.editingId.set(this.playlists.createPlaylist(this.locale.t().playlistEditor.newPlaylistName));
   }
 
   protected edit(id: string): void {
+    this.notices.set([]);
     this.editingId.set(id);
   }
 

@@ -108,6 +108,61 @@ export interface Translations {
     lead: string;
     empty: string;
     train: string;
+    load: string;
+    loaded: string;
+    save: string;
+    saved: string;
+    missing: string;
+    skipped: string;
+    notLoadable: string;
+  };
+  wordListFile: {
+    columns: Record<
+      'term' | 'article' | 'plural' | 'translation' | 'example' | 'exampleTranslation' | 'isAustrian',
+      string
+    >;
+    yes: string;
+  };
+  wordListImport: {
+    title: string;
+    lead: string;
+    required: string;
+    requiredColumns: string;
+    optional: string;
+    optionalColumns: string;
+    excelHint: string;
+    privacy: string;
+    choose: string;
+    sample: string;
+    row: string;
+    problems: string;
+    problemsHeading: string;
+    encoding: string;
+    noNames: string;
+    unused: string;
+    preview: string;
+    more: string;
+    add: string;
+    noRoom: string;
+    fileProblems: Record<
+      'too-big' | 'workbook' | 'unreadable' | 'empty' | 'columns' | 'json' | 'too-many',
+      string
+    >;
+    rowProblems: Record<
+      | 'names'
+      | 'term'
+      | 'translation'
+      | 'too-long'
+      | 'extra'
+      | 'duplicate'
+      | 'article'
+      | 'articles'
+      | 'austrian'
+      | 'example'
+      | 'lines'
+      | 'nested',
+      string
+    >;
   };
   lexicon: {
     title: string;
@@ -151,6 +206,12 @@ export interface Translations {
       interjection: string;
       expression: string;
     };
+  };
+  /** In place of course content while there is none. */
+  courseEmpty: {
+    title: string;
+    text: string;
+    link: string;
   };
   wordsShared: {
     noWordsYet: string;
@@ -197,6 +258,7 @@ export interface Translations {
     title: string;
     nameLabel: string;
     newPlaylistName: string;
+    gone: string;
     wordsHeading: string;
     colArticle: string;
     colTerm: string;
@@ -206,6 +268,12 @@ export interface Translations {
     addRow: string;
     addHint: string;
     articleHint: string;
+    details: string;
+    detailsHint: string;
+    exampleMissing: string;
+    example: string;
+    exampleTranslation: string;
+    austrian: string;
     addExistingHeading: string;
     searchLabel: string;
     noWords: string;

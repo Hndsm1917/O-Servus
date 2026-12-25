@@ -100,7 +100,72 @@ export const de: Translations = {
     title: 'Wortlisten',
     lead: 'Eigene Listen — Wörter aus dem Lexikon und jede Wendung, die Ihnen begegnet ist.',
     empty: 'Noch keine Listen. Legen Sie eine an und sammeln Sie, was Sie behalten wollen.',
-    train: 'Üben'
+    train: 'Üben',
+    load: 'Aus Datei laden',
+    loaded: 'Liste hinzugefügt:',
+    save: 'Als Datei speichern',
+    saved: 'Datei erstellt:',
+    missing: 'Wörter aus dem Lexikon, die gerade nicht verfügbar sind und in der Datei fehlen:',
+    skipped: 'Zeilen der Datei, die sich nicht wieder laden lassen, weil ein Text fehlt, zu lang ist oder doppelt vorkommt:',
+    notLoadable: 'In der Datei steht alles, aber sie lässt sich hier nicht wieder laden.'
+  },
+  // Loading a list has to know these names, see `word-list-file.ts`.
+  wordListFile: {
+    columns: {
+      term: 'Wort',
+      article: 'Artikel',
+      plural: 'Plural',
+      translation: 'Übersetzung',
+      example: 'Beispiel',
+      exampleTranslation: 'Übersetzung des Beispiels',
+      isAustrian: 'Österreichisch'
+    },
+    yes: 'ja'
+  },
+  wordListImport: {
+    title: 'Wortliste aus einer Datei',
+    lead: 'Speichern Sie Ihre Tabelle als CSV, das geht in Excel, Google Sheets und LibreOffice. Die erste Zeile enthält die Namen der Spalten.',
+    required: 'Nötig:',
+    requiredColumns: 'Wort, Übersetzung',
+    optional: 'Falls vorhanden:',
+    optionalColumns: 'Artikel, Plural, Beispiel, Übersetzung des Beispiels, Österreichisch (ja)',
+    excelHint: 'Wählen Sie in Excel beim Speichern „CSV UTF-8“. Bei anderen CSV-Arten können Buchstaben verloren gehen.',
+    privacy: 'Die Datei wird in Ihrem Browser gelesen und nirgendwohin gesendet.',
+    choose: 'Datei auswählen',
+    sample: 'Beispieldatei herunterladen',
+    row: 'Zeile',
+    problems: 'Zeilen zum Prüfen:',
+    problemsHeading: 'Zeilen zum Prüfen',
+    encoding: 'Diese Datei ist nicht in UTF-8 gespeichert. Wenn Buchstaben unten falsch aussehen, speichern Sie die Datei noch einmal als „CSV UTF-8“.',
+    noNames: 'Es wurden keine Spaltennamen gefunden, daher wird auch die erste Zeile als Wort übernommen.',
+    unused: 'Nicht verwendete Spalten:',
+    preview: 'Das wird hinzugefügt',
+    more: 'Weitere Wörter:',
+    add: 'Liste hinzufügen',
+    noRoom: 'Ihr Browser hat keinen Platz für diese Liste. Löschen Sie eine alte Liste oder laden Sie eine kleinere Datei.',
+    fileProblems: {
+      'too-big': 'Die Datei ist größer als 2 MB.',
+      workbook: 'Das ist eine ganze Arbeitsmappe. Speichern Sie die Tabelle als „CSV UTF-8“ und wählen Sie diese Datei.',
+      unreadable: 'Diese Datei ist keine Tabelle in Textform.',
+      empty: 'Die Datei ist leer.',
+      columns: 'Die Spalten „Wort“ und „Übersetzung“ wurden nicht gefunden. Ihre Namen gehören in die erste Zeile.',
+      json: 'Das sieht nach JSON aus, enthält aber einen Fehler.',
+      'too-many': 'Die Datei hat mehr als 2000 Wörter. Teilen Sie sie auf mehrere Listen auf.'
+    },
+    rowProblems: {
+      term: 'übersprungen, das Wort fehlt',
+      translation: 'übersprungen, die Übersetzung fehlt',
+      'too-long': 'übersprungen, einer der Texte ist zu lang',
+      extra: 'übersprungen, sie hat mehr Zellen, als es Spalten gibt. Setzen Sie Texte mit Komma oder Strichpunkt in Anführungszeichen',
+      names: 'übersprungen, sie wiederholt die Namen der Spalten',
+      duplicate: 'übersprungen, dasselbe Wort steht schon da',
+      article: 'ohne Artikel hinzugefügt, er ist nicht der, die oder das',
+      austrian: 'ohne den Hinweis „Österreichisch“ hinzugefügt, in der Zelle steht weder ja noch nein',
+      example: 'das Beispiel selbst fehlt, daher zeigt der Trainer die Übersetzung nicht',
+      lines: 'eine Zelle geht über mehrere Zeilen. Prüfen Sie, ob ein Wort fehlt',
+      articles: 'der Artikel vor dem Wort ist ein anderer als der in der Spalte. Es gilt die Spalte',
+      nested: 'einer der Werte ist kein Text und wurde weggelassen'
+    }
   },
   lexicon: {
     title: 'Lexikon',
@@ -145,8 +210,13 @@ export const de: Translations = {
       expression: 'Wendung'
     }
   },
+  courseEmpty: {
+    title: 'Wir bauen den Kurs neu auf.',
+    text: 'Neue Wörter und Lektionen mit Erklärungen auf Englisch sind in Arbeit. Bis dahin können Sie mit eigenen Wörtern üben.',
+    link: 'Wortliste anlegen'
+  },
   wordsShared: {
-    noWordsYet: 'Noch keine Wörter — Notion-Synchronisierung ausführen.'
+    noWordsYet: 'Noch keine Wörter.'
   },
   wordsTrainer: {
     modeTranslation: 'Übersetzung',
@@ -200,6 +270,7 @@ export const de: Translations = {
     title: 'Wortliste',
     nameLabel: 'Name',
     newPlaylistName: 'Neue Liste',
+    gone: 'Diese Liste wurde in einem anderen Tab gelöscht.',
     wordsHeading: 'Wörter',
     colArticle: 'Artikel',
     colTerm: 'Wort',
@@ -209,6 +280,12 @@ export const de: Translations = {
     addRow: 'Wort hinzufügen',
     addHint: 'Neue Zeile: „Wort hinzufügen“ oder einfach die Taste „+“.',
     articleHint: 'Artikel und Plural sind nötig, damit das Wort in diesen beiden Modi vorkommt.',
+    details: 'Beispiel und Hinweis „Österreichisch“',
+    detailsHint: 'Der Pfeil in einer Zeile öffnet das Beispiel und den Hinweis „Österreichisch“. Im Modus „Übersetzung“ zeigt der Trainer beides mit der Lösung.',
+    exampleMissing: 'Ohne Beispiel zeigt der Trainer diese Übersetzung nicht.',
+    example: 'Beispiel',
+    exampleTranslation: 'Übersetzung des Beispiels',
+    austrian: 'Das Wort ist österreichisch',
     addExistingHeading: 'Aus dem Wortschatz wählen',
     searchLabel: 'Nach Wort oder Übersetzung suchen',
     noWords: 'Noch leer — fügen Sie das erste Wort hinzu.',
@@ -221,7 +298,7 @@ export const de: Translations = {
     hero: {
       eyebrow: 'Früher Zugang · gebaut in Oberösterreich',
       title: 'Das Deutsch, das Sie in Österreich wirklich hören',
-      lead: 'Wörter aus dem Alltag, kurze tägliche Übungen und ein klarer Weg zur ÖIF\u2011Prüfung.'
+      lead: 'Wörter aus dem Alltag und ein Trainer für eigene Wortlisten.'
     },
     quiz: {
       label: 'Drei Sätze aus einem ganz normalen Tag',
@@ -281,7 +358,7 @@ export const de: Translations = {
         { title: 'Ihre eigene Wortliste', text: 'In der Bim gehört? Gleich speichern.' }
       ],
       open: 'Trainer öffnen',
-      openNote: 'Ohne Konto. Die Übersetzungen sind vorerst auf Russisch.'
+      openNote: 'Ohne Konto. Üben Sie mit unseren ersten Wörtern oder mit eigenen.'
     },
     path: {
       heading: 'Vom ersten „Servus“ bis zur Prüfung',
@@ -301,7 +378,7 @@ export const de: Translations = {
         {
           question: 'Was funktioniert schon?',
           answer:
-            'Der Worttrainer, die ersten 15 Lerntage mit Übungen, eigene Wortlisten und die Karte von A1 bis C1. Als Nächstes kommen Hören, Sprechen und ganze Probeprüfungen.'
+            'Der Worttrainer mit eigenen Wortlisten. Den Kurs bauen wir neu auf: Wörter, tägliche Lektionen und die Karte von A1 bis C1 kommen Schritt für Schritt zurück.'
         },
         {
           question: 'Was kostet es?',
@@ -310,7 +387,7 @@ export const de: Translations = {
         {
           question: 'In welcher Sprache sind die Erklärungen?',
           answer:
-            'Die Menüs gibt es auf Deutsch und Englisch. Übersetzungen und Grammatik sind vorerst auf Russisch.'
+            'Die Menüs gibt es auf Deutsch und Englisch. Der neue Kurs erklärt auf Englisch, weitere Sprachen folgen später.'
         },
         {
           question: 'Wann geht es los?',

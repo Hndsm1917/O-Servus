@@ -31,17 +31,62 @@
             >
               {{ locale.t().decks.edit }}
             </button>
+
+            @if (list.wordIds.length > 0) {
+              <button
+                class="btn btn--ghost btn--sm playlists__save"
+                type="button"
+                [attr.aria-label]="locale.t().playlistsPage.save + ': ' + list.title"
+                (click)="save(list)"
+              >
+                {{ locale.t().playlistsPage.save }}
+              </button>
+            }
           </div>
         </li>
       }
     </ul>
   }
 
-  <button class="btn btn--primary playlists__create" type="button" aria-haspopup="dialog" (click)="create()">
-    {{ locale.t().decks.createPlaylist }}
-  </button>
+  <div>
+    <!-- Stays in the DOM while empty: a live region only announces changes. -->
+    <div class="playlists__status" role="status">
+      @for (notice of notices(); track notice) {
+        @let isWarning = !!(notice.missing || notice.skipped || notice.problem);
+        <div class="notice" [class.notice--success]="!isWarning" [class.notice--warning]="isWarning">
+          <p class="notice__title">{{ locale.t().playlistsPage[notice.text] }} {{ notice.name }}</p>
+          <p class="notice__text">
+            {{ notice.count }} {{ locale.plural(notice.count, locale.t().decks.wordsLabel) }}
+          </p>
+          @if (notice.missing) {
+            <p class="notice__text">{{ locale.t().playlistsPage.missing }} {{ notice.missing }}</p>
+          }
+          @if (notice.skipped) {
+            <p class="notice__text">{{ locale.t().playlistsPage.skipped }} {{ notice.skipped }}</p>
+          }
+          @if (notice.problem; as problem) {
+            <p class="notice__text">
+              {{ locale.t().playlistsPage.notLoadable }} {{ locale.t().wordListImport.fileProblems[problem] }}
+            </p>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="playlists__actions">
+      <button class="btn btn--primary playlists__create" type="button" aria-haspopup="dialog" (click)="create()">
+        {{ locale.t().decks.createPlaylist }}
+      </button>
+      <button class="btn btn--secondary playlists__load" type="button" aria-haspopup="dialog" (click)="load()">
+        {{ locale.t().playlistsPage.load }}
+      </button>
+    </div>
+  </div>
 </section>
 
 @if (editingId(); as playlistId) {
   <app-playlist-editor [playlistId]="playlistId" (closed)="closeEditor()" />
+}
+@if (loading()) {
+  <app-word-list-import (loaded)="onLoaded($event)" (closed)="loading.set(false)" />
 }

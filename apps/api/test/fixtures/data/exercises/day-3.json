@@ -1,0 +1,31 @@
+[
+  {
+    "id": "day-3-choice",
+    "type": "multiple-choice",
+    "instructions": "Choose the article.",
+    "items": [
+      {
+        "prompt": "Sackerl",
+        "options": [
+          "der",
+          "die",
+          "das"
+        ],
+        "correctIndex": 2
+      }
+    ]
+  },
+  {
+    "id": "day-3-text",
+    "type": "free-production",
+    "instructions": "Write about a shop.",
+    "minSentences": 2,
+    "sampleAnswers": [
+      "Ich brauche ein Sackerl.",
+      "Das ist gut."
+    ],
+    "checklist": [
+      "Two sentences"
+    ]
+  }
+]

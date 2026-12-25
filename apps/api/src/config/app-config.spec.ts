@@ -11,6 +11,7 @@ describe('loadConfig', () => {
       dbConnectionTimeoutMs: 5000,
       corsOrigins: [],
       contentDataDir: null,
+      admin: null,
     });
   });
 
@@ -53,6 +54,31 @@ describe('loadConfig', () => {
 
   it.each(['abc', '0', '70000', '3.5'])('rejects PORT=%s', (port) => {
     expect(() => loadConfig({ DATABASE_URL: URL, PORT: port })).toThrow(/PORT/);
+  });
+});
+
+describe('admin', () => {
+  it('is switched on by its own variable and trusts one address', () => {
+    expect(loadConfig({ DATABASE_URL: URL, ADMIN_ENABLED: 'true' }).admin).toEqual({
+      origin: 'http://localhost:4300',
+    });
+    expect(
+      loadConfig({ DATABASE_URL: URL, ADMIN_ENABLED: 'true', ADMIN_ORIGIN: 'http://localhost:4400/' }).admin,
+    ).toEqual({ origin: 'http://localhost:4400' });
+  });
+
+  it('does not start in production: there is no login', () => {
+    const env = { DATABASE_URL: URL, NODE_ENV: 'production' };
+    expect(() => loadConfig({ ...env, ADMIN_ENABLED: 'true' })).toThrow(/ADMIN_ENABLED: .*no login/);
+    expect(loadConfig(env).admin).toBeNull();
+  });
+
+  it.each([
+    ['ADMIN_ENABLED', 'yes'],
+    ['ADMIN_ORIGIN', 'localhost'],
+    ['ADMIN_ORIGIN', 'ftp://localhost'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(() => loadConfig({ DATABASE_URL: URL, [name]: value })).toThrow(new RegExp(name));
   });
 });
 

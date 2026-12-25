@@ -61,6 +61,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Build admin
+        run: pnpm build:admin
+
   # Tiny, parallel probe: job-level `if` cannot use hashFiles() (no checkout yet),
   # so a sparse checkout reports whether apps/api exists. Skipped `api` jobs count
   # as success for callers (deploy.yml), so nothing changes until lane H merges.
