@@ -13,13 +13,19 @@ export const en: Translations = {
     germanOnly: 'This page is in German only.'
   },
   aside: {
-    menu: 'Menu',
-    navLexicon: 'Lexicon',
-    navTrainer: 'Trainer',
-    navPlaylists: 'Playlists',
-    navUnits: 'Units',
-    navProfile: 'Profile',
-    navRoadmap: 'Roadmap'
+    today: 'Today',
+    words: 'Words',
+    course: 'Course',
+    profile: 'Profile'
+  },
+  today: {
+    title: 'Today',
+    loading: 'Loading…',
+    known: 'Words you know:',
+    start: 'Start',
+    continue: 'Continue',
+    others: 'Choose something else',
+    allKnown: 'You know every word here.'
   },
   themeToggle: {
     dark: 'Dark',
@@ -71,9 +77,11 @@ export const en: Translations = {
   },
   profilePage: {
     title: 'Profile',
-    text: 'Draft: a section about the user will appear here later.',
+    text: 'Your level and how the site looks. Everything here stays in this browser.',
     levelHeading: 'Your level',
-    levelHint: 'Decides what the lexicon shows: this level and everything below it. The real level will come from placement once accounts exist — for now it is set here.'
+    levelHint: 'Decides what the lexicon shows: this level and everything below it. The real level will come from placement once accounts exist — for now it is set here.',
+    languageHeading: 'Language of the menus',
+    displayHeading: 'Display'
   },
   roadmapPage: {
     title: 'Roadmap',
@@ -94,7 +102,10 @@ export const en: Translations = {
     exercisesLabel: 'exercises'
   },
   trainerPage: {
-    title: 'Trainer'
+    title: 'Trainer',
+    leave: 'Back to Today',
+    gone: 'These words are not here any more.',
+    toWords: 'Go to the words'
   },
   playlistsPage: {
     title: 'Playlists',
@@ -177,6 +188,7 @@ export const en: Translations = {
     tabWords: 'Words',
     tabPhrases: 'Phrases',
     loading: 'Loading the lexicon…',
+    loadError: 'The lexicon could not be loaded. Please try again later. Your own word lists still work.',
     empty: 'Nothing here for this level yet.',
     austrian: 'Austrian',
     close: 'Close',
@@ -258,13 +270,9 @@ export const en: Translations = {
     },
     wordsLabel: { one: 'word', other: 'words' },
     knownLabel: 'known',
-    nothingForMode: 'Nothing to drill in this mode',
-    noPlaylists: 'No playlists yet — create your first.',
     createPlaylist: 'Create playlist',
-    createHint: 'your own words and translations',
     edit: 'Edit',
-    editAria: 'Edit playlist ',
-    changeDeck: 'Change deck'
+    editAria: 'Edit playlist '
   },
   playlistEditor: {
     title: 'Playlist',

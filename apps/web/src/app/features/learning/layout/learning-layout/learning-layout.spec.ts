@@ -2,13 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { axeViolations } from '../../../../../testing/axe';
+import { provideLearningData } from '../../../../../testing/learning-data';
 import { LearningLayout } from './learning-layout';
 
 describe('LearningLayout', () => {
   let host: HTMLElement;
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.configureTestingModule({ providers: [provideRouter([]), provideLearningData()] });
     const fixture = TestBed.createComponent(LearningLayout);
     await fixture.whenStable();
     host = fixture.nativeElement as HTMLElement;

@@ -10,6 +10,7 @@ const SITE = 'Ö-Servus';
 
 /** What a route may put into `title`, and the words it stands for. */
 const PAGE_TITLES = new Map<string, (t: Translations, params: Params) => string>([
+  ['today', (t) => t.today.title],
   ['lexicon', (t) => t.lexicon.title],
   ['trainer', (t) => t.trainerPage.title],
   ['playlists', (t) => t.playlistsPage.title],

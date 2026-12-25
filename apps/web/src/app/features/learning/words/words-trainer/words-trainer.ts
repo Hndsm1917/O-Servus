@@ -7,12 +7,20 @@ import {
   inject,
   Injector,
   input,
+  model,
   signal,
   untracked,
   viewChild
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
-import { isEligible, isOwnWord, type TrainerMode, type Word, type WordGender } from '@o-servus/shared';
+import {
+  isEligible,
+  isOwnWord,
+  TRAINER_MODES,
+  type TrainerMode,
+  type Word,
+  type WordGender
+} from '@o-servus/shared';
 
 import { CONTENT_LANG } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
@@ -58,14 +66,13 @@ export class WordsTrainer {
   readonly wordIds = input<string[] | null>(null);
   /** Lock the trainer to one mode and hide the mode switcher. */
   readonly fixedMode = input<TrainerMode | null>(null);
-  /** Mode chosen outside the trainer (on the deck picker). */
-  readonly initialMode = input<TrainerMode | null>(null);
+  /** The mode chosen with the switcher. Two-way: which words are hard depends on it. */
+  readonly selectedMode = model<TrainerMode>('translation');
 
-  protected readonly modes: TrainerMode[] = ['translation', 'gender', 'plural'];
+  protected readonly modes = TRAINER_MODES;
   protected readonly genders: WordGender[] = ['der', 'die', 'das'];
   protected readonly umlauts = ['ä', 'ö', 'ü', 'ß'];
 
-  private readonly selectedMode = signal<TrainerMode>('translation');
   protected readonly mode = computed(() => this.fixedMode() ?? this.selectedMode());
 
   protected readonly currentWord = signal<Word | null>(null);
@@ -99,13 +106,6 @@ export class WordsTrainer {
   });
 
   constructor() {
-    // A mode picked on the deck picker seeds the session; the switcher inside
-    // the trainer stays free to change it afterwards.
-    effect(() => {
-      const initial = this.initialMode();
-      if (initial) untracked(() => this.selectedMode.set(initial));
-    });
-
     // Re-pick whenever the word pool loads/narrows or the mode switches.
     // Marking a word known is a deliberate advance (next()/markSelf()), so
     // it's intentionally not tracked here — only data/mode changes are.

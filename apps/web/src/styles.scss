@@ -1,1 +1,9 @@
 @use '@o-servus/styles/all';
+
+// On a phone the menu of the learning area covers the lower edge. A field or
+// button that takes focus scrolls clear of it (WCAG 2.4.11).
+@media (width < 60em) {
+  :root:has(.learning-layout) {
+    scroll-padding-bottom: 5em;
+  }
+}

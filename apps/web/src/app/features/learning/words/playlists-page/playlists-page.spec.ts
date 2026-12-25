@@ -51,6 +51,17 @@ describe('PlaylistsPage', () => {
     expect(host.querySelector('.panel__text')?.textContent).toContain('1 word');
   });
 
+  it('should lead straight to the training of a list, unless it is empty', async () => {
+    const lists = TestBed.inject(PlaylistsService);
+    const [full] = [lists.createPlaylist('Full'), lists.createPlaylist('Empty')];
+    lists.addExistingWord(full, 'tram');
+    await fixture.whenStable();
+
+    const links = [...host.querySelectorAll<HTMLAnchorElement>('.playlists a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([`/learning/train/playlist/${full}`]);
+    expect(links[0].getAttribute('aria-label')).toBe('Train: Full');
+  });
+
   it('should show the article a word was saved with', async () => {
     await press('.playlists__create');
     await press('.playlist-editor__section-head button');

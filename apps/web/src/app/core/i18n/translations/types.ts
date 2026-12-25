@@ -20,13 +20,19 @@ export interface Translations {
     germanOnly: string;
   };
   aside: {
-    menu: string;
-    navLexicon: string;
-    navTrainer: string;
-    navPlaylists: string;
-    navUnits: string;
-    navProfile: string;
-    navRoadmap: string;
+    today: string;
+    words: string;
+    course: string;
+    profile: string;
+  };
+  today: {
+    title: string;
+    loading: string;
+    known: string;
+    start: string;
+    continue: string;
+    others: string;
+    allKnown: string;
   };
   themeToggle: {
     dark: string;
@@ -81,6 +87,8 @@ export interface Translations {
     text: string;
     levelHeading: string;
     levelHint: string;
+    languageHeading: string;
+    displayHeading: string;
   };
   roadmapPage: {
     title: string;
@@ -102,6 +110,9 @@ export interface Translations {
   };
   trainerPage: {
     title: string;
+    leave: string;
+    gone: string;
+    toWords: string;
   };
   playlistsPage: {
     title: string;
@@ -174,6 +185,7 @@ export interface Translations {
     tabWords: string;
     tabPhrases: string;
     loading: string;
+    loadError: string;
     empty: string;
     austrian: string;
     close: string;
@@ -246,13 +258,9 @@ export interface Translations {
     filterSubtitles: { all: string; nouns: string; austrian: string; hard: string };
     wordsLabel: PluralForms;
     knownLabel: string;
-    nothingForMode: string;
-    noPlaylists: string;
     createPlaylist: string;
-    createHint: string;
     edit: string;
     editAria: string;
-    changeDeck: string;
   };
   playlistEditor: {
     title: string;

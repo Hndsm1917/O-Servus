@@ -1,17 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import type { ComponentFixture } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
-import { provideLearningData } from '../../../../../testing/learning-data';
+import { NO_ANSWER_YET, provideLearningData } from '../../../../../testing/learning-data';
+import { routes } from '../../../../app.routes';
+import { DecksService } from '../decks.service';
 import { PlaylistsService } from '../playlists.service';
 import { WordsProgressService } from '../words-progress.service';
-import { TrainerPage } from './trainer-page';
 
 describe('TrainerPage', () => {
-  let fixture: ComponentFixture<TrainerPage>;
+  let fixture: RouterTestingHarness['fixture'];
   let host: HTMLElement;
+
+  const open = async (deck: string): Promise<void> => {
+    ({ fixture } = await RouterTestingHarness.create(`/learning/train/${deck}`));
+    host = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  };
+  const url = (): string => TestBed.inject(Router).url;
 
   const press = async (text: string): Promise<void> => {
     [...host.querySelectorAll('button')]
@@ -20,33 +28,75 @@ describe('TrainerPage', () => {
     await fixture.whenStable();
   };
 
-  beforeEach(async () => {
+  beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideRouter([]), provideLearningData()] });
-    fixture = TestBed.createComponent(TrainerPage);
-    host = fixture.nativeElement as HTMLElement;
-    await fixture.whenStable();
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), provideLearningData()] });
   });
 
-  it('should have no WCAG 2.2 AA violations axe can see, with decks and in a session', async () => {
-    expect(await axeViolations(host)).toEqual([]);
-    await press('Day 1');
+  it('should have no WCAG 2.2 AA violations axe can see', async () => {
+    await open('day/1');
     expect(await axeViolations(host)).toEqual([]);
   }, AXE_PAGE_TIMEOUT);
 
-  it('should keep focus when a deck is opened and when it is left', async () => {
-    await press('Day 1');
-    expect(host.querySelector('app-words-trainer')).not.toBeNull();
-    expect(document.activeElement).toBe(host.querySelector('h1'));
+  it('should be a screen without the menu, with one way out', async () => {
+    await open('day/1');
 
-    await press('Show translation');
-    await press('Change deck');
-    expect(host.querySelector('app-deck-picker')).not.toBeNull();
-    expect(document.activeElement).toBe(host.querySelector('h1'));
+    expect(host.querySelector('app-aside')).toBeNull();
+    expect(host.querySelector('main')?.id).toBe('main-content');
+    expect(host.querySelector('header a')?.getAttribute('href')).toBe('/learning');
+    expect([...host.querySelectorAll('footer a')].map((link) => link.getAttribute('href'))).toEqual([
+      '/impressum',
+      '/datenschutz'
+    ]);
+  });
+
+  it('should be what the first page continues with', async () => {
+    await open('level/A1');
+    await press('Gender');
+
+    const decks = TestBed.inject(DecksService);
+    expect(decks.next()?.ref).toEqual({ kind: 'level', id: 'A1' });
+    expect(decks.next()?.mode).toBe('gender');
+    expect(decks.continues()).toBe(true);
+  });
+
+  it.each(['level/C2', 'day/99', 'playlist/gone', 'filter/nope', 'nonsense/1'])(
+    'should say that %s is not here, and not remember it',
+    async (deck) => {
+      await open(deck);
+
+      expect(host.querySelector('h1')?.textContent).toBe('These words are not here any more.');
+      expect(host.querySelector('main a')?.getAttribute('href')).toBe('/learning/words');
+      expect(TestBed.inject(DecksService).continues()).toBe(false);
+    }
+  );
+
+  it('should not call a deck gone while the words are on their way', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideLearningData({ 'data/lexicon.json': NO_ANSWER_YET })]
+    });
+    const harness = await RouterTestingHarness.create('/learning/train/level/A1');
+    harness.detectChanges();
+
+    expect((harness.fixture.nativeElement as HTMLElement).querySelector('main')?.textContent).toContain('Loading');
+  });
+
+  it('should keep the card of a hard word until its result was seen, and end with the message', async () => {
+    const progress = TestBed.inject(WordsProgressService);
+    progress.markMissed('gender', 'tram');
+    await open('filter/hard?mode=gender');
+    await press('die');
+
+    expect(progress.known('gender')().has('tram')).toBe(true);
+    expect(host.querySelector('.trainer__result .notice--success')).not.toBeNull();
+
+    await press('Next');
+    expect(document.activeElement).toBe(host.querySelector('.trainer__done'));
   });
 
   it('should ask anew when the mode is switched after an answer', async () => {
-    await press('Day 1');
+    await open('day/1');
     await press('Show translation');
     await press('Gender');
     expect(host.querySelector('.trainer__result')?.textContent?.trim()).toBe('');
@@ -54,8 +104,7 @@ describe('TrainerPage', () => {
   });
 
   it('should walk through a gender question without losing focus', async () => {
-    await press('Gender');
-    await press('Day 1');
+    await open('day/1?mode=gender');
     await press('der');
 
     // Neither of the two words is masculine.
@@ -68,8 +117,7 @@ describe('TrainerPage', () => {
   });
 
   it('should ask for a plural instead of disabling the button', async () => {
-    await press('Plural');
-    await press('Day 1');
+    await open('day/1?mode=plural');
     await press('Check');
 
     expect(host.querySelector('.trainer__result .notice--warning')).not.toBeNull();
@@ -80,8 +128,7 @@ describe('TrainerPage', () => {
   });
 
   it('should ask again on every press, so that a screen reader hears it again', async () => {
-    await press('Plural');
-    await press('Day 1');
+    await open('day/1?mode=plural');
     await press('Check');
     const first = host.querySelector('.trainer__result .notice');
     await press('Check');
@@ -91,7 +138,7 @@ describe('TrainerPage', () => {
   });
 
   it('should end on the message, not on the button that wipes the progress', async () => {
-    await press('Day 1');
+    await open('day/1');
     await press('Show translation');
     await press('Knew it');
     await press('Show translation');
@@ -99,12 +146,17 @@ describe('TrainerPage', () => {
 
     const progress = TestBed.inject(WordsProgressService);
     expect(document.activeElement).toBe(host.querySelector('.trainer__done'));
+    // First the way on, then what wipes the progress.
+    expect([...host.querySelectorAll('.trainer__card .btn')].map((item) => item.textContent?.trim())).toEqual([
+      'Back to Today',
+      'Reset progress'
+    ]);
     expect([...progress.known('translation')()].sort()).toEqual(['bag', 'tram']);
     expect(progress.missed('translation')().size).toBe(0);
   });
 
   it('should keep a word that was not known for later', async () => {
-    await press('Day 1');
+    await open('day/1');
     await press('Show translation');
     await press('Didn');
 
@@ -114,8 +166,7 @@ describe('TrainerPage', () => {
   });
 
   it('should count a right article as known and a wrong one as missed', async () => {
-    await press('Gender');
-    await press('Day 1');
+    await open('day/1?mode=gender');
     const isTram = () => host.querySelector('.trainer__term')?.textContent?.includes('Straßenbahn');
     const progress = TestBed.inject(WordsProgressService);
 
@@ -132,7 +183,7 @@ describe('TrainerPage', () => {
   });
 
   it('should take one step per press of Enter, however long it is held', async () => {
-    await press('Day 1');
+    await open('day/1');
     const button = host.querySelector('.trainer__card button')!;
     const enter = (repeat: boolean) => {
       const event = new KeyboardEvent('keydown', { key: 'Enter', repeat, bubbles: true, cancelable: true });
@@ -144,14 +195,23 @@ describe('TrainerPage', () => {
     expect(enter(true)).toBe(true);
   });
 
-  it('should return focus to the page when a playlist is deleted from the drawer', async () => {
-    stubDialog({ reportsClose: false });
-    await press('Create playlist');
-    expect(host.querySelector('dialog')).not.toBeNull();
-    await press('Delete playlist');
+  it('should go on training after the list was edited, and leave when it was deleted', async () => {
+    stubDialog();
+    const lists = TestBed.inject(PlaylistsService);
+    const id = lists.createPlaylist('Mine');
+    lists.addExistingWord(id, 'tram');
+    await open(`playlist/${id}`);
 
+    await press('Edit');
+    expect(host.querySelector('dialog')).not.toBeNull();
+    await press('Close');
     expect(host.querySelector('dialog')).toBeNull();
-    expect(document.activeElement).toBe(host.querySelector('h1'));
+    expect(url()).toBe(`/learning/train/playlist/${id}`);
+
+    await press('Edit');
+    await press('Delete playlist');
+    await fixture.whenStable();
+    expect(url()).toBe('/learning');
   });
 
   describe('with a list that another tab changes', () => {
@@ -172,8 +232,7 @@ describe('TrainerPage', () => {
       }));
       lists.addList('Nouns', nouns);
       lists.createPlaylist('Other');
-      await press('Plural');
-      await press('Nouns');
+      await open(`playlist/${lists.playlists()[0].id}?mode=plural`);
     });
 
     it('should keep the card and what is typed, and show the newest text of the word', async () => {

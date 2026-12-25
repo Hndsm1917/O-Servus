@@ -8,32 +8,15 @@
   border-right: var(--border-width) solid var(--color-border);
   background: var(--color-surface-sunken);
 
-  &__bar {
-    display: flex;
-    gap: 1em;
-    align-items: center;
-    justify-content: space-between;
-    padding-inline: 0.75em;
-  }
-
   &__logo {
+    padding-inline: 0.5em;
     font-size: var(--fs-h3);
     font-weight: 700;
   }
 
-  &__menu {
-    display: none;
-  }
-
-  &__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 2em;
-  }
-
   &__nav {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 0.25em;
   }
@@ -52,7 +35,12 @@
       background: var(--color-surface);
     }
 
-    // The bar on the left marks the current page without relying on colour.
+    // The profile is not a place to learn: it stands apart, at the lower edge.
+    &:last-child {
+      margin-top: auto;
+    }
+
+    // The bar on the side marks the current page without relying on colour.
     &--active {
       padding-left: 0.5em;
       border-left: 0.25em solid var(--border-selected);
@@ -62,32 +50,41 @@
     }
   }
 
-  &__settings {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75em;
-    margin-top: auto;
-    padding: 1.25em 0.75em 0;
-    border-top: var(--border-width) solid var(--color-border);
-  }
-
   @media (width < 60em) {
     height: auto;
-    gap: 1em;
-    padding: 0.75em 0.5em;
+    padding: 0;
+    border-top: var(--border-width) solid var(--color-border);
     border-right: 0;
-    border-bottom: var(--border-width) solid var(--color-border);
 
-    &__menu {
-      display: inline-flex;
+    &__logo {
+      display: none;
     }
 
-    &__body {
-      display: none;
-      gap: 1em;
+    &__nav {
+      flex-direction: row;
+      gap: 0;
+    }
 
-      &--open {
-        display: flex;
+    &__link {
+      display: flex;
+      min-width: 0;
+      min-height: 3.5em;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      padding: 0.25em;
+      border-top: 0.25em solid transparent;
+      border-radius: 0;
+      text-align: center;
+
+      &:last-child {
+        margin-top: 0;
+      }
+
+      &--active {
+        padding-left: 0.25em;
+        border-top-color: var(--border-selected);
+        border-left: 0;
       }
     }
   }

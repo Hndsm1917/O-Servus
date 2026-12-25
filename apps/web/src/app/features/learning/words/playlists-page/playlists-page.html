@@ -1,4 +1,6 @@
 <section class="page">
+  <app-section-tabs section="words" />
+
   <header class="page__head">
     <h1 #pageTitle class="page__title" tabindex="-1">{{ locale.t().playlistsPage.title }}</h1>
     <p class="page__lead">{{ locale.t().playlistsPage.lead }}</p>
@@ -18,9 +20,15 @@
           </div>
 
           <div class="playlists__actions">
-            <a class="btn btn--secondary btn--sm" routerLink="/learning/trainer">
-              {{ locale.t().playlistsPage.train }}
-            </a>
+            @if (list.count > 0) {
+              <a
+                class="btn btn--primary btn--sm"
+                [attr.aria-label]="locale.t().playlistsPage.train + ': ' + list.title"
+                [routerLink]="deckLink({ kind: 'playlist', id: list.id })"
+              >
+                {{ locale.t().playlistsPage.train }}
+              </a>
+            }
 
             <button
               class="btn btn--ghost btn--sm"
@@ -74,7 +82,14 @@
     </div>
 
     <div class="playlists__actions">
-      <button class="btn btn--primary playlists__create" type="button" aria-haspopup="dialog" (click)="create()">
+      <button
+        class="btn playlists__create"
+        type="button"
+        aria-haspopup="dialog"
+        [class.btn--primary]="items().length === 0"
+        [class.btn--secondary]="items().length > 0"
+        (click)="create()"
+      >
         {{ locale.t().decks.createPlaylist }}
       </button>
       <button class="btn btn--secondary playlists__load" type="button" aria-haspopup="dialog" (click)="load()">

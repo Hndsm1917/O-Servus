@@ -12,6 +12,8 @@ import type { Playlist } from '@o-servus/shared';
 
 import { saveFile } from '../../../../core/files/save-file';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { SectionTabs } from '../../layout/section-tabs/section-tabs';
+import { deckLink } from '../deck-link';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { type OwnWordDraft, PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
@@ -42,7 +44,7 @@ interface Notice {
  */
 @Component({
   selector: 'app-playlists-page',
-  imports: [PlaylistEditor, RouterLink, WordListImport],
+  imports: [PlaylistEditor, RouterLink, SectionTabs, WordListImport],
   templateUrl: './playlists-page.html',
   styleUrl: './playlists-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +57,7 @@ export class PlaylistsPage {
   private readonly pageTitle = viewChild.required<ElementRef<HTMLElement>>('pageTitle');
 
   protected readonly locale = inject(LocaleService);
+  protected readonly deckLink = deckLink;
   protected readonly editingId = signal<string | null>(null);
   protected readonly loading = signal(false);
   /** What has just been done, at most one. A list, so that the same message again is announced again. */

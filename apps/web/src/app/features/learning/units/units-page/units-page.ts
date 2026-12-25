@@ -6,6 +6,7 @@ import type { Unit } from '@o-servus/shared';
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { CourseEmpty } from '../../layout/course-empty/course-empty';
+import { SectionTabs } from '../../layout/section-tabs/section-tabs';
 import { UnitsService } from '../units.service';
 
 interface WeekGroup {
@@ -15,7 +16,7 @@ interface WeekGroup {
 
 @Component({
   selector: 'app-units-page',
-  imports: [ContentLang, CourseEmpty, RouterLink],
+  imports: [ContentLang, CourseEmpty, RouterLink, SectionTabs],
   templateUrl: './units-page.html',
   styleUrl: './units-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

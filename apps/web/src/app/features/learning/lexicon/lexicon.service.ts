@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { switchMap } from 'rxjs';
+import { catchError, of, switchMap } from 'rxjs';
 import { isUnlocked, type Lexeme, type LexiconResponse } from '@o-servus/shared';
 
 import { ContentSource } from '../../../core/api/content-source';
@@ -26,23 +26,32 @@ export class LexiconService {
   private readonly response = toSignal(
     toObservable(this.locale.locale).pipe(
       switchMap((locale) =>
-        this.content.get<LexiconResponse>({
-          apiPath: 'lexicon',
-          staticPath: 'data/lexicon.json',
-          params: { locale }
-        })
+        this.content
+          .get<LexiconResponse>({
+            apiPath: 'lexicon',
+            staticPath: 'data/lexicon.json',
+            params: { locale }
+          })
+          .pipe(catchError(() => of('failed' as const)))
       )
     ),
     { initialValue: null }
   );
 
+  /** The answer is here, also when it says that there is none. */
   readonly loaded = computed(() => this.response() !== null);
 
+  /** The catalog could not be loaded. Own word lists work without it. */
+  readonly failed = computed(() => this.response() === 'failed');
+
   /** Everything the catalog holds, including levels the learner has not reached. */
-  readonly all = computed<Lexeme[]>(() => this.response()?.lexemes ?? []);
+  readonly all = computed<Lexeme[]>(() => {
+    const response = this.response();
+    return response === null || response === 'failed' ? [] : response.lexemes;
+  });
 
   /** The catalog has arrived and holds nothing: the course is being rebuilt. */
-  readonly empty = computed(() => this.loaded() && this.all().length === 0);
+  readonly empty = computed(() => this.loaded() && !this.failed() && this.all().length === 0);
 
   /** What this learner is allowed to see — their level and every level below. */
   readonly unlocked = computed(() =>

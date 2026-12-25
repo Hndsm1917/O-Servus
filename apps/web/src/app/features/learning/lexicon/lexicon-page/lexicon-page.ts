@@ -12,6 +12,8 @@ import {
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { CourseEmpty } from '../../layout/course-empty/course-empty';
+import { SectionTabs } from '../../layout/section-tabs/section-tabs';
+import { deckLink } from '../../words/deck-link';
 import { LexemeDetail } from '../lexeme-detail/lexeme-detail';
 import { LexiconService } from '../lexicon.service';
 import { UserLevelService } from '../user-level.service';
@@ -20,7 +22,7 @@ type LevelFilter = LevelId | 'all';
 
 @Component({
   selector: 'app-lexicon-page',
-  imports: [ContentLang, CourseEmpty, LexemeDetail, RouterLink],
+  imports: [ContentLang, CourseEmpty, LexemeDetail, RouterLink, SectionTabs],
   templateUrl: './lexicon-page.html',
   styleUrl: './lexicon-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -38,6 +40,7 @@ export class LexiconPage {
   protected readonly selected = signal<Lexeme | null>(null);
 
   protected readonly loaded = this.lexicon.loaded;
+  protected readonly failed = this.lexicon.failed;
   /** No words at all, so there is nothing to filter either. */
   protected readonly catalogEmpty = this.lexicon.empty;
 
@@ -56,6 +59,12 @@ export class LexiconPage {
       .filter((lexeme) => lexeme.kind === kind)
       .filter((lexeme) => level === 'all' || lexeme.level === level)
       .sort((a, b) => a.headword.localeCompare(b.headword, 'de'));
+  });
+
+  /** Decks are cut by level and not by kind, so the button names what it opens. */
+  protected readonly trainLink = computed(() => {
+    const level = this.levelFilter();
+    return deckLink(level === 'all' ? { kind: 'filter', id: 'all' } : { kind: 'level', id: level });
   });
 
   /** How many of each kind are unlocked — the tabs show it so empties explain themselves. */

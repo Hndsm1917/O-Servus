@@ -1,0 +1,25 @@
+.section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5em;
+  border-bottom: var(--border-width) solid var(--color-border);
+
+  &__link {
+    margin-bottom: calc(-1 * var(--border-width));
+    padding-block: 0.625em;
+    border-bottom: 0.1875em solid transparent;
+    color: var(--color-text-secondary);
+    font-weight: 600;
+
+    &:hover {
+      color: var(--color-text-primary);
+    }
+
+    // The line marks the current page without relying on colour.
+    &--active {
+      border-color: var(--border-selected);
+      color: var(--text-accent);
+      font-weight: 700;
+    }
+  }
+}

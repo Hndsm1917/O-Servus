@@ -1,19 +1,24 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { catchError, of } from 'rxjs';
 import {
   type Deck,
+  DECK_KINDS,
   type DeckGroup,
   type DeckRef,
   type DeckSummary,
   isEligible,
   type LevelId,
   LEVELS,
+  sameDeck,
+  TRAINER_MODES,
   type TrainerMode,
   type Unit,
   type Word
 } from '@o-servus/shared';
 
 import { LocaleService } from '../../../core/i18n/locale.service';
+import { persistedSignal } from '../../../core/storage';
 import { UnitsService } from '../units/units.service';
 import { PlaylistsService } from './playlists.service';
 import { WordIndexService } from './word-index.service';
@@ -21,6 +26,12 @@ import { WordsProgressService } from './words-progress.service';
 
 /** Ids of the built-in filter decks. */
 export type FilterDeckId = 'all' | 'nouns' | 'austrian' | 'hard';
+
+/** The deck that was opened last. */
+interface StartedDeck {
+  ref: DeckRef;
+  mode: TrainerMode;
+}
 
 /**
  * Turns the four axes the user can pick from — their own playlists, the days
@@ -39,7 +50,20 @@ export class DecksService {
   private readonly locale = inject(LocaleService);
   private readonly unitsService = inject(UnitsService);
 
-  private readonly units = toSignal(this.unitsService.getUnits(), { initialValue: [] as Unit[] });
+  // Days that cannot be loaded are no reason to hide the other decks.
+  private readonly units = toSignal(
+    this.unitsService.getUnits().pipe(catchError(() => of<Unit[]>([]))),
+    { initialValue: null }
+  );
+
+  private readonly started = persistedSignal<StartedDeck | null>('o-servus-current-deck', {
+    fallback: null,
+    parse: startedDeck,
+    serialize: (deck) => JSON.stringify(deck)
+  });
+
+  /** Before that a deck may look empty or unknown only because its words are on their way. */
+  readonly ready = computed(() => this.index.loaded() && this.units() !== null);
 
   // By CEFR level, the gradation the learner sees.
   private readonly levels = computed(() => {
@@ -55,13 +79,54 @@ export class DecksService {
     );
   });
 
+  /** The mode in which there are mistakes to work on. */
+  private readonly hardMode = computed(
+    () => TRAINER_MODES.find((mode) => this.filterWords('hard', mode).length > 0) ?? 'translation'
+  );
+
   /**
-   * Every deck the picker shows, with counts already narrowed to one mode. A group
-   * with nothing in it is left out; playlists stay, new ones are made there.
+   * What to learn now: the deck that was opened last, as long as something in it
+   * is left. Then whatever comes first: own lists, the days of the course, the
+   * Austrian words, the levels from the lowest. Null when every word is known.
+   */
+  readonly next = computed<DeckSummary | null>(() => {
+    const groups = this.groups('translation');
+    const decks = (id: DeckGroup['id']): DeckSummary[] => groups.find((group) => group.id === id)?.decks ?? [];
+
+    return (
+      [
+        this.last(),
+        ...decks('playlists'),
+        ...decks('days'),
+        ...decks('filters').filter(({ ref }) => ref.id === 'austrian'),
+        ...decks('levels')
+      ].find((deck) => deck && deck.known < deck.total) ?? null
+    );
+  });
+
+  /** The suggested deck is the one that was opened last. */
+  readonly continues = computed(() => sameDeck(this.next()?.ref ?? null, this.started()?.ref ?? null));
+
+  private readonly last = computed<DeckSummary | undefined>(() => {
+    const started = this.started();
+    if (!started) return undefined;
+
+    return this.groups(started.mode)
+      .flatMap(({ decks }) => decks)
+      .find(({ ref }) => sameDeck(ref, started.ref));
+  });
+
+  /** Remembers what is being learned, for the next visit. */
+  start(ref: DeckRef, mode: TrainerMode): void {
+    this.started.set({ ref, mode });
+  }
+
+  /**
+   * Every deck with at least one word for the mode. Mistakes are the exception:
+   * they are counted in the mode in which they were made.
    */
   groups(mode: TrainerMode): DeckGroup[] {
     const t = this.locale.t().decks;
-    const noWords = this.index.all().length === 0;
 
     const groups: DeckGroup[] = [
       {
@@ -74,7 +139,7 @@ export class DecksService {
       {
         id: 'days',
         title: t.groupDays,
-        decks: this.units().map((unit) =>
+        decks: (this.units() ?? []).map((unit) =>
           this.summarise(
             { kind: 'day', id: String(unit.day) },
             `${this.locale.t().unitsPage.dayPrefix} ${unit.day}`,
@@ -94,19 +159,22 @@ export class DecksService {
       {
         id: 'filters',
         title: t.groupFilters,
-        decks: (noWords ? [] : (['all', 'nouns', 'austrian', 'hard'] as FilterDeckId[])).map((id) =>
-          this.summarise(
+        decks: (['all', 'nouns', 'austrian', 'hard'] as FilterDeckId[]).map((id) => {
+          const own = id === 'hard' ? this.hardMode() : mode;
+          return this.summarise(
             { kind: 'filter', id },
             t.filterTitles[id],
             t.filterSubtitles[id],
-            this.filterWords(id, mode).map((word) => word.id),
-            mode
-          )
-        )
+            this.filterWords(id, own).map((word) => word.id),
+            own
+          );
+        })
       }
     ];
 
-    return groups.filter((group) => group.id === 'playlists' || group.decks.length > 0);
+    return groups
+      .map((group) => ({ ...group, decks: group.decks.filter(({ total }) => total > 0) }))
+      .filter(({ decks }) => decks.length > 0);
   }
 
   /** Resolves a picked deck to its words. Null when it no longer exists. */
@@ -120,7 +188,7 @@ export class DecksService {
         return { ref, title: list.title, words: this.index.resolve(list.wordIds), editable: true };
       }
       case 'day': {
-        const unit = this.units().find((item) => String(item.day) === ref.id);
+        const unit = this.units()?.find((item) => String(item.day) === ref.id);
         if (!unit) return null;
         return {
           ref,
@@ -179,11 +247,19 @@ export class DecksService {
       ref,
       title,
       subtitle,
+      mode,
       total: eligible.length,
       known: knownCount,
       percent: eligible.length === 0 ? 0 : Math.round((knownCount / eligible.length) * 100),
       editable
     };
   }
+}
 
+/** Undefined for anything that is not a deck, for example from an older version. */
+function startedDeck(raw: string): StartedDeck | undefined {
+  const { ref, mode } = JSON.parse(raw) as { ref?: Partial<DeckRef>; mode?: TrainerMode };
+  const kind = DECK_KINDS.find((item) => item === ref?.kind);
+  const known = TRAINER_MODES.find((item) => item === mode);
+  return kind && known && typeof ref?.id === 'string' ? { ref: { kind, id: ref.id }, mode: known } : undefined;
 }

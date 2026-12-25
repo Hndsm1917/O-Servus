@@ -1,0 +1,61 @@
+<section class="page page--narrow">
+  <h1 class="page__title">{{ locale.t().today.title }}</h1>
+
+  @if (!ready()) {
+    <p class="page__empty">{{ locale.t().today.loading }}</p>
+  } @else {
+    @if (lexiconFailed()) {
+      <div class="notice notice--warning">
+        <p class="notice__title">{{ locale.t().lexicon.loadError }}</p>
+      </div>
+    }
+
+    @if (next(); as deck) {
+      <div class="card today__next">
+        <div>
+          <h2 class="page__heading today__deck">{{ deck.title }}</h2>
+          @if (deck.subtitle) {
+            <p class="page__lead" [attr.lang]="deck.ref.kind === 'day' ? contentLang : null">{{ deck.subtitle }}</p>
+          }
+        </div>
+
+        <div class="progress today__progress">
+          <p class="progress__head" id="today-progress">
+            <span>{{ locale.t().today.known }}</span>
+            <span class="progress__value">{{ deck.known }} / {{ deck.total }}</span>
+          </p>
+          <progress
+            class="progress__bar"
+            aria-labelledby="today-progress"
+            [max]="deck.total"
+            [value]="deck.known"
+          ></progress>
+        </div>
+
+        <a
+          class="btn btn--primary btn--lg today__start"
+          [routerLink]="deckLink(deck.ref)"
+          [queryParams]="deckParams(deck.mode)"
+        >
+          {{ continues() ? locale.t().today.continue : locale.t().today.start }}
+        </a>
+      </div>
+    } @else if (hasDecks()) {
+      <div class="notice notice--success">
+        <p class="notice__title">{{ locale.t().today.allKnown }}</p>
+        <p class="notice__text">
+          <a class="link" routerLink="/learning/words/lists">{{ locale.t().courseEmpty.link }}</a>
+        </p>
+      </div>
+    } @else if (catalogEmpty()) {
+      <app-course-empty />
+    }
+
+    @if (hasDecks()) {
+      <details class="today__others" [open]="next() === null">
+        <summary class="today__summary">{{ locale.t().today.others }}</summary>
+        <app-deck-picker />
+      </details>
+    }
+  }
+</section>
