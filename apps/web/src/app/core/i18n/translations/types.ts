@@ -144,9 +144,11 @@ export interface Translations {
       | 'extra'
       | 'duplicate'
       | 'article'
+      | 'articles'
       | 'austrian'
       | 'example'
-      | 'lines',
+      | 'lines'
+      | 'nested',
       string
     >;
   };
@@ -244,6 +246,7 @@ export interface Translations {
     title: string;
     nameLabel: string;
     newPlaylistName: string;
+    gone: string;
     wordsHeading: string;
     colArticle: string;
     colTerm: string;

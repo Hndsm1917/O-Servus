@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
 import { provideLearningData } from '../../../../../testing/learning-data';
+import { PlaylistsService } from '../playlists.service';
 import { WordsProgressService } from '../words-progress.service';
 import { TrainerPage } from './trainer-page';
 
@@ -42,6 +43,14 @@ describe('TrainerPage', () => {
     await press('Change deck');
     expect(host.querySelector('app-deck-picker')).not.toBeNull();
     expect(document.activeElement).toBe(host.querySelector('h1'));
+  });
+
+  it('should ask anew when the mode is switched after an answer', async () => {
+    await press('Day 1');
+    await press('Show translation');
+    await press('Gender');
+    expect(host.querySelector('.trainer__result')?.textContent?.trim()).toBe('');
+    expect(host.querySelectorAll('.trainer__gender')).toHaveLength(3);
   });
 
   it('should walk through a gender question without losing focus', async () => {
@@ -143,5 +152,52 @@ describe('TrainerPage', () => {
 
     expect(host.querySelector('dialog')).toBeNull();
     expect(document.activeElement).toBe(host.querySelector('h1'));
+  });
+
+  describe('with a list that another tab changes', () => {
+    const plural = (): HTMLInputElement => host.querySelector('.trainer__plural input')!;
+    const term = (): string => host.querySelector('.trainer__term')?.textContent?.trim().split(' ').pop() ?? '';
+    /** Another tab: its own service, and the event the browser sends to all the others. */
+    async function elsewhere(change: (lists: PlaylistsService) => void): Promise<void> {
+      change(new PlaylistsService());
+      window.dispatchEvent(new StorageEvent('storage', { key: 'o-servus-playlists' }));
+      await fixture.whenStable();
+    }
+
+    beforeEach(async () => {
+      const lists = TestBed.inject(PlaylistsService);
+      const nouns = ['Tag', 'Weg', 'Berg', 'Tisch'].map((word) => ({
+        term: word, translation: word.toUpperCase(), article: 'der' as const, plural: `die ${word}e`,
+        example: null, exampleTranslation: null, isAustrian: false
+      }));
+      lists.addList('Nouns', nouns);
+      lists.createPlaylist('Other');
+      await press('Plural');
+      await press('Nouns');
+    });
+
+    it('should keep the card and what is typed, and show the newest text of the word', async () => {
+      const word = term();
+      plural().value = 'die Ta';
+      plural().dispatchEvent(new Event('input'));
+      await elsewhere((lists) => {
+        lists.renamePlaylist(lists.playlists()[1].id, 'Renamed');
+        lists.updateOwnWord(lists.ownWords().find((own) => own.term === word)!.id, { translation: 'corrected' });
+      });
+      expect(term()).toBe(word);
+      expect(plural().value).toBe('die Ta');
+
+      await press('Check');
+      expect(host.querySelector('.trainer__result [dir=auto]')?.textContent).toBe('corrected');
+    });
+
+    it('should go on to another word when this one is gone', async () => {
+      const word = term();
+      await elsewhere((lists) =>
+        lists.removeWord(lists.playlists()[0].id, lists.ownWords().find((own) => own.term === word)!.id)
+      );
+      expect(term()).not.toBe(word);
+      expect(['Tag', 'Weg', 'Berg', 'Tisch']).toContain(term());
+    });
   });
 });

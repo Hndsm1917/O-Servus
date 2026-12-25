@@ -73,6 +73,8 @@ export class WordsTrainer {
   protected readonly lastAnswerCorrect = signal<boolean | null>(null);
   protected readonly score = signal({ correct: 0, total: 0 });
   protected readonly pluralGuess = signal('');
+  /** The mode the card was drawn for. */
+  private readonly cardMode = signal<TrainerMode | null>(null);
   /** Presses of "Check" on an empty field: say so instead of disabling the button. */
   protected readonly missingAnswer = signal(0);
 
@@ -107,10 +109,16 @@ export class WordsTrainer {
     // Re-pick whenever the word pool loads/narrows or the mode switches.
     // Marking a word known is a deliberate advance (next()/markSelf()), so
     // it's intentionally not tracked here — only data/mode changes are.
+    // A list can change at any moment, in the drawer or in another tab. As long
+    // as it still has this word, the card stays, and so does a half-typed answer.
     effect(() => {
-      this.wordPool();
-      this.mode();
-      untracked(() => this.pickNext());
+      const words = this.wordsForMode();
+      const mode = this.mode();
+      untracked(() => {
+        const shown = words.find((word) => word.id === this.currentWord()?.id);
+        if (shown && this.cardMode() === mode) this.currentWord.set(shown);
+        else this.pickNext();
+      });
     });
   }
 
@@ -228,6 +236,7 @@ export class WordsTrainer {
     }
 
     this.currentWord.set(candidate);
+    this.cardMode.set(this.mode());
     this.revealed.set(false);
     this.lastAnswerCorrect.set(null);
     this.pluralGuess.set('');

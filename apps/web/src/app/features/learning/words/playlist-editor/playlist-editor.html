@@ -1,5 +1,5 @@
-@if (playlist(); as list) {
-  <app-drawer [heading]="locale.t().playlistEditor.title" (closed)="closed.emit()">
+<app-drawer [heading]="locale.t().playlistEditor.title" (closed)="closed.emit()">
+  @if (playlist(); as list) {
     <div class="field">
       <label class="field__label" for="playlist-title">{{ locale.t().playlistEditor.nameLabel }}</label>
       <input
@@ -153,5 +153,7 @@
     <button class="btn btn--secondary playlist-editor__delete" type="button" (click)="deletePlaylist()">
       {{ locale.t().playlistEditor.deletePlaylist }}
     </button>
-  </app-drawer>
-}
+  } @else {
+    <p #gone tabindex="-1">{{ locale.t().playlistEditor.gone }}</p>
+  }
+</app-drawer>

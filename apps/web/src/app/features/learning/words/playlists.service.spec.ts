@@ -125,6 +125,18 @@ describe('PlaylistsService', () => {
     expect(new PlaylistsService().ownWords()).toHaveLength(1);
   });
 
+  it('does not bring back an old document when there is no room for a list', () => {
+    const other = new PlaylistsService();
+    service.createPlaylist('Mine');
+    other.createPlaylist('Theirs');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    expect(service.addList('Too big', [semmel])).toBe(false);
+    setItem.mockRestore();
+    expect(new PlaylistsService().playlists().map(({ title }) => title)).toEqual(['Mine', 'Theirs']);
+  });
+
   it('keeps the example and the Austrian mark when another field is changed', () => {
     service.addList('Backstube', [semmel]);
     service.updateOwnWord(service.ownWords()[0].id, { translation: 'roll' });

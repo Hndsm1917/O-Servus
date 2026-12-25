@@ -86,6 +86,22 @@ describe('readWordList', () => {
     const { words, problems } = load('Wort;Übersetzung\n"Tür;door\nTor";gate\n"zwei\nZeilen";fine');
     expect(words).toHaveLength(2);
     expect(problems).toEqual([{ row: 2, code: 'lines' }]);
+
+    const names = 'Wort;Übersetzung;Beispiel;Notiz';
+    expect(load(`${names}\nTür;door;"Zu\nTor;gate;x;y\nWand;wall;24"`).problems).toEqual([{ row: 2, code: 'lines' }]);
+    expect(load(`${names}\nTür;door;x;"a\nTor;gate;x;24"`).problems).toEqual([{ row: 2, code: 'lines' }]);
+    // Rows of different length: one separator inside a translation is enough.
+    expect(load(`${names}\nTür;"door\nTor;gate";x;y`).problems).toEqual([{ row: 2, code: 'lines' }]);
+    // The word itself is skipped, the rows inside it are still worth a look.
+    expect(load(`${names}\n;"door;x;y\nTor;gate";x;y`).problems.map(({ code }) => code)).toEqual(['lines', 'term']);
+    expect(load(`${names}\nTür;door;"Zu;\nauf.";y`).problems).toEqual([]);
+  });
+
+  it('allows spaces around cells in quotes', () => {
+    expect(pairs('"Tür", "door, gate"\n"Tor" , "gate" \n')).toEqual([
+      ['Tür', 'door, gate'],
+      ['Tor', 'gate']
+    ]);
   });
 
   it('takes two columns without names, and says that there were none', () => {
@@ -99,10 +115,22 @@ describe('readWordList', () => {
     expect(load('Wort;Übersetzung\nTür;door').named).toBe(true);
   });
 
+  it.each(['zurück;back', 'Satz;sentence', 'Wort;word', 'wieder\tagain, back'])(
+    'does not mistake a word for the name of a column: %s',
+    (first) => {
+      const { words, named } = load(`${first}\nTür${first.includes('\t') ? '\t' : ';'}door`);
+      expect(words).toHaveLength(2);
+      expect(named).toBe(false);
+    }
+  );
+
   it.each([
     ['meanings with semicolons', 'sehen\tto see; to look\nTür\tdoor\nTor\tgate', ['sehen', 'to see; to look'], 3],
     ['a first phrase with a comma', "Hallo, wie geht's?\thello, how are you?", ["Hallo, wie geht's?", 'hello, how are you?'], 1],
     ['verb forms with commas', 'gehen, ging, gegangen;to go', ['gehen, ging, gegangen', 'to go'], 1],
+    ['a tie with a semicolon', 'Tür; Tor\tdoor', ['Tür; Tor', 'door'], 1],
+    ['a tie with a comma', 'Tür, Tor;door', ['Tür, Tor', 'door'], 1],
+    ['rows of three', 'gehen; ging; gegangen,to go', ['gehen; ging; gegangen', 'to go'], 1],
     ['commas in one row of many', 'Tür,door\nTor,"gate; goal"\nWand,wall', ['Tür', 'door'], 3]
   ])('is not misled about the separator by %s', (_, text, first, count) => {
     expect(pairs(text)[0]).toEqual(first);
@@ -117,8 +145,15 @@ describe('readWordList', () => {
     expect(pairs('#separator:|\r\nTür|door;gate')).toEqual([['Tür', 'door;gate']]);
   });
 
+  it('shows the text of an Anki file and not its HTML', () => {
+    const row = '<b>Tür</b>\tdoor<br>gate&nbsp;&amp; more';
+    expect(pairs(`#separator:tab\n#html:true\n${row}`)).toEqual([['Tür', 'door gate & more']]);
+    // Without that line it is the text itself.
+    expect(pairs('kleiner als\t<b>')).toEqual([['kleiner als', '<b>']]);
+  });
+
   it('takes the article out of the word, but leaves phrases whole', () => {
-    const { words } = load(
+    const { words, problems } = load(
       'Wort;Artikel;Übersetzung\ndie Tür;;door\ndas Tor;n;gate\ndas passt schon;;never mind\nLeiter;f;ladder\nBus;M;bus\ndie See;der;lake'
     );
     expect(words.map(({ article, term }) => [article, term])).toEqual([
@@ -127,9 +162,10 @@ describe('readWordList', () => {
       [null, 'das passt schon'],
       ['die', 'Leiter'],
       ['der', 'Bus'],
-      // Two different articles: nothing is guessed.
-      ['der', 'die See']
+      ['der', 'See']
     ]);
+    // Two different articles.
+    expect(problems).toEqual([{ row: 7, code: 'articles' }]);
   });
 
   it('names the rows it could not use as a spreadsheet counts them', () => {
@@ -231,10 +267,28 @@ describe('readWordList', () => {
     expect(pairs('DE;HU\nTür;ajtó')).toEqual([['Tür', 'ajtó']]);
   });
 
+  it('tells columns apart that differ in their brackets only', () => {
+    expect(load('Wort;Beispiel (Englisch);Beispiel (Deutsch);Übersetzung\nTür;Close it.;Mach zu.;door').words).toMatchObject([
+      { example: 'Mach zu.', exampleTranslation: 'Close it.' }
+    ]);
+    expect(load('Wort;Übersetzung [Beispiel];Übersetzung;Beispiel\nTür;Close it.;door;Mach zu.').words).toMatchObject([
+      { translation: 'door', exampleTranslation: 'Close it.' }
+    ]);
+    // Two languages: the first is taken, the second is named.
+    expect(load('Wort;Übersetzung (Ungarisch);Übersetzung (Rumänisch)\nTür;ajtó;ușă')).toMatchObject({
+      words: [{ translation: 'ajtó' }],
+      unused: ['Übersetzung (Rumänisch)']
+    });
+  });
+
   it('reads JSON and counts its entries from one', () => {
     expect(load('[{"word":"Tür","translation":"door"},{"word":"Tor"}]')).toMatchObject({
       words: [{ term: 'Tür', translation: 'door' }],
       problems: [{ row: 2, code: 'translation' }]
+    });
+    expect(load('[{"word":"Tür","translation":"door"},{"word":"Tor","translation":"gate","example":{"text":"x"}}]')).toMatchObject({
+      words: [{ term: 'Tür' }, { term: 'Tor', example: null }],
+      problems: [{ row: 2, code: 'nested' }]
     });
   });
 
@@ -242,7 +296,7 @@ describe('readWordList', () => {
   it.each<[string, string | ArrayBuffer, FileError]>([
     ['nothing in it', '', { error: 'empty' }],
     ['only separators', 'sep=;\n;;\n;-;', { error: 'empty' }],
-    ['no translation', 'Wort;Notiz\nTür;x', { error: 'columns' }],
+    ['no translation', 'Wort;Artikel;Notiz\nTür;die;x', { error: 'columns' }],
     ['three columns without names', 'Tür;Tor;Fenster', { error: 'columns' }],
     ['broken JSON', '[{"word":', { error: 'json' }],
     ['other JSON', '{"version":9}', { error: 'columns' }],

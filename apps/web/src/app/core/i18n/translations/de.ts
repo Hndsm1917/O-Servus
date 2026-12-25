@@ -119,7 +119,7 @@ export const de: Translations = {
     problems: 'Zeilen zum Prüfen:',
     problemsHeading: 'Zeilen zum Prüfen',
     encoding: 'Diese Datei ist nicht in UTF-8 gespeichert. Wenn Buchstaben unten falsch aussehen, speichern Sie die Datei noch einmal als „CSV UTF-8“.',
-    noNames: 'Es wurden keine Spaltennamen gefunden, daher ist auch die erste Zeile ein Wort.',
+    noNames: 'Es wurden keine Spaltennamen gefunden, daher wird auch die erste Zeile als Wort übernommen.',
     unused: 'Nicht verwendete Spalten:',
     preview: 'Das wird hinzugefügt',
     more: 'Weitere Wörter:',
@@ -144,7 +144,9 @@ export const de: Translations = {
       article: 'ohne Artikel hinzugefügt, er ist nicht der, die oder das',
       austrian: 'ohne den Hinweis „Österreichisch“ hinzugefügt, in der Zelle steht weder ja noch nein',
       example: 'ohne die Übersetzung des Beispiels hinzugefügt, das Beispiel selbst fehlt',
-      lines: 'hinzugefügt, aber eine Zelle geht über mehrere Zeilen. Prüfen Sie, ob ein Wort fehlt'
+      lines: 'eine Zelle geht über mehrere Zeilen. Prüfen Sie, ob ein Wort fehlt',
+      articles: 'der Artikel vor dem Wort ist ein anderer als der in der Spalte. Es gilt die Spalte',
+      nested: 'einer der Werte ist kein Text und wurde weggelassen'
     }
   },
   lexicon: {
@@ -250,6 +252,7 @@ export const de: Translations = {
     title: 'Wortliste',
     nameLabel: 'Name',
     newPlaylistName: 'Neue Liste',
+    gone: 'Diese Liste wurde in einem anderen Tab gelöscht.',
     wordsHeading: 'Wörter',
     colArticle: 'Artikel',
     colTerm: 'Wort',

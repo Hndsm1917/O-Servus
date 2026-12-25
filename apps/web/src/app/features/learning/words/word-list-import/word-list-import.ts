@@ -41,6 +41,8 @@ export class WordListImport {
   protected readonly preview = computed(() => this.list()?.words.slice(0, PREVIEW) ?? []);
   /** A row can have two remarks. */
   protected readonly rowsToCheck = computed(() => new Set(this.list()?.problems.map(({ row }) => row)).size);
+  /** Only a long one scrolls by itself: in a short one nobody expects more below its end. */
+  protected readonly longReport = computed(() => (this.list()?.problems.length ?? 0) > 8);
   protected readonly doubtful = computed(() => {
     const list = this.list();
     return !list?.words.length || !list.named || list.guessedEncoding || list.problems.length > 0;

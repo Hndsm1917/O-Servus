@@ -74,6 +74,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 - [ ] German inside course texts is marked with the language of the course (hints, some roadmap topics)
 - [ ] Placeholders and labels in the menu language inside fields with `lang="de"`
 - [ ] Known and difficult words and finished exercises: two open tabs overwrite each other's progress (`words-progress.service.ts`; `persistedSignal` can do it right with `shared` and `update`)
+- [ ] When the browser has no room, only loading a file says so. Words typed by hand are not saved then, and vanish without a message
 
 **API**
 

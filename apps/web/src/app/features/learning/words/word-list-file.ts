@@ -15,7 +15,7 @@ export type FileProblem =
 /** Why a row gives no word. */
 type Skipped = 'names' | 'term' | 'translation' | 'too-long' | 'extra' | 'duplicate';
 /** What was left out of a word that is added all the same, or looks wrong in it. */
-type Remark = 'article' | 'austrian' | 'example' | 'lines';
+type Remark = 'article' | 'articles' | 'austrian' | 'example' | 'lines' | 'nested';
 export type RowProblem = Skipped | Remark;
 
 export interface WordListFile {
@@ -86,8 +86,12 @@ interface Table {
   rows: string[][];
   /** Number of `rows[0]` in the file as the reader sees it. */
   firstRow: number;
-  /** Two columns without names are a word list only in a text file. */
-  needsNames: boolean;
+  /** Null for JSON: its fields always have names, and its texts cannot run into each other. */
+  delimiter: string | null;
+  /** The cells are HTML, as Anki can write them. */
+  html?: boolean;
+  /** Indexes of the rows with a list or an object where a text belongs. */
+  nested?: ReadonlySet<number>;
 }
 
 /** Turns a CSV file (or our own JSON) into words. Nothing is stored and nothing leaves the browser. */
@@ -137,18 +141,20 @@ function tableFromJson(text: string): Table | FileError {
   const records = items.map((item: unknown) => (typeof item === 'object' && item !== null ? item : {}));
   const names = [...new Set(records.flatMap((record) => Object.keys(record)))];
   const cell = (item: unknown): string => (['string', 'number', 'boolean'].includes(typeof item) ? String(item) : '');
+  const isNested = (item: unknown): boolean => typeof item === 'object' && item !== null;
   return {
     rows: [names, ...records.map((record) => names.map((name) => cell((record as Record<string, unknown>)[name])))],
     // The names are not in the file as a row, so the first record is number 1.
     firstRow: 0,
-    needsNames: true
+    delimiter: null,
+    nested: new Set(records.flatMap((record, index) => (Object.values(record).some(isNested) ? index + 1 : [])))
   };
 }
 
 function tableFromCsv(text: string): Table {
   // Excel writes this line for itself and does not show it as a row.
   const excel = /^sep=(.)\r?\n/i.exec(text);
-  if (excel) return { rows: splitCsv(text.slice(excel[0].length), excel[1]), firstRow: 1, needsNames: false };
+  if (excel) return { rows: splitCsv(text.slice(excel[0].length), excel[1]), firstRow: 1, delimiter: excel[1] };
 
   // Anki starts with lines like "#separator:tab" and "#html:true".
   const anki = /^(?:#[a-z][a-z ]*:.*(?:\r\n|\r|\n))+/i.exec(text)?.[0] ?? '';
@@ -156,25 +162,30 @@ function tableFromCsv(text: string): Table {
   const delimiter = ANKI_DELIMITERS[named] ?? (named.length === 1 ? named : null);
 
   const body = text.slice(anki.length);
-  const tables = (delimiter ? [delimiter] : DELIMITERS).map((candidate) => splitCsv(body, candidate));
+  const tables = (delimiter ? [delimiter] : DELIMITERS).map((candidate) => {
+    const rows = splitCsv(body, candidate);
+    return { rows, delimiter: candidate, fit: fit(rows) };
+  });
   return {
-    rows: tables.reduce((best, rows) => (fit(rows) > fit(best) ? rows : best)),
+    ...tables.reduce((best, table) => (table.fit > best.fit ? table : best)),
     firstRow: 1 + (anki.match(/\r\n|\r|\n/g)?.length ?? 0),
-    needsNames: false
+    html: /^#html:true\s*$/im.test(anki)
   };
 }
 
 /** How well a delimiter explains the file: by the names of the columns, or else by rows of exactly two cells. */
 function fit(rows: string[][]): number {
   const columns = columnsOf(rows.find(hasText) ?? []);
-  if (columns.size > 0) return 1_000_000 * columns.size;
+  if (isHeader(columns)) return 1_000_000 * columns.size;
   return rows.filter(isPair).length;
 }
 
+/** One known name is not enough: "zurück;back" is a word with its translation. */
+const isHeader = (columns: Map<Column, number>): boolean => columns.has('term') && columns.has('translation');
 const hasText = (row: string[]): boolean => row.some((cell) => tidy(cell));
 const isPair = (row: string[]): boolean => row.length > 1 && row.every((cell, index) => index < 2 === !!tidy(cell));
 
-/** RFC 4180: a cell in quotes may hold the delimiter, line breaks and doubled quotes. */
+/** RFC 4180: a cell in quotes may hold the delimiter, line breaks and doubled quotes. Spaces around it are allowed. */
 function splitCsv(text: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -182,7 +193,7 @@ function splitCsv(text: string, delimiter: string): string[][] {
 
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
-    const quoted = char === '"' && cell === '' ? quotedCell(text, i, delimiter) : null;
+    const quoted = char === '"' && !cell.trim() ? quotedCell(text, i, delimiter) : null;
     if (quoted) {
       cell = quoted.cell;
       i = quoted.end;
@@ -208,14 +219,17 @@ function splitCsv(text: string, delimiter: string): string[][] {
 function quotedCell(text: string, start: number, delimiter: string): { cell: string; end: number } | null {
   let end = text.indexOf('"', start + 1);
   while (end >= 0 && text[end + 1] === '"') end = text.indexOf('"', end + 2);
-  if (end < 0 || ![undefined, delimiter, '\n', '\r'].includes(text[end + 1])) return null;
-  return { cell: text.slice(start + 1, end).replace(/""/g, '"'), end };
+  if (end < 0) return null;
+
+  let next = end + 1;
+  while (text[next] === ' ') next++;
+  if (![undefined, delimiter, '\n', '\r'].includes(text[next])) return null;
+  return { cell: text.slice(start + 1, end).replace(/""/g, '"'), end: next - 1 };
 }
 
-/** One spelling without spaces, accents and what is in brackets: "Übersetzung (Ungarisch)" is "uebersetzung". */
+/** One spelling without spaces, accents and signs: "Übersetzung (Beispiel)" is "uebersetzungbeispiel". */
 function keyOf(name: string): string {
   return name
-    .replace(/\([^)]*\)|\[[^\]]*\]/g, '')
     .normalize('NFC')
     .toLowerCase()
     .replace(/ä/g, 'ae')
@@ -227,40 +241,59 @@ function keyOf(name: string): string {
 
 function columnsOf(names: readonly string[]): Map<Column, number> {
   const columns = new Map<Column, number>();
-  names.forEach((name, index) => {
-    const column = COLUMN_BY_NAME.get(keyOf(name));
-    if (column && !columns.has(column)) columns.set(column, index);
-  });
+  // Whole names first: "Übersetzung (Beispielsatz)" is not the translation if there is an "Übersetzung".
+  for (const columnOf of [(name: string) => COLUMN_BY_NAME.get(keyOf(name)), columnBesideBrackets]) {
+    names.forEach((name, index) => {
+      const column = columnOf(name);
+      if (column && !columns.has(column) && ![...columns.values()].includes(index)) columns.set(column, index);
+    });
+  }
   return columns;
 }
 
-function wordsOf({ rows, firstRow, needsNames }: Table): Omit<WordListFile, 'guessedEncoding'> | FileError {
+/** "Wort (Singular)" is the word, "Beispiel (Ungarisch)" the translation of the example. */
+function columnBesideBrackets(name: string): Column | undefined {
+  const brackets = /\(([^)]*)\)|\[([^\]]*)\]/.exec(name);
+  if (!brackets) return undefined;
+
+  const column = COLUMN_BY_NAME.get(keyOf(name.replace(brackets[0], '')));
+  const inside = COLUMN_BY_NAME.get(keyOf(brackets[1] ?? brackets[2]));
+  return column === 'example' && inside === 'translation' ? 'exampleTranslation' : column;
+}
+
+function wordsOf({ rows, firstRow, delimiter, html, nested }: Table): Omit<WordListFile, 'guessedEncoding'> | FileError {
   const start = rows.findIndex(hasText);
   if (start < 0) return { error: 'empty' };
 
-  const names = rows[start].map(tidy);
+  const clean = (cell: string): string => tidy(html ? plainText(cell) : cell);
+  const names = rows[start].map(clean);
   const found = columnsOf(names);
-  const named = found.size > 0;
+  const named = isHeader(found);
+  if (!named && !(delimiter && isPair(names))) return { error: 'columns' };
   // Two columns without names, as vocabulary apps save them.
-  const columns = named || needsNames || !isPair(names) ? found : new Map<Column, number>([['term', 0], ['translation', 1]]);
-  if (!columns.has('term') || !columns.has('translation')) return { error: 'columns' };
+  const columns = named ? found : new Map<Column, number>([['term', 0], ['translation', 1]]);
 
   const words: OwnWordDraft[] = [];
   const problems: WordListFile['problems'] = [];
   const seen = new Set<string>();
   const used = new Set(columns.values());
+  const required = [columns.get('term'), columns.get('translation')];
   const filled = new Set<number>();
 
   rows.forEach((row, index) => {
-    if (index < (named ? start + 1 : start) || !hasText(row)) return;
+    if (index < (named ? start + 1 : start) || !hasText(row) || words.length > MAX_WORDS) return;
     const report = (code: RowProblem): number => problems.push({ row: firstRow + index, code });
+    const cells = row.map(clean);
 
-    const cells = row.map(tidy);
+    if (nested?.has(index)) report('nested');
+    if (delimiter && row.some((cell, column) => mayHoldRows(cell, delimiter, required.includes(column) ? 2 : row.length))) {
+      report('lines');
+    }
     if (named && names.every((name, column) => name === (cells[column] ?? ''))) return report('names');
     // A delimiter inside a text without quotes: everything after it is in the wrong column.
     if (cells.slice(names.length).some(Boolean)) return report('extra');
 
-    const { word, skipped, remarks } = wordOf((column) => row[columns.get(column) ?? -1] ?? '');
+    const { word, skipped, remarks } = wordOf((column) => cells[columns.get(column) ?? -1] ?? '');
     const key = JSON.stringify([word.article, word.term, word.translation]);
     if (skipped) return report(skipped);
     if (seen.has(key)) return report('duplicate');
@@ -279,6 +312,15 @@ function wordsOf({ rows, firstRow, needsNames }: Table): Omit<WordListFile, 'gue
   return { words, problems, unused, named };
 }
 
+/**
+ * Two stray quotation marks join all rows between them into one cell. It has line
+ * breaks then, and as many delimiters as the rows it has taken in. In the word and
+ * the translation one is enough to ask: a sentence hardly ever stands there.
+ */
+function mayHoldRows(cell: string, delimiter: string, cellsInRow: number): boolean {
+  return /[\r\n]/.test(cell) && cell.split(delimiter).length >= Math.max(2, cellsInRow);
+}
+
 /** "C" for the third column, as a spreadsheet calls it. */
 const letterOf = (column: number): string => (column < 26 ? String.fromCharCode(65 + column) : `#${column + 1}`);
 
@@ -288,16 +330,17 @@ interface ReadWord {
   remarks: Remark[];
 }
 
-function wordOf(raw: (column: Column) => string): ReadWord {
-  const cell = (column: Column): string => tidy(raw(column));
+function wordOf(cell: (column: Column) => string): ReadWord {
+  const remarks: Remark[] = [];
   const typedArticle = cell('article').toLowerCase();
   let article = ARTICLES.get(typedArticle) ?? null;
   let term = cell('term');
 
   // "die Semmel" in one cell. Only before one word with a capital letter: "das passt schon" is a phrase.
   const together = /^(der|die|das) (\p{Lu}\S*)$/u.exec(term);
-  if (together && (article === null || article === together[1])) {
-    article = ARTICLES.get(together[1]) ?? null;
+  if (together) {
+    if (article && article !== together[1]) remarks.push('articles');
+    article ??= ARTICLES.get(together[1]) ?? null;
     term = together[2];
   }
 
@@ -314,18 +357,22 @@ function wordOf(raw: (column: Column) => string): ReadWord {
     isAustrian: YES.includes(austrian)
   };
 
-  const remarks: Remark[] = [];
   if (typedArticle && !article) remarks.push('article');
   if (![...YES, ...NO].includes(austrian)) remarks.push('austrian');
   if (exampleTranslation && !example) remarks.push('example');
-  // Rows that a pair of stray quotation marks has joined look like this.
-  if ([raw('term'), raw('translation')].some((text) => /[\r\n]/.test(text) && /[;,\t]/.test(text))) remarks.push('lines');
 
   let skipped: Skipped | null = null;
   if (!word.term) skipped = 'term';
   else if (!word.translation) skipped = 'translation';
   else if (TEXTS.some((name) => (word[name]?.length ?? 0) > MAX_LENGTH[name])) skipped = 'too-long';
   return { word, skipped, remarks };
+}
+
+/** What HTML shows. The parsed document is inert: nothing in it runs or loads. */
+function plainText(html: string): string {
+  if (!/[<&]/.test(html)) return html;
+  const lines = html.replace(/<(?:br|\/?(?:div|p|li))\b/gi, ' $&');
+  return new DOMParser().parseFromString(lines, 'text/html').body.textContent ?? '';
 }
 
 /** One line without invisible characters; a lone dash means "nothing". */

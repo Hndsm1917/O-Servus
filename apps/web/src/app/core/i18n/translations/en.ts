@@ -119,7 +119,7 @@ export const en: Translations = {
     problems: 'rows to check:',
     problemsHeading: 'Rows to check',
     encoding: 'This file is not UTF-8. If letters look wrong below, save it again as “CSV UTF-8”.',
-    noNames: 'No names of columns were found, so the first row is a word too.',
+    noNames: 'No names of columns were found, so the first row is taken as a word too.',
     unused: 'Columns that are not used:',
     preview: 'What will be added',
     more: 'More words:',
@@ -144,7 +144,9 @@ export const en: Translations = {
       article: 'added without the article, it is not der, die or das',
       austrian: 'added without the mark “Austrian”, the cell says neither yes nor no',
       example: 'added without the translation of the example, the example itself is missing',
-      lines: 'added, but one cell covers several lines. Check that no word is missing'
+      lines: 'one cell covers several lines. Check that no word is missing',
+      articles: 'the article before the word is not the one in its column. The column counts',
+      nested: 'one of the values is not a text and was left out'
     }
   },
   lexicon: {
@@ -250,6 +252,7 @@ export const en: Translations = {
     title: 'Playlist',
     nameLabel: 'Name',
     newPlaylistName: 'New playlist',
+    gone: 'This playlist was deleted in another tab.',
     wordsHeading: 'Words',
     colArticle: 'Article',
     colTerm: 'Word',

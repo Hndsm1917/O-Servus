@@ -79,7 +79,7 @@ describe('WordListImport', () => {
 
   it('explains a file it cannot use, and drops the words of the one before', async () => {
     await choose(new File([KASSA], 'kassa.csv'));
-    await choose(new File(['Wort;Notiz\nTür;x'], 'broken.csv'));
+    await choose(new File(['Wort;Artikel;Notiz\nTür;die;x'], 'broken.csv'));
 
     expect(status()).toContain('The columns “Word” and “Translation” were not found.');
     expect(host.querySelector('dialog form')).toBeNull();
@@ -157,13 +157,31 @@ describe('WordListImport', () => {
 
   it('says that there were no names of columns', async () => {
     await choose(new File(['Tür;door\nTor;gate'], 'app.csv'));
-    expect(status()).toContain('the first row is a word too');
+    expect(status()).toContain('the first row is taken as a word too');
+  });
+
+  it('counts a row with two remarks once, and lets only a long report scroll by itself', async () => {
+    const row = (index: number): string => `w${index};x;t;?`;
+    const file = (rows: number): File =>
+      new File([['Wort;Artikel;Übersetzung;Österreichisch', ...Array.from({ length: rows }, (_, i) => row(i))].join('\n')], `${rows}.csv`);
+    await choose(file(2));
+    expect(status()).toContain('rows to check: 2');
+    expect(host.querySelector('.word-list-import__list--long')).toBeNull();
+    await choose(file(5));
+    expect(host.querySelector('.word-list-import__list--long')?.getAttribute('tabindex')).toBe('0');
+  });
+
+  it('lets the direction of a translation follow its language, and workbooks be chosen', async () => {
+    await choose(new File(['Wort;Übersetzung\nTür;باب.'], 'arabic.csv'));
+    expect(host.querySelector('.word-list-import__words [dir=auto]')?.textContent).toBe('باب.');
+    expect(host.querySelector<HTMLInputElement>('input[type=file]')?.accept).toContain('.xlsx');
   });
 
   it('warns about letters when it had to guess the encoding', async () => {
     const latin = [...'Wort;Übersetzung\nTür;door'].map((char) => char.charCodeAt(0));
     await choose(new File([new Uint8Array(latin)], 'old.csv'));
     expect(status()).toContain('This file is not UTF-8.');
+    expect(host.querySelector('dialog .notice--warning')).not.toBeNull();
     expect(text('.word-list-import__words')).toContain('Tür');
   });
 });
