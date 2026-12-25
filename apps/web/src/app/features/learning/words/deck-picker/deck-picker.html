@@ -16,11 +16,16 @@
               }
 
               <span class="deck__count">
-                {{ deck.total }} {{ locale.plural(deck.total, locale.t().decks.wordsLabel) }} ·
-                {{ deck.known }} {{ locale.t().decks.knownLabel }}
+                {{ deck.total }} {{ locale.plural(deck.total, locale.t().decks.wordsLabel) }}
+                @if (!isDue(deck.ref)) {
+                  · {{ deck.known }} {{ locale.t().decks.knownLabel }}
+                  @if (deck.due > 0) {
+                    · {{ deck.due }} {{ locale.t().decks.dueLabel }}
+                  }
+                }
               </span>
 
-              @if (deck.known > 0) {
+              @if (deck.known > 0 && !isDue(deck.ref)) {
                 <!-- The line above already says it in words. -->
                 <progress class="progress__bar deck__bar" aria-hidden="true" max="100" [value]="deck.percent"></progress>
               }

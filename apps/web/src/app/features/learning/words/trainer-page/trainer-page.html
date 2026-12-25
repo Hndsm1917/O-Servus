@@ -45,7 +45,7 @@
 
             <app-words-trainer
               [wordIds]="deckWordIds()"
-              [emptyNote]="current.ref.id === 'hard' ? locale.t().trainerPage.noMistakes : null"
+              [emptyNote]="emptyNote()"
               [selectedMode]="mode()"
               (selectedModeChange)="setMode($event)"
             >

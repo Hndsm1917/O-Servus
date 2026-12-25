@@ -31,6 +31,11 @@ export class LocaleService {
     return forms[this.pluralRules().select(count)] ?? forms.other;
   }
 
+  /** "today", "tomorrow", "in 3 days" in the language of the menus. */
+  inDays(days: number): string {
+    return new Intl.RelativeTimeFormat(this.locale(), { numeric: 'auto' }).format(days, 'day');
+  }
+
   constructor() {
     this.applyLocale(this.locale());
   }

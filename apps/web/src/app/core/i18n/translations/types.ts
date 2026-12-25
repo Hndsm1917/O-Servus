@@ -29,10 +29,11 @@ export interface Translations {
     title: string;
     loading: string;
     known: { translation: string; gender: string; plural: string };
+    due: { translation: string; gender: string; plural: string };
     start: string;
     continue: string;
     others: string;
-    allKnown: string;
+    doneToday: string;
   };
   themeToggle: {
     dark: string;
@@ -114,6 +115,7 @@ export interface Translations {
     gone: string;
     loadError: string;
     noMistakes: string;
+    nothingDue: string;
     toWords: string;
   };
   playlistsPage: {
@@ -248,7 +250,9 @@ export interface Translations {
     didNotKnow: string;
     scoreLabel: string;
     remainingLabel: string;
-    allDone: string;
+    doneToday: string;
+    /** Around "tomorrow" or "in 3 days". */
+    comesBack: { before: string; after: string };
     resetProgress: string;
   };
   decks: {
@@ -256,10 +260,11 @@ export interface Translations {
     groupDays: string;
     groupLevels: string;
     groupFilters: string;
-    filterTitles: { all: string; nouns: string; austrian: string; hard: string };
-    filterSubtitles: { all: string; nouns: string; austrian: string; hard: string };
+    filterTitles: { due: string; all: string; nouns: string; austrian: string; hard: string };
+    filterSubtitles: { due: string; all: string; nouns: string; austrian: string; hard: string };
     wordsLabel: PluralForms;
     knownLabel: string;
+    dueLabel: string;
     createPlaylist: string;
     edit: string;
     editAria: string;

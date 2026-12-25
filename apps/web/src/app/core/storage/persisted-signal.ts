@@ -24,6 +24,11 @@ export function readStorage(key: string): string | null {
   }
 }
 
+/** Reads a value once; `undefined` when it is missing or cannot be read. */
+export function readStored<T>(key: string, options: Pick<PersistedSignalOptions<T>, 'parse'>): T | undefined {
+  return parsed(readStorage(key), options);
+}
+
 /** Writes a raw string; returns false when storage is unavailable or full. */
 export function writeStorage(key: string, value: string): boolean {
   try {
@@ -88,7 +93,7 @@ export function persistedSignal<T>(
   return state;
 }
 
-function parsed<T>(raw: string | null, { parse }: PersistedSignalOptions<T>): T | undefined {
+function parsed<T>(raw: string | null, { parse }: Pick<PersistedSignalOptions<T>, 'parse'>): T | undefined {
   if (raw === null) return undefined;
 
   try {

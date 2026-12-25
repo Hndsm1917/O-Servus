@@ -102,9 +102,17 @@ export class WordsTrainer {
 
   protected readonly totalCount = computed(() => this.wordsForMode().length);
 
+  /** Everything to do today: words that are new, answered wrong, or to be repeated. */
   protected readonly availableWords = computed(() => {
-    const known = this.progress.known(this.mode())();
-    return this.wordsForMode().filter((word) => !known.has(word.id));
+    const resting = this.progress.resting(this.mode())();
+    return this.wordsForMode().filter((word) => !resting.has(word.id));
+  });
+  private readonly hasWork = computed(() => this.availableWords().length > 0);
+
+  /** "tomorrow", "in 3 days": when the first word of this deck comes back. */
+  protected readonly comesBack = computed(() => {
+    const days = this.progress.daysToNext(this.mode(), this.wordsForMode());
+    return days === null ? null : this.locale.inDays(days);
   });
 
   constructor() {
@@ -113,13 +121,17 @@ export class WordsTrainer {
     // it's intentionally not tracked here — only data/mode changes are.
     // A list can change at any moment, in the drawer or in another tab. As long
     // as it still has this word, the card stays, and so does a half-typed answer.
+    // An answered card stays in any case: its result has to be read first.
     effect(() => {
       const words = this.wordsForMode();
       const mode = this.mode();
+      // After the last card: overnight, or in another tab, there is something to do again.
+      this.hasWork();
       untracked(() => {
         const shown = words.find((word) => word.id === this.currentWord()?.id);
-        if (shown && this.cardMode() === mode) this.currentWord.set(shown);
-        else this.pickNext();
+        const answered = this.lastAnswerCorrect() !== null;
+        if (this.cardMode() !== mode || !(shown || answered)) this.pickNext();
+        else if (shown) this.currentWord.set(shown);
       });
     });
   }
@@ -202,7 +214,7 @@ export class WordsTrainer {
   }
 
   protected resetProgress(): void {
-    this.progress.reset(this.mode());
+    this.progress.reset(this.mode(), this.wordsForMode().map(({ id }) => id));
     this.next();
   }
 

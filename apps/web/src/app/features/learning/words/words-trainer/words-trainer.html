@@ -17,8 +17,6 @@
 
   @if (allWords().length === 0) {
     <p class="trainer__note">{{ locale.t().wordsShared.noWordsYet }}</p>
-  } @else if (totalCount() === 0) {
-    <p class="trainer__note">{{ emptyNote() ?? locale.t().wordsTrainer.noWordsForMode }}</p>
   } @else if (currentWord(); as word) {
     <div class="card trainer__card">
       <p class="trainer__term" lang="de" aria-live="polite">
@@ -150,10 +148,17 @@
       {{ locale.t().wordsTrainer.scoreLabel }}{{ score().correct }} / {{ score().total
       }}{{ locale.t().wordsTrainer.remainingLabel }}{{ availableWords().length }} / {{ totalCount() }}
     </p>
+  } @else if (totalCount() === 0) {
+    <p class="trainer__note">{{ emptyNote() ?? locale.t().wordsTrainer.noWordsForMode }}</p>
   } @else {
     <div class="card trainer__card">
       <!-- Focus goes to the message: on the button, one more Enter would wipe the progress. -->
-      <p #action class="trainer__done" tabindex="-1">{{ locale.t().wordsTrainer.allDone }}</p>
+      <p #action class="trainer__done" tabindex="-1">
+        {{ locale.t().wordsTrainer.doneToday }}
+        @if (comesBack(); as when) {
+          {{ locale.t().wordsTrainer.comesBack.before }} {{ when }}{{ locale.t().wordsTrainer.comesBack.after }}
+        }
+      </p>
 
       <!-- The way on, from the page around the trainer. -->
       <ng-content />

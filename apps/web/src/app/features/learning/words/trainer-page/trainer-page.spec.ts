@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import type { Word } from '@o-servus/shared';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
@@ -129,6 +130,73 @@ describe('TrainerPage', () => {
     expect(harness.routeNativeElement?.querySelector('.trainer__term')?.textContent).toContain('Rucksack');
   });
 
+  describe('with words to repeat', () => {
+    const today = async (day: number): Promise<void> => {
+      vi.setSystemTime(new Date(2026, 11, day, 12));
+      document.dispatchEvent(new Event('visibilitychange'));
+      await fixture?.whenStable();
+    };
+    beforeEach(async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      await today(1);
+      TestBed.inject(WordsProgressService).markKnown('gender', 'tram');
+      await today(2);
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('should keep the card until its result was seen, and ask a mistake again', async () => {
+      const progress = TestBed.inject(WordsProgressService);
+      await open('filter/due?mode=gender');
+      await press('das');
+      expect(host.querySelector('.trainer__result .notice--danger')).not.toBeNull();
+
+      await press('Next');
+      expect(host.querySelector('.trainer__term')?.textContent).toContain('Straßenbahn');
+      await press('die');
+      expect(host.querySelector('.trainer__result .notice--success')).not.toBeNull();
+
+      await press('Next');
+      expect(document.activeElement).toBe(host.querySelector('.trainer__done'));
+      expect(progress.daysToNext('gender', [{ id: 'tram' } as Word])).toBe(1);
+      expect(localStorage.getItem('o-servus-current-deck')).toBeNull();
+    });
+
+    it('should go on when the finished session is looked at on the next day', async () => {
+      await open('filter/due?mode=gender');
+      await press('die');
+      await press('Next');
+      expect(host.querySelector('.trainer__done')?.textContent).toContain('in 3 days');
+
+      await today(4);
+      expect(host.querySelector('.trainer__done')).toBeNull();
+      expect(host.querySelector('.trainer__note')?.textContent).toBe('Nothing to repeat in this mode today.');
+      await today(5);
+      expect(host.querySelector('.trainer__term')?.textContent).toContain('Straßenbahn');
+    });
+
+    it('should show the result of the answer with which a new day begins', async () => {
+      await open('filter/due?mode=gender');
+      // Nobody left the page, so the answer is the first to notice the date.
+      vi.setSystemTime(new Date(2026, 11, 3, 12));
+      await press('die');
+
+      expect(host.querySelector('.trainer__result .notice--success')).not.toBeNull();
+      expect(document.activeElement?.textContent?.trim()).toBe('Next');
+    });
+
+    it('should make only the words of this deck new again', async () => {
+      const progress = TestBed.inject(WordsProgressService);
+      progress.markKnown('gender', 'elsewhere');
+      await open('filter/due?mode=gender');
+      await press('die');
+      await press('Next');
+      await press('Reset the progress of these words');
+
+      expect([...progress.known('gender')()]).toEqual(['elsewhere']);
+      expect(host.querySelector('.trainer__term')?.textContent).toContain('Straßenbahn');
+    });
+  });
+
   it('should say that no mistakes are left, instead of blaming the mode', async () => {
     await open('filter/hard?mode=gender');
 
@@ -213,8 +281,11 @@ describe('TrainerPage', () => {
     // First the way on, then what wipes the progress.
     expect([...host.querySelectorAll('.trainer__card .btn')].map((item) => item.textContent?.trim())).toEqual([
       'Back to Today',
-      'Reset progress'
+      'Reset the progress of these words'
     ]);
+    expect(document.activeElement?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'All done here for today. The next words come back tomorrow.'
+    );
     expect([...progress.known('translation')()].sort()).toEqual(['bag', 'tram']);
     expect(progress.missed('translation')().size).toBe(0);
   });

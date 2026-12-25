@@ -8,7 +8,7 @@ import { LexiconService } from '../../lexicon/lexicon.service';
 import { UserLevelService } from '../../lexicon/user-level.service';
 import { deckLink, deckParams } from '../../words/deck-link';
 import { DeckPicker } from '../../words/deck-picker/deck-picker';
-import { DecksService } from '../../words/decks.service';
+import { DecksService, isDue } from '../../words/decks.service';
 
 /**
  * The first page of the learning area. It answers one question, what to do now,
@@ -29,6 +29,7 @@ export class TodayPage {
   protected readonly contentLang = CONTENT_LANG;
   protected readonly deckLink = deckLink;
   protected readonly deckParams = deckParams;
+  protected readonly isDue = isDue;
 
   protected readonly ready = this.decks.ready;
   protected readonly lexiconFailed = this.lexicon.failed;
@@ -37,6 +38,11 @@ export class TodayPage {
 
   protected readonly next = this.decks.next;
   protected readonly continues = this.decks.continues;
+  /** "tomorrow", "in 3 days": when there is something to repeat again. */
+  protected readonly comesBack = computed(() => {
+    const days = this.decks.daysToNext();
+    return days === null ? null : this.locale.inDays(days);
+  });
   protected readonly hasDecks = computed(() => this.decks.groups('translation').length > 0);
 
   constructor() {

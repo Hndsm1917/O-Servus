@@ -26,10 +26,15 @@ export const en: Translations = {
       gender: 'Words whose gender you know:',
       plural: 'Words whose plural you know:'
     },
+    due: {
+      translation: 'Words to repeat today:',
+      gender: 'Words whose gender to repeat today:',
+      plural: 'Words whose plural to repeat today:'
+    },
     start: 'Start',
     continue: 'Continue',
     others: 'Choose something else',
-    allKnown: 'You know every word here.'
+    doneToday: 'Done for today.'
   },
   themeToggle: {
     dark: 'Dark',
@@ -111,6 +116,7 @@ export const en: Translations = {
     gone: 'These words are not here any more.',
     loadError: 'These words could not be loaded. Please try again later.',
     noMistakes: 'No mistakes left in this mode.',
+    nothingDue: 'Nothing to repeat in this mode today.',
     toWords: 'Go to the words'
   },
   playlistsPage: {
@@ -254,8 +260,9 @@ export const en: Translations = {
     didNotKnow: "Didn't know",
     scoreLabel: 'Score: ',
     remainingLabel: ' · Left to review: ',
-    allDone: 'All words in this mode have been completed.',
-    resetProgress: 'Reset progress'
+    doneToday: 'All done here for today.',
+    comesBack: { before: 'The next words come back', after: '.' },
+    resetProgress: 'Reset the progress of these words'
   },
   decks: {
     groupPlaylists: 'My playlists',
@@ -263,12 +270,14 @@ export const en: Translations = {
     groupLevels: 'By level',
     groupFilters: 'Special',
     filterTitles: {
+      due: 'Repeat',
       all: 'All words',
       nouns: 'Nouns',
       austrian: 'Austrian variants',
       hard: 'Hard ones'
     },
     filterSubtitles: {
+      due: 'words from earlier days',
       all: 'the whole dictionary',
       nouns: 'everything with a gender',
       austrian: 'used instead of standard German',
@@ -276,6 +285,7 @@ export const en: Translations = {
     },
     wordsLabel: { one: 'word', other: 'words' },
     knownLabel: 'known',
+    dueLabel: 'to repeat',
     createPlaylist: 'Create playlist',
     edit: 'Edit',
     editAria: 'Edit playlist '

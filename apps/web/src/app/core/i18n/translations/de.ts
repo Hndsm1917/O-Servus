@@ -26,10 +26,15 @@ export const de: Translations = {
       gender: 'Wörter, deren Genus Sie können:',
       plural: 'Wörter, deren Plural Sie können:'
     },
+    due: {
+      translation: 'Wörter, die heute wiederkommen:',
+      gender: 'Wörter, deren Genus heute wiederkommt:',
+      plural: 'Wörter, deren Plural heute wiederkommt:'
+    },
     start: 'Starten',
     continue: 'Weiterlernen',
     others: 'Etwas anderes wählen',
-    allKnown: 'Sie können hier schon alle Wörter.'
+    doneToday: 'Für heute fertig.'
   },
   themeToggle: {
     dark: 'Dunkel',
@@ -111,6 +116,7 @@ export const de: Translations = {
     gone: 'Diese Wörter gibt es hier nicht mehr.',
     loadError: 'Diese Wörter konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.',
     noMistakes: 'In diesem Modus sind keine Fehler mehr übrig.',
+    nothingDue: 'In diesem Modus gibt es heute nichts zu wiederholen.',
     toWords: 'Zu den Wörtern'
   },
   playlistsPage: {
@@ -254,8 +260,9 @@ export const de: Translations = {
     didNotKnow: 'Wusste es nicht',
     scoreLabel: 'Punktzahl: ',
     remainingLabel: ' · Noch zu wiederholen: ',
-    allDone: 'Alle Wörter in diesem Modus wurden abgeschlossen.',
-    resetProgress: 'Fortschritt zurücksetzen'
+    doneToday: 'Hier ist für heute alles erledigt.',
+    comesBack: { before: 'Die nächsten Wörter kommen', after: ' wieder.' },
+    resetProgress: 'Fortschritt dieser Wörter zurücksetzen'
   },
   decks: {
     groupPlaylists: 'Meine Listen',
@@ -263,12 +270,14 @@ export const de: Translations = {
     groupLevels: 'Nach Niveau',
     groupFilters: 'Besondere',
     filterTitles: {
+      due: 'Wiederholen',
       all: 'Alle Wörter',
       nouns: 'Nomen',
       austrian: 'Austriazismen',
       hard: 'Schwierige'
     },
     filterSubtitles: {
+      due: 'Wörter von früheren Tagen',
       all: 'der ganze Wortschatz',
       nouns: 'alles mit Genus',
       austrian: 'statt Standarddeutsch',
@@ -276,6 +285,7 @@ export const de: Translations = {
     },
     wordsLabel: { one: 'Wort', other: 'Wörter' },
     knownLabel: 'gekonnt',
+    dueLabel: 'zu wiederholen',
     createPlaylist: 'Liste anlegen',
     edit: 'Bearbeiten',
     editAria: 'Liste bearbeiten '
