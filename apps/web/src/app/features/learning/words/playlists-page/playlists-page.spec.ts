@@ -18,6 +18,8 @@ describe('PlaylistsPage', () => {
     await fixture.whenStable();
   };
 
+  afterEach(() => vi.restoreAllMocks());
+
   beforeEach(async () => {
     localStorage.clear();
     stubDialog();
@@ -49,6 +51,52 @@ describe('PlaylistsPage', () => {
     await press('dialog button');
 
     expect(host.querySelector('.panel__text')?.textContent).toContain('1 word');
+  });
+
+  describe('when the browser has no room', () => {
+    const messages = (): (string | undefined)[] =>
+      [...host.querySelectorAll('.notice--danger .notice__title')].map((title) => title.textContent?.trim());
+    const full = (): { mockRestore: () => void } =>
+      vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('full', 'QuotaExceededError');
+      });
+
+    it('should say in the editor and on the page that the word is not saved, until it is', async () => {
+      await press('.playlists__create');
+      await press('.playlist-editor__section-head button');
+      const status = host.querySelector('dialog [role="status"]');
+      expect(status?.textContent?.trim()).toBe('');
+
+      const setItem = full();
+      const term = host.querySelector<HTMLInputElement>('input.playlist-editor__cell')!;
+      term.value = 'Regal';
+      term.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      // The same element: a live region that arrives together with its text is not announced.
+      expect(host.querySelector('dialog [role="status"]')).toBe(status);
+      expect(status?.textContent).toContain('Your last changes are not saved.');
+      expect(messages()).toHaveLength(2);
+      // On a phone the advice would cover the row that is being typed.
+      expect(status?.textContent).not.toContain('save your lists as files');
+      expect(await axeViolations(host)).toEqual([]);
+      setItem.mockRestore();
+
+      term.value = 'Regal 7';
+      term.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(messages()).toEqual([]);
+      expect(localStorage.getItem('o-servus-playlists')).toContain('Regal 7');
+    }, AXE_PAGE_TIMEOUT);
+
+    it('should go on saying it after the editor was closed', async () => {
+      full();
+      await press('.playlists__create');
+      await press('dialog button');
+
+      expect(host.querySelector('dialog')).toBeNull();
+      expect(messages()).toEqual(['Your last changes are not saved.']);
+      expect(host.querySelector('app-save-status')?.textContent).toContain('save your lists as files');
+    });
   });
 
   it('should explain why words of the lexicon are not counted', async () => {

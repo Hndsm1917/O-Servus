@@ -43,6 +43,8 @@
               }
             </h1>
 
+            <app-save-status [saved]="saved()" />
+
             <app-words-trainer
               [wordIds]="deckWordIds()"
               [emptyNote]="emptyNote()"

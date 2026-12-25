@@ -117,6 +117,22 @@ describe('WordsProgressService', () => {
     expect(ids(service.known('plural')())).toEqual(['w1']);
   });
 
+  it('says when the answers of any mode are not saved', () => {
+    const service = create();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    service.markKnown('plural', 'w1');
+    setItem.mockRestore();
+    expect(service.saved()).toBe(false);
+    // Another mode has its own entry: that one being saved is no comfort.
+    service.markKnown('gender', 'w1');
+    expect(service.saved()).toBe(false);
+
+    service.markKnown('plural', 'w2');
+    expect(service.saved()).toBe(true);
+  });
+
   it('adds to what another tab has stored, and follows it', () => {
     const [here, there] = [create(), create()];
     here.markKnown('gender', 'w1');

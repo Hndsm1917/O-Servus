@@ -230,6 +230,10 @@ export const en: Translations = {
       expression: 'expression'
     }
   },
+  saveStatus: {
+    title: 'Your last changes are not saved.',
+    text: 'The browser is full or stores nothing here. Delete an old list, or save your lists as files.'
+  },
   courseEmpty: {
     title: 'We are rebuilding the course.',
     text: 'New words and lessons, explained in English, are on the way. Until then you can practise with your own words.',

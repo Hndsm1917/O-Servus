@@ -18,6 +18,7 @@ import { isComplete, isOwnWord, type OwnWord, type Word, type WordGender } from 
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { Drawer } from '../../layout/drawer/drawer';
+import { SaveStatus } from '../../layout/save-status/save-status';
 import { LexiconService } from '../../lexicon/lexicon.service';
 import { PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
@@ -37,7 +38,7 @@ export type PlaylistRow =
  */
 @Component({
   selector: 'app-playlist-editor',
-  imports: [ContentLang, Drawer],
+  imports: [ContentLang, Drawer, SaveStatus],
   templateUrl: './playlist-editor.html',
   styleUrl: './playlist-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -49,6 +50,7 @@ export class PlaylistEditor {
   private readonly injector = inject(Injector);
 
   protected readonly locale = inject(LocaleService);
+  protected readonly saved = this.playlists.saved;
   /** Without course words there is nothing to search in. */
   protected readonly catalogEmpty = inject(LexiconService).empty;
 

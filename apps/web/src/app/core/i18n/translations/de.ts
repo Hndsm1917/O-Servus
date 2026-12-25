@@ -230,6 +230,10 @@ export const de: Translations = {
       expression: 'Wendung'
     }
   },
+  saveStatus: {
+    title: 'Letzte Änderungen nicht gespeichert.',
+    text: 'Der Browser ist voll oder speichert hier nichts. Löschen Sie eine alte Liste, oder speichern Sie Ihre Listen als Datei.'
+  },
   courseEmpty: {
     title: 'Wir bauen den Kurs neu auf.',
     text: 'Neue Wörter und Lektionen mit Erklärungen auf Englisch sind in Arbeit. Bis dahin können Sie mit eigenen Wörtern üben.',

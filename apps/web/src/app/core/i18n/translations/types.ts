@@ -224,6 +224,7 @@ export interface Translations {
     };
   };
   /** In place of course content while there is none. */
+  saveStatus: { title: string; text: string };
   courseEmpty: {
     title: string;
     text: string;

@@ -8,7 +8,7 @@ import {
   type PlaylistsDocument
 } from '@o-servus/shared';
 
-import { persistedSignal, readStorage } from '../../../core/storage';
+import { persistedSignal } from '../../../core/storage';
 
 const STORAGE_KEY = 'o-servus-playlists';
 
@@ -38,6 +38,8 @@ export class PlaylistsService {
 
   readonly playlists = computed(() => this.doc().playlists);
   readonly ownWords = computed(() => this.doc().ownWords);
+  /** False while the last change would be gone after a reload. */
+  readonly saved = this.doc.saved;
 
   playlist(id: string): Playlist | undefined {
     return this.doc().playlists.find((list) => list.id === id);
@@ -62,7 +64,7 @@ export class PlaylistsService {
       before = doc;
       return { ...doc, ownWords: [...doc.ownWords, ...words], playlists: [...doc.playlists, playlist] };
     });
-    if (readStorage(STORAGE_KEY) === JSON.stringify(this.doc())) return true;
+    if (this.saved()) return true;
 
     this.doc.set(before);
     return false;

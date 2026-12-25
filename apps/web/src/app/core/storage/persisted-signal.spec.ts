@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { effect, type WritableSignal } from '@angular/core';
 
-import { persistedSignal, storageCodecs } from './persisted-signal';
+import { type PersistedSignal, persistedSignal, storageCodecs } from './persisted-signal';
 
 const KEY = 'o-servus-test-value';
 
 describe('persistedSignal', () => {
-  const create = (): WritableSignal<ReadonlySet<string>> =>
+  const create = (): PersistedSignal<ReadonlySet<string>> =>
     TestBed.runInInjectionContext(() =>
       persistedSignal<ReadonlySet<string>>(KEY, {
         fallback: new Set<string>(),
@@ -65,6 +65,21 @@ describe('persistedSignal', () => {
 
     expect(() => state.set(new Set(['a']))).not.toThrow();
     expect([...state()]).toEqual(['a']);
+  });
+
+  it('says that a change is only in memory, until the next one saves both', () => {
+    const state = create();
+    expect(state.saved()).toBe(true);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    state.set(new Set(['a']));
+    expect(state.saved()).toBe(false);
+
+    setItem.mockRestore();
+    state.update((items) => new Set([...items, 'b']));
+    expect(state.saved()).toBe(true);
+    expect(localStorage.getItem(KEY)).toBe('["a","b"]');
   });
 
   it('restricts string values to the allowed list with oneOf', () => {

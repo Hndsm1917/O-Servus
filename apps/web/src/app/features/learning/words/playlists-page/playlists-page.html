@@ -4,6 +4,7 @@
   <header class="page__head">
     <h1 #pageTitle class="page__title" tabindex="-1">{{ locale.t().playlistsPage.title }}</h1>
     <p class="page__lead">{{ locale.t().playlistsPage.lead }}</p>
+    <app-save-status [saved]="saved()" />
   </header>
 
   @if (lexiconFailed()) {

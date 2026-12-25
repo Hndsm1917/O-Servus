@@ -345,6 +345,36 @@ describe('TrainerPage', () => {
     expect(progress.missed('translation')().size).toBe(1);
   });
 
+  it('should say when the answers are not saved', async () => {
+    await open('day/1?mode=gender');
+    expect(host.querySelector('.notice--danger')).toBeNull();
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    await press('der');
+    setItem.mockRestore();
+    expect(host.querySelector('app-save-status')?.textContent).toContain('Your last changes are not saved.');
+
+    await press('Next');
+    await press('der');
+    expect(host.querySelector('app-save-status')?.textContent?.trim()).toBe('');
+  });
+
+  it('should say when a change of the list is not saved', async () => {
+    const lists = TestBed.inject(PlaylistsService);
+    const id = lists.createPlaylist('Mine');
+    lists.addExistingWord(id, 'tram');
+    await open(`playlist/${id}`);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    lists.addExistingWord(id, 'bag');
+    setItem.mockRestore();
+    await fixture.whenStable();
+
+    expect(host.querySelector('app-save-status')?.textContent).toContain('Your last changes are not saved.');
+  });
+
   it('should count a right article as known and a wrong one as missed', async () => {
     await open('day/1?mode=gender');
     const isTram = () => host.querySelector('.trainer__term')?.textContent?.includes('Straßenbahn');

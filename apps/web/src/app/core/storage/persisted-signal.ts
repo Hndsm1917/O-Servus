@@ -1,4 +1,4 @@
-import { signal, untracked, type WritableSignal } from '@angular/core';
+import { type Signal, signal, untracked, type WritableSignal } from '@angular/core';
 
 export interface PersistedSignalOptions<T> {
   /** Used when nothing is stored, the stored value is invalid, or storage throws. */
@@ -13,6 +13,15 @@ export interface PersistedSignalOptions<T> {
    * open tab follows the others. `set` still replaces everything.
    */
   shared?: boolean;
+}
+
+export interface PersistedSignal<T> extends WritableSignal<T> {
+  /**
+   * False when the last change could not be written and is only in memory. For
+   * data that exists nowhere else the page has to say so. The next change that
+   * can be written saves everything.
+   */
+  readonly saved: Signal<boolean>;
 }
 
 /** Reads a raw string; `null` when missing or when storage is unavailable. */
@@ -59,11 +68,12 @@ export function removeStorage(key: string): void {
 export function persistedSignal<T>(
   key: string,
   options: PersistedSignalOptions<T>
-): WritableSignal<T> {
+): PersistedSignal<T> {
   /** What this tab read or wrote last. */
   let known = readStorage(key);
   const state = signal<T>(parsed(known, options) ?? options.fallback);
   const set = state.set.bind(state);
+  const saved = signal(true);
 
   /** Nothing stored, or nothing readable, is no reason to give up what is in memory. */
   const catchUp = (): void => {
@@ -77,7 +87,8 @@ export function persistedSignal<T>(
   state.set = (value: T): void => {
     set(value);
     const raw = options.serialize(value);
-    if (writeStorage(key, raw)) known = raw;
+    saved.set(writeStorage(key, raw));
+    if (untracked(saved)) known = raw;
   };
   state.update = (updater: (value: T) => T): void => {
     if (options.shared) catchUp();
@@ -90,7 +101,7 @@ export function persistedSignal<T>(
       if (event.key === key) catchUp();
     });
   }
-  return state;
+  return Object.assign(state, { saved: saved.asReadonly() });
 }
 
 function parsed<T>(raw: string | null, { parse }: Pick<PersistedSignalOptions<T>, 'parse'>): T | undefined {

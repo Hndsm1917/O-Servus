@@ -1,7 +1,7 @@
-import { computed, DestroyRef, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal, type Signal } from '@angular/core';
 import { TRAINER_MODES, type TrainerMode, type Word } from '@o-servus/shared';
 
-import { persistedSignal } from '../../../core/storage';
+import { type PersistedSignal, persistedSignal } from '../../../core/storage';
 import {
   answered,
   daysBetween,
@@ -55,6 +55,9 @@ export class WordsProgressService {
       }
     ])
   ) as Record<TrainerMode, ModeProgress>;
+
+  /** False while the last answers would be gone after a reload. */
+  readonly saved = computed(() => TRAINER_MODES.every((mode) => this.stores[mode].saved()));
 
   constructor() {
     const lookAtTheClock = (): void => this.day.set(learningDay());
@@ -128,12 +131,12 @@ export class WordsProgressService {
     });
   }
 
-  private createStore(prefix: string): Record<TrainerMode, WritableSignal<Repetitions>> {
+  private createStore(prefix: string): Record<TrainerMode, PersistedSignal<Repetitions>> {
     return Object.fromEntries(
       TRAINER_MODES.map((mode) => [
         mode,
         persistedSignal<Repetitions>(prefix + mode, { fallback: new Map(), ...repetitionsCodec, shared: true })
       ])
-    ) as Record<TrainerMode, WritableSignal<Repetitions>>;
+    ) as Record<TrainerMode, PersistedSignal<Repetitions>>;
   }
 }
