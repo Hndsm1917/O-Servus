@@ -274,7 +274,7 @@ export const de: Translations = {
     hero: {
       eyebrow: 'Früher Zugang · gebaut in Oberösterreich',
       title: 'Das Deutsch, das Sie in Österreich wirklich hören',
-      lead: 'Wörter aus dem Alltag, kurze tägliche Übungen und ein klarer Weg zur ÖIF\u2011Prüfung.'
+      lead: 'Wörter aus dem Alltag, ein Trainer für eigene Wortlisten und ein klarer Weg zur ÖIF\u2011Prüfung.'
     },
     quiz: {
       label: 'Drei Sätze aus einem ganz normalen Tag',
