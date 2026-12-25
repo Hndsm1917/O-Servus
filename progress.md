@@ -61,6 +61,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 
 - [ ] Owner: read the ten words before the release. The landing page still promises "a clear path to the ÖIF exam" and "from A1 to C1", while there are no days and no roadmap
 - [ ] Go through the site with VoiceOver and in Safari
+- [ ] Save a word list and open it in Excel by double click, once with German and once with English regional settings: the semicolons may end up in one column there
 - [ ] A native speaker reads the German text of the landing page
 - [ ] Legal status, full address and trade licence, closer to the launch of the prototype
 
