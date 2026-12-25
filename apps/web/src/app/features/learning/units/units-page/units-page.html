@@ -6,7 +6,13 @@
     <p class="page__lead">{{ locale.t().unitsPage.text }}</p>
   </header>
 
-  @if (units()?.length === 0) {
+  @if (units() === null) {
+    <p class="page__empty">{{ locale.t().today.loading }}</p>
+  } @else if (units() === 'failed') {
+    <div class="notice notice--warning">
+      <p class="notice__title">{{ locale.t().unitsPage.loadError }}</p>
+    </div>
+  } @else if (weeks().length === 0) {
     <app-course-empty />
   }
 

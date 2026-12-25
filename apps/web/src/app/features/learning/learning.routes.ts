@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { NOT_FOUND_ROUTE } from '../not-found/not-found.routes';
+
 /**
  * Today says what to do now, Words holds the lexicon and the own lists, Course
  * the days and the roadmap. A training session has a screen of its own, without
@@ -64,7 +66,8 @@ export const LEARNING_ROUTES: Routes = [
         title: 'profile',
         loadComponent: () =>
           import('./profile/profile-page/profile-page').then((m) => m.ProfilePage)
-      }
+      },
+      NOT_FOUND_ROUTE
     ]
   }
 ];

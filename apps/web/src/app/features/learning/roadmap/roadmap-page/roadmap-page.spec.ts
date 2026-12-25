@@ -4,7 +4,7 @@ import { provideRouter } from '@angular/router';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
-import { provideLearningData } from '../../../../../testing/learning-data';
+import { FILES, provideLearningData } from '../../../../../testing/learning-data';
 import { RoadmapPage } from './roadmap-page';
 
 describe('RoadmapPage', () => {
@@ -19,6 +19,30 @@ describe('RoadmapPage', () => {
     host = fixture.nativeElement as HTMLElement;
     await fixture.whenStable();
   });
+
+  it('should say that the roadmap could not be loaded, and ask again on the next visit', async () => {
+    let answers = false;
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        provideLearningData({ 'data/roadmap.json': () => (answers ? FILES['data/roadmap.json'] : undefined) })
+      ]
+    });
+    const visit = async (): Promise<HTMLElement> => {
+      const page = TestBed.createComponent(RoadmapPage);
+      await page.whenStable();
+      return page.nativeElement as HTMLElement;
+    };
+    const failed = await visit();
+    expect(failed.querySelector('.notice--warning')?.textContent).toContain('The roadmap could not be loaded.');
+    // "We are rebuilding the course" would be wrong, and so would be "click a topic".
+    expect(failed.querySelector('app-course-empty, .page__lead')).toBeNull();
+    expect(await axeViolations(failed)).toEqual([]);
+
+    answers = true;
+    expect((await visit()).querySelectorAll('details')).toHaveLength(2);
+  }, AXE_PAGE_TIMEOUT);
 
   it('should start with only the level open that has something to do', () => {
     const levels = [...host.querySelectorAll('details')];

@@ -47,7 +47,7 @@ describe('CourseEmpty', () => {
   it('should say that a day does not exist instead of staying blank', async () => {
     const { host } = await open('/learning/course/1');
 
-    expect(host.querySelector('h1')?.textContent).toBe('Unit not found.');
+    expect(host.querySelector('h1')?.textContent).toBe('Day not found');
     expect(host.querySelectorAll('.course-empty')).toHaveLength(1);
   });
 

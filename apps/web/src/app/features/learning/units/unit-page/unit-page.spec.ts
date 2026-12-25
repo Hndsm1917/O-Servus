@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { BehaviorSubject, map, of, Subject, throwError } from 'rxjs';
 import type { Exercise, Unit, Word } from '@o-servus/shared';
 
+import { LexiconService } from '../../lexicon/lexicon.service';
 import { WordIndexService } from '../../words/word-index.service';
 import { UnitsProgressService } from '../units-progress.service';
 import { UnitsService } from '../units.service';
@@ -43,6 +44,8 @@ describe('UnitPage', () => {
   let getExercises: (unitId: string) => ReturnType<UnitsService['getExercises']>;
   let progress: UnitsProgressService;
   const words = signal<Word[]>([]);
+  const lexiconFailed = signal(false);
+  let units: ReturnType<UnitsService['getUnits']>;
 
   async function setup() {
     localStorage.clear();
@@ -55,9 +58,10 @@ describe('UnitPage', () => {
           useValue: { paramMap: day.pipe(map((value) => convertToParamMap({ day: value }))) }
         },
         { provide: WordIndexService, useValue: { all: words } },
+        { provide: LexiconService, useValue: { failed: lexiconFailed, retry: () => undefined } },
         {
           provide: UnitsService,
-          useValue: { getUnits: () => of(UNITS), getExercises: (id: string) => getExercises(id) }
+          useValue: { getUnits: () => units, getExercises: (id: string) => getExercises(id) }
         }
       ]
     });
@@ -70,6 +74,8 @@ describe('UnitPage', () => {
   beforeEach(() => {
     day.next('1');
     words.set([]);
+    lexiconFailed.set(false);
+    units = of(UNITS);
     getExercises = () => of(EXERCISES);
   });
 
@@ -155,6 +161,32 @@ describe('UnitPage', () => {
     expect(el.querySelector('.unit-page__coming-soon')).toBeNull();
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();
+  });
+
+  it('should tell a day that is not there from one that could not be loaded or is on its way', async () => {
+    const heading = async (): Promise<string[]> => {
+      TestBed.resetTestingModule();
+      const host = (await setup()).nativeElement as HTMLElement;
+      return [...host.querySelectorAll('h1, .notice__title, .page__empty')].map((e) => e.textContent?.trim() ?? '');
+    };
+    day.next('99');
+    expect(await heading()).toEqual(['Day not found']);
+    units = throwError(() => new HttpErrorResponse({ status: 500 }));
+    expect(await heading()).toEqual([
+      'Day 99',
+      'The days of the course could not be loaded. Please try again later.'
+    ]);
+    units = new Subject<Unit[]>();
+    expect(await heading()).toEqual(['Day 99', 'Loading…']);
+    day.next('abc');
+    expect(await heading()).toEqual(['Day not found']);
+  });
+
+  it('should say why the words of the day are not there', async () => {
+    lexiconFailed.set(true);
+    const host = (await setup()).nativeElement as HTMLElement;
+
+    expect(host.querySelector('.notice--warning')?.textContent).toContain('The lexicon could not be loaded.');
   });
 
   it('should not show the previous day while the next day is loading', async () => {

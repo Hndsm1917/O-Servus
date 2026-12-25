@@ -47,6 +47,7 @@ export interface Translations {
     text: string;
     weekPrefix: string;
     dayPrefix: string;
+    loadError: string;
   };
   unitPage: {
     backToUnits: string;
@@ -94,6 +95,7 @@ export interface Translations {
   roadmapPage: {
     title: string;
     text: string;
+    loadError: string;
   };
   roadmap: {
     goalLabel: string;
@@ -224,6 +226,7 @@ export interface Translations {
     };
   };
   /** In place of course content while there is none. */
+  notFoundPage: { title: string; text: string; toLearning: string; toHome: string };
   saveStatus: { title: string; text: string };
   courseEmpty: {
     title: string;

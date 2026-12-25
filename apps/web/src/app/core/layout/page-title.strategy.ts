@@ -16,11 +16,13 @@ const PAGE_TITLES = new Map<string, (t: Translations, params: Params) => string>
   ['playlists', (t) => t.playlistsPage.title],
   ['units', (t) => t.unitsPage.title],
   ['unit', (t, { day }) => `${t.unitsPage.dayPrefix} ${day}`],
+  ['unit-missing', (t) => t.unitPage.notFound],
   ['profile', (t) => t.profilePage.title],
   ['roadmap', (t) => t.roadmapPage.title],
   ['style-guide', () => 'UI Kit'],
   ['imprint', () => 'Impressum'],
-  ['privacy', () => 'Datenschutzerklärung']
+  ['privacy', () => 'Datenschutzerklärung'],
+  ['not-found', (t) => t.notFoundPage.title]
 ]);
 
 /**
@@ -49,6 +51,11 @@ export class PageTitleStrategy extends TitleStrategy {
       const title = this.title();
       if (title) this.documentTitle.setTitle(title);
     });
+  }
+
+  /** For a page that learns only from its content that the route promised too much. */
+  rename(key: string): void {
+    this.page.update((page) => page && { ...page, key });
   }
 
   override updateTitle(state: RouterStateSnapshot): void {

@@ -3,12 +3,18 @@
 
   <header class="page__head">
     <h1 class="page__title">{{ locale.t().roadmapPage.title }}</h1>
-    @if (!empty()) {
+    @if (levels().length > 0) {
       <p class="page__lead">{{ locale.t().roadmapPage.text }}</p>
     }
   </header>
 
-  @if (empty()) {
+  @if (failed()) {
+    <div class="notice notice--warning">
+      <p class="notice__title">{{ locale.t().roadmapPage.loadError }}</p>
+    </div>
+  } @else if (!loaded()) {
+    <p class="page__empty">{{ locale.t().today.loading }}</p>
+  } @else if (empty()) {
     <app-course-empty />
   }
 

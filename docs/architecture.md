@@ -55,7 +55,9 @@ The menu follows the question of the learner, "what do I do now", and not the li
 
 `DecksService.next` decides what Today offers: first the words to repeat, then the deck that was opened last while something in it is left, then own lists, days, Austrian words and levels from the lowest. "Left" means new, answered wrong, or to be repeated today. When nothing is left, Today says on which day the next words come back. The addresses from before (`/learning/lexicon`, `/trainer`, `/playlists`, `/units`, `/roadmap`) redirect.
 
-When the lexicon cannot be loaded, Today, the lexicon, the lists and a session say so, and own lists keep working. Today leaves out days that cannot be loaded, and their session says why it is empty. The next page asks again. The pages of the course do not explain a failed load yet.
+When the lexicon cannot be loaded, Today, the lexicon, the lists and a session say so, and own lists keep working. Today leaves out days that cannot be loaded, and their session says why it is empty. The pages of the course tell a failed load from a course without days and from a day that does not exist. The next page asks again.
+
+An address without a page gets "Page not found", in the frame of the area it belongs to. `NOT_FOUND_ROUTE` is the last child of both layouts.
 
 ### Repetition by date
 

@@ -43,7 +43,8 @@ export const en: Translations = {
     title: 'Units',
     text: 'Thematic units by study day.',
     weekPrefix: 'Week',
-    dayPrefix: 'Day'
+    dayPrefix: 'Day',
+    loadError: 'The days of the course could not be loaded. Please try again later.'
   },
   unitPage: {
     backToUnits: 'Back to units',
@@ -57,7 +58,7 @@ export const en: Translations = {
     exercisesLoadError: 'Could not load the exercises. Please try again later.',
     exercisesComingSoon: 'Exercises for this day are coming soon.',
     unsupportedExercise: 'This exercise type is not supported yet.',
-    notFound: 'Unit not found.'
+    notFound: 'Day not found'
   },
   exercises: {
     check: 'Check',
@@ -90,7 +91,8 @@ export const en: Translations = {
   },
   roadmapPage: {
     title: 'Roadmap',
-    text: 'The path from A1 to C1 based on ÖIF materials. Click a topic to see details.'
+    text: 'The path from A1 to C1 based on ÖIF materials. Click a topic to see details.',
+    loadError: 'The roadmap could not be loaded. Please try again later.'
   },
   roadmap: {
     goalLabel: 'Level goal',
@@ -229,6 +231,12 @@ export const en: Translations = {
       interjection: 'interjection',
       expression: 'expression'
     }
+  },
+  notFoundPage: {
+    title: 'Page not found',
+    text: 'There is no page at this address. It may be an old link or a typing mistake.',
+    toLearning: 'Go to learning',
+    toHome: 'Go to the start page'
   },
   saveStatus: {
     title: 'Your last changes are not saved.',
