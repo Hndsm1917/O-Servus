@@ -21,7 +21,7 @@ The course is being rewritten in English. Its data files are empty on `dev` unti
 **For learners** (`apps/web`)
 
 - Lexicon with CEFR gating: words above the learner's level stay locked.
-- Word trainer for translation, gender (der/die/das) and plural, with decks by day and level and the learner's own playlists.
+- Word trainer for translation, gender (der/die/das) and plural, with decks by day and level and the learner's own playlists, typed in or loaded from a CSV file.
 - Course days with six exercise types: transform, gap-fill, multiple-choice, speaking, free production and word drill.
 - Roadmap from A1 to C1 with topics and exams.
 - Interface in English and German; light, dark and high-contrast themes.

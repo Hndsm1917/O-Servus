@@ -1,0 +1,43 @@
+.word-list-import {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75em;
+
+  &__heading {
+    font-size: var(--fs-h3);
+    font-weight: var(--fw-heading);
+  }
+
+  &__hint {
+    color: var(--color-text-secondary);
+    font-size: var(--fs-caption);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75em 1.25em;
+    align-items: center;
+  }
+
+  &__list,
+  &__words {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    overflow-wrap: anywhere;
+  }
+
+  &__list--long {
+    max-height: 14em;
+    overflow-y: auto;
+  }
+
+  &__words .word-list-import__hint {
+    display: block;
+  }
+
+  &__add {
+    align-self: flex-start;
+  }
+}

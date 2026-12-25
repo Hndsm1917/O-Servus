@@ -3,13 +3,13 @@
   grid-template-columns: repeat(auto-fill, minmax(min(18em, 100%), 1fr));
   gap: 0.75em;
 
+  &__status:not(:empty) {
+    margin-bottom: 1em;
+  }
+
   &__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5em;
-  }
-
-  &__create {
-    align-self: flex-start;
   }
 }

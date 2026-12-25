@@ -17,7 +17,7 @@ trigger: always_on
 
 - Local state is `signal()`, `computed()` and `effect()`. For RxJS there are `toObservable()` and `toSignal()`.
 - No `BehaviorSubject`, in components or services. No `ChangeDetectorRef.detectChanges()`.
-- `localStorage` only through `persistedSignal`, `readStorage` and `writeStorage` from `core/storage`.
+- `localStorage` only through `persistedSignal`, `readStorage` and `writeStorage` from `core/storage`. Data that exists nowhere else is `shared: true` and changes through `update`, otherwise a second tab overwrites it.
 
 ## Types
 

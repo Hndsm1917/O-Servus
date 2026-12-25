@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   Injector,
   input,
@@ -99,6 +100,13 @@ export class PlaylistEditor {
 
   private readonly drawer = viewChild(Drawer);
   private readonly termInputs = viewChildren<ElementRef<HTMLInputElement>>('termInput');
+  /** Says that the list was deleted in another tab. */
+  private readonly gone = viewChild<ElementRef<HTMLElement>>('gone');
+
+  constructor() {
+    // The field that had the focus went away with the list.
+    effect(() => this.gone()?.nativeElement.focus());
+  }
 
   /** "+" anywhere in the drawer adds a row, unless you're typing in a field. */
   protected onKeydown(event: KeyboardEvent): void {

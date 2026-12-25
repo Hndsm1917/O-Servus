@@ -1,10 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { isComplete } from '@o-servus/shared';
 
-import { PlaylistsService } from './playlists.service';
+import { type OwnWordDraft, PlaylistsService } from './playlists.service';
+import { readWordList } from './word-list-file';
 
 describe('PlaylistsService', () => {
   let service: PlaylistsService;
+  const semmel: OwnWordDraft = {
+    term: 'Semmel',
+    article: 'die',
+    plural: 'die Semmeln',
+    translation: 'bread roll',
+    example: 'Eine Semmel, bitte.',
+    exampleTranslation: 'A roll, please.',
+    isAustrian: true
+  };
 
   beforeEach(() => {
     localStorage.clear();
@@ -76,20 +86,87 @@ describe('PlaylistsService', () => {
     expect(reloaded.ownWords()[0].term).toBe('Termin');
   });
 
-  it('round-trips through export and import', () => {
-    const id = service.createPlaylist('Экспорт');
-    service.addOwnWord(id, { term: 'Haus', translation: 'дом', article: 'das', plural: 'die Häuser' });
-    const json = service.exportJson();
+  it('takes a whole list at once and leaves the others alone', () => {
+    const old = service.createPlaylist('Old');
+    service.addOwnWord(old, { term: 'Tag', translation: 'day' });
 
-    localStorage.clear();
-    const fresh = new PlaylistsService();
-    expect(fresh.importJson(json)).toBe(true);
-    expect(fresh.playlists()[0].title).toBe('Экспорт');
-    expect(fresh.ownWords()[0].plural).toBe('die Häuser');
+    expect(service.addList(' Backstube ', [semmel])).toBe(true);
+
+    const [first, second] = service.playlists();
+    expect(first).toMatchObject({ id: old, title: 'Old' });
+    expect(second.title).toBe('Backstube');
+    const reloaded = new PlaylistsService().ownWords();
+    expect(reloaded).toHaveLength(2);
+    expect(reloaded.find(({ id }) => id === second.wordIds[0])).toMatchObject(semmel);
   });
 
-  it('refuses JSON that is not a playlists document', () => {
-    expect(service.importJson('{"version":9}')).toBe(false);
-    expect(service.importJson('not json')).toBe(false);
+  it('keeps the lists of another tab, whichever of the two writes', () => {
+    const other = new PlaylistsService();
+    const mine = service.createPlaylist('Mine');
+    const theirs = other.createPlaylist('Theirs');
+    expect(service.addList('From a file', [semmel])).toBe(true);
+    other.renamePlaylist(mine, 'Renamed');
+    service.addOwnWord(theirs, { term: 'Tag' });
+    other.addExistingWord(mine, 'course-word');
+    service.updateOwnWord(service.ownWords()[0].id, { translation: 'roll' });
+
+    const stored = new PlaylistsService();
+    expect(stored.playlists().map(({ title, wordIds }) => [title, wordIds.length])).toEqual([
+      ['Renamed', 1],
+      ['Theirs', 1],
+      ['From a file', 1]
+    ]);
+    expect(stored.ownWords().map(({ term, translation }) => [term, translation])).toEqual([
+      ['Semmel', 'roll'],
+      ['Tag', '']
+    ]);
+    other.deletePlaylist(theirs);
+    expect(new PlaylistsService().playlists()).toHaveLength(2);
+    expect(new PlaylistsService().ownWords()).toHaveLength(1);
+  });
+
+  it('does not bring back an old document when there is no room for a list', () => {
+    const other = new PlaylistsService();
+    service.createPlaylist('Mine');
+    other.createPlaylist('Theirs');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    expect(service.addList('Too big', [semmel])).toBe(false);
+    setItem.mockRestore();
+    expect(new PlaylistsService().playlists().map(({ title }) => title)).toEqual(['Mine', 'Theirs']);
+  });
+
+  it('keeps the example and the Austrian mark when another field is changed', () => {
+    service.addList('Backstube', [semmel]);
+    service.updateOwnWord(service.ownWords()[0].id, { translation: 'roll' });
+    expect(service.ownWords()[0]).toMatchObject({ ...semmel, translation: 'roll' });
+  });
+
+  it('opens a document that was stored before words had examples', () => {
+    const word = { id: 'own-1', term: 'Tag', translation: 'day', article: 'der', plural: 'die Tage', createdAt: '2026-12-01' };
+    const list = { id: 'pl-1', title: 'Old', wordIds: ['own-1'], createdAt: '2026-12-01' };
+    localStorage.setItem('o-servus-playlists', JSON.stringify({ version: 1, ownWords: [word], playlists: [list] }));
+    const reloaded = new PlaylistsService();
+    reloaded.addList('Backstube', [semmel]);
+    expect(reloaded.playlists()[0]).toEqual(list);
+    expect(reloaded.ownWords()[0]).toEqual(word);
+  });
+
+  it('adds nothing when the browser has no room for the list', () => {
+    service.createPlaylist('Old');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('full', 'QuotaExceededError');
+    });
+    expect(service.addList('Backstube', [semmel])).toBe(false);
+    setItem.mockRestore();
+    expect(service.playlists().map(({ title }) => title)).toEqual(['Old']);
+    expect(new PlaylistsService().playlists()).toHaveLength(1);
+  });
+
+  it('exports a document that can be loaded as a file', () => {
+    service.addList('Backstube', [semmel]);
+    const file = readWordList(new TextEncoder().encode(service.exportJson()).buffer);
+    expect(file).toEqual({ words: [semmel], problems: [], unused: [], named: true, guessedEncoding: false });
   });
 });

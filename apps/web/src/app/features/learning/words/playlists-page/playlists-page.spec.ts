@@ -75,4 +75,17 @@ describe('PlaylistsPage', () => {
     expect(host.querySelector('.playlist-editor__remove')).toBeNull();
     expect(document.activeElement).toBe(host.querySelector('.playlist-editor__heading'));
   });
+
+  it('should say that the open list was deleted in another tab, and keep focus', async () => {
+    await press('.playlists__create');
+    localStorage.setItem('o-servus-playlists', '{"version":1,"ownWords":[],"playlists":[]}');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'o-servus-playlists' }));
+    await fixture.whenStable();
+
+    expect(document.activeElement?.textContent).toBe('This playlist was deleted in another tab.');
+    expect(host.querySelector('dialog input')).toBeNull();
+    await press('dialog button');
+    expect(host.querySelector('dialog')).toBeNull();
+    expect(document.activeElement).toBe(host.querySelector('h1'));
+  });
 });

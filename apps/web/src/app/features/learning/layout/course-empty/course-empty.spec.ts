@@ -77,13 +77,9 @@ describe('CourseEmpty', () => {
   });
 
   it("should still offer the learner's own words", async () => {
-    TestBed.inject(PlaylistsService).importJson(
-      JSON.stringify({
-        version: 1,
-        ownWords: [{ id: 'own-1', term: 'Rucksack', article: 'der', plural: null, translation: 'backpack' }],
-        playlists: [{ id: 'pl-1', title: 'Mine', wordIds: ['own-1'], createdAt: '2026-12-24' }]
-      })
-    );
+    TestBed.inject(PlaylistsService).addList('Mine', [
+      { term: 'Rucksack', article: 'der', plural: null, translation: 'backpack' }
+    ]);
     const { host, settle } = await open('/learning/trainer');
     host.querySelector<HTMLElement>('.deck--editable')?.click();
     await settle();

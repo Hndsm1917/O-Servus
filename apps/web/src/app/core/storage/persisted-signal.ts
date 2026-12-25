@@ -7,6 +7,12 @@ export interface PersistedSignalOptions<T> {
   parse: (raw: string) => T | undefined;
   /** Turns a value into the string that is stored. */
   serialize: (value: T) => string;
+  /**
+   * For data that several tabs change and that exists nowhere else: `update`
+   * starts from what is stored now and not from what this tab once read, and an
+   * open tab follows the others. `set` still replaces everything.
+   */
+  shared?: boolean;
 }
 
 /** Reads a raw string; `null` when missing or when storage is unavailable. */
@@ -49,26 +55,46 @@ export function persistedSignal<T>(
   key: string,
   options: PersistedSignalOptions<T>
 ): WritableSignal<T> {
-  const state = signal<T>(read(key, options));
+  /** What this tab read or wrote last. */
+  let known = readStorage(key);
+  const state = signal<T>(parsed(known, options) ?? options.fallback);
   const set = state.set.bind(state);
+
+  /** Nothing stored, or nothing readable, is no reason to give up what is in memory. */
+  const catchUp = (): void => {
+    const raw = readStorage(key);
+    const value = raw === known ? undefined : parsed(raw, options);
+    if (value === undefined) return;
+    known = raw;
+    set(value);
+  };
 
   state.set = (value: T): void => {
     set(value);
-    writeStorage(key, options.serialize(value));
+    const raw = options.serialize(value);
+    if (writeStorage(key, raw)) known = raw;
   };
-  state.update = (updater: (value: T) => T): void => state.set(updater(untracked(state)));
+  state.update = (updater: (value: T) => T): void => {
+    if (options.shared) catchUp();
+    state.set(updater(untracked(state)));
+  };
 
+  // Lives as long as the page, like the root services that create these signals.
+  if (options.shared) {
+    window.addEventListener('storage', (event) => {
+      if (event.key === key) catchUp();
+    });
+  }
   return state;
 }
 
-function read<T>(key: string, { fallback, parse }: PersistedSignalOptions<T>): T {
-  const raw = readStorage(key);
-  if (raw === null) return fallback;
+function parsed<T>(raw: string | null, { parse }: PersistedSignalOptions<T>): T | undefined {
+  if (raw === null) return undefined;
 
   try {
-    return parse(raw) ?? fallback;
+    return parse(raw);
   } catch {
-    return fallback;
+    return undefined;
   }
 }
 

@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-24 by the Orchestrator · **Now:** sprint to `v0.3.0`, an empty course and the content admin
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.3.0`, an empty course and the content admin
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -33,8 +33,10 @@ Every agent reads this file at the start and updates its task at the end of a st
 
 Warehouse and dispatch work. The vocabulary itself is not part of this repository.
 
-- [ ] Load an own word list from a file. `PlaylistsService.importJson` exists, the page has no button for it
-- [ ] Keep the example sentence and the Austrian mark for own words; `OwnWord` has neither
+- [x] Load an own word list from a file: CSV or JSON, with a preview and the rows that cannot be used
+- [x] Keep the example sentence and the Austrian mark for own words, and show both in the trainer
+- [ ] Edit the example and the Austrian mark of an own word on the page. They come from a file only, and stay when the word itself is changed
+- [ ] Save a list to a file from the page. `PlaylistsService.exportJson` exists without a button, and loading its output again gives one list: the names of the lists and the words from the lexicon are lost
 - [ ] A small general word set, so the public demo is not empty
 - [ ] Try the trainer on a phone with one hand and a weak connection
 
@@ -71,6 +73,8 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 - [ ] A day that does not exist: the tab says "Day 1" while the page says "Unit not found"
 - [ ] German inside course texts is marked with the language of the course (hints, some roadmap topics)
 - [ ] Placeholders and labels in the menu language inside fields with `lang="de"`
+- [ ] Known and difficult words and finished exercises: two open tabs overwrite each other's progress (`words-progress.service.ts`; `persistedSignal` can do it right with `shared` and `update`)
+- [ ] When the browser has no room, only loading a file says so. Words typed by hand are not saved then, and vanish without a message
 
 **API**
 
