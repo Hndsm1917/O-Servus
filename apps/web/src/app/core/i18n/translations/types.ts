@@ -266,6 +266,11 @@ export interface Translations {
     addRow: string;
     addHint: string;
     articleHint: string;
+    details: string;
+    detailsHint: string;
+    example: string;
+    exampleTranslation: string;
+    austrian: string;
     addExistingHeading: string;
     searchLabel: string;
     noWords: string;

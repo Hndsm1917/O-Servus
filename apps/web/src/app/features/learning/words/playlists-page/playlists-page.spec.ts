@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import type { OwnWord } from '@o-servus/shared';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
@@ -61,6 +62,85 @@ describe('PlaylistsPage', () => {
     await press('.playlists__actions .btn--ghost');
 
     expect(article().value).toBe('das');
+  });
+
+  describe('with an example and the Austrian mark', () => {
+    const field = (selector: string): HTMLInputElement => host.querySelector(selector)!;
+    const type = async (selector: string, value: string): Promise<void> => {
+      field(selector).value = value;
+      field(selector).dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+    };
+    const word = (): OwnWord => new PlaylistsService().ownWords()[0];
+
+    beforeEach(async () => {
+      const lists = TestBed.inject(PlaylistsService);
+      const id = lists.createPlaylist('Kassa');
+      lists.addOwnWord(id, { term: 'Sackerl', translation: 'bag' });
+      lists.addOwnWord(id, { term: 'Kassa', translation: 'checkout' });
+      lists.addExistingWord(id, 'tram');
+      await fixture.whenStable();
+      await press('.playlists__actions .btn--ghost');
+    });
+
+    it('should save them, and show them again', async () => {
+      await press('.playlist-editor__more');
+      await type('#word-example', 'Ein Sackerl, bitte.');
+      await type('#word-example-translation', 'A bag, please.');
+      field('.playlist-editor__details [type=checkbox]').click();
+      await fixture.whenStable();
+      expect(word()).toMatchObject({
+        term: 'Sackerl',
+        example: 'Ein Sackerl, bitte.',
+        exampleTranslation: 'A bag, please.',
+        isAustrian: true
+      });
+
+      await press('dialog button');
+      await press('.playlists__actions .btn--ghost');
+      await press('.playlist-editor__more');
+      expect(field('#word-example').value).toBe('Ein Sackerl, bitte.');
+      expect(field('#word-example-translation').value).toBe('A bag, please.');
+      expect(field('.playlist-editor__details [type=checkbox]').checked).toBe(true);
+      expect(await axeViolations(host)).toEqual([]);
+
+      // Cleared fields are gone, not empty: the trainer would show an empty line.
+      await type('#word-example', ' ');
+      await type('#word-example-translation', '');
+      field('.playlist-editor__details [type=checkbox]').click();
+      expect(word()).toMatchObject({ example: null, exampleTranslation: null, isAustrian: false });
+    }, AXE_PAGE_TIMEOUT);
+
+    it('should open them for one word at a time, and only for own words', async () => {
+      const buttons = [...host.querySelectorAll<HTMLButtonElement>('.playlist-editor__more')];
+      expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual([
+        'Example and Austrian mark: Sackerl',
+        'Example and Austrian mark: Kassa'
+      ]);
+      const expanded = (): (string | null)[] => buttons.map((button) => button.getAttribute('aria-expanded'));
+
+      buttons[0].click();
+      buttons[1].click();
+      await fixture.whenStable();
+      expect(expanded()).toEqual(['false', 'true']);
+      expect(host.querySelectorAll('.playlist-editor__details')).toHaveLength(1);
+      expect(host.querySelector('.playlist-editor__details')?.getAttribute('aria-label')).toContain('Kassa');
+      // Tab goes from the arrow into the fields, not to the button that removes the word.
+      expect(buttons[1].nextElementSibling).toBe(host.querySelector('.playlist-editor__details'));
+
+      buttons[1].click();
+      await fixture.whenStable();
+      expect(expanded()).toEqual(['false', 'false']);
+      expect(host.querySelector('.playlist-editor__details')).toBeNull();
+    });
+
+    it('should take no longer texts than a loaded file may have', async () => {
+      await press('.playlist-editor__more');
+      const row = host.querySelector('[data-row-id]')!;
+      expect([...row.querySelectorAll<HTMLInputElement>('input[type=text]')].map((input) => input.maxLength)).toEqual([
+        120, 120, 200, 500, 500
+      ]);
+    });
   });
 
   it('should drop the drawer with a deleted playlist and keep focus on the page', async () => {

@@ -32,11 +32,12 @@
 $icons: (
   'check': "%3Cpath d='M3.5 8.5l3 3 6-7'/%3E",
   'cross': "%3Cpath d='M4 4l8 8M12 4l-8 8'/%3E",
+  'chevron': "%3Cpath d='M3.5 6l4.5 4.5L12.5 6'/%3E",
   'warning': "%3Cpath d='M8 2l6.5 12h-13zM8 6.5v3.5M8 12v.01'/%3E",
   'info': "%3Ccircle cx='8' cy='8' r='6.25'/%3E%3Cpath d='M8 7.5V11M8 5v.01'/%3E"
 );
 
-// Status icon for ::before/::after, in the text colour. Status is never shown
+// Icon for ::before/::after, in the text colour. Status is never shown
 // by colour alone (WCAG 1.4.1); name it in the markup for screen readers.
 @mixin icon($name) {
   content: '';

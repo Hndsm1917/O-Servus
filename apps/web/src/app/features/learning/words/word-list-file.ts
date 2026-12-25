@@ -68,8 +68,8 @@ const COLUMN_BY_NAME = new Map(
 /** Technical fields of our own export: nobody misses them. */
 const SILENT_COLUMNS = ['id', 'createdat'];
 
-/** The same limits as in the admin. */
-const MAX_LENGTH = { term: 120, plural: 120, translation: 200, example: 500, exampleTranslation: 500 } as const;
+/** The same limits as in the admin. The editor keeps to them, so that a saved list can be loaded again. */
+export const MAX_LENGTH = { term: 120, plural: 120, translation: 200, example: 500, exampleTranslation: 500 } as const;
 const TEXTS = Object.keys(MAX_LENGTH) as (keyof typeof MAX_LENGTH)[];
 
 const ARTICLES = new Map<string, WordGender>([
