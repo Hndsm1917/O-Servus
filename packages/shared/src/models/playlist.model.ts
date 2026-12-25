@@ -12,7 +12,7 @@ export interface OwnWord {
   article: WordGender;
   /** Plural form, ideally with its article ("die Tage"), or null if unknown. */
   plural: string | null;
-  /** The next three come from a loaded file; words saved before that do not have them. */
+  /** Words saved before there were examples do not have the next three. */
   example?: string | null;
   exampleTranslation?: string | null;
   isAustrian?: boolean;

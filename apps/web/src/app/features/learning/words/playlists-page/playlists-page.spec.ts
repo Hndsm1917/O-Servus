@@ -134,12 +134,37 @@ describe('PlaylistsPage', () => {
       expect(host.querySelector('.playlist-editor__details')).toBeNull();
     });
 
-    it('should take no longer texts than a loaded file may have', async () => {
+    it('should not cut a long text that is pasted', async () => {
       await press('.playlist-editor__more');
       const row = host.querySelector('[data-row-id]')!;
-      expect([...row.querySelectorAll<HTMLInputElement>('input[type=text]')].map((input) => input.maxLength)).toEqual([
-        120, 120, 200, 500, 500
-      ]);
+      const fields = [...row.querySelectorAll<HTMLInputElement>('input[type=text]')];
+      expect(fields.map((input) => input.maxLength)).toEqual([-1, -1, -1, -1, -1]);
+      expect(fields.map((input) => input.lang)).toEqual(['de', 'de', '', 'de', '']);
+    });
+
+    it('should say that a translation needs its example', async () => {
+      const hint = (): string | undefined => host.querySelector('#word-example-hint')?.textContent?.trim();
+      await press('.playlist-editor__more');
+      expect(hint()).toBeUndefined();
+      await type('#word-example-translation', 'A bag, please.');
+      expect(hint()).toBe('Without an example the trainer does not show this translation.');
+      expect(field('#word-example-translation').getAttribute('aria-describedby')).toBe('word-example-hint');
+      expect(await axeViolations(host)).toEqual([]);
+      await type('#word-example', 'Ein Sackerl, bitte.');
+      expect(hint()).toBeUndefined();
+      expect(field('#word-example-translation').hasAttribute('aria-describedby')).toBe(false);
+    }, AXE_PAGE_TIMEOUT);
+
+    it('should add a row on "+" from the checkbox, but not while somebody types', async () => {
+      const plus = async (selector: string): Promise<number> => {
+        field(selector).dispatchEvent(new KeyboardEvent('keydown', { key: '+', bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+        return host.querySelectorAll('[data-row-id]').length;
+      };
+      await press('.playlist-editor__more');
+      expect(await plus('#word-example')).toBe(3);
+      expect(await plus('.playlist-editor__row select')).toBe(3);
+      expect(await plus('.playlist-editor__details [type=checkbox]')).toBe(4);
     });
   });
 
@@ -210,6 +235,7 @@ describe('PlaylistsPage', () => {
       const id = lists.createPlaylist('Lager 1/2');
       lists.addOwnWord(id, { term: 'Tür', translation: 'door' });
       lists.addOwnWord(id, { term: 'Tor' });
+      lists.addOwnWord(id);
       lists.addExistingWord(id, 'tram');
       lists.addOwnWord(lists.createPlaylist('Other'), { term: 'Weg', translation: 'way' });
       await fixture.whenStable();
@@ -225,8 +251,37 @@ describe('PlaylistsPage', () => {
         'Straßenbahn;die;die Straßenbahnen;tram;Die Straßenbahn kommt.;The tram is coming.;',
         ''
       ]);
-      expect(status()).toBe('File created: Lager 1 2.csv 3 words');
+      // Loading the file gives two words. The row that nobody has filled in is no loss.
+      expect(status()).toMatch(/^File created: Lager 1 2\.csv 2 words Rows .* cannot be loaded again, .*: 1$/);
+      expect(host.querySelector('.playlists__status .notice--warning')).not.toBeNull();
       expect(host.querySelector('.playlists__save')?.getAttribute('aria-label')).toBe('Save as file: Lager 1/2');
+    });
+
+    it('should say that all is well only if the file gives the same words again', async () => {
+      const lists = TestBed.inject(PlaylistsService);
+      const id = lists.createPlaylist('Kassa');
+      lists.addOwnWord(id, { term: 'die Eltern', translation: 'parents' });
+      await fixture.whenStable();
+      await saveAs(0);
+      expect(status()).toBe('File created: Kassa.csv 1 word');
+      expect(host.querySelector('.playlists__status .notice--success')).not.toBeNull();
+
+      lists.addOwnWord(id, { term: 'ü'.repeat(121), translation: 'long' });
+      await fixture.whenStable();
+      await saveAs(0);
+      expect(status()).toMatch(/1 word Rows .*: 1$/);
+    });
+
+    it('should say why a file is too large to be loaded again', async () => {
+      const drafts = Array.from({ length: 2001 }, (_, n) => ({ term: `Wort ${n}`, translation: 'word', article: null, plural: null }));
+      TestBed.inject(PlaylistsService).addList('Big', drafts);
+      await fixture.whenStable();
+      await saveAs(0);
+      expect(status()).toBe(
+        'File created: Big.csv 2001 words Everything is in the file, but it cannot be loaded here again. ' +
+          'The file has more than 2000 words. Split it into several lists.'
+      );
+      expect((await files[0].blob.text()).split('\r\n')).toHaveLength(2003);
     });
 
     it('should say how many words are missing, and say it again on the next press', async () => {

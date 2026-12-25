@@ -21,7 +21,6 @@ import { Drawer } from '../../layout/drawer/drawer';
 import { LexiconService } from '../../lexicon/lexicon.service';
 import { PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
-import { MAX_LENGTH } from '../word-list-file';
 
 const MAX_SUGGESTIONS = 8;
 
@@ -78,7 +77,6 @@ export class PlaylistEditor {
     });
   });
 
-  protected readonly maxLength = MAX_LENGTH;
   /** The row whose example is open, one at a time: a list can have 2000 of them. */
   protected readonly detailsOf = signal<string | null>(null);
 
@@ -118,7 +116,7 @@ export class PlaylistEditor {
     if (event.key !== '+') return;
 
     const target = event.target as HTMLElement | null;
-    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+    if (target?.matches('input:not([type=checkbox]), textarea, select')) return;
 
     event.preventDefault();
     this.addRow();

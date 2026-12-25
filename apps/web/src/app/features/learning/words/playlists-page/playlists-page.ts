@@ -16,6 +16,7 @@ import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { type OwnWordDraft, PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
 import { wordListCsv, wordListFileName } from '../word-list-csv';
+import { type FileProblem, readWordList } from '../word-list-file';
 import { type LoadedList, WordListImport } from '../word-list-import/word-list-import';
 
 interface Notice {
@@ -23,7 +24,11 @@ interface Notice {
   name: string;
   count: number;
   /** Words of the list that are not in the file. */
-  missing: number;
+  missing?: number;
+  /** Rows of the file that give no word when it is loaded. */
+  skipped?: number;
+  /** Why the file cannot be loaded at all. */
+  problem?: FileProblem;
 }
 
 /**
@@ -77,10 +82,13 @@ export class PlaylistsPage {
   }
 
   protected onLoaded({ title, count }: LoadedList): void {
-    this.notices.set([{ text: 'loaded', name: title, count, missing: 0 }]);
+    this.notices.set([{ text: 'loaded', name: title, count }]);
   }
 
-  /** Every row of the editor goes into the file, unfinished ones and words of the lexicon as well. */
+  /**
+   * Every row of the editor goes into the file, unfinished ones and words of the
+   * lexicon as well. The file is read once, to say now what loading it would leave out.
+   */
   protected save(list: Playlist): void {
     const own = new Map(this.playlists.ownWords().map((word) => [word.id, word]));
     const lexicon = this.index.byId();
@@ -88,9 +96,15 @@ export class PlaylistsPage {
     const t = this.locale.t();
     const name = wordListFileName(list.title, t.playlistEditor.newPlaylistName);
 
-    saveFile(name, wordListCsv(words, t.wordListFile), 'text/csv;charset=utf-8');
+    const csv = wordListCsv(words, t.wordListFile);
+    const file = readWordList(new TextEncoder().encode(csv).buffer);
+    const missing = list.wordIds.length - words.length;
+
+    saveFile(name, csv, 'text/csv;charset=utf-8');
     this.notices.set([
-      { text: 'saved', name, count: words.length, missing: list.wordIds.length - words.length }
+      'error' in file
+        ? { text: 'saved', name, count: this.index.resolve(list.wordIds).length, missing, problem: file.error }
+        : { text: 'saved', name, count: file.words.length, missing, skipped: file.skipped }
     ]);
   }
 

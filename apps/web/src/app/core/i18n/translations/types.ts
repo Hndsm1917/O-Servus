@@ -113,6 +113,8 @@ export interface Translations {
     save: string;
     saved: string;
     missing: string;
+    skipped: string;
+    notLoadable: string;
   };
   wordListFile: {
     columns: Record<
@@ -268,6 +270,7 @@ export interface Translations {
     articleHint: string;
     details: string;
     detailsHint: string;
+    exampleMissing: string;
     example: string;
     exampleTranslation: string;
     austrian: string;

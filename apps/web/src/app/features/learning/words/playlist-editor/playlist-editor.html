@@ -61,7 +61,6 @@
                   type="text"
                   lang="de"
                   autocomplete="off"
-                  [maxLength]="maxLength.term"
                   [attr.data-term-for]="row.id"
                   [value]="row.word.term"
                   [attr.placeholder]="locale.t().playlistEditor.termPlaceholder"
@@ -75,7 +74,6 @@
                   type="text"
                   lang="de"
                   autocomplete="off"
-                  [maxLength]="maxLength.plural"
                   [value]="row.word.plural ?? ''"
                   [attr.placeholder]="locale.t().playlistEditor.colPlural"
                   [attr.aria-label]="locale.t().playlistEditor.colPlural"
@@ -88,7 +86,6 @@
                   class="field__input playlist-editor__cell"
                   type="text"
                   autocomplete="off"
-                  [maxLength]="maxLength.translation"
                   [value]="row.word.translation"
                   [attr.placeholder]="locale.t().playlistEditor.colTranslation"
                   [attr.aria-label]="locale.t().playlistEditor.colTranslation"
@@ -120,7 +117,6 @@
                         type="text"
                         lang="de"
                         autocomplete="off"
-                        [maxLength]="maxLength.example"
                         [value]="row.word.example ?? ''"
                         (input)="setExample(row.id, example.value)"
                       />
@@ -136,10 +132,15 @@
                         type="text"
                         dir="auto"
                         autocomplete="off"
-                        [maxLength]="maxLength.exampleTranslation"
                         [value]="row.word.exampleTranslation ?? ''"
+                        [attr.aria-describedby]="row.word.exampleTranslation && !row.word.example ? 'word-example-hint' : null"
                         (input)="setExampleTranslation(row.id, exampleTranslation.value)"
                       />
+                      @if (row.word.exampleTranslation && !row.word.example) {
+                        <p class="playlist-editor__hint" id="word-example-hint">
+                          {{ locale.t().playlistEditor.exampleMissing }}
+                        </p>
+                      }
                     </div>
                     <label class="choice">
                       <input

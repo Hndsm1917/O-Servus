@@ -105,7 +105,9 @@ export const en: Translations = {
     loaded: 'List added:',
     save: 'Save as file',
     saved: 'File created:',
-    missing: 'Words of the lexicon that are not available now and not in the file:'
+    missing: 'Words of the lexicon that are not available now and not in the file:',
+    skipped: 'Rows in the file that cannot be loaded again, because a text is missing, too long or there twice:',
+    notLoadable: 'Everything is in the file, but it cannot be loaded here again.'
   },
   // Loading a list has to know these names, see `word-list-file.ts`.
   wordListFile: {
@@ -159,7 +161,7 @@ export const en: Translations = {
       duplicate: 'skipped, the same word is there already',
       article: 'added without the article, it is not der, die or das',
       austrian: 'added without the mark “Austrian”, the cell says neither yes nor no',
-      example: 'added without the translation of the example, the example itself is missing',
+      example: 'the example itself is missing, so the trainer does not show its translation',
       lines: 'one cell covers several lines. Check that no word is missing',
       articles: 'the article before the word is not the one in its column. The column counts',
       nested: 'one of the values is not a text and was left out'
@@ -279,7 +281,8 @@ export const en: Translations = {
     addHint: 'New row: “Add a word”, or just press “+”.',
     articleHint: 'The article and plural are what let a word appear in those two trainer modes.',
     details: 'Example and Austrian mark',
-    detailsHint: 'The arrow in a row opens the example and the mark “Austrian”. The trainer shows both with the answer.',
+    detailsHint: 'The arrow in a row opens the example and the mark “Austrian”. In the mode “Translation” the trainer shows both with the answer.',
+    exampleMissing: 'Without an example the trainer does not show this translation.',
     example: 'Example',
     exampleTranslation: 'Translation of the example',
     austrian: 'This word is Austrian',
@@ -355,7 +358,7 @@ export const en: Translations = {
         { title: 'Your own word list', text: 'Heard it on the tram? Save it.' }
       ],
       open: 'Open the trainer',
-      openNote: 'No account needed. Bring your own words, ours are on the way.'
+      openNote: 'No account needed. Try our first words or bring your own.'
     },
     path: {
       heading: 'From the first “Servus” to the exam',

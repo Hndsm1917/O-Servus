@@ -1,4 +1,5 @@
 import type { OwnWordDraft } from './playlists.service';
+import { guarded, oneLine, WITH_ARTICLE } from './word-list-cell';
 import type { WordListColumn } from './word-list-file';
 
 export interface WordListNames {
@@ -20,16 +21,17 @@ const COLUMNS: readonly WordListColumn[] = [
 
 /** With it Excel takes the file for UTF-8 and keeps the umlauts. */
 const BYTE_ORDER_MARK = '﻿';
-/** What a German Excel expects. The others look at the file first. */
+/** What a German Excel expects. With other regional settings all columns can end up in one. */
 const DELIMITER = ';';
 
-/** A table that `readWordList` reads again without a loss. Unfinished words are in it as well. */
+/**
+ * A table that `readWordList` reads again. Unfinished words are in it as well, rows
+ * without any text are not.
+ */
 export function wordListCsv(words: readonly OwnWordDraft[], { columns, yes }: WordListNames): string {
-  const rows = words.map((word) =>
-    COLUMNS.map((column) => (column === 'isAustrian' ? (word.isAustrian ? yes : '') : (word[column] ?? '')))
-  );
+  const rows = words.map((word) => cellsOf(word, yes)).filter((cells) => cells.some(Boolean));
   const table = [COLUMNS.map((column) => columns[column]), ...rows];
-  return BYTE_ORDER_MARK + table.map((row) => `${row.map(cellOf).join(DELIMITER)}\r\n`).join('');
+  return BYTE_ORDER_MARK + table.map((cells) => `${cells.map(quoted).join(DELIMITER)}\r\n`).join('');
 }
 
 /** The name of the list as the name of a file: without the characters that Windows does not allow. */
@@ -41,10 +43,16 @@ export function wordListFileName(title: string, fallback: string): string {
   return `${[...name].slice(0, 100).join('') || fallback}.csv`;
 }
 
-function cellOf(value: string): string {
-  const text = value.trim();
-  // A spreadsheet would calculate "=1+1" and show an error for "-chen". The apostrophe
-  // makes it a text, and `readWordList` takes it off again.
-  const safe = /^'*[=+\-@]/.test(text) ? `'${text}` : text;
-  return /["\r\n;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+function cellsOf(word: OwnWordDraft, yes: string): string[] {
+  // "die Eltern" without an article. The dash is easier to read in a spreadsheet than a guard.
+  const isPlain = !word.article && WITH_ARTICLE.test(oneLine(word.term));
+
+  return COLUMNS.map((column) => {
+    if (column === 'isAustrian') return word.isAustrian ? yes : '';
+    if (column === 'article') return word.article ?? (isPlain ? '–' : '');
+    const text = oneLine(word[column] ?? '');
+    return column === 'term' && isPlain ? text : guarded(text, column === 'term');
+  });
 }
+
+const quoted = (cell: string): string => (/[";]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell);

@@ -1,6 +1,7 @@
 import type { WordGender } from '@o-servus/shared';
 
 import type { OwnWordDraft } from './playlists.service';
+import { isDash, oneLine, unguarded, WITH_ARTICLE } from './word-list-cell';
 
 /** Why nothing of the file can be used. */
 export type FileProblem =
@@ -22,6 +23,8 @@ export interface WordListFile {
   words: OwnWordDraft[];
   /** Rows are counted as a spreadsheet does, the row with the names included. */
   problems: { row: number; code: RowProblem }[];
+  /** How many of these rows give no word. */
+  skipped: number;
   /** Columns the site has no use for: by their names, or by their letters in a spreadsheet. */
   unused: string[];
   /** The first row names the columns. If not, it is a word as well. */
@@ -68,8 +71,8 @@ const COLUMN_BY_NAME = new Map(
 /** Technical fields of our own export: nobody misses them. */
 const SILENT_COLUMNS = ['id', 'createdat'];
 
-/** The same limits as in the admin. The editor keeps to them, so that a saved list can be loaded again. */
-export const MAX_LENGTH = { term: 120, plural: 120, translation: 200, example: 500, exampleTranslation: 500 } as const;
+/** The same limits as in the admin. A longer text is a sign of rows that have run into each other. */
+const MAX_LENGTH = { term: 120, plural: 120, translation: 200, example: 500, exampleTranslation: 500 } as const;
 const TEXTS = Object.keys(MAX_LENGTH) as (keyof typeof MAX_LENGTH)[];
 
 const ARTICLES = new Map<string, WordGender>([
@@ -90,6 +93,8 @@ interface Table {
   delimiter: string | null;
   /** The cells are HTML, as Anki can write them. */
   html?: boolean;
+  /** An apostrophe in front of a text can be ours, see `guarded`. */
+  guards?: boolean;
   /** Indexes of the rows with a list or an object where a text belongs. */
   nested?: ReadonlySet<number>;
 }
@@ -154,7 +159,7 @@ function tableFromJson(text: string): Table | FileError {
 function tableFromCsv(text: string): Table {
   // Excel writes this line for itself and does not show it as a row.
   const excel = /^sep=(.)\r?\n/i.exec(text);
-  if (excel) return { rows: splitCsv(text.slice(excel[0].length), excel[1]), firstRow: 1, delimiter: excel[1] };
+  if (excel) return { rows: splitCsv(text.slice(excel[0].length), excel[1]), firstRow: 1, delimiter: excel[1], guards: true };
 
   // Anki starts with lines like "#separator:tab" and "#html:true".
   const anki = /^(?:#[a-z][a-z ]*:.*(?:\r\n|\r|\n))+/i.exec(text)?.[0] ?? '';
@@ -169,7 +174,8 @@ function tableFromCsv(text: string): Table {
   return {
     ...tables.reduce((best, table) => (table.fit > best.fit ? table : best)),
     firstRow: 1 + (anki.match(/\r\n|\r|\n/g)?.length ?? 0),
-    html: /^#html:true\s*$/im.test(anki)
+    html: /^#html:true\s*$/im.test(anki),
+    guards: !anki
   };
 }
 
@@ -261,12 +267,12 @@ function columnBesideBrackets(name: string): WordListColumn | undefined {
   return column === 'example' && inside === 'translation' ? 'exampleTranslation' : column;
 }
 
-function wordsOf({ rows, firstRow, delimiter, html, nested }: Table): Omit<WordListFile, 'guessedEncoding'> | FileError {
+function wordsOf({ rows, firstRow, delimiter, html, guards, nested }: Table): Omit<WordListFile, 'guessedEncoding'> | FileError {
   const start = rows.findIndex(hasText);
   if (start < 0) return { error: 'empty' };
 
-  const clean = (cell: string): string => tidy(html ? plainText(cell) : cell);
-  const names = rows[start].map(clean);
+  const line = (cell: string): string => oneLine(html ? plainText(cell) : cell);
+  const names = rows[start].map((cell) => tidy(line(cell)));
   const found = columnsOf(names);
   const named = isHeader(found);
   if (!named && !(delimiter && isPair(names))) return { error: 'columns' };
@@ -275,6 +281,7 @@ function wordsOf({ rows, firstRow, delimiter, html, nested }: Table): Omit<WordL
 
   const words: OwnWordDraft[] = [];
   const problems: WordListFile['problems'] = [];
+  let skippedRows = 0;
   const seen = new Set<string>();
   const used = new Set(columns.values());
   const required = [columns.get('term'), columns.get('translation')];
@@ -283,20 +290,26 @@ function wordsOf({ rows, firstRow, delimiter, html, nested }: Table): Omit<WordL
   rows.forEach((row, index) => {
     if (index < (named ? start + 1 : start) || !hasText(row) || words.length > MAX_WORDS) return;
     const report = (code: RowProblem): number => problems.push({ row: firstRow + index, code });
-    const cells = row.map(clean);
+    const skip = (code: Skipped): number => {
+      skippedRows++;
+      return report(code);
+    };
+    const lines = row.map(line);
+    const cells = lines.map(tidy);
 
     if (nested?.has(index)) report('nested');
     if (delimiter && row.some((cell, column) => mayHoldRows(cell, delimiter, required.includes(column) ? 2 : row.length))) {
       report('lines');
     }
-    if (named && names.every((name, column) => name === (cells[column] ?? ''))) return report('names');
+    if (named && names.every((name, column) => name === (cells[column] ?? ''))) return skip('names');
     // A delimiter inside a text without quotes: everything after it is in the wrong column.
-    if (cells.slice(names.length).some(Boolean)) return report('extra');
+    if (cells.slice(names.length).some(Boolean)) return skip('extra');
 
-    const { word, skipped, remarks } = wordOf((column) => cells[columns.get(column) ?? -1] ?? '');
-    const key = JSON.stringify([word.article, word.term, word.translation]);
-    if (skipped) return report(skipped);
-    if (seen.has(key)) return report('duplicate');
+    const { word, skipped, remarks } = wordOf((column) => lines[columns.get(column) ?? -1] ?? '', !!guards);
+    // The whole word: another example is another row, and nobody wants to lose it.
+    const key = JSON.stringify(word);
+    if (skipped) return skip(skipped);
+    if (seen.has(key)) return skip('duplicate');
 
     seen.add(key);
     cells.forEach((cell, column) => cell && filled.add(column));
@@ -309,7 +322,7 @@ function wordsOf({ rows, firstRow, delimiter, html, nested }: Table): Omit<WordL
     if (used.has(column) || SILENT_COLUMNS.includes(keyOf(name))) return [];
     return name || (filled.has(column) ? letterOf(column) : []);
   });
-  return { words, problems, unused, named };
+  return { words, problems, skipped: skippedRows, unused, named };
 }
 
 /**
@@ -330,14 +343,18 @@ interface ReadWord {
   remarks: Remark[];
 }
 
-function wordOf(cell: (column: WordListColumn) => string): ReadWord {
+function wordOf(line: (column: WordListColumn) => string, guards: boolean): ReadWord {
   const remarks: Remark[] = [];
+  const guardedText = (column: WordListColumn): string | null =>
+    guards ? unguarded(line(column), column === 'term') : null;
+  const cell = (column: WordListColumn): string => guardedText(column) ?? tidy(line(column));
   const typedArticle = cell('article').toLowerCase();
   let article = ARTICLES.get(typedArticle) ?? null;
   let term = cell('term');
 
-  // "die Semmel" in one cell. Only before one word with a capital letter: "das passt schon" is a phrase.
-  const together = /^(der|die|das) (\p{Lu}\S*)$/u.exec(term);
+  // A dash says that there is no article: "die Eltern" is a plural and not feminine.
+  const isWhole = isDash(line('article')) || guardedText('term') !== null;
+  const together = isWhole ? null : WITH_ARTICLE.exec(term);
   if (together) {
     if (article && article !== together[1]) remarks.push('articles');
     article ??= ARTICLES.get(together[1]) ?? null;
@@ -353,7 +370,7 @@ function wordOf(cell: (column: WordListColumn) => string): ReadWord {
     article,
     plural: cell('plural') || null,
     example,
-    exampleTranslation: example && exampleTranslation,
+    exampleTranslation,
     isAustrian: YES.includes(austrian)
   };
 
@@ -375,14 +392,8 @@ function plainText(html: string): string {
   return new DOMParser().parseFromString(lines, 'text/html').body.textContent ?? '';
 }
 
-/** One line without invisible characters; a lone dash means "nothing". */
+/** One line; a lone dash means "nothing". */
 function tidy(cell: string): string {
-  const text = cell
-    .replace(/[\u00ad\u200b\ufeff]/g, '')
-    .normalize('NFC')
-    .replace(/[\s\p{Cc}]+/gu, ' ')
-    .trim();
-  if (/^[-–—]$/.test(text)) return '';
-  // `wordListCsv` writes "'-chen", so that a spreadsheet does not take it for a formula.
-  return text.replace(/^'(?='*[=+\-@])/, '');
+  const text = oneLine(cell);
+  return isDash(text) ? '' : text;
 }
