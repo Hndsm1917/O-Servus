@@ -110,6 +110,16 @@ export interface Translations {
     train: string;
     load: string;
     loaded: string;
+    save: string;
+    saved: string;
+    missing: string;
+  };
+  wordListFile: {
+    columns: Record<
+      'term' | 'article' | 'plural' | 'translation' | 'example' | 'exampleTranslation' | 'isAustrian',
+      string
+    >;
+    yes: string;
   };
   wordListImport: {
     title: string;

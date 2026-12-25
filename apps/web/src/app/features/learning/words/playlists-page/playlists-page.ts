@@ -8,12 +8,23 @@ import {
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { Playlist } from '@o-servus/shared';
 
+import { saveFile } from '../../../../core/files/save-file';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
-import { PlaylistsService } from '../playlists.service';
+import { type OwnWordDraft, PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
+import { wordListCsv, wordListFileName } from '../word-list-csv';
 import { type LoadedList, WordListImport } from '../word-list-import/word-list-import';
+
+interface Notice {
+  text: 'loaded' | 'saved';
+  name: string;
+  count: number;
+  /** Words of the list that are not in the file. */
+  missing: number;
+}
 
 /**
  * Playlists on their own route. They started as a way to drill words from the
@@ -41,8 +52,8 @@ export class PlaylistsPage {
   protected readonly locale = inject(LocaleService);
   protected readonly editingId = signal<string | null>(null);
   protected readonly loading = signal(false);
-  /** The list that has just come from a file. */
-  protected readonly loaded = signal<LoadedList | null>(null);
+  /** What has just been done, at most one. A list, so that the same message again is announced again. */
+  protected readonly notices = signal<readonly Notice[]>([]);
 
   protected readonly items = computed(() =>
     this.playlists.playlists().map((list) => ({
@@ -61,17 +72,35 @@ export class PlaylistsPage {
   }
 
   protected load(): void {
-    this.loaded.set(null);
+    this.notices.set([]);
     this.loading.set(true);
   }
 
+  protected onLoaded({ title, count }: LoadedList): void {
+    this.notices.set([{ text: 'loaded', name: title, count, missing: 0 }]);
+  }
+
+  /** Every row of the editor goes into the file, unfinished ones and words of the lexicon as well. */
+  protected save(list: Playlist): void {
+    const own = new Map(this.playlists.ownWords().map((word) => [word.id, word]));
+    const lexicon = this.index.byId();
+    const words = list.wordIds.flatMap<OwnWordDraft>((id) => own.get(id) ?? lexicon.get(id) ?? []);
+    const t = this.locale.t();
+    const name = wordListFileName(list.title, t.playlistEditor.newPlaylistName);
+
+    saveFile(name, wordListCsv(words, t.wordListFile), 'text/csv;charset=utf-8');
+    this.notices.set([
+      { text: 'saved', name, count: words.length, missing: list.wordIds.length - words.length }
+    ]);
+  }
+
   protected create(): void {
-    this.loaded.set(null);
+    this.notices.set([]);
     this.editingId.set(this.playlists.createPlaylist(this.locale.t().playlistEditor.newPlaylistName));
   }
 
   protected edit(id: string): void {
-    this.loaded.set(null);
+    this.notices.set([]);
     this.editingId.set(id);
   }
 

@@ -19,8 +19,8 @@ export type OwnWordDraft = Omit<OwnWord, 'id' | 'createdAt'>;
  * in by hand.
  *
  * Unlike progress — which can always be re-earned by studying — this is data
- * that exists nowhere else, so it is written as one JSON document and can be
- * exported. The persisted signal below is the only place that knows about
+ * that exists nowhere else, so it is written as one JSON document, and the page
+ * can save a list as a file. The persisted signal below is the only place that knows about
  * storage; swapping in an HTTP backend later shouldn't touch anything
  * above it.
  */
@@ -115,10 +115,6 @@ export class PlaylistsService {
 
   removeWord(playlistId: string, wordId: string): void {
     this.updateList(playlistId, (list) => ({ ...list, wordIds: list.wordIds.filter((id) => id !== wordId) }));
-  }
-
-  exportJson(): string {
-    return JSON.stringify(this.doc(), null, 2);
   }
 
   /** Every change starts from the document as it is stored: another tab may have changed it. */

@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
 import { provideLearningData } from '../../../../../testing/learning-data';
+import { PlaylistsService } from '../playlists.service';
 import { PlaylistsPage } from './playlists-page';
 
 describe('PlaylistsPage', () => {
@@ -100,5 +101,77 @@ describe('PlaylistsPage', () => {
     await press('dialog button');
     expect(host.querySelector('dialog')).toBeNull();
     expect(document.activeElement).toBe(host.querySelector('h1'));
+  });
+
+  describe('saving a list as a file', () => {
+    const files: { name: string; blob: Blob }[] = [];
+    const saveAs = async (list: number): Promise<void> => {
+      host.querySelectorAll<HTMLButtonElement>('.playlists__save')[list].click();
+      await fixture.whenStable();
+    };
+    const status = (): string =>
+      host.querySelector('.playlists__status')?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+
+    beforeEach(() => {
+      files.length = 0;
+      const blobs: Blob[] = [];
+      vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL: (blob: Blob) => `blob:${blobs.push(blob)}`, revokeObjectURL: vi.fn() }));
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+        files.push({ name: this.download, blob: blobs[blobs.length - 1] });
+      });
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    });
+
+    it('should write every row of that list and of no other', async () => {
+      const lists = TestBed.inject(PlaylistsService);
+      const id = lists.createPlaylist('Lager 1/2');
+      lists.addOwnWord(id, { term: 'Tür', translation: 'door' });
+      lists.addOwnWord(id, { term: 'Tor' });
+      lists.addExistingWord(id, 'tram');
+      lists.addOwnWord(lists.createPlaylist('Other'), { term: 'Weg', translation: 'way' });
+      await fixture.whenStable();
+
+      await saveAs(0);
+
+      expect(files.map(({ name }) => name)).toEqual(['Lager 1 2.csv']);
+      // `Blob.text()` takes the mark for UTF-8 off, as every reader does.
+      expect((await files[0].blob.text()).replace('\ufeff', '').split('\r\n')).toEqual([
+        'Word;Article;Plural;Translation;Example;Example translation;Austrian',
+        'Tür;;;door;;;',
+        'Tor;;;;;;',
+        'Straßenbahn;die;die Straßenbahnen;tram;Die Straßenbahn kommt.;The tram is coming.;',
+        ''
+      ]);
+      expect(status()).toBe('File created: Lager 1 2.csv 3 words');
+      expect(host.querySelector('.playlists__save')?.getAttribute('aria-label')).toBe('Save as file: Lager 1/2');
+    });
+
+    it('should say how many words are missing, and say it again on the next press', async () => {
+      const lists = TestBed.inject(PlaylistsService);
+      const id = lists.createPlaylist('Old');
+      lists.addExistingWord(id, 'bag');
+      lists.addExistingWord(id, 'no-longer-in-the-lexicon');
+      await fixture.whenStable();
+
+      await saveAs(0);
+      expect(status()).toMatch(/^File created: Old\.csv 1 word .*not in the file: 1$/);
+      const first = host.querySelector('.playlists__status .notice--warning');
+      expect(first).not.toBeNull();
+      await saveAs(0);
+      expect(host.querySelector('.playlists__status .notice--warning')).not.toBe(first);
+
+      await press('.playlists__load');
+      expect(status()).toBe('');
+    });
+
+    it('should offer no file for a list without words', async () => {
+      TestBed.inject(PlaylistsService).createPlaylist('Empty');
+      await fixture.whenStable();
+      expect(host.querySelector('.panel')).not.toBeNull();
+      expect(host.querySelector('.playlists__save')).toBeNull();
+    });
   });
 });

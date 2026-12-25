@@ -31,6 +31,17 @@
             >
               {{ locale.t().decks.edit }}
             </button>
+
+            @if (list.wordIds.length > 0) {
+              <button
+                class="btn btn--ghost btn--sm playlists__save"
+                type="button"
+                [attr.aria-label]="locale.t().playlistsPage.save + ': ' + list.title"
+                (click)="save(list)"
+              >
+                {{ locale.t().playlistsPage.save }}
+              </button>
+            }
           </div>
         </li>
       }
@@ -40,10 +51,19 @@
   <div>
     <!-- Stays in the DOM while empty: a live region only announces changes. -->
     <div class="playlists__status" role="status">
-      @if (loaded(); as list) {
-        <div class="notice notice--success">
-          <p class="notice__title">{{ locale.t().playlistsPage.loaded }} {{ list.title }}</p>
-          <p class="notice__text">{{ list.count }} {{ locale.plural(list.count, locale.t().decks.wordsLabel) }}</p>
+      @for (notice of notices(); track notice) {
+        <div
+          class="notice"
+          [class.notice--success]="notice.missing === 0"
+          [class.notice--warning]="notice.missing > 0"
+        >
+          <p class="notice__title">{{ locale.t().playlistsPage[notice.text] }} {{ notice.name }}</p>
+          <p class="notice__text">
+            {{ notice.count }} {{ locale.plural(notice.count, locale.t().decks.wordsLabel) }}
+          </p>
+          @if (notice.missing > 0) {
+            <p class="notice__text">{{ locale.t().playlistsPage.missing }} {{ notice.missing }}</p>
+          }
         </div>
       }
     </div>
@@ -63,5 +83,5 @@
   <app-playlist-editor [playlistId]="playlistId" (closed)="closeEditor()" />
 }
 @if (loading()) {
-  <app-word-list-import (loaded)="loaded.set($event)" (closed)="loading.set(false)" />
+  <app-word-list-import (loaded)="onLoaded($event)" (closed)="loading.set(false)" />
 }

@@ -164,9 +164,9 @@ describe('PlaylistsService', () => {
     expect(new PlaylistsService().playlists()).toHaveLength(1);
   });
 
-  it('exports a document that can be loaded as a file', () => {
+  it('stores a document that can be loaded as a file', () => {
     service.addList('Backstube', [semmel]);
-    const file = readWordList(new TextEncoder().encode(service.exportJson()).buffer);
+    const file = readWordList(new TextEncoder().encode(localStorage.getItem('o-servus-playlists')!).buffer);
     expect(file).toEqual({ words: [semmel], problems: [], unused: [], named: true, guessedEncoding: false });
   });
 });

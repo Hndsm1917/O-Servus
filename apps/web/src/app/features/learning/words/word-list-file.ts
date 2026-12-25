@@ -37,14 +37,14 @@ export interface FileError {
 export const MAX_FILE_BYTES = 2_000_000;
 export const MAX_WORDS = 2000;
 
-type Column = 'term' | 'article' | 'plural' | 'translation' | 'example' | 'exampleTranslation' | 'isAustrian';
+export type WordListColumn = 'term' | 'article' | 'plural' | 'translation' | 'example' | 'exampleTranslation' | 'isAustrian';
 
 /**
  * Names of columns after `keyOf`. The names of languages are for tables like
  * "Deutsch | Ungarisch". "Österreich" is not among them: such a column holds the
  * Austrian word itself, which has no place of its own here.
  */
-const COLUMN_NAMES: Record<Column, readonly string[]> = {
+const COLUMN_NAMES: Record<WordListColumn, readonly string[]> = {
   term: ['term', 'word', 'german', 'germanword', 'deutsch', 'de', 'wort', 'begriff', 'vokabel', 'headword', 'front', 'vorderseite'],
   article: ['article', 'artikel', 'gender', 'genus'],
   plural: ['plural', 'mehrzahl'],
@@ -62,7 +62,7 @@ const COLUMN_NAMES: Record<Column, readonly string[]> = {
 };
 
 const COLUMN_BY_NAME = new Map(
-  (Object.keys(COLUMN_NAMES) as Column[]).flatMap((column) => COLUMN_NAMES[column].map((name) => [name, column] as const))
+  (Object.keys(COLUMN_NAMES) as WordListColumn[]).flatMap((column) => COLUMN_NAMES[column].map((name) => [name, column] as const))
 );
 
 /** Technical fields of our own export: nobody misses them. */
@@ -181,7 +181,7 @@ function fit(rows: string[][]): number {
 }
 
 /** One known name is not enough: "zurück;back" is a word with its translation. */
-const isHeader = (columns: Map<Column, number>): boolean => columns.has('term') && columns.has('translation');
+const isHeader = (columns: Map<WordListColumn, number>): boolean => columns.has('term') && columns.has('translation');
 const hasText = (row: string[]): boolean => row.some((cell) => tidy(cell));
 const isPair = (row: string[]): boolean => row.length > 1 && row.every((cell, index) => index < 2 === !!tidy(cell));
 
@@ -239,8 +239,8 @@ function keyOf(name: string): string {
     .replace(/[^\p{L}\p{N}]/gu, '');
 }
 
-function columnsOf(names: readonly string[]): Map<Column, number> {
-  const columns = new Map<Column, number>();
+function columnsOf(names: readonly string[]): Map<WordListColumn, number> {
+  const columns = new Map<WordListColumn, number>();
   // Whole names first: "Übersetzung (Beispielsatz)" is not the translation if there is an "Übersetzung".
   for (const columnOf of [(name: string) => COLUMN_BY_NAME.get(keyOf(name)), columnBesideBrackets]) {
     names.forEach((name, index) => {
@@ -252,7 +252,7 @@ function columnsOf(names: readonly string[]): Map<Column, number> {
 }
 
 /** "Wort (Singular)" is the word, "Beispiel (Ungarisch)" the translation of the example. */
-function columnBesideBrackets(name: string): Column | undefined {
+function columnBesideBrackets(name: string): WordListColumn | undefined {
   const brackets = /\(([^)]*)\)|\[([^\]]*)\]/.exec(name);
   if (!brackets) return undefined;
 
@@ -271,7 +271,7 @@ function wordsOf({ rows, firstRow, delimiter, html, nested }: Table): Omit<WordL
   const named = isHeader(found);
   if (!named && !(delimiter && isPair(names))) return { error: 'columns' };
   // Two columns without names, as vocabulary apps save them.
-  const columns = named ? found : new Map<Column, number>([['term', 0], ['translation', 1]]);
+  const columns = named ? found : new Map<WordListColumn, number>([['term', 0], ['translation', 1]]);
 
   const words: OwnWordDraft[] = [];
   const problems: WordListFile['problems'] = [];
@@ -330,7 +330,7 @@ interface ReadWord {
   remarks: Remark[];
 }
 
-function wordOf(cell: (column: Column) => string): ReadWord {
+function wordOf(cell: (column: WordListColumn) => string): ReadWord {
   const remarks: Remark[] = [];
   const typedArticle = cell('article').toLowerCase();
   let article = ARTICLES.get(typedArticle) ?? null;
@@ -382,5 +382,7 @@ function tidy(cell: string): string {
     .normalize('NFC')
     .replace(/[\s\p{Cc}]+/gu, ' ')
     .trim();
-  return /^[-–—]$/.test(text) ? '' : text;
+  if (/^[-–—]$/.test(text)) return '';
+  // `wordListCsv` writes "'-chen", so that a spreadsheet does not take it for a formula.
+  return text.replace(/^'(?='*[=+\-@])/, '');
 }

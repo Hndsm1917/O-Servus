@@ -102,7 +102,23 @@ export const en: Translations = {
     empty: 'No playlists yet. Create one and add whatever you want to remember.',
     train: 'Train',
     load: 'Load from a file',
-    loaded: 'List added:'
+    loaded: 'List added:',
+    save: 'Save as file',
+    saved: 'File created:',
+    missing: 'Words of the lexicon that are not available now and not in the file:'
+  },
+  // Loading a list has to know these names, see `word-list-file.ts`.
+  wordListFile: {
+    columns: {
+      term: 'Word',
+      article: 'Article',
+      plural: 'Plural',
+      translation: 'Translation',
+      example: 'Example',
+      exampleTranslation: 'Example translation',
+      isAustrian: 'Austrian'
+    },
+    yes: 'yes'
   },
   wordListImport: {
     title: 'Word list from a file',
