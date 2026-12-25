@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status:** site, admin and content API are built; accounts, server progress and AI at runtime are not · **Updated:** 2026-12-24
+> **Status:** site, admin and content API are built; accounts, server progress and AI at runtime are not · **Updated:** 2026-12-25
 
 ## Overview
 
@@ -57,6 +57,10 @@ The public site is static. It needs neither the API nor the database, which toda
 Settings, playlists and progress live in `localStorage`, reached only through `persistedSignal` in `core/storage`. The privacy page lists every key, and `scripts/legal-pages.test.mjs` fails when code and page differ. The stored shapes are chosen so that they can move to a server unchanged.
 
 A word list can come from a file: `word-list-file.ts` reads CSV (semicolon, comma or tab; UTF-8, UTF-16 or Windows-1252) and JSON in the browser, without a library and without a request. The first row names the columns in English or German; a word and a translation are enough. Every row that is skipped or not taken over completely is listed with its number, and so is every column that is not used. A file always becomes a new list and changes no other. The word lists are `shared` between tabs: a change starts from what is stored, not from what the tab once read. Workbooks (`.xlsx`) are refused with advice to save as CSV, because reading them would need a new dependency. The sample is `public/samples/word-list.csv`.
+
+The page saves every list as such a file (`word-list-csv.ts`): UTF-8 with a byte order mark and semicolons, because a German Excel opens that by double click, with the names of the columns in the language of the menus. Words from the lexicon and unfinished rows are in it, rows without any text are not. The name of the list becomes the name of the file, without the characters that Windows does not allow and with at most 100 characters.
+
+Loaded again, the file gives the same words; those from the lexicon become own words. Two marks make that possible (`word-list-cell.ts`). An apostrophe in front of a text means "take it as it is": a spreadsheet would calculate `=1+1`, and the reader would take a lone dash for an empty cell. A dash in the column of the article means "none", so that *die Eltern* does not become a feminine noun. Unfinished rows, texts over the limits of the reader, exact copies and files over 2000 words or 2 MB cannot be loaded again. The editor accepts them, and the page says so when it saves: it reads each file once before it reports success.
 
 ## Decisions
 

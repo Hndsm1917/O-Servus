@@ -1,5 +1,266 @@
 {
   "locale": "en",
   "userLevel": "A2",
-  "lexemes": []
+  "lexemes": [
+    {
+      "id": "c4bb345b-78a5-43c9-af72-c4a7f69fac79",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Semmel",
+      "partOfSpeech": "noun",
+      "translation": "bread roll",
+      "isAustrian": true,
+      "standardVariant": "Brötchen",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-1",
+          "text": "Ich hätte gern zwei Semmeln.",
+          "translation": "I would like two bread rolls.",
+          "audioUrl": null
+        }
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Semmeln",
+        "genitive": "der Semmel"
+      }
+    },
+    {
+      "id": "6d413394-6c7f-4e4d-a4c5-7d79fa7423ca",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Sackerl",
+      "partOfSpeech": "noun",
+      "translation": "bag",
+      "isAustrian": true,
+      "standardVariant": "Tüte",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-2",
+          "text": "Brauchen Sie ein Sackerl?",
+          "translation": "Do you need a bag?",
+          "audioUrl": null
+        }
+      ],
+      "noun": {
+        "article": "das",
+        "plural": "die Sackerl",
+        "genitive": "des Sackerls"
+      }
+    },
+    {
+      "id": "639168f7-a008-4a77-a848-b645dad7817e",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Jänner",
+      "partOfSpeech": "noun",
+      "translation": "January",
+      "isAustrian": true,
+      "standardVariant": "Januar",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-3",
+          "text": "Im Jänner ist es kalt.",
+          "translation": "It is cold in January.",
+          "audioUrl": null
+        }
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Jänner",
+        "genitive": "des Jänners"
+      }
+    },
+    {
+      "id": "436d3180-5d45-4538-8979-9d6f063807dc",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Erdapfel",
+      "partOfSpeech": "noun",
+      "translation": "potato",
+      "isAustrian": true,
+      "standardVariant": "Kartoffel",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-4",
+          "text": "Die Erdäpfel kosten zwei Euro.",
+          "translation": "The potatoes cost two euros.",
+          "audioUrl": null
+        }
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Erdäpfel",
+        "genitive": "des Erdapfels"
+      }
+    },
+    {
+      "id": "51f6a027-c377-4d9d-b42e-48c14e83a92f",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Paradeiser",
+      "partOfSpeech": "noun",
+      "translation": "tomato",
+      "isAustrian": true,
+      "standardVariant": "Tomate",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-5",
+          "text": "Ich nehme ein Kilo Paradeiser.",
+          "translation": "I will take a kilo of tomatoes.",
+          "audioUrl": null
+        }
+      ],
+      "noun": {
+        "article": "der",
+        "plural": "die Paradeiser",
+        "genitive": "des Paradeisers"
+      }
+    },
+    {
+      "id": "ab512f48-e93b-45ed-acdc-41ce9b5a6654",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Marille",
+      "partOfSpeech": "noun",
+      "translation": "apricot",
+      "isAustrian": true,
+      "standardVariant": "Aprikose",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-6",
+          "text": "Die Marillen sind schon reif.",
+          "translation": "The apricots are ripe already.",
+          "audioUrl": null
+        }
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Marillen",
+        "genitive": "der Marille"
+      }
+    },
+    {
+      "id": "73714925-29d8-43fc-8c12-69643aab6e1a",
+      "kind": "word",
+      "level": "A1",
+      "headword": "Kassa",
+      "partOfSpeech": "noun",
+      "translation": "checkout",
+      "isAustrian": true,
+      "standardVariant": "Kasse",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-7",
+          "text": "Bitte zahlen Sie an der Kassa.",
+          "translation": "Please pay at the checkout.",
+          "audioUrl": null
+        }
+      ],
+      "noun": {
+        "article": "die",
+        "plural": "die Kassen",
+        "genitive": "der Kassa"
+      }
+    },
+    {
+      "id": "4c79347a-4531-4e7a-a82b-602e733bcfef",
+      "kind": "word",
+      "level": "A1",
+      "headword": "umsteigen",
+      "partOfSpeech": "verb",
+      "translation": "to change trains or buses",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-8",
+          "text": "Sie müssen in Linz umsteigen.",
+          "translation": "You have to change in Linz.",
+          "audioUrl": null
+        }
+      ],
+      "verb": {
+        "auxiliary": "sein",
+        "separable": true,
+        "irregular": true,
+        "present": {
+          "ich": "steige um",
+          "du": "steigst um",
+          "er": "steigt um",
+          "wir": "steigen um",
+          "ihr": "steigt um",
+          "sie": "steigen um"
+        },
+        "praeteritum": "stieg um",
+        "partizip2": "umgestiegen"
+      }
+    },
+    {
+      "id": "e8384dd6-5bb9-47b4-81e2-d8bdb6e56fe2",
+      "kind": "phrase",
+      "level": "A1",
+      "headword": "Grüß Gott",
+      "partOfSpeech": "expression",
+      "translation": "hello (polite)",
+      "isAustrian": false,
+      "standardVariant": null,
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-9",
+          "text": "Grüß Gott, was darf es sein?",
+          "translation": "Hello, what can I get you?",
+          "audioUrl": null
+        }
+      ]
+    },
+    {
+      "id": "461a2eb5-ec1b-4b11-a807-ff81486df92e",
+      "kind": "phrase",
+      "level": "A2",
+      "headword": "Das geht sich aus",
+      "partOfSpeech": "expression",
+      "translation": "there is just enough time, money or space",
+      "isAustrian": true,
+      "standardVariant": "Das reicht",
+      "imageUrl": null,
+      "audioUrl": null,
+      "dayIds": [],
+      "examples": [
+        {
+          "id": "demo-10",
+          "text": "Wir haben zehn Minuten, das geht sich aus.",
+          "translation": "We have ten minutes, that is enough.",
+          "audioUrl": null
+        }
+      ]
+    }
+  ]
 }

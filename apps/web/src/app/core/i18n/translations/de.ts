@@ -102,7 +102,25 @@ export const de: Translations = {
     empty: 'Noch keine Listen. Legen Sie eine an und sammeln Sie, was Sie behalten wollen.',
     train: 'Üben',
     load: 'Aus Datei laden',
-    loaded: 'Liste hinzugefügt:'
+    loaded: 'Liste hinzugefügt:',
+    save: 'Als Datei speichern',
+    saved: 'Datei erstellt:',
+    missing: 'Wörter aus dem Lexikon, die gerade nicht verfügbar sind und in der Datei fehlen:',
+    skipped: 'Zeilen der Datei, die sich nicht wieder laden lassen, weil ein Text fehlt, zu lang ist oder doppelt vorkommt:',
+    notLoadable: 'In der Datei steht alles, aber sie lässt sich hier nicht wieder laden.'
+  },
+  // Loading a list has to know these names, see `word-list-file.ts`.
+  wordListFile: {
+    columns: {
+      term: 'Wort',
+      article: 'Artikel',
+      plural: 'Plural',
+      translation: 'Übersetzung',
+      example: 'Beispiel',
+      exampleTranslation: 'Übersetzung des Beispiels',
+      isAustrian: 'Österreichisch'
+    },
+    yes: 'ja'
   },
   wordListImport: {
     title: 'Wortliste aus einer Datei',
@@ -143,7 +161,7 @@ export const de: Translations = {
       duplicate: 'übersprungen, dasselbe Wort steht schon da',
       article: 'ohne Artikel hinzugefügt, er ist nicht der, die oder das',
       austrian: 'ohne den Hinweis „Österreichisch“ hinzugefügt, in der Zelle steht weder ja noch nein',
-      example: 'ohne die Übersetzung des Beispiels hinzugefügt, das Beispiel selbst fehlt',
+      example: 'das Beispiel selbst fehlt, daher zeigt der Trainer die Übersetzung nicht',
       lines: 'eine Zelle geht über mehrere Zeilen. Prüfen Sie, ob ein Wort fehlt',
       articles: 'der Artikel vor dem Wort ist ein anderer als der in der Spalte. Es gilt die Spalte',
       nested: 'einer der Werte ist kein Text und wurde weggelassen'
@@ -262,6 +280,12 @@ export const de: Translations = {
     addRow: 'Wort hinzufügen',
     addHint: 'Neue Zeile: „Wort hinzufügen“ oder einfach die Taste „+“.',
     articleHint: 'Artikel und Plural sind nötig, damit das Wort in diesen beiden Modi vorkommt.',
+    details: 'Beispiel und Hinweis „Österreichisch“',
+    detailsHint: 'Der Pfeil in einer Zeile öffnet das Beispiel und den Hinweis „Österreichisch“. Im Modus „Übersetzung“ zeigt der Trainer beides mit der Lösung.',
+    exampleMissing: 'Ohne Beispiel zeigt der Trainer diese Übersetzung nicht.',
+    example: 'Beispiel',
+    exampleTranslation: 'Übersetzung des Beispiels',
+    austrian: 'Das Wort ist österreichisch',
     addExistingHeading: 'Aus dem Wortschatz wählen',
     searchLabel: 'Nach Wort oder Übersetzung suchen',
     noWords: 'Noch leer — fügen Sie das erste Wort hinzu.',
@@ -274,7 +298,7 @@ export const de: Translations = {
     hero: {
       eyebrow: 'Früher Zugang · gebaut in Oberösterreich',
       title: 'Das Deutsch, das Sie in Österreich wirklich hören',
-      lead: 'Wörter aus dem Alltag, kurze tägliche Übungen und ein klarer Weg zur ÖIF\u2011Prüfung.'
+      lead: 'Wörter aus dem Alltag, ein Trainer für eigene Wortlisten und ein klarer Weg zur ÖIF\u2011Prüfung.'
     },
     quiz: {
       label: 'Drei Sätze aus einem ganz normalen Tag',
@@ -334,7 +358,7 @@ export const de: Translations = {
         { title: 'Ihre eigene Wortliste', text: 'In der Bim gehört? Gleich speichern.' }
       ],
       open: 'Trainer öffnen',
-      openNote: 'Ohne Konto. Üben Sie mit eigenen Wörtern, unsere kommen bald.'
+      openNote: 'Ohne Konto. Üben Sie mit unseren ersten Wörtern oder mit eigenen.'
     },
     path: {
       heading: 'Vom ersten „Servus“ bis zur Prüfung',

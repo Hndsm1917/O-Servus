@@ -45,6 +45,7 @@ Written by the `reviewer` agent only; authors add the commit that fixes a findin
 | 2026-12-24 | `v0.3.0` step 2: admin app | `feat/admin-app` | REJECTED | WARNINGS, merged after fixes |
 | 2026-12-24 | Documentation for open source | `docs/open-source` | WARNINGS | merged after fixes |
 | 2026-12-24 | Word list from a file | `feat/word-list-import` | REJECTED | WARNINGS on second review, merged after fixes |
+| 2026-12-25 | Saving and editing word lists, ten demo words | `feat/own-word-lists`, `feat/demo-words` | WARNINGS | merged after fixes |
 
 ## Wave 1
 
@@ -312,3 +313,25 @@ The reviewed commits were squashed into 13314ec before the first push.
 
 **Verdict:** first not to be merged because of the blocker; then merge after the two important findings of the second review, no third review. The fixes in 5a67dc7 were checked by the author only.
 **Checked:** lint, lint:styles, typecheck, test, test:scripts, validate:data and build, green in both reviews. More than 100 files through the parser, up to 2 MB. Production build in Chrome: two real tabs in both directions, a tab without `storage` events, an editor and a trainer open while another tab changes or deletes lists, full storage, a document of the version before, 2000 words, 320 px, keyboard, German and English; 200 % text, dark and high contrast in the first review only. Only GET requests for site files. **Not checked:** files saved by the real Excel, Google Sheets, LibreOffice, Anki and Quizlet, Safari, Firefox, phones, the native file picker, screen readers, the German texts by a native speaker, `test:e2e` (API unchanged).
+
+### 2026-12-25 · WARNINGS · Own word lists as CSV, example editor, ten demo words (`feat/demo-words` @ 491c0d6, includes `feat/own-word-lists` @ b4ee64c)
+
+| Finding | Severity | Fixed in |
+|---|---|---|
+| `word-list-file.ts:340`: an own word `die Eltern` without an article came back from a saved file as `Eltern` with the article `die`, without a remark; `die Semmel` with the article `die` lost its "die" | important | 0eca7a0 |
+| `playlist-editor.html:64, 78, 91, 123, 139`: the new `maxLength` cut pasted text without a message; "… is NOT the same as a liqueur or a cider" became "… is NOT the same" | important | 0eca7a0 |
+| `playlists-page.ts:91`: "File created" in green also for files that cannot be loaded again: 2001 words, a word of 130 characters, over 2 MB | minor | 0eca7a0 |
+| `word-list-file.ts:387`: the apostrophe was taken off in files of others as well: `'-ung' als Endung` became `-ung' als Endung`; JSON and Anki files too | minor | 0eca7a0 |
+| `word-list-file.ts:299`: of two rows `die Bank · bank` with different examples the second was dropped | minor | 0eca7a0 |
+| `word-list-file.ts:385`: a plural or example `–` in an own word came back empty | minor | 0eca7a0 |
+| `playlist-editor.html:130-142`: a translation of the example without an example is never shown in the trainer, and the editor did not say so | minor | 0eca7a0 |
+| `playlists-page.ts:93`: the message counted empty and unfinished rows as words | minor | 0eca7a0 |
+| `playlists-page.ts:89`: the name of the list is only in the file name and loses characters there; `docs/architecture.md` did not say so | minor | 7d8c19b, documented |
+| `en.ts:282`, `de.ts:282`: "The trainer shows both with the answer" is true in one mode of three | minor | 0eca7a0 |
+| `playlist-editor.ts:121`: "+" added no row while the focus was on the new checkbox | minor | 0eca7a0 |
+| `en.ts:358`, `de.ts:358`: "ours are on the way" beside the button that opens ten words of ours | minor | 0eca7a0 |
+| Comments that were no longer true in `playlist.model.ts:15` and `word-list-csv.ts:26`; the `lang` of the example field had no test | minor | 0eca7a0 |
+
+**Verdict:** merge after the two important findings, no second full review. The fixes were checked by the author only: 60 000 random lists saved and loaded without a difference, 24 lines broken one at a time, and the production build in Chrome.
+**Checked:** all project commands. 12 mutations, one survived. Saving and loading with quotes, separators, formulas, apostrophes, HTML, Arabic, Persian and emoji. Editor in Chrome: keyboard, names, focus, two tabs. All pages at 320 and 1280 px in both languages. The ten words against `lexeme-rules.ts`, and seeded into a database: the API returned exactly `lexicon.json`. Documents and the resolved merge conflict; no vocabulary of the pilot in the repository.
+**Not checked:** Excel, LibreOffice and Numbers; with English regional settings Excel may put all columns into one. Safari, Firefox, a real phone, VoiceOver. The plural `die Sackerln`, which the trainer does not accept. `pnpm content:export` and `test:e2e`, because `apps/api` is unchanged.

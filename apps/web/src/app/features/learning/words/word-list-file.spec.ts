@@ -168,6 +168,30 @@ describe('readWordList', () => {
     expect(problems).toEqual([{ row: 7, code: 'articles' }]);
   });
 
+  it('leaves a plural alone whose row says that it has no article', () => {
+    expect(load('Wort;Artikel;Übersetzung\ndie Eltern;–;parents').words).toMatchObject([
+      { term: 'die Eltern', article: null }
+    ]);
+  });
+
+  it('takes an apostrophe off only where it protects a text', () => {
+    const texts = [`'-chen`, `'-ung' als Endung`, `press '+'`, `'+' drücken`, `'n Kaffee`, `'die Eltern`, `'die Eltern'`];
+    expect(pairs(`Wort;Übersetzung\n${texts.map((text) => `${text};${text}`).join('\n')}`)).toEqual([
+      ['-chen', '-chen'],
+      [`'-ung' als Endung`, `'-ung' als Endung`],
+      [`press '+'`, `press '+'`],
+      [`'+' drücken`, `'+' drücken`],
+      [`'n Kaffee`, `'n Kaffee`],
+      // Only in the word an article could be taken for something else.
+      ['die Eltern', `'die Eltern`],
+      [`'die Eltern'`, `'die Eltern'`]
+    ]);
+    expect(pairs(`sep=;\r\nWort;Übersetzung\r\n'-chen;small`)).toEqual([['-chen', 'small']]);
+    // Nobody protects anything in these two.
+    expect(pairs(`#separator:tab\n'-chen\t'=1`)).toEqual([[`'-chen`, `'=1`]]);
+    expect(pairs(JSON.stringify([{ term: `'-chen`, translation: `'=1` }]))).toEqual([[`'-chen`, `'=1`]]);
+  });
+
   it('names the rows it could not use as a spreadsheet counts them', () => {
     const rows = ['Wort;Artikel;Übersetzung', ';;door', '', 'Tür;die;', 'Tor;den;gate', 'Tor;den;gate', `${'x'.repeat(121)};;y`];
     const { words, problems } = load(rows.join('\n'));
@@ -182,11 +206,13 @@ describe('readWordList', () => {
       { row: 7, code: 'too-long' }
     ]);
     expect(words).toMatchObject([{ term: 'Tor', article: null }]);
+    expect(load(rows.join('\n')).skipped).toBe(4);
   });
 
   it('keeps two meanings of one word, and two words that differ in the article', () => {
     expect(pairs('Wort;Übersetzung\nBank;bench\nBank;bank')).toHaveLength(2);
     expect(pairs('Artikel;Wort;Übersetzung\nder;See;water\ndie;See;water')).toHaveLength(2);
+    expect(pairs('Wort;Übersetzung;Beispiel\nBank;bank;Sie hat zu.\nBank;bank;Sie hat offen.')).toHaveLength(2);
   });
 
   it.each([
@@ -232,7 +258,10 @@ describe('readWordList', () => {
 
   it('makes every remark about a row', () => {
     const text = 'Wort;Artikel;Übersetzung;Übersetzung des Beispiels;Österreichisch\nTor;x;gate;left over;?';
-    expect(load(text).problems.map(({ code }) => code)).toEqual(['article', 'austrian', 'example']);
+    const { words, problems, skipped } = load(text);
+    expect(problems.map(({ code }) => code)).toEqual(['article', 'austrian', 'example']);
+    expect(words).toMatchObject([{ exampleTranslation: 'left over' }]);
+    expect(skipped).toBe(0);
   });
 
   it('cleans what copying leaves behind, and reads a dash as nothing', () => {

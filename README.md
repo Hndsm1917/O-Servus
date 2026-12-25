@@ -7,7 +7,7 @@ A study companion for the Austrian German exams (ÖIF, ÖSD). "Servus" is a casu
 
 **Live demo:** <https://hndsm1917.github.io/O-Servus/>, deployed from `main`.
 
-The course is being rewritten in English. Its data files are empty on `dev` until the words are entered in the admin app; the demo shows the last release.
+The course is being rewritten in English. On `dev` it holds ten words and no days yet; words are entered in the admin app. The demo shows the last release.
 
 | | |
 |---|---|
@@ -21,7 +21,7 @@ The course is being rewritten in English. Its data files are empty on `dev` unti
 **For learners** (`apps/web`)
 
 - Lexicon with CEFR gating: words above the learner's level stay locked.
-- Word trainer for translation, gender (der/die/das) and plural, with decks by day and level and the learner's own playlists, typed in or loaded from a CSV file.
+- Word trainer for translation, gender (der/die/das) and plural, with decks by day and level and the learner's own playlists, typed in or loaded from a CSV file, and saved as one.
 - Course days with six exercise types: transform, gap-fill, multiple-choice, speaking, free production and word drill.
 - Roadmap from A1 to C1 with topics and exams.
 - Interface in English and German; light, dark and high-contrast themes.

@@ -77,6 +77,9 @@ export class PlaylistEditor {
     });
   });
 
+  /** The row whose example is open, one at a time: a list can have 2000 of them. */
+  protected readonly detailsOf = signal<string | null>(null);
+
   protected readonly search = signal('');
 
   /** Dictionary words matching the search box, minus the ones already added. */
@@ -113,7 +116,7 @@ export class PlaylistEditor {
     if (event.key !== '+') return;
 
     const target = event.target as HTMLElement | null;
-    if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+    if (target?.matches('input:not([type=checkbox]), textarea, select')) return;
 
     event.preventDefault();
     this.addRow();
@@ -150,6 +153,22 @@ export class PlaylistEditor {
 
   protected setArticle(wordId: string, value: string): void {
     this.playlists.updateOwnWord(wordId, { article: value === '' ? null : (value as WordGender) });
+  }
+
+  protected setExample(wordId: string, example: string): void {
+    this.playlists.updateOwnWord(wordId, { example: example.trim() ? example : null });
+  }
+
+  protected setExampleTranslation(wordId: string, text: string): void {
+    this.playlists.updateOwnWord(wordId, { exampleTranslation: text.trim() ? text : null });
+  }
+
+  protected setAustrian(wordId: string, isAustrian: boolean): void {
+    this.playlists.updateOwnWord(wordId, { isAustrian });
+  }
+
+  protected toggleDetails(wordId: string): void {
+    this.detailsOf.update((open) => (open === wordId ? null : wordId));
   }
 
   protected addExisting(wordId: string): void {
