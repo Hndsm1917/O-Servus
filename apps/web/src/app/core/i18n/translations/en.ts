@@ -298,7 +298,7 @@ export const en: Translations = {
     hero: {
       eyebrow: 'Early access · built in Upper Austria',
       title: 'The German you actually hear in Austria',
-      lead: 'Everyday words, a trainer for your own word lists and a clear path to the ÖIF exam.'
+      lead: 'Everyday words and a trainer for your own word lists.'
     },
     quiz: {
       label: 'Three phrases from an ordinary day',

@@ -7,7 +7,7 @@ A study companion for the Austrian German exams (ÖIF, ÖSD). "Servus" is a casu
 
 **Live demo:** <https://hndsm1917.github.io/O-Servus/>, deployed from `main`.
 
-The course is being rewritten in English. On `dev` it holds ten words and no days yet; words are entered in the admin app. The demo shows the last release.
+The course is being rewritten in English. It holds ten words and no days yet; words are entered in the admin app. The demo shows the last release.
 
 | | |
 |---|---|
