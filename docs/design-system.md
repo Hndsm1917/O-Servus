@@ -1,6 +1,6 @@
 # Design system
 
-> **Status:** in use on the site and in the admin · **Updated:** 2026-12-24
+> **Status:** in use on the site and in the admin · **Updated:** 2026-12-25
 
 One brand, two surfaces. The **landing** surface convinces someone who sees the project for the first time. The **learning** surface stays out of the way of someone who is already studying. Components share their markup, tokens change the look.
 
@@ -44,6 +44,13 @@ Behaviour in exercises:
 - When a button disappears after a press, focus moves to what replaced it, but never to a button that erases something: one Enter too many must not cost progress. Holding Enter does not run through several steps.
 - The result message is rendered anew on every press, otherwise a screen reader stays silent when the result is the same.
 
+Learning area:
+
+- One page has one main action. What else is possible is folded (`<details>`) or a secondary button.
+- The menu has at most four entries, each one a word. On a wide screen it stands on the left, below 60em it is a bar at the lower edge, in reach of a thumb. Settings are on the profile page and not in the menu.
+- `app-section-tabs` connects the pages of one section. They are links with `aria-current`, not an ARIA tab list.
+- A training session has no menu: the word, the answer and one way out.
+
 Landing page:
 
 - Three stages: the first screen, the way to the exam, the sign-up. The text edge of header, sections, stages and footer is the same, `--landing-edge` from `landing-layout`.
@@ -66,7 +73,7 @@ Everywhere:
 | Landing | `.stage`, `.eyebrow`, `.word-pair`, `.offset-grid`, `.btn--stage`, `.card--rose` |
 | Landing, Angular | `app-picture`: flat pictures on the tokens `--art-*`; `app-landing-quiz`: three phrases, one press per answer |
 | Learning | `.page`, `.panel`, `.choice` (radio and checkbox), `.choices--row`, `.notice`, `.progress` |
-| Learning, Angular | `app-drawer`: side panel on the native `<dialog>`, which keeps and returns focus |
+| Learning, Angular | `app-aside`: the menu; `app-section-tabs`: pages of one section; `app-drawer`: side panel on the native `<dialog>`, which keeps and returns focus |
 | Directives | `appFocusOnRender`: focus on the message that replaced the pressed button; `appScrollTo`: jump to an anchor |
 
 ## Where the tokens come from

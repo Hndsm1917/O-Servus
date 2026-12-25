@@ -34,12 +34,28 @@ The public site is static. It needs neither the API nor the database, which toda
 
 | Package | Contains |
 |---|---|
-| `apps/web` | Landing, learning area (lexicon, trainer, playlists, units, roadmap, profile), legal pages, UI kit at `/style-guide` |
+| `apps/web` | Landing, [learning area](#the-learning-area), legal pages, UI kit at `/style-guide` |
 | `apps/admin` | Word list, word editor with preview, releases |
 | `apps/api` | Public content endpoints and the admin module; see its [README](../apps/api/README.md) |
 | `packages/shared` | Domain models used by all three apps |
 | `packages/styles` | Design tokens, surfaces, components and fonts; see the [design system](./design-system.md) |
 | `scripts` | Exercise generator, data validator, contrast check, check of the legal pages |
+
+## The learning area
+
+The menu follows the question of the learner, "what do I do now", and not the list of features.
+
+| Address | Page |
+|---|---|
+| `/learning` | **Today**: one deck and one button. The other decks are folded below it |
+| `/learning/words`, `/learning/words/lists` | **Words**: the lexicon and the own lists, two tabs of one section |
+| `/learning/course`, `/learning/course/:day`, `/learning/course/map` | **Course**: days and roadmap. In the menu only when there is at least one day |
+| `/learning/profile` | **Profile**: level, language of the menus, theme, contrast |
+| `/learning/train/:kind/:id` | A training session, a screen without the menu. The deck is in the address (`playlist`, `day`, `level` or `filter`), an optional `?mode=` starts with gender or plural |
+
+`DecksService.next` decides what Today offers: the deck that was opened last while something in it is left, then own lists, days, Austrian words and levels from the lowest. "Left" means not yet marked as known; there is no spaced repetition yet, so a finished deck does not come back by itself. The addresses from before (`/learning/lexicon`, `/trainer`, `/playlists`, `/units`, `/roadmap`) redirect.
+
+When the lexicon cannot be loaded, the pages say so and own lists keep working.
 
 ## How content reaches the learner
 
