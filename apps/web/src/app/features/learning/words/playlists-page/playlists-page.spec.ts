@@ -49,6 +49,19 @@ describe('PlaylistsPage', () => {
     expect(host.querySelector('.panel__text')?.textContent).toContain('1 word');
   });
 
+  it('should show the article a word was saved with', async () => {
+    await press('.playlists__create');
+    await press('.playlist-editor__section-head button');
+    const article = (): HTMLSelectElement => host.querySelector('select')!;
+    expect(article().value).toBe('');
+    article().value = 'das';
+    article().dispatchEvent(new Event('change'));
+    await press('dialog button');
+    await press('.playlists__actions .btn--ghost');
+
+    expect(article().value).toBe('das');
+  });
+
   it('should drop the drawer with a deleted playlist and keep focus on the page', async () => {
     stubDialog({ reportsClose: false });
     await press('.playlists__create');

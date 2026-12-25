@@ -45,13 +45,13 @@
                 <select
                   #article
                   class="field__select playlist-editor__cell"
-                  [value]="row.word.article ?? ''"
                   [attr.aria-label]="locale.t().playlistEditor.colArticle"
                   (change)="setArticle(row.id, article.value)"
                 >
-                  <option value="">—</option>
+                  <!-- Not [value] on the select: it is set before these options exist, and shows "—". -->
+                  <option value="" [selected]="!row.word.article">—</option>
                   @for (gender of genders; track gender) {
-                    <option [value]="gender">{{ gender }}</option>
+                    <option [value]="gender" [selected]="row.word.article === gender">{{ gender }}</option>
                   }
                 </select>
 
