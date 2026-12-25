@@ -1,4 +1,7 @@
 <app-drawer [heading]="locale.t().playlistEditor.title" (closed)="closed.emit()">
+  <!-- What to do about it stands on the page below, where lists are saved as files. -->
+  <app-save-status class="playlist-editor__status" [brief]="true" />
+
   @if (playlist(); as list) {
     <div class="field">
       <label class="field__label" for="playlist-title">{{ locale.t().playlistEditor.nameLabel }}</label>

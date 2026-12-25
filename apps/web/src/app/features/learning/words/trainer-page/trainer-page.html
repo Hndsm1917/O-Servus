@@ -26,7 +26,7 @@
         }
         @case ('failed') {
           <h1 class="page__heading">{{ locale.t().trainerPage.title }}</h1>
-          <div class="notice notice--warning">
+          <div class="notice notice--warning" role="alert">
             <p class="notice__title">{{ locale.t().trainerPage.loadError }}</p>
           </div>
         }
@@ -42,6 +42,8 @@
                 · <span appContentLang>{{ current.topic }}</span>
               }
             </h1>
+
+            <app-save-status />
 
             <app-words-trainer
               [wordIds]="deckWordIds()"

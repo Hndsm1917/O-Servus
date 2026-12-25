@@ -1,7 +1,7 @@
-import { computed, DestroyRef, inject, Injectable, signal, type Signal, type WritableSignal } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal, type Signal } from '@angular/core';
 import { TRAINER_MODES, type TrainerMode, type Word } from '@o-servus/shared';
 
-import { persistedSignal } from '../../../core/storage';
+import { type PersistedSignal, persistedSignal } from '../../../core/storage';
 import {
   answered,
   daysBetween,
@@ -14,7 +14,7 @@ import {
 
 export type { TrainerMode };
 
-export const REPETITION_PREFIX = 'o-servus-words-repetition-';
+const REPETITION_PREFIX = 'o-servus-words-repetition-';
 
 type WordIds = Signal<ReadonlySet<string>>;
 
@@ -105,6 +105,13 @@ export class WordsProgressService {
     this.record(mode, wordId, false);
   }
 
+  /** Adds words that were learned elsewhere. Returns false while they are only in memory. */
+  adopt(mode: TrainerMode, words: Repetitions): boolean {
+    // What was answered here is newer.
+    this.stores[mode].update((all) => new Map([...words, ...all]));
+    return this.stores[mode].saved();
+  }
+
   /** These words become new again. */
   reset(mode: TrainerMode, wordIds: readonly string[]): void {
     const gone = new Set(wordIds);
@@ -128,12 +135,12 @@ export class WordsProgressService {
     });
   }
 
-  private createStore(prefix: string): Record<TrainerMode, WritableSignal<Repetitions>> {
+  private createStore(prefix: string): Record<TrainerMode, PersistedSignal<Repetitions>> {
     return Object.fromEntries(
       TRAINER_MODES.map((mode) => [
         mode,
         persistedSignal<Repetitions>(prefix + mode, { fallback: new Map(), ...repetitionsCodec, shared: true })
       ])
-    ) as Record<TrainerMode, WritableSignal<Repetitions>>;
+    ) as Record<TrainerMode, PersistedSignal<Repetitions>>;
   }
 }

@@ -5,6 +5,7 @@ import type { Word } from '@o-servus/shared';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
+import { fillStorage } from '../../../../../testing/full-storage';
 import { NO_ANSWER_YET, provideLearningData } from '../../../../../testing/learning-data';
 import { routes } from '../../../../app.routes';
 import { DecksService } from '../decks.service';
@@ -343,6 +344,24 @@ describe('TrainerPage', () => {
     const progress = TestBed.inject(WordsProgressService);
     expect(progress.known('translation')().size).toBe(0);
     expect(progress.missed('translation')().size).toBe(1);
+  });
+
+  it('should say when the answers are not saved, and what helps', async () => {
+    await open('day/1?mode=gender');
+    const status = (): string | undefined => host.querySelector('app-save-status')?.textContent?.trim();
+    expect(status()).toBe('');
+    const { makeRoom } = fillStorage();
+    await press('der');
+    expect(status()).toContain('Not everything is saved.');
+    expect(status()).toContain('Delete an old list to make room.');
+
+    // An answer in another mode has its own entry. With room for it there is room for both.
+    makeRoom();
+    await press('Translation');
+    await press('Show translation');
+    await press('Knew it');
+    expect(status()).toBe('');
+    expect(localStorage.getItem('o-servus-words-repetition-gender')).toContain('"step":0');
   });
 
   it('should count a right article as known and a wrong one as missed', async () => {

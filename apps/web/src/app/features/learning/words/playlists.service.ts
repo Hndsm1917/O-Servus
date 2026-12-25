@@ -8,7 +8,7 @@ import {
   type PlaylistsDocument
 } from '@o-servus/shared';
 
-import { persistedSignal, readStorage } from '../../../core/storage';
+import { persistedSignal } from '../../../core/storage';
 
 const STORAGE_KEY = 'o-servus-playlists';
 
@@ -57,15 +57,11 @@ export class PlaylistsService {
   addList(title: string, drafts: readonly OwnWordDraft[]): boolean {
     const words = drafts.map((draft) => this.newWord(draft));
     const playlist = this.newPlaylist(title, words.map(({ id }) => id));
-    let before = this.doc();
-    this.doc.update((doc) => {
-      before = doc;
-      return { ...doc, ownWords: [...doc.ownWords, ...words], playlists: [...doc.playlists, playlist] };
-    });
-    if (readStorage(STORAGE_KEY) === JSON.stringify(this.doc())) return true;
-
-    this.doc.set(before);
-    return false;
+    return this.doc.tryUpdate((doc) => ({
+      ...doc,
+      ownWords: [...doc.ownWords, ...words],
+      playlists: [...doc.playlists, playlist]
+    }));
   }
 
   renamePlaylist(id: string, title: string): void {

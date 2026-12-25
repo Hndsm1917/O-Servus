@@ -55,7 +55,9 @@ The menu follows the question of the learner, "what do I do now", and not the li
 
 `DecksService.next` decides what Today offers: first the words to repeat, then the deck that was opened last while something in it is left, then own lists, days, Austrian words and levels from the lowest. "Left" means new, answered wrong, or to be repeated today. When nothing is left, Today says on which day the next words come back. The addresses from before (`/learning/lexicon`, `/trainer`, `/playlists`, `/units`, `/roadmap`) redirect.
 
-When the lexicon cannot be loaded, Today, the lexicon, the lists and a session say so, and own lists keep working. Today leaves out days that cannot be loaded, and their session says why it is empty. The next page asks again. The pages of the course do not explain a failed load yet.
+When the lexicon cannot be loaded, Today, the lexicon, the lists and a session say so, and own lists keep working. Today leaves out days that cannot be loaded, and their session says why it is empty. The pages of the course tell a failed load from a course without days and from a day that does not exist. The next page asks again.
+
+An address without a page gets "Page not found", in the frame of the area it belongs to. `NOT_FOUND_ROUTE` is the last child of both layouts.
 
 ### Repetition by date
 
@@ -82,6 +84,8 @@ A right answer brings a word back after 1, 3, 7, 14 and 30 days, and every 30 da
 ## What the browser stores
 
 Settings, playlists and progress live in `localStorage`, reached only through `persistedSignal` in `core/storage`. The privacy page lists every key, and `scripts/legal-pages.test.mjs` fails when code and page differ. The stored shapes are chosen so that they can move to a server unchanged.
+
+A browser can be full or refuse to store anything. A change then stays in memory, and `allSaved` in `core/storage` turns false. Every page of the learning area, a training session and the editor of a list say so. `persistedSignal` keeps such changes and tries again after every successful write and whenever another tab changes the storage. For `shared` data it first takes over what the other tab stored and makes its own changes again on top of it. A list from a file is all or nothing: without room it is refused (`tryUpdate`).
 
 A word list can come from a file: `word-list-file.ts` reads CSV (semicolon, comma or tab; UTF-8, UTF-16 or Windows-1252) and JSON in the browser, without a library and without a request. The first row names the columns in English or German; a word and a translation are enough. Every row that is skipped or not taken over completely is listed with its number, and so is every column that is not used. A file always becomes a new list and changes no other. The word lists and the progress of words are `shared` between tabs: a change starts from what is stored, not from what the tab once read. Workbooks (`.xlsx`) are refused with advice to save as CSV, because reading them would need a new dependency. The sample is `public/samples/word-list.csv`.
 

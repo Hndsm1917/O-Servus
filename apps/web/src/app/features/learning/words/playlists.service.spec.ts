@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { isComplete } from '@o-servus/shared';
 
+import { fillStorage } from '../../../../testing/full-storage';
 import { type OwnWordDraft, PlaylistsService } from './playlists.service';
 import { readWordList } from './word-list-file';
 
@@ -123,6 +124,23 @@ describe('PlaylistsService', () => {
     other.deletePlaylist(theirs);
     expect(new PlaylistsService().playlists()).toHaveLength(2);
     expect(new PlaylistsService().ownWords()).toHaveLength(1);
+  });
+
+  it('does not lose new words when another tab makes the room they needed', () => {
+    const old = service.createPlaylist('Old');
+    const other = new PlaylistsService();
+    const { makeRoom } = fillStorage();
+    const mine = service.createPlaylist('Mine');
+    const word = service.addOwnWord(mine);
+    service.updateOwnWord(word, { term: 'Regal', translation: 'shelf' });
+    makeRoom();
+
+    other.deletePlaylist(old);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'o-servus-playlists' }));
+    for (const lists of [service, new PlaylistsService()]) {
+      expect(lists.playlists().map(({ title }) => title)).toEqual(['Mine']);
+      expect(lists.ownWords()).toMatchObject([{ term: 'Regal', translation: 'shelf' }]);
+    }
   });
 
   it('does not bring back an old document when there is no room for a list', () => {

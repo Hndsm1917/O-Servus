@@ -70,7 +70,7 @@ describe('WordListImport', () => {
 
     await submit();
     expect(host.querySelector('dialog')).toBeNull();
-    expect(text('[role=status]')).toMatch(/^List added: An der Kassa ?1 word$/);
+    expect(text('.playlists__status')).toMatch(/^List added: An der Kassa ?1 word$/);
     expect(text('.playlists .panel__title')).toBe('An der Kassa');
     expect(TestBed.inject(PlaylistsService).ownWords()).toMatchObject([
       { term: 'Sackerl', example: 'Ein Sackerl, bitte.', isAustrian: true }

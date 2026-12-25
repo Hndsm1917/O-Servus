@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { catchError, forkJoin, map, of, startWith, Subject, switchMap, throwError } from 'rxjs';
 import type { ExamNode, LevelView, NodeProgress, Roadmap, TopicNode } from '@o-servus/shared';
 
 import { UnitsProgressService } from '../units/units-progress.service';
@@ -29,41 +29,27 @@ export class RoadmapService {
   private readonly unitsService = inject(UnitsService);
   private readonly progress = inject(UnitsProgressService);
 
-  private readonly source = toSignal(
-    forkJoin({
-      roadmap: this.http.get<Roadmap>('data/roadmap.json'),
-      units: this.unitsService.getUnits()
-    }).pipe(
-      switchMap(({ roadmap, units }) => {
-        if (units.length === 0) {
-          return of({ roadmap, days: new Map<number, DayEntry>() });
-        }
+  private readonly retries = new Subject<void>();
 
-        const perUnit = units.map((unit) =>
-          this.unitsService.getExercises(unit.id).pipe(
-            // A unit without exercises (404) is "coming soon", not a failure.
-            catchError((error: unknown) =>
-              error instanceof HttpErrorResponse && error.status === 404
-                ? of([])
-                : throwError(() => error)
-            ),
-            map(
-              (exercises) =>
-                [
-                  unit.day,
-                  { title: unit.title, exerciseIds: exercises.map((e) => e.id) }
-                ] as const
-            )
-          )
-        );
-
-        return forkJoin(perUnit).pipe(
-          map((entries) => ({ roadmap, days: new Map<number, DayEntry>(entries) }))
-        );
-      })
+  private readonly answer = toSignal(
+    this.retries.pipe(
+      startWith(undefined),
+      // Null while it is asked for again: an old error says nothing about the new try.
+      switchMap(() =>
+        this.load().pipe(
+          catchError(() => of('failed' as const)),
+          startWith(null)
+        )
+      )
     ),
     { initialValue: null }
   );
+
+  readonly failed = computed(() => this.answer() === 'failed');
+  private readonly source = computed(() => {
+    const answer = this.answer();
+    return answer === 'failed' ? null : answer;
+  });
 
   readonly loaded = computed(() => this.source() !== null);
   readonly note = computed(() => this.source()?.roadmap.note ?? '');
@@ -96,6 +82,46 @@ export class RoadmapService {
       };
     });
   });
+
+  /** Asks once more for what could not be loaded. */
+  retry(): void {
+    if (this.failed()) this.retries.next();
+  }
+
+  private load() {
+    return forkJoin({
+      roadmap: this.http.get<Roadmap>('data/roadmap.json'),
+      units: this.unitsService.getUnits()
+    }).pipe(
+      switchMap(({ roadmap, units }) => {
+        if (units.length === 0) {
+          return of({ roadmap, days: new Map<number, DayEntry>() });
+        }
+
+        const perUnit = units.map((unit) =>
+          this.unitsService.getExercises(unit.id).pipe(
+            // A unit without exercises (404) is "coming soon", not a failure.
+            catchError((error: unknown) =>
+              error instanceof HttpErrorResponse && error.status === 404
+                ? of([])
+                : throwError(() => error)
+            ),
+            map(
+              (exercises) =>
+                [
+                  unit.day,
+                  { title: unit.title, exerciseIds: exercises.map((e) => e.id) }
+                ] as const
+            )
+          )
+        );
+
+        return forkJoin(perUnit).pipe(
+          map((entries) => ({ roadmap, days: new Map<number, DayEntry>(entries) }))
+        );
+      })
+    );
+  }
 
   private buildProgress(
     dayIds: number[],

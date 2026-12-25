@@ -22,6 +22,8 @@ export class RoadmapPage {
   protected readonly levels = this.roadmap.levels;
   protected readonly empty = computed(() => this.roadmap.loaded() && this.levels().length === 0);
   protected readonly note = this.roadmap.note;
+  protected readonly failed = this.roadmap.failed;
+  protected readonly loaded = this.roadmap.loaded;
 
   /** The first level with something left to do; levels without material do not count. */
   protected readonly currentLevel = computed(
@@ -32,6 +34,10 @@ export class RoadmapPage {
   );
 
   protected readonly selected = signal<RoadmapSelection | null>(null);
+
+  constructor() {
+    this.roadmap.retry();
+  }
 
   protected statusLabel(status: NodeStatus): string {
     const t = this.locale.t().roadmap;

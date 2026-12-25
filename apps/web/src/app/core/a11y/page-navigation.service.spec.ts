@@ -58,13 +58,15 @@ describe('PageNavigation', () => {
 
   it('should follow into another layout and between two days', async () => {
     await go('/impressum');
-    await go('/learning/course/1');
-    expect(document.activeElement).toBe(host.querySelector('main'));
-
-    host.querySelector<HTMLElement>('a')?.focus();
     await go('/learning/course/2');
     expect(document.activeElement).toBe(host.querySelector('main'));
-    expect(announced()).toBe('Day 2 · Ö-Servus');
+    // The course of this test has one day.
+    expect(announced()).toBe('Day not found · Ö-Servus');
+
+    host.querySelector<HTMLElement>('a')?.focus();
+    await go('/learning/course/1');
+    expect(document.activeElement).toBe(host.querySelector('main'));
+    expect(announced()).toBe('Day 1 · Ö-Servus');
   });
 
   it('should follow the language of the menus', async () => {

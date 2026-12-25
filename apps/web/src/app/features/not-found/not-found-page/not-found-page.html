@@ -1,0 +1,11 @@
+<section class="page not-found">
+  <header class="page__head">
+    <h1 class="page__title">{{ locale.t().notFoundPage.title }}</h1>
+    <p class="page__lead">{{ locale.t().notFoundPage.text }}</p>
+  </header>
+
+  <div class="not-found__ways">
+    <a class="btn btn--primary" routerLink="/learning">{{ locale.t().notFoundPage.toLearning }}</a>
+    <a class="btn btn--secondary" routerLink="/">{{ locale.t().notFoundPage.toHome }}</a>
+  </div>
+</section>

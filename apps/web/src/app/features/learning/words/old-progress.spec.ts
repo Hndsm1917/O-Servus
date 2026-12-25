@@ -1,12 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 
 import { provideLearningData } from '../../../../testing/learning-data';
+import { fillStorage } from '../../../../testing/full-storage';
 import { appConfig } from '../../../app.config';
+import { allSaved } from '../../../core/storage';
 import { takeOverOldProgress } from './old-progress';
 import { rests } from './repetition';
 import { WordsProgressService } from './words-progress.service';
 
 describe('takeOverOldProgress', () => {
+  const takeOver = (): void => TestBed.runInInjectionContext(takeOverOldProgress);
   const stored = (mode: string): Record<string, { step: number; due: string }> =>
     JSON.parse(localStorage.getItem(`o-servus-words-repetition-${mode}`) ?? '{}');
 
@@ -26,7 +29,7 @@ describe('takeOverOldProgress', () => {
     // Once wrong and learned since then: that is a known word.
     localStorage.setItem('o-servus-words-missed-translation', '["w0","hard"]');
     localStorage.setItem('o-servus-words-missed-gender', '["w1"]');
-    takeOverOldProgress();
+    takeOver();
 
     const words = stored('translation');
     expect(Object.keys(words)).toHaveLength(16);
@@ -55,7 +58,7 @@ describe('takeOverOldProgress', () => {
   it('does not overwrite what was answered since', () => {
     localStorage.setItem('o-servus-words-repetition-plural', '{"w1":{"step":4,"due":"2027-01-10"}}');
     localStorage.setItem('o-servus-words-known-plural', '["w1","w2"]');
-    takeOverOldProgress();
+    takeOver();
 
     expect(stored('plural')).toEqual({
       w1: { step: 4, due: '2027-01-10' },
@@ -65,17 +68,18 @@ describe('takeOverOldProgress', () => {
 
   it('leaves the old entries alone when there is no room for the new one', () => {
     localStorage.setItem('o-servus-words-known-gender', '["w1"]');
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new DOMException('full', 'QuotaExceededError');
-    });
-    takeOverOldProgress();
+    fillStorage();
+    takeOver();
 
     expect(localStorage.getItem('o-servus-words-known-gender')).toBe('["w1"]');
+    // The learner still sees what they know, and that it is not saved.
+    expect(TestBed.inject(WordsProgressService).known('gender')().has('w1')).toBe(true);
+    expect(allSaved()).toBe(false);
   });
 
   it.each(['oops', '{}', 'null'])('is not stopped by %s, and writes nothing without old progress', (broken) => {
     localStorage.setItem('o-servus-words-known-gender', broken);
-    takeOverOldProgress();
+    takeOver();
 
     expect(localStorage.getItem('o-servus-words-repetition-gender')).toBeNull();
   });

@@ -37,6 +37,12 @@
       }
     </section>
 
+    @if (lexiconFailed()) {
+      <div class="notice notice--warning" role="alert">
+        <p class="notice__title">{{ locale.t().lexicon.loadError }}</p>
+      </div>
+    }
+
     @if (unitWords().length > 0) {
       <!-- A repetition day brings a hundred words; folded, they do not hide the exercises. -->
       <details class="unit-page__words" [open]="unitWords().length <= 24">
@@ -131,12 +137,22 @@
         }
       }
     </section>
-  } @else if (loaded()) {
+  } @else if (missing()) {
     <h1 class="page__title">{{ locale.t().unitPage.notFound }}</h1>
 
     <!-- Bookmarks of the old days lead here. -->
     @if (courseEmpty()) {
       <app-course-empty />
+    }
+  } @else {
+    <h1 class="page__title">{{ locale.t().unitsPage.dayPrefix }} {{ day() }}</h1>
+
+    @if (failed()) {
+      <div class="notice notice--warning" role="alert">
+        <p class="notice__title">{{ locale.t().unitsPage.loadError }}</p>
+      </div>
+    } @else {
+      <p class="page__empty">{{ locale.t().today.loading }}</p>
     }
   }
 </section>

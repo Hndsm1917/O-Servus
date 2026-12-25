@@ -1,0 +1,11 @@
+<!-- Stays in the DOM while empty: a live region only announces changes. -->
+<div role="status">
+  @if (!saved()) {
+    <div class="notice notice--danger">
+      <p class="notice__title">{{ locale.t().saveStatus.title }}</p>
+      @if (!brief()) {
+        <p class="notice__text">{{ locale.t().saveStatus.text }}</p>
+      }
+    </div>
+  }
+</div>

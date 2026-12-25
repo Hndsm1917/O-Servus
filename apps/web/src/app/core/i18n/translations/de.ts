@@ -43,7 +43,8 @@ export const de: Translations = {
     title: 'Einheiten',
     text: 'Thematische Einheiten nach Lerntagen.',
     weekPrefix: 'Woche',
-    dayPrefix: 'Tag'
+    dayPrefix: 'Tag',
+    loadError: 'Die Tage des Kurses konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.'
   },
   unitPage: {
     backToUnits: 'Zur Einheitenliste',
@@ -54,10 +55,10 @@ export const de: Translations = {
     completed: 'Abgeschlossen',
     allDone: 'Alle Übungen geschafft. Gut gemacht!',
     resetDay: 'Tagesfortschritt zurücksetzen',
-    exercisesLoadError: 'Die Übungen konnten nicht geladen werden. Bitte versuche es später erneut.',
+    exercisesLoadError: 'Die Übungen konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.',
     exercisesComingSoon: 'Die Übungen für diesen Tag folgen in Kürze.',
     unsupportedExercise: 'Dieser Übungstyp wird noch nicht unterstützt.',
-    notFound: 'Einheit nicht gefunden.'
+    notFound: 'Tag nicht gefunden'
   },
   exercises: {
     check: 'Prüfen',
@@ -90,7 +91,8 @@ export const de: Translations = {
   },
   roadmapPage: {
     title: 'Roadmap',
-    text: 'Der Weg von A1 bis C1 nach ÖIF-Materialien. Klicken Sie ein Thema an, um Details zu sehen.'
+    text: 'Der Weg von A1 bis C1 nach ÖIF-Materialien. Klicken Sie ein Thema an, um Details zu sehen.',
+    loadError: 'Die Roadmap konnte nicht geladen werden. Bitte versuchen Sie es später noch einmal.'
   },
   roadmap: {
     goalLabel: 'Ziel der Stufe',
@@ -229,6 +231,16 @@ export const de: Translations = {
       interjection: 'Interjektion',
       expression: 'Wendung'
     }
+  },
+  notFoundPage: {
+    title: 'Seite nicht gefunden',
+    text: 'Unter dieser Adresse gibt es keine Seite. Vielleicht ist der Link alt, oder die Adresse enthält einen Tippfehler.',
+    toLearning: 'Zum Lernbereich',
+    toHome: 'Zur Startseite'
+  },
+  saveStatus: {
+    title: 'Nicht alles ist gespeichert.',
+    text: 'Der Browser ist voll oder speichert hier nichts. Nach dem Neuladen fehlen die letzten Änderungen. Löschen Sie eine alte Liste, um Platz zu schaffen. Listen können Sie auch als Datei speichern.'
   },
   courseEmpty: {
     title: 'Wir bauen den Kurs neu auf.',

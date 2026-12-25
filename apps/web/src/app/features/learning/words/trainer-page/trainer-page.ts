@@ -17,6 +17,7 @@ import { LocaleService } from '../../../../core/i18n/locale.service';
 import { LegalLinks } from '../../../../core/layout/legal-links/legal-links';
 import { deckParams } from '../deck-link';
 import { DecksService, type FilterDeckId, isDue } from '../decks.service';
+import { SaveStatus } from '../../layout/save-status/save-status';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { PlaylistsService } from '../playlists.service';
 import { WordsProgressService } from '../words-progress.service';
@@ -28,7 +29,7 @@ import { WordsTrainer } from '../words-trainer/words-trainer';
  */
 @Component({
   selector: 'app-trainer-page',
-  imports: [ContentLang, LegalLinks, PlaylistEditor, RouterLink, WordsTrainer],
+  imports: [ContentLang, LegalLinks, PlaylistEditor, RouterLink, SaveStatus, WordsTrainer],
   templateUrl: './trainer-page.html',
   styleUrl: './trainer-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
