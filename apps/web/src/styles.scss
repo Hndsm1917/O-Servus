@@ -4,6 +4,7 @@
 // button that takes focus scrolls clear of it (WCAG 2.4.11).
 @media (width < 60em) {
   :root:has(.learning-layout) {
-    scroll-padding-bottom: 5em;
+    // Two rows of the menu: that many it has with large text.
+    scroll-padding-bottom: 7.5em;
   }
 }

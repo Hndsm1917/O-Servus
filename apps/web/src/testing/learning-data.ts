@@ -78,7 +78,8 @@ export const FILES: Record<string, unknown> = {
 
 /**
  * HttpClient that answers with two words, one unit and two levels. `files`
- * replaces or adds answers; `undefined` makes that request fail.
+ * replaces or adds answers; `undefined` makes that request fail, a function is
+ * asked anew on every request.
  */
 export function provideLearningData(files: Record<string, unknown> = {}): EnvironmentProviders {
   const answers: Record<string, unknown> = { ...FILES, ...files };
@@ -86,7 +87,8 @@ export function provideLearningData(files: Record<string, unknown> = {}): Enviro
   return provideHttpClient(
     withInterceptors([
       (request) => {
-        const answer = answers[request.url];
+        const file = answers[request.url];
+        const answer: unknown = typeof file === 'function' ? file() : file;
         if (answer === undefined) {
           return throwError(() => new HttpErrorResponse({ status: 404, url: request.url }));
         }

@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import type { LexiconResponse } from '@o-servus/shared';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
-import { NO_ANSWER_YET, provideLearningData } from '../../../../../testing/learning-data';
+import { FILES, NO_ANSWER_YET, provideLearningData } from '../../../../../testing/learning-data';
 import { DecksService } from '../../words/decks.service';
 import { PlaylistsService } from '../../words/playlists.service';
 import { WordsProgressService } from '../../words/words-progress.service';
@@ -35,6 +36,8 @@ describe('TodayPage', () => {
     expect(start()?.textContent?.trim()).toBe('Start');
     expect(start()?.getAttribute('href')).toBe('/learning/train/day/1');
     expect(host.querySelector('details')?.open).toBe(false);
+    // The topic of a day is a text of the course.
+    expect(host.querySelector('.today__next .page__lead')?.getAttribute('lang')).toBe('en');
     expect(await axeViolations(host)).toEqual([]);
   }, AXE_PAGE_TIMEOUT);
 
@@ -46,6 +49,8 @@ describe('TodayPage', () => {
     expect(host.querySelector('.today__deck')?.textContent).toBe('A1');
     expect(start()?.textContent?.trim()).toBe('Continue');
     expect(start()?.getAttribute('href')).toBe('/learning/train/level/A1?mode=gender');
+    // The same deck has other numbers below, in the list for translation.
+    expect(host.querySelector('.progress__head')?.textContent).toContain('Words whose gender you know:');
   });
 
   it('should open the mistakes in the mode in which they were made', async () => {
@@ -79,6 +84,28 @@ describe('TodayPage', () => {
     expect(host.querySelector('.notice--warning')?.textContent).toContain('could not be loaded');
     expect(host.querySelector('.today__deck')?.textContent).toBe('Mine');
     expect(host.querySelector('.course-empty')).toBeNull();
+  });
+
+  it('should ask again for what is missing when the page is opened again', async () => {
+    let online = false;
+    const answer = (file: string) => () => (online ? FILES[file] : undefined);
+    setUp({ 'data/lexicon.json': answer('data/lexicon.json'), 'data/units.json': answer('data/units.json') });
+    await open();
+    expect(host.querySelector('.notice--warning')).not.toBeNull();
+
+    online = true;
+    await open();
+    expect(host.querySelector('.notice--warning')).toBeNull();
+    expect(host.querySelector('.today__deck')?.textContent).toBe('Day 1');
+  });
+
+  it('should say so when there is nothing for the level yet', async () => {
+    const b1 = (FILES['data/lexicon.json'] as LexiconResponse).lexemes.map((lexeme) => ({ ...lexeme, level: 'B1' }));
+    setUp({ 'data/lexicon.json': { locale: 'en', userLevel: 'A2', lexemes: b1 } });
+    await open();
+
+    expect(host.querySelector('.page__empty')?.textContent).toContain('Nothing here for this level yet.');
+    expect(host.querySelector('.page__empty a')?.getAttribute('href')).toBe('/learning/profile');
   });
 
   it('should not promise anything while the words are on their way', () => {

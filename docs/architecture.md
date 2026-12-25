@@ -51,11 +51,11 @@ The menu follows the question of the learner, "what do I do now", and not the li
 | `/learning/words`, `/learning/words/lists` | **Words**: the lexicon and the own lists, two tabs of one section |
 | `/learning/course`, `/learning/course/:day`, `/learning/course/map` | **Course**: days and roadmap. In the menu only when there is at least one day |
 | `/learning/profile` | **Profile**: level, language of the menus, theme, contrast |
-| `/learning/train/:kind/:id` | A training session, a screen without the menu. The deck is in the address (`playlist`, `day`, `level` or `filter`), an optional `?mode=` starts with gender or plural |
+| `/learning/train/:kind/:id` | A training session, a screen without the menu. The deck is in the address (`playlist`, `day`, `level` or `filter`), and so is the mode when it is not translation (`?mode=gender`), so a reload opens the same words again |
 
 `DecksService.next` decides what Today offers: the deck that was opened last while something in it is left, then own lists, days, Austrian words and levels from the lowest. "Left" means not yet marked as known; there is no spaced repetition yet, so a finished deck does not come back by itself. The addresses from before (`/learning/lexicon`, `/trainer`, `/playlists`, `/units`, `/roadmap`) redirect.
 
-When the lexicon cannot be loaded, the pages say so and own lists keep working.
+When the lexicon cannot be loaded, Today, the lexicon, the lists and a session say so, and own lists keep working. Today leaves out days that cannot be loaded, and their session says why it is empty. The next page asks again. The pages of the course do not explain a failed load yet.
 
 ## How content reaches the learner
 

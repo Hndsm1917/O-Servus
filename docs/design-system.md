@@ -46,7 +46,7 @@ Behaviour in exercises:
 
 Learning area:
 
-- One page has one main action. What else is possible is folded (`<details>`) or a secondary button.
+- One page has one main action. What else is possible is folded (`<details>`) or a secondary button. Where every entry of a list has the same action, like "Train" on the own lists, it is one primary button per entry and none for the page.
 - The menu has at most four entries, each one a word. On a wide screen it stands on the left, below 60em it is a bar at the lower edge, in reach of a thumb. Settings are on the profile page and not in the menu.
 - `app-section-tabs` connects the pages of one section. They are links with `aria-current`, not an ARIA tab list.
 - A training session has no menu: the word, the answer and one way out.

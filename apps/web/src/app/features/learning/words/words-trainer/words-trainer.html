@@ -18,7 +18,7 @@
   @if (allWords().length === 0) {
     <p class="trainer__note">{{ locale.t().wordsShared.noWordsYet }}</p>
   } @else if (totalCount() === 0) {
-    <p class="trainer__note">{{ locale.t().wordsTrainer.noWordsForMode }}</p>
+    <p class="trainer__note">{{ emptyNote() ?? locale.t().wordsTrainer.noWordsForMode }}</p>
   } @else if (currentWord(); as word) {
     <div class="card trainer__card">
       <p class="trainer__term" lang="de" aria-live="polite">

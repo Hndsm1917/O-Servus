@@ -60,14 +60,15 @@
       display: none;
     }
 
+    // Large text needs a second row: labels on top of each other cannot be read.
     &__nav {
-      flex-direction: row;
+      flex-flow: row wrap;
       gap: 0;
     }
 
     &__link {
       display: flex;
-      min-width: 0;
+      min-width: min-content;
       min-height: 3.5em;
       flex: 1;
       align-items: center;
@@ -79,6 +80,18 @@
 
       &:last-child {
         margin-top: 0;
+      }
+
+      // The bar ends where the window ends, so the ring goes inside.
+      &:focus-visible {
+        outline-offset: calc(-1 * var(--focus-ring-width) - 0.0625em);
+      }
+
+      // Forced colours show transparent borders, and every entry would look current.
+      @media (forced-colors: active) {
+        &:not([aria-current]) {
+          border-color: canvas;
+        }
       }
 
       &--active {

@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, of, switchMap } from 'rxjs';
+import { catchError, combineLatest, of, scan, startWith, Subject, switchMap } from 'rxjs';
 import { isUnlocked, type Lexeme, type LexiconResponse } from '@o-servus/shared';
 
 import { ContentSource } from '../../../core/api/content-source';
@@ -23,9 +23,11 @@ export class LexiconService {
   private readonly locale = inject(LocaleService);
   private readonly userLevel = inject(UserLevelService);
 
+  private readonly retries = new Subject<void>();
+
   private readonly response = toSignal(
-    toObservable(this.locale.locale).pipe(
-      switchMap((locale) =>
+    combineLatest([toObservable(this.locale.locale), this.retries.pipe(startWith(undefined))]).pipe(
+      switchMap(([locale]) =>
         this.content
           .get<LexiconResponse>({
             apiPath: 'lexicon',
@@ -33,6 +35,11 @@ export class LexiconService {
             params: { locale }
           })
           .pipe(catchError(() => of('failed' as const)))
+      ),
+      // Words that are here already are better than none, also in the other language.
+      scan(
+        (last: LexiconResponse | 'failed' | null, answer) => (answer === 'failed' && last !== null ? last : answer),
+        null
       )
     ),
     { initialValue: null }
@@ -62,6 +69,11 @@ export class LexiconService {
   readonly phrases = computed(() => this.unlocked().filter((lexeme) => lexeme.kind === 'phrase'));
 
   readonly byId = computed(() => new Map(this.all().map((lexeme) => [lexeme.id, lexeme])));
+
+  /** Asks once more for a catalog that could not be loaded. */
+  retry(): void {
+    if (this.failed()) this.retries.next();
+  }
 
   find(id: string): Lexeme | undefined {
     return this.byId().get(id);

@@ -6,6 +6,12 @@
     <p class="page__lead">{{ locale.t().playlistsPage.lead }}</p>
   </header>
 
+  @if (lexiconFailed()) {
+    <div class="notice notice--warning">
+      <p class="notice__title">{{ locale.t().lexicon.loadError }}</p>
+    </div>
+  }
+
   @if (items().length === 0) {
     <p class="page__empty">{{ locale.t().playlistsPage.empty }}</p>
   } @else {

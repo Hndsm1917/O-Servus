@@ -46,6 +46,7 @@ Written by the `reviewer` agent only; authors add the commit that fixes a findin
 | 2026-12-24 | Documentation for open source | `docs/open-source` | WARNINGS | merged after fixes |
 | 2026-12-24 | Word list from a file | `feat/word-list-import` | REJECTED | WARNINGS on second review, merged after fixes |
 | 2026-12-25 | Saving and editing word lists, ten demo words | `feat/own-word-lists`, `feat/demo-words` | WARNINGS | merged after fixes |
+| 2026-12-25 | New structure of the learning area | `feat/learning-structure` | WARNINGS | open |
 
 ## Wave 1
 
@@ -335,3 +336,34 @@ The reviewed commits were squashed into 13314ec before the first push.
 **Verdict:** merge after the two important findings, no second full review. The fixes were checked by the author only: 60 000 random lists saved and loaded without a difference, 24 lines broken one at a time, and the production build in Chrome.
 **Checked:** all project commands. 12 mutations, one survived. Saving and loading with quotes, separators, formulas, apostrophes, HTML, Arabic, Persian and emoji. Editor in Chrome: keyboard, names, focus, two tabs. All pages at 320 and 1280 px in both languages. The ten words against `lexeme-rules.ts`, and seeded into a database: the API returned exactly `lexicon.json`. Documents and the resolved merge conflict; no vocabulary of the pilot in the repository.
 **Not checked:** Excel, LibreOffice and Numbers; with English regional settings Excel may put all columns into one. Safari, Firefox, a real phone, VoiceOver. The plural `die Sackerln`, which the trainer does not accept. `pnpm content:export` and `test:e2e`, because `apps/api` is unchanged.
+
+### 2026-12-25 · WARNINGS · New structure of the learning area (`feat/learning-structure` @ b1d489f)
+
+In `apps/web/src/app/features/learning` unless a path says otherwise.
+
+| Finding | Severity | Fixed in |
+|---|---|---|
+| `words/trainer-page/trainer-page.html:38`: the list editor stands outside `data-surface="learning"`. Opened from a training session at 1280×800 it has text of 10.7 px (hints 8 px) instead of 16 px, the system font, red main buttons, and ignores the high contrast mode; the same editor on the page of the lists is right | important | open |
+| `words/trainer-page/trainer-page.ts:36`: the mode switch does not change the address. "Gender" chosen, page reloaded: the session is in "Translation" again, and the remembered deck is overwritten with that mode | important | open |
+| `words/trainer-page/trainer-page.html:28`: when `lexicon.json` cannot be loaded, `/learning/train/level/A1` says "These words are not here any more", `/train/filter/austrian` and a day say "No words fit this mode"; when `units.json` fails, a day is "not here any more". The page of the lists shows "0 words" for a list of lexicon words without a reason. `docs/architecture.md:58` says that the pages explain it | important | open |
+| `today/today-page/today-page.html:24`: after training A1 in the mode "Gender" the card says "Words you know: 0 / 7", the same deck below it "9 words · 5 known". The mode is not named anywhere on the page | important | open |
+| `layout/aside/aside.scss:7`: `overflow-y: auto` cuts off the focus ring in the bar below 60em. Of the frame only the vertical lines between two entries are left, one line for the last entry | important | open |
+| `words/trainer-page/trainer-page.html:38`: a list deleted in another tab closes the open editor without a word, and focus falls to `body`. This was fixed in 5a67dc7 and still works on the page of the lists | minor | open |
+| `layout/section-tabs/section-tabs.scss:10`, `layout/aside/aside.scss:76`: with forced colours the transparent borders become visible, so every tab and every entry of the bar has the line of the current page | minor | open |
+| `words/trainer-page/trainer-page.ts:62`: any change to a list in another tab writes the remembered deck anew. A forgotten tab with list A takes "Continue" away from list B, which is being trained and edited | minor | open |
+| `words/trainer-page/trainer-page.ts:36`: the mode is read once. From A1 two steps back to `/train/filter/hard?mode=gender`: the component is kept, the mode is "Translation", the page says "No words fit this mode" | minor | open |
+| `words/decks.service.ts:66`: own lists wait for `lexicon.json` and `units.json`. While one of them hangs, Today and an own list stay at "Loading…"; before, the lists were shown at once | minor | open |
+| `words/decks.service.ts:54`: days that failed to load once stay away from Today until the page is reloaded, while the menu and the course show them | minor | open |
+| `lexicon/lexicon.service.ts:35`: the language is changed while the network is gone: the words that were already loaded disappear | minor | open |
+| `words/words-trainer/words-trainer.html:21`: all mistakes corrected, then browser Back or reload: "No words fit this mode" instead of saying that no mistakes are left | minor | open |
+| `today/today-page/today-page.html:50`: a level below every word of the lexicon and no own list: Today shows its heading and nothing else. Not possible with the ten words of today | minor | open |
+| `words/decks.service.ts:208`: `/learning/train/filter/constructor` throws and shows "function Object()" as the title. Only by a typed address | minor | open |
+| `layout/aside/aside.scss:68`: at 375 px and text of 200 % the four labels of the bar run into each other | minor | open |
+| `docs/design-system.md:49`: "one main action" per page, but every list has a primary button "Train"; `CLAUDE.md:27`: the example `selectedMode` is a `model` now | minor | open |
+| Tests: 9 of 39 mutations survived: no `data-surface`; every deck `untracked`; "Edit" on every deck; `ready` without the days; stored mode not checked; a missing deck remembered (`trainer-page.spec.ts:64` promises it); "Dark" without a function; topic of a day without `lang` | minor | open |
+| `core/i18n/content-lang.directive.spec.ts:98`, older than this branch: menus and course are both English, so a text without `appContentLang` inherits `en` from `<html>` and the test stays green. With German menus it turns red | minor | open |
+| Older than this branch: a list title of one long word makes the page of the lists 667 px wide at 320 px; `/learning/train`, like every unknown address, is a blank page | minor | open |
+
+**Verdict:** merge after the five important findings, no second full review. Lists in the format of `v0.2.0` stay readable, `Lexeme` is unchanged, no new dependency, the new key is on the privacy page.
+**Checked:** lint, lint:styles, typecheck, test, test:scripts, validate:data, check:contrast and the three builds. Production build under `/O-Servus/` in Chrome, unknown paths answered with 404 as on GitHub Pages: old addresses with query and fragment, broken values of the new key, failing, hanging and returning files, two tabs, the deck of mistakes in all modes, keyboard from Today to the end of a deck, focus behind the bar at 320×256 and 640×320 (never covered), width at 320 and 640 px in both languages, forced colours, reduced motion, text of 200 %. axe in Chrome on ten views, light, dark and high contrast: only targets that the bar covers until the page is scrolled. The build with an API that is down, answers 404 or hangs. 39 mutations, all reverted.
+**Not checked:** Safari, Firefox, a real phone, VoiceOver, a real Windows contrast theme, a deploy to GitHub Pages, the API with its database and `test:e2e` (`apps/api` is unchanged), course days with real content, the German texts by a native speaker.

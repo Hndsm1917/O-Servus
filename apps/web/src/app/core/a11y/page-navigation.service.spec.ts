@@ -89,6 +89,17 @@ describe('PageNavigation', () => {
     expect(document.activeElement).toBe(host.querySelector('main'));
   });
 
+  it('should not take focus when only a parameter changes', async () => {
+    await go('/learning/train/day/1');
+    const gender = host.querySelectorAll<HTMLElement>('.toggle')[1];
+    gender.focus();
+    gender.click();
+    await fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/learning/train/day/1?mode=gender');
+    expect(document.activeElement).toBe(gender);
+  });
+
   it('should not take focus when only the anchor changes', async () => {
     await go('/impressum');
     const link = host.querySelector<HTMLElement>('footer a');

@@ -21,7 +21,7 @@
 
         <div class="progress today__progress">
           <p class="progress__head" id="today-progress">
-            <span>{{ locale.t().today.known }}</span>
+            <span>{{ locale.t().today.known[deck.mode] }}</span>
             <span class="progress__value">{{ deck.known }} / {{ deck.total }}</span>
           </p>
           <progress
@@ -49,6 +49,11 @@
       </div>
     } @else if (catalogEmpty()) {
       <app-course-empty />
+    } @else if (!lexiconFailed()) {
+      <p class="page__empty">
+        {{ locale.t().lexicon.empty }}
+        <a class="link" routerLink="/learning/profile">{{ locale.t().lexicon.yourLevel }} {{ level() }}</a>
+      </p>
     }
 
     @if (hasDecks()) {

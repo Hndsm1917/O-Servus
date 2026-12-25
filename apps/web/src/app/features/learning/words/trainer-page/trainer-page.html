@@ -1,40 +1,67 @@
-<div class="trainer-page" data-surface="learning">
-  <header class="trainer-page__bar">
-    <a class="btn btn--secondary btn--sm" routerLink="/learning">{{ locale.t().trainerPage.leave }}</a>
+<!-- The editor is a part of the page: outside the surface it would lose its look. -->
+<div data-surface="learning">
+  <div class="trainer-page">
+    <header class="trainer-page__bar">
+      <a class="btn btn--secondary btn--sm" routerLink="/learning">{{ locale.t().trainerPage.leave }}</a>
 
-    @if (deck()?.editable) {
-      <button class="btn btn--ghost btn--sm" type="button" aria-haspopup="dialog" (click)="editing.set(true)">
-        {{ locale.t().decks.edit }}
-      </button>
-    }
-  </header>
-
-  <main id="main-content" class="trainer-page__main" tabindex="-1">
-    @if (!ready()) {
-      <h1 class="page__heading">{{ locale.t().trainerPage.title }}</h1>
-      <p class="page__empty">{{ locale.t().today.loading }}</p>
-    } @else if (deck(); as current) {
-      <h1 class="page__heading trainer-page__title">
-        {{ current.title }}
-        @if (current.topic) {
-          · <span appContentLang>{{ current.topic }}</span>
+      @if (deck(); as current) {
+        @if (current.editable) {
+          <button
+            class="btn btn--ghost btn--sm"
+            type="button"
+            aria-haspopup="dialog"
+            (click)="editingId.set(current.ref.id)"
+          >
+            {{ locale.t().decks.edit }}
+          </button>
         }
-      </h1>
+      }
+    </header>
 
-      <app-words-trainer [wordIds]="deckWordIds()" [(selectedMode)]="mode">
-        <a class="btn btn--primary" routerLink="/learning">{{ locale.t().trainerPage.leave }}</a>
-      </app-words-trainer>
-    } @else {
-      <h1 class="page__heading">{{ locale.t().trainerPage.gone }}</h1>
-      <p><a class="link" routerLink="/learning/words">{{ locale.t().trainerPage.toWords }}</a></p>
-    }
-  </main>
+    <main id="main-content" class="trainer-page__main" tabindex="-1">
+      @switch (view()) {
+        @case ('loading') {
+          <h1 class="page__heading">{{ locale.t().trainerPage.title }}</h1>
+          <p class="page__empty">{{ locale.t().today.loading }}</p>
+        }
+        @case ('failed') {
+          <h1 class="page__heading">{{ locale.t().trainerPage.title }}</h1>
+          <div class="notice notice--warning">
+            <p class="notice__title">{{ locale.t().trainerPage.loadError }}</p>
+          </div>
+        }
+        @case ('gone') {
+          <h1 class="page__heading">{{ locale.t().trainerPage.gone }}</h1>
+          <p><a class="link" routerLink="/learning/words">{{ locale.t().trainerPage.toWords }}</a></p>
+        }
+        @default {
+          @if (deck(); as current) {
+            <h1 class="page__heading trainer-page__title">
+              {{ current.title }}
+              @if (current.topic) {
+                · <span appContentLang>{{ current.topic }}</span>
+              }
+            </h1>
 
-  <footer class="trainer-page__footer">
-    <app-legal-links />
-  </footer>
+            <app-words-trainer
+              [wordIds]="deckWordIds()"
+              [emptyNote]="current.ref.id === 'hard' ? locale.t().trainerPage.noMistakes : null"
+              [selectedMode]="mode()"
+              (selectedModeChange)="setMode($event)"
+            >
+              <a class="btn btn--primary" routerLink="/learning">{{ locale.t().trainerPage.leave }}</a>
+            </app-words-trainer>
+          }
+        }
+      }
+    </main>
+
+    <footer class="trainer-page__footer">
+      <app-legal-links />
+    </footer>
+  </div>
+
+  @if (editingId(); as playlistId) {
+    <app-playlist-editor [playlistId]="playlistId" (closed)="closeEditor()" />
+  }
 </div>
-
-@if (editing() && deck(); as current) {
-  <app-playlist-editor [playlistId]="current.ref.id" (closed)="closeEditor(current.ref.id)" />
-}

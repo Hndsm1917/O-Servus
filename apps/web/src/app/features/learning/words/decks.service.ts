@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, of } from 'rxjs';
+import { catchError, of, startWith, Subject, switchMap } from 'rxjs';
 import {
   type Deck,
   DECK_KINDS,
@@ -19,6 +19,7 @@ import {
 
 import { LocaleService } from '../../../core/i18n/locale.service';
 import { persistedSignal } from '../../../core/storage';
+import { LexiconService } from '../lexicon/lexicon.service';
 import { UnitsService } from '../units/units.service';
 import { PlaylistsService } from './playlists.service';
 import { WordIndexService } from './word-index.service';
@@ -45,16 +46,25 @@ interface StartedDeck {
 @Injectable({ providedIn: 'root' })
 export class DecksService {
   private readonly index = inject(WordIndexService);
+  private readonly lexicon = inject(LexiconService);
   private readonly playlistsStore = inject(PlaylistsService);
   private readonly progress = inject(WordsProgressService);
   private readonly locale = inject(LocaleService);
   private readonly unitsService = inject(UnitsService);
 
   // Days that cannot be loaded are no reason to hide the other decks.
-  private readonly units = toSignal(
-    this.unitsService.getUnits().pipe(catchError(() => of<Unit[]>([]))),
+  private readonly retries = new Subject<void>();
+  private readonly answer = toSignal(
+    this.retries.pipe(
+      startWith(undefined),
+      switchMap(() => this.unitsService.getUnits().pipe(catchError(() => of('failed' as const))))
+    ),
     { initialValue: null }
   );
+  private readonly units = computed<Unit[]>(() => {
+    const answer = this.answer();
+    return answer === null || answer === 'failed' ? [] : answer;
+  });
 
   private readonly started = persistedSignal<StartedDeck | null>('o-servus-current-deck', {
     fallback: null,
@@ -62,8 +72,8 @@ export class DecksService {
     serialize: (deck) => JSON.stringify(deck)
   });
 
-  /** Before that a deck may look empty or unknown only because its words are on their way. */
-  readonly ready = computed(() => this.index.loaded() && this.units() !== null);
+  /** Everything has arrived or failed: from here on a suggestion does not change by itself. */
+  readonly ready = computed(() => this.index.loaded() && this.answer() !== null);
 
   // By CEFR level, the gradation the learner sees.
   private readonly levels = computed(() => {
@@ -116,6 +126,22 @@ export class DecksService {
       .find(({ ref }) => sameDeck(ref, started.ref));
   });
 
+  /**
+   * Whether the words of a deck have arrived. Before that it may look empty or
+   * unknown without being so. Only a day waits for the days of the course.
+   */
+  state({ kind }: DeckRef): 'loading' | 'failed' | 'ready' {
+    const days = kind === 'day' ? this.answer() : [];
+    if (!this.index.loaded() || days === null) return 'loading';
+    return this.lexicon.failed() || days === 'failed' ? 'failed' : 'ready';
+  }
+
+  /** Asks once more for what could not be loaded. */
+  retry(): void {
+    if (this.answer() === 'failed') this.retries.next();
+    this.lexicon.retry();
+  }
+
   /** Remembers what is being learned, for the next visit. */
   start(ref: DeckRef, mode: TrainerMode): void {
     this.started.set({ ref, mode });
@@ -139,7 +165,7 @@ export class DecksService {
       {
         id: 'days',
         title: t.groupDays,
-        decks: (this.units() ?? []).map((unit) =>
+        decks: this.units().map((unit) =>
           this.summarise(
             { kind: 'day', id: String(unit.day) },
             `${this.locale.t().unitsPage.dayPrefix} ${unit.day}`,
@@ -188,7 +214,7 @@ export class DecksService {
         return { ref, title: list.title, words: this.index.resolve(list.wordIds), editable: true };
       }
       case 'day': {
-        const unit = this.units()?.find((item) => String(item.day) === ref.id);
+        const unit = this.units().find((item) => String(item.day) === ref.id);
         if (!unit) return null;
         return {
           ref,
@@ -205,7 +231,7 @@ export class DecksService {
       }
       case 'filter': {
         const id = ref.id as FilterDeckId;
-        if (!t.filterTitles[id]) return null;
+        if (!Object.hasOwn(t.filterTitles, id)) return null;
         return { ref, title: t.filterTitles[id], words: this.filterWords(id, mode), editable: false };
       }
     }

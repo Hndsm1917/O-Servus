@@ -21,7 +21,11 @@ export const en: Translations = {
   today: {
     title: 'Today',
     loading: 'Loading…',
-    known: 'Words you know:',
+    known: {
+      translation: 'Words you know:',
+      gender: 'Words whose gender you know:',
+      plural: 'Words whose plural you know:'
+    },
     start: 'Start',
     continue: 'Continue',
     others: 'Choose something else',
@@ -105,6 +109,8 @@ export const en: Translations = {
     title: 'Trainer',
     leave: 'Back to Today',
     gone: 'These words are not here any more.',
+    loadError: 'These words could not be loaded. Please try again later.',
+    noMistakes: 'No mistakes left in this mode.',
     toWords: 'Go to the words'
   },
   playlistsPage: {

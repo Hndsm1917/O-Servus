@@ -103,6 +103,8 @@ describe('ContentLang', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    // Menus in another language than the course: <html> does not cover up a missing mark then.
+    localStorage.setItem('o-servus-locale', 'de');
     vi.restoreAllMocks();
     stubDialog();
     const files = marked({ ...FILES, 'data/units.json': UNITS, 'data/exercises/day-1.json': EXERCISES });
@@ -181,7 +183,7 @@ describe('ContentLang', () => {
     expect(example?.textContent).toBe('The backpack is heavy.');
     expect(example?.closest('[lang]')).toBe(document.documentElement);
     expect(host.querySelector('.trainer__example')?.textContent).toBe('Der Rucksack ist schwer.');
-    expect(host.querySelector('.trainer .badge')?.textContent).toBe('Austrian');
+    expect(host.querySelector('.trainer .badge')?.textContent).toBe('Österreichisch');
   });
 
   it('should mark the translations in the playlist editor', async () => {

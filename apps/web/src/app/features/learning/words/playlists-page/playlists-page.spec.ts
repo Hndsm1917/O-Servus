@@ -51,6 +51,19 @@ describe('PlaylistsPage', () => {
     expect(host.querySelector('.panel__text')?.textContent).toContain('1 word');
   });
 
+  it('should explain why words of the lexicon are not counted', async () => {
+    expect(host.querySelector('.notice--warning')).toBeNull();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideLearningData({ 'data/lexicon.json': undefined })]
+    });
+    fixture = TestBed.createComponent(PlaylistsPage);
+    await fixture.whenStable();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.notice--warning')?.textContent).toContain('could not be loaded');
+  });
+
   it('should lead straight to the training of a list, unless it is empty', async () => {
     const lists = TestBed.inject(PlaylistsService);
     const [full] = [lists.createPlaylist('Full'), lists.createPlaylist('Empty')];

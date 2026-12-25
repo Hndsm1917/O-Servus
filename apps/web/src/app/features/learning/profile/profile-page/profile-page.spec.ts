@@ -32,6 +32,13 @@ describe('ProfilePage', () => {
       await fixture.whenStable();
     };
 
+    const theme = (): string | null => document.documentElement.getAttribute('data-theme');
+    const before = theme();
+    await press('Dark');
+    expect(theme()).not.toBe(before);
+    await press('Dark');
+    expect(theme()).toBe(before);
+
     await press('Contrast');
     expect(document.documentElement.getAttribute('data-contrast')).toBe('high');
     await press('Contrast');

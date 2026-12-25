@@ -76,6 +76,10 @@ export class LexiconPage {
     };
   });
 
+  constructor() {
+    this.lexicon.retry();
+  }
+
   protected setLevelFilter(level: LevelFilter): void {
     this.levelFilter.set(level);
   }

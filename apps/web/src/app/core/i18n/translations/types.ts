@@ -28,7 +28,7 @@ export interface Translations {
   today: {
     title: string;
     loading: string;
-    known: string;
+    known: { translation: string; gender: string; plural: string };
     start: string;
     continue: string;
     others: string;
@@ -112,6 +112,8 @@ export interface Translations {
     title: string;
     leave: string;
     gone: string;
+    loadError: string;
+    noMistakes: string;
     toWords: string;
   };
   playlistsPage: {

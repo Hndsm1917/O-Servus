@@ -1,19 +1,29 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+  untracked
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { DECK_KINDS, type DeckRef, TRAINER_MODES, type TrainerMode } from '@o-servus/shared';
+import { DECK_KINDS, type DeckRef, sameDeck, TRAINER_MODES, type TrainerMode } from '@o-servus/shared';
 
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { LegalLinks } from '../../../../core/layout/legal-links/legal-links';
+import { deckParams } from '../deck-link';
 import { DecksService } from '../decks.service';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { PlaylistsService } from '../playlists.service';
 import { WordsTrainer } from '../words-trainer/words-trainer';
 
 /**
- * A training session: one deck, one word at a time, one way out. The deck is in
- * the address, so a reload or a bookmark opens the same words again.
+ * A training session: one deck, one word at a time, one way out. The deck and the
+ * mode are in the address, so a reload or a bookmark opens the same words again.
  */
 @Component({
   selector: 'app-trainer-page',
@@ -29,12 +39,12 @@ export class TrainerPage {
   private readonly router = inject(Router);
 
   private readonly params = toSignal(this.route.paramMap, { requireSync: true });
+  private readonly query = toSignal(this.route.queryParamMap, { requireSync: true });
 
   protected readonly locale = inject(LocaleService);
-  protected readonly ready = this.decks.ready;
-  protected readonly editing = signal(false);
-  protected readonly mode = signal<TrainerMode>(
-    TRAINER_MODES.find((mode) => mode === this.route.snapshot.queryParamMap.get('mode')) ?? 'translation'
+  protected readonly editingId = signal<string | null>(null);
+  protected readonly mode = linkedSignal<TrainerMode>(
+    () => TRAINER_MODES.find((mode) => mode === this.query().get('mode')) ?? 'translation'
   );
 
   private readonly ref = computed<DeckRef | null>(() => {
@@ -50,7 +60,7 @@ export class TrainerPage {
   protected readonly deck = computed(() => {
     const ref = this.ref();
     const mode = this.mode();
-    if (!this.ready() || !ref) return null;
+    if (!ref || this.decks.state(ref) === 'loading') return null;
 
     const resolve = () => this.decks.resolve(ref, mode);
     return ref.kind === 'filter' && ref.id === 'hard' ? untracked(resolve) : resolve();
@@ -58,18 +68,55 @@ export class TrainerPage {
 
   protected readonly deckWordIds = computed(() => this.deck()?.words.map((word) => word.id) ?? null);
 
+  protected readonly view = computed<'loading' | 'failed' | 'gone' | 'words'>(() => {
+    const ref = this.ref();
+    const deck = this.deck();
+    if (!ref) return 'gone';
+
+    const state = this.decks.state(ref);
+    if (state === 'loading') return 'loading';
+    if (deck && (state === 'ready' || deck.words.length > 0)) return 'words';
+
+    // Own lists are in the browser: one that is not here was deleted.
+    return state === 'failed' && (deck || ref.kind !== 'playlist') ? 'failed' : 'gone';
+  });
+
+  /**
+   * What Today continues with. It changes with the address and the mode only: a
+   * list edited in another tab must not make a forgotten session the last one.
+   */
+  private readonly opened = computed(
+    () => {
+      const deck = this.deck();
+      return deck && deck.words.length > 0 ? { ref: deck.ref, mode: this.mode() } : null;
+    },
+    { equal: (a, b) => a?.mode === b?.mode && sameDeck(a?.ref ?? null, b?.ref ?? null) }
+  );
+
   constructor() {
+    this.decks.retry();
+
     effect(() => {
-      const ref = this.deck()?.ref;
-      const mode = this.mode();
-      if (ref) untracked(() => this.decks.start(ref, mode));
+      const opened = this.opened();
+      if (opened) untracked(() => this.decks.start(opened.ref, opened.mode));
     });
   }
 
-  protected closeEditor(id: string): void {
-    this.editing.set(false);
+  protected setMode(mode: TrainerMode): void {
+    this.mode.set(mode);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: deckParams(mode),
+      replaceUrl: true,
+      scroll: 'manual'
+    });
+  }
+
+  protected closeEditor(): void {
+    const id = this.editingId();
+    this.editingId.set(null);
 
     // Deleted from inside the drawer: there is nothing left to train here.
-    if (!this.playlists.playlist(id)) void this.router.navigateByUrl('/learning');
+    if (id && !this.playlists.playlist(id)) void this.router.navigateByUrl('/learning');
   }
 }

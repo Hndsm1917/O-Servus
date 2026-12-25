@@ -15,6 +15,13 @@
       color: var(--color-text-primary);
     }
 
+    // Forced colours show transparent borders, and every tab would look current.
+    @media (forced-colors: active) {
+      &:not([aria-current]) {
+        border-color: canvas;
+      }
+    }
+
     // The line marks the current page without relying on colour.
     &--active {
       border-color: var(--border-selected);

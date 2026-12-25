@@ -41,6 +41,9 @@ describe('TrainerPage', () => {
   it('should be a screen without the menu, with one way out', async () => {
     await open('day/1');
 
+    // Only an own list can be edited.
+    expect(host.querySelector('header button')).toBeNull();
+
     expect(host.querySelector('app-aside')).toBeNull();
     expect(host.querySelector('main')?.id).toBe('main-content');
     expect(host.querySelector('header a')?.getAttribute('href')).toBe('/learning');
@@ -60,6 +63,28 @@ describe('TrainerPage', () => {
     expect(decks.continues()).toBe(true);
   });
 
+  it('should keep the mode in the address, and take it from there', async () => {
+    await open('level/A1');
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate');
+    const active = (): string | undefined => host.querySelector('.toggle--active')?.textContent?.trim();
+    host.querySelectorAll<HTMLElement>('.toggle')[2].focus();
+    await press('Plural');
+    expect(url()).toBe('/learning/train/level/A1?mode=plural');
+    // One entry in the history, no jump to the top, and the focus stays on the button.
+    expect(navigate.mock.lastCall?.[1]).toMatchObject({ replaceUrl: true, scroll: 'manual' });
+    expect(document.activeElement?.textContent?.trim()).toBe('Plural');
+
+    await press('Translation');
+    expect(url()).toBe('/learning/train/level/A1');
+
+    // The router keeps the component when only the deck changes, as on the way back.
+    await router.navigateByUrl('/learning/train/day/1?mode=gender');
+    await fixture.whenStable();
+    expect(host.querySelector('h1')?.textContent).toContain('Day 1');
+    expect(active()).toBe('Gender');
+  });
+
   it.each(['level/C2', 'day/99', 'playlist/gone', 'filter/nope', 'nonsense/1'])(
     'should say that %s is not here, and not remember it',
     async (deck) => {
@@ -67,9 +92,48 @@ describe('TrainerPage', () => {
 
       expect(host.querySelector('h1')?.textContent).toBe('These words are not here any more.');
       expect(host.querySelector('main a')?.getAttribute('href')).toBe('/learning/words');
-      expect(TestBed.inject(DecksService).continues()).toBe(false);
+      expect(localStorage.getItem('o-servus-current-deck')).toBeNull();
     }
   );
+
+  it.each([
+    ['level/A1', 'data/lexicon.json'],
+    ['filter/austrian', 'data/lexicon.json'],
+    ['day/1', 'data/lexicon.json'],
+    ['day/1', 'data/units.json']
+  ])('should say of %s that it could not be loaded without %s', async (deck, file) => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ providers: [provideRouter(routes), provideLearningData({ [file]: undefined })] });
+    await open(deck);
+
+    expect(host.querySelector('.notice--warning')?.textContent).toContain('could not be loaded');
+    expect(host.querySelector('app-words-trainer')).toBeNull();
+    expect(localStorage.getItem('o-servus-current-deck')).toBeNull();
+  });
+
+  it('should open an own list while the days are on their way', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideLearningData({ 'data/units.json': NO_ANSWER_YET })]
+    });
+    const lists = TestBed.inject(PlaylistsService);
+    lists.addList('Mine', [
+      {
+        term: 'Rucksack', article: 'der', plural: null, translation: 'backpack',
+        example: null, exampleTranslation: null, isAustrian: false
+      }
+    ]);
+    const harness = await RouterTestingHarness.create(`/learning/train/playlist/${lists.playlists()[0].id}`);
+    harness.detectChanges();
+
+    expect(harness.routeNativeElement?.querySelector('.trainer__term')?.textContent).toContain('Rucksack');
+  });
+
+  it('should say that no mistakes are left, instead of blaming the mode', async () => {
+    await open('filter/hard?mode=gender');
+
+    expect(host.querySelector('.trainer__note')?.textContent).toBe('No mistakes left in this mode.');
+  });
 
   it('should not call a deck gone while the words are on their way', async () => {
     TestBed.resetTestingModule();
@@ -203,7 +267,8 @@ describe('TrainerPage', () => {
     await open(`playlist/${id}`);
 
     await press('Edit');
-    expect(host.querySelector('dialog')).not.toBeNull();
+    // Outside the surface the drawer has the wrong size and colours.
+    expect(host.querySelector('dialog')?.closest('[data-surface=learning]')).not.toBeNull();
     await press('Close');
     expect(host.querySelector('dialog')).toBeNull();
     expect(url()).toBe(`/learning/train/playlist/${id}`);
@@ -257,6 +322,25 @@ describe('TrainerPage', () => {
       );
       expect(term()).not.toBe(word);
       expect(['Tag', 'Weg', 'Berg', 'Tisch']).toContain(term());
+    });
+
+    it('should not become the deck to continue with because of it', async () => {
+      const decks = TestBed.inject(DecksService);
+      decks.start({ kind: 'level', id: 'A1' }, 'translation');
+      await elsewhere((lists) => lists.renamePlaylist(lists.playlists()[0].id, 'Renamed'));
+
+      expect(host.querySelector('h1')?.textContent).toContain('Renamed');
+      expect(decks.next()?.ref).toEqual({ kind: 'level', id: 'A1' });
+    });
+
+    it('should let the open editor say that its list is gone', async () => {
+      await press('Edit');
+      await elsewhere((lists) => lists.deletePlaylist(lists.playlists()[0].id));
+
+      expect(host.querySelector('dialog')).not.toBeNull();
+      await press('Close');
+      await fixture.whenStable();
+      expect(url()).toBe('/learning');
     });
   });
 });

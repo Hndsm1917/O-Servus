@@ -66,6 +66,8 @@ export class WordsTrainer {
   readonly wordIds = input<string[] | null>(null);
   /** Lock the trainer to one mode and hide the mode switcher. */
   readonly fixedMode = input<TrainerMode | null>(null);
+  /** Said instead of "no words fit this mode", where the page knows better. */
+  readonly emptyNote = input<string | null>(null);
   /** The mode chosen with the switcher. Two-way: which words are hard depends on it. */
   readonly selectedMode = model<TrainerMode>('translation');
 
