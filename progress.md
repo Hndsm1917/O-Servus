@@ -1,6 +1,6 @@
 # Progress
 
-> **Updated:** 2026-12-25 by the Orchestrator · **Now:** `v0.3.0` is released, the new structure of the learning area is in `dev`
+> **Updated:** 2026-12-25 by the Orchestrator · **Now:** sprint to `v0.4.0`, the new structure of the learning area is in `dev`
 
 Every agent reads this file at the start and updates its task at the end of a step. Rules of work are in [`AGENTS.md`](./AGENTS.md), reviews in [`drafts/checks.md`](./drafts/checks.md).
 
@@ -20,29 +20,30 @@ Every agent reads this file at the start and updates its task at the end of a st
 | CI, demo on GitHub Pages | done | deploys from `main` |
 | Documentation | done | in English and in one form |
 
-## Sprint to v0.3.0
+## Sprint to v0.4.0
 
-- [x] **0. Content reset.** The previous course and Notion are gone; empty pages explain themselves and lead to own word lists.
-- [x] **1. Admin API.** Drafts, rules, releases, preview, export; seed and reset do not erase the editor's work.
-- [x] **2. Admin app.** Word list with "what is missing" selections, editor with live preview, releases with a comparison. Styles moved to `packages/styles`. Tried in Chrome with the previous course of 210 words, from a new word to a release.
-- [x] **Documentation for open source.** Every `.md` file in English and in one form ([rule](./.claude/rules/documentation.md)), checked against the code.
-- [x] **3. Ten words for the demo**: entered through the admin API and exported. The landing page no longer promises "short daily exercises".
-- [x] **4. Release:** the owner has read the ten words, and the landing page no longer promises a path to the ÖIF exam. Merged into `main`, tag `v0.3.0`.
+**Goal:** a learner opens the site on a phone every day for two weeks and always finds the right words to repeat. **Target:** 2027-01-06.
 
-Moved behind the release: **course days,** archive, return to an earlier release. Before that a way to load only exercises into the database is needed, because after the first edit the seed does not run at all. No more words are entered either, until it is decided whether the word schema changes (see the decisions).
+Today finds the next words, but a word marked as known never comes back. After two days with a short list there is nothing left to do. The sprint closes that gap and makes sure that nothing gets lost on the way.
 
-## Next: structure of the learning area
+| # | Task | State | Done when |
+|---|---|---|---|
+| 1 | **New structure of the learning area** | done | in `dev`, reviewed: Today, Words, Course, Profile, a session without the menu ([architecture](./docs/architecture.md#the-learning-area)) |
+| 2 | **Repetition by date** | open | a right answer brings the word back after 1, 3, 7, 14 and 30 days, a wrong one tomorrow; Today says how many words are due and offers them first; progress stored by `v0.3.0` is taken over; two open tabs no longer overwrite each other's progress; specs move the calendar instead of waiting |
+| 3 | **No own word is lost without a message** | open | when the browser has no room, the editor says that the word was not saved. Today only loading a file says so |
+| 4 | **Pages that explain themselves** | open | an unknown address has a "not found" page; days and roadmap say when they could not be loaded; the tab of a day that does not exist has the right name |
+| 5 | **A real phone** | open | the owner learns on an iPhone and an Android phone on two days in a row, with one hand and a weak connection, once with VoiceOver; what stops them is fixed |
+| 6 | **Promise of the landing page** | open | the owner decides about "From the first “Servus” to the exam": there are no course days, so the exam is out of reach for now |
+| 7 | **Release** | open | independent review, both languages at 320 and 1280 px, lists and progress of `v0.3.0` open unchanged, the owner says yes |
 
-The menu had six equal entries and four settings, and no page said what to do first.
+**Order:** 2, then 3 and 4, then 5 on the finished state, 6 at any time. **If time runs out,** 4 and 6 move on; 2, 3 and 5 stay.
 
-- [x] Menu with Today, Words and Profile; Course appears with the first day. On a phone it is a bar at the lower edge
-- [x] Today: one deck, one button, continues with the deck that was opened last
-- [x] Lexicon and own lists in one section, each with a button that starts the training
-- [x] Training on a screen of its own, with the deck in the address
-- [x] Settings on the profile page; the old addresses redirect
-- [x] Independent review, merged into `dev` after the fixes ([review](./drafts/checks.md))
-- [ ] New screenshots for the README, after the review
-- [ ] Spaced repetition, so that Today has something to offer when every word is known. Waits for the decision about the word schema
+**Repetition does not wait for the word schema.** Progress is stored by the id of a word and the mode, not by its fields. If the words are replaced, the dates of own words stay, and those of removed words are ignored. The steps are fixed on purpose: easy to explain and to test. An adaptive algorithm (SM-2, FSRS) was turned down until there are real answers to tune it with.
+
+**Not in this sprint:**
+
+- The new word schema. The decision is expected by 2027-01-10, and the change gets a release of its own.
+- Course days, accounts, a public API, audio, work without a network, the mobile app.
 
 ## Next: prototype for one occupation
 
@@ -53,7 +54,13 @@ Warehouse and dispatch work. The vocabulary itself is not part of this repositor
 - [x] Edit the example and the Austrian mark of an own word on the page
 - [x] Save a list to a file from the page: CSV that can be loaded again
 - [x] Show the article of a saved word in the list editor; it always showed "—"
-- [ ] Try the trainer on a phone with one hand and a weak connection
+
+## Later: course content
+
+Waits for the decision about the word schema. No more words are entered until then.
+
+- [ ] Course days. First a way to load only exercises into the database: after the first edit in the admin the seed does not run at all
+- [ ] Archive for words, return to an earlier release
 
 ## Next: accounts
 
@@ -72,7 +79,7 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 
 ## Waiting for a person
 
-- [ ] Go through the site with VoiceOver and in Safari
+- [ ] Learn on a real phone, with VoiceOver and in Safari (task 5 of the sprint)
 - [ ] Save a word list and open it in Excel by double click, once with German and once with English regional settings: the semicolons may end up in one column there
 - [ ] A native speaker reads the German text of the landing page
 - [ ] Legal status, full address and trade licence, closer to the launch of the prototype
@@ -83,13 +90,9 @@ Login and progress of a single learner belong here. Tenants, company roles, glos
 
 - [ ] Show the correct answer after a mistake
 - [ ] Restore the state "completed" in runners for exercises finished in earlier sessions
-- [ ] A failed load of days or roadmap is not explained, the pages stay empty (the lexicon says so)
-- [ ] An unknown address shows a blank page: there is no "not found" page yet
-- [ ] A day that does not exist: the tab says "Day 1" while the page says "Unit not found"
 - [ ] German inside course texts is marked with the language of the course (hints, some roadmap topics)
 - [ ] Placeholders and labels in the menu language inside fields with `lang="de"`
-- [ ] Known and difficult words and finished exercises: two open tabs overwrite each other's progress (`words-progress.service.ts`; `persistedSignal` can do it right with `shared` and `update`)
-- [ ] When the browser has no room, only loading a file says so. Words typed by hand are not saved then, and vanish without a message
+- [ ] Finished exercises: two open tabs overwrite each other's progress (`persistedSignal` can do it right with `shared` and `update`)
 
 **API**
 
