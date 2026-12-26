@@ -1,36 +1,12 @@
 <div class="deck-picker">
-  <div class="toggle-group" role="group" [attr.aria-label]="locale.t().wordsTrainer.modeGroup">
-    @for (item of modes; track item) {
-      <button
-        class="toggle"
-        type="button"
-        [class.toggle--active]="mode() === item"
-        [attr.aria-pressed]="mode() === item"
-        (click)="setMode(item)"
-      >
-        {{ modeLabel(item) }}
-      </button>
-    }
-  </div>
-
   @for (group of groups(); track group.id) {
     <section class="page__section">
-      <h2 class="page__heading">{{ group.title }}</h2>
-
-      @if (group.decks.length === 0 && group.id === 'playlists') {
-        <p class="page__empty">{{ locale.t().decks.noPlaylists }}</p>
-      }
+      <h2 class="panel__title">{{ group.title }}</h2>
 
       <ul class="deck-picker__list">
         @for (deck of group.decks; track deck.ref.kind + deck.ref.id) {
           <li class="deck-picker__item">
-            <button
-              class="deck"
-              type="button"
-              [class.deck--editable]="deck.editable"
-              [disabled]="deck.total === 0"
-              (click)="pick(deck.ref)"
-            >
+            <a class="deck" [routerLink]="deckLink(deck.ref)" [queryParams]="deckParams(deck.mode)">
               <span class="deck__title">{{ deck.title }}</span>
 
               @if (deck.subtitle) {
@@ -39,48 +15,24 @@
                 </span>
               }
 
-              @if (deck.total === 0) {
-                <span class="deck__count">{{ locale.t().decks.nothingForMode }}</span>
-              } @else {
-                <span class="deck__count">
-                  {{ deck.total }} {{ locale.plural(deck.total, locale.t().decks.wordsLabel) }} ·
-                  {{ deck.known }} {{ locale.t().decks.knownLabel }}
-                </span>
-
-                @if (deck.known > 0) {
-                  <!-- The line above already says it in words. -->
-                  <progress class="progress__bar deck__bar" aria-hidden="true" max="100" [value]="deck.percent"></progress>
+              <span class="deck__count">
+                {{ deck.total }} {{ locale.plural(deck.total, locale.t().decks.wordsLabel) }}
+                @if (!isDue(deck.ref)) {
+                  · {{ deck.known }} {{ locale.t().decks.knownLabel }}
+                  @if (deck.due > 0) {
+                    · {{ deck.due }} {{ locale.t().decks.dueLabel }}
+                  }
                 }
+              </span>
+
+              @if (deck.known > 0 && !isDue(deck.ref)) {
+                <!-- The line above already says it in words. -->
+                <progress class="progress__bar deck__bar" aria-hidden="true" max="100" [value]="deck.percent"></progress>
               }
-            </button>
-
-            @if (deck.editable) {
-              <button
-                class="btn btn--ghost btn--sm deck-picker__edit"
-                type="button"
-                aria-haspopup="dialog"
-                [attr.aria-label]="locale.t().decks.editAria + deck.title"
-                (click)="editPlaylist.emit(deck.ref.id)"
-              >
-                {{ locale.t().decks.edit }}
-              </button>
-            }
-          </li>
-        }
-
-        @if (group.id === 'playlists') {
-          <li class="deck-picker__item">
-            <button class="deck deck--create" type="button" aria-haspopup="dialog" (click)="createPlaylist.emit()">
-              <span class="deck__title">{{ locale.t().decks.createPlaylist }}</span>
-              <span class="deck__subtitle">{{ locale.t().decks.createHint }}</span>
-            </button>
+            </a>
           </li>
         }
       </ul>
     </section>
-  }
-
-  @if (catalogEmpty()) {
-    <app-course-empty />
   }
 </div>

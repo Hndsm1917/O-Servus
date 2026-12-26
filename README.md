@@ -11,16 +11,19 @@ The course is being rewritten in English. It holds ten words and no days yet; wo
 
 | | |
 |---|---|
-| ![Landing page](./docs/assets/screenshots/landing.png) <br> *Landing page* | ![A course day with exercises](./docs/assets/screenshots/unit-day.png) <br> *A course day with exercises* |
-| ![Word trainer](./docs/assets/screenshots/trainer.png) <br> *Word trainer* | ![A1–C1 roadmap](./docs/assets/screenshots/roadmap.png) <br> *A1–C1 roadmap* |
+| ![Landing page](./docs/assets/screenshots/landing.png) <br> *Landing page* | ![Today, the first page of the learning area](./docs/assets/screenshots/today.png) <br> *Today: what to learn now* |
+| ![Training session with a word, its translation and an example](./docs/assets/screenshots/trainer.png) <br> *Word trainer* | ![Lexicon with the details of one word](./docs/assets/screenshots/lexicon.png) <br> *Lexicon with the forms of a word* |
+| ![Table of words in the admin app](./docs/assets/screenshots/admin-list.png) <br> *Admin: words and what is missing* | ![Editor of one word with a preview](./docs/assets/screenshots/admin-editor.png) <br> *Admin: editor with a live preview* |
 
-*Screenshots: release `v0.2.0` with the previous course.*
+*Screenshots: branch `dev` after release `v0.3.0`.*
 
 ## Features
 
 **For learners** (`apps/web`)
 
 - Lexicon with CEFR gating: words above the learner's level stay locked.
+- A first page that says what to learn now and continues where the learner stopped.
+- Repetition by date: a known word comes back after 1, 3, 7, 14 and 30 days, a mistake the next day.
 - Word trainer for translation, gender (der/die/das) and plural, with decks by day and level and the learner's own playlists, typed in or loaded from a CSV file, and saved as one.
 - Course days with six exercise types: transform, gap-fill, multiple-choice, speaking, free production and word drill.
 - Roadmap from A1 to C1 with topics and exams.

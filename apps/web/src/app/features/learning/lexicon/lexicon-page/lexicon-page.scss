@@ -21,6 +21,10 @@
     font-size: var(--fs-caption);
   }
 
+  &__train {
+    align-self: flex-start;
+  }
+
   &__list {
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-panel);

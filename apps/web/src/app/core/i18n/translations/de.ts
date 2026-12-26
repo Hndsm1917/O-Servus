@@ -13,13 +13,24 @@ export const de: Translations = {
     germanOnly: 'Diese Seite gibt es nur auf Deutsch.'
   },
   aside: {
-    menu: 'Menü',
-    navLexicon: 'Lexikon',
-    navTrainer: 'Trainer',
-    navPlaylists: 'Wortlisten',
-    navUnits: 'Einheiten',
-    navProfile: 'Profil',
-    navRoadmap: 'Roadmap'
+    today: 'Heute',
+    words: 'Wörter',
+    course: 'Kurs',
+    profile: 'Profil'
+  },
+  today: {
+    title: 'Heute',
+    loading: 'Wird geladen…',
+    known: {
+      translation: 'Wörter, die Sie können:',
+      gender: 'Wörter, deren Genus Sie können:',
+      plural: 'Wörter, deren Plural Sie können:'
+    },
+    due: 'Heute zu wiederholen:',
+    start: 'Starten',
+    continue: 'Weiterlernen',
+    others: 'Etwas anderes wählen',
+    doneToday: 'Für heute fertig.'
   },
   themeToggle: {
     dark: 'Dunkel',
@@ -32,7 +43,8 @@ export const de: Translations = {
     title: 'Einheiten',
     text: 'Thematische Einheiten nach Lerntagen.',
     weekPrefix: 'Woche',
-    dayPrefix: 'Tag'
+    dayPrefix: 'Tag',
+    loadError: 'Die Tage des Kurses konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.'
   },
   unitPage: {
     backToUnits: 'Zur Einheitenliste',
@@ -43,10 +55,10 @@ export const de: Translations = {
     completed: 'Abgeschlossen',
     allDone: 'Alle Übungen geschafft. Gut gemacht!',
     resetDay: 'Tagesfortschritt zurücksetzen',
-    exercisesLoadError: 'Die Übungen konnten nicht geladen werden. Bitte versuche es später erneut.',
+    exercisesLoadError: 'Die Übungen konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.',
     exercisesComingSoon: 'Die Übungen für diesen Tag folgen in Kürze.',
     unsupportedExercise: 'Dieser Übungstyp wird noch nicht unterstützt.',
-    notFound: 'Einheit nicht gefunden.'
+    notFound: 'Tag nicht gefunden'
   },
   exercises: {
     check: 'Prüfen',
@@ -71,13 +83,16 @@ export const de: Translations = {
   },
   profilePage: {
     title: 'Profil',
-    text: 'Entwurf: Ein Bereich über den Benutzer erscheint hier später.',
+    text: 'Ihr Niveau und das Aussehen der Website. Alles hier bleibt in diesem Browser.',
     levelHeading: 'Ihr Niveau',
-    levelHint: 'Bestimmt, was das Lexikon zeigt: dieses Niveau und alles darunter. Später kommt es aus der Einstufung — vorerst wird es hier gesetzt.'
+    levelHint: 'Bestimmt, was das Lexikon zeigt: dieses Niveau und alles darunter. Später kommt es aus der Einstufung — vorerst wird es hier gesetzt.',
+    languageHeading: 'Sprache der Menüs',
+    displayHeading: 'Darstellung'
   },
   roadmapPage: {
     title: 'Roadmap',
-    text: 'Der Weg von A1 bis C1 nach ÖIF-Materialien. Klicken Sie ein Thema an, um Details zu sehen.'
+    text: 'Der Weg von A1 bis C1 nach ÖIF-Materialien. Klicken Sie ein Thema an, um Details zu sehen.',
+    loadError: 'Die Roadmap konnte nicht geladen werden. Bitte versuchen Sie es später noch einmal.'
   },
   roadmap: {
     goalLabel: 'Ziel der Stufe',
@@ -94,7 +109,13 @@ export const de: Translations = {
     exercisesLabel: 'Übungen'
   },
   trainerPage: {
-    title: 'Trainer'
+    title: 'Trainer',
+    leave: 'Zurück zu „Heute“',
+    gone: 'Diese Wörter gibt es hier nicht mehr.',
+    loadError: 'Diese Wörter konnten nicht geladen werden. Bitte versuchen Sie es später noch einmal.',
+    noMistakes: 'In diesem Modus sind keine Fehler mehr übrig.',
+    nothingDue: 'In diesem Modus gibt es heute nichts zu wiederholen.',
+    toWords: 'Zu den Wörtern'
   },
   playlistsPage: {
     title: 'Wortlisten',
@@ -177,6 +198,7 @@ export const de: Translations = {
     tabWords: 'Wörter',
     tabPhrases: 'Wendungen',
     loading: 'Lexikon wird geladen…',
+    loadError: 'Das Lexikon konnte nicht geladen werden. Bitte versuchen Sie es später noch einmal. Ihre eigenen Wortlisten funktionieren weiter.',
     empty: 'Für dieses Niveau ist hier noch nichts.',
     austrian: 'Österreichisch',
     close: 'Schließen',
@@ -210,6 +232,16 @@ export const de: Translations = {
       expression: 'Wendung'
     }
   },
+  notFoundPage: {
+    title: 'Seite nicht gefunden',
+    text: 'Unter dieser Adresse gibt es keine Seite. Vielleicht ist der Link alt, oder die Adresse enthält einen Tippfehler.',
+    toLearning: 'Zum Lernbereich',
+    toHome: 'Zur Startseite'
+  },
+  saveStatus: {
+    title: 'Nicht alles ist gespeichert.',
+    text: 'Der Browser ist voll oder speichert hier nichts. Nach dem Neuladen fehlen die letzten Änderungen. Löschen Sie eine alte Liste, um Platz zu schaffen. Listen können Sie auch als Datei speichern.'
+  },
   courseEmpty: {
     title: 'Wir bauen den Kurs neu auf.',
     text: 'Neue Wörter und Lektionen mit Erklärungen auf Englisch sind in Arbeit. Bis dahin können Sie mit eigenen Wörtern üben.',
@@ -236,8 +268,9 @@ export const de: Translations = {
     didNotKnow: 'Wusste es nicht',
     scoreLabel: 'Punktzahl: ',
     remainingLabel: ' · Noch zu wiederholen: ',
-    allDone: 'Alle Wörter in diesem Modus wurden abgeschlossen.',
-    resetProgress: 'Fortschritt zurücksetzen'
+    allDone: 'Hier ist für heute alles erledigt.',
+    comesBack: { before: 'Die nächsten Wörter kommen', after: ' wieder.' },
+    resetProgress: 'Fortschritt dieser Wörter zurücksetzen'
   },
   decks: {
     groupPlaylists: 'Meine Listen',
@@ -245,12 +278,14 @@ export const de: Translations = {
     groupLevels: 'Nach Niveau',
     groupFilters: 'Besondere',
     filterTitles: {
+      due: 'Wiederholen',
       all: 'Alle Wörter',
       nouns: 'Nomen',
       austrian: 'Austriazismen',
       hard: 'Schwierige'
     },
     filterSubtitles: {
+      due: 'gelernte Wörter und Fehler',
       all: 'der ganze Wortschatz',
       nouns: 'alles mit Genus',
       austrian: 'statt Standarddeutsch',
@@ -258,13 +293,10 @@ export const de: Translations = {
     },
     wordsLabel: { one: 'Wort', other: 'Wörter' },
     knownLabel: 'gekonnt',
-    nothingForMode: 'Nichts für diesen Modus',
-    noPlaylists: 'Noch keine Listen — legen Sie die erste an.',
+    dueLabel: 'zu wiederholen',
     createPlaylist: 'Liste anlegen',
-    createHint: 'eigene Wörter und Übersetzungen',
     edit: 'Bearbeiten',
-    editAria: 'Liste bearbeiten ',
-    changeDeck: 'Liste wechseln'
+    editAria: 'Liste bearbeiten '
   },
   playlistEditor: {
     title: 'Wortliste',

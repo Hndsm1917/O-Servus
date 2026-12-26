@@ -1,0 +1,43 @@
+.today {
+  &__next {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+    align-items: flex-start;
+  }
+
+  &__deck {
+    overflow-wrap: anywhere;
+  }
+
+  &__progress {
+    width: 100%;
+  }
+
+  &__modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em 1em;
+    color: var(--color-text-secondary);
+  }
+
+  // One hand on a phone reaches a button of the full width with either thumb.
+  &__start {
+    @media (width < 40em) {
+      width: 100%;
+    }
+  }
+
+  &__others[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+  }
+
+  &__summary {
+    padding-block: 0.5em;
+    color: var(--text-accent);
+    font-weight: 600;
+    cursor: pointer;
+  }
+}

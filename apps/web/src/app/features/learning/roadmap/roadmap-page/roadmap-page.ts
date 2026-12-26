@@ -4,12 +4,13 @@ import type { NodeStatus, RoadmapSelection } from '@o-servus/shared';
 import { ContentLang } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
 import { CourseEmpty } from '../../layout/course-empty/course-empty';
+import { SectionTabs } from '../../layout/section-tabs/section-tabs';
 import { RoadmapDetail } from '../roadmap-detail/roadmap-detail';
 import { RoadmapService } from '../roadmap.service';
 
 @Component({
   selector: 'app-roadmap-page',
-  imports: [ContentLang, CourseEmpty, RoadmapDetail],
+  imports: [ContentLang, CourseEmpty, RoadmapDetail, SectionTabs],
   templateUrl: './roadmap-page.html',
   styleUrl: './roadmap-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -21,6 +22,8 @@ export class RoadmapPage {
   protected readonly levels = this.roadmap.levels;
   protected readonly empty = computed(() => this.roadmap.loaded() && this.levels().length === 0);
   protected readonly note = this.roadmap.note;
+  protected readonly failed = this.roadmap.failed;
+  protected readonly loaded = this.roadmap.loaded;
 
   /** The first level with something left to do; levels without material do not count. */
   protected readonly currentLevel = computed(
@@ -31,6 +34,10 @@ export class RoadmapPage {
   );
 
   protected readonly selected = signal<RoadmapSelection | null>(null);
+
+  constructor() {
+    this.roadmap.retry();
+  }
 
   protected statusLabel(status: NodeStatus): string {
     const t = this.locale.t().roadmap;

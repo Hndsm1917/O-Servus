@@ -35,6 +35,34 @@ describe('LexiconPage', () => {
     expect([...levels].slice(1).map((button) => button.textContent?.trim())).toEqual(['A1', 'A2']);
   });
 
+  it('should lead to the training of the level that is chosen', async () => {
+    const train = (): HTMLAnchorElement => host.querySelector<HTMLAnchorElement>('.lexicon__train')!;
+    expect(train().getAttribute('href')).toBe('/learning/train/filter/all');
+
+    [...host.querySelectorAll<HTMLElement>('.toggle')].find((button) => button.textContent?.trim() === 'A1')?.click();
+    await fixture.whenStable();
+    expect(train().getAttribute('href')).toBe('/learning/train/level/A1');
+    expect(train().textContent?.replace(/\s+/g, ' ').trim()).toBe('Train: A1');
+
+    // No entry of this level, nothing to train.
+    [...host.querySelectorAll<HTMLElement>('.toggle')].find((button) => button.textContent?.trim() === 'A2')?.click();
+    await fixture.whenStable();
+    expect(train()).toBeNull();
+  });
+
+  it('should say that the lexicon could not be loaded', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideLearningData({ 'data/lexicon.json': undefined })]
+    });
+    fixture = TestBed.createComponent(LexiconPage);
+    host = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+
+    expect(host.querySelector('.notice--warning')?.textContent).toContain('could not be loaded');
+    expect(host.querySelector('.course-empty, .lexicon__filters')).toBeNull();
+  });
+
   it('should open the word in a drawer and close it again', async () => {
     rows()[1].click();
     await fixture.whenStable();

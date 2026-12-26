@@ -21,4 +21,35 @@
       </label>
     }
   </fieldset>
+
+  <section class="page__section">
+    <h2 class="panel__title">{{ locale.t().profilePage.languageHeading }}</h2>
+    <app-language-switcher />
+  </section>
+
+  <section class="page__section">
+    <h2 class="panel__title" id="profile-display">{{ locale.t().profilePage.displayHeading }}</h2>
+
+    <div class="toggle-group" role="group" aria-labelledby="profile-display">
+      <button
+        class="toggle"
+        type="button"
+        [class.toggle--active]="theme.theme() === 'dark'"
+        [attr.aria-pressed]="theme.theme() === 'dark'"
+        (click)="theme.toggleTheme()"
+      >
+        {{ locale.t().themeToggle.dark }}
+      </button>
+
+      <button
+        class="toggle"
+        type="button"
+        [class.toggle--active]="theme.contrast() === 'high'"
+        [attr.aria-pressed]="theme.contrast() === 'high'"
+        (click)="theme.toggleContrast()"
+      >
+        {{ locale.t().themeToggle.contrast }}
+      </button>
+    </div>
+  </section>
 </section>

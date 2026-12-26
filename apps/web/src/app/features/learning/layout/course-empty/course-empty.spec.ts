@@ -28,13 +28,13 @@ describe('CourseEmpty', () => {
     TestBed.inject(LocaleService).setLocale('en');
   });
 
-  it.each(['lexicon', 'trainer', 'units', 'roadmap'])(
-    'should explain the empty page /learning/%s and lead to the word lists',
+  it.each(['', '/words', '/course', '/course/map'])(
+    'should explain the empty page /learning%s and lead to the word lists',
     async (page) => {
-      const { host } = await open(`/learning/${page}`);
+      const { host } = await open(`/learning${page}`);
 
       expect(host.querySelectorAll('.course-empty')).toHaveLength(1);
-      expect(host.querySelector('.course-empty a')?.getAttribute('href')).toBe('/learning/playlists');
+      expect(host.querySelector('.course-empty a')?.getAttribute('href')).toBe('/learning/words/lists');
       // Nothing to filter and no headings without anything below them.
       expect(host.querySelector('.lexicon__filters')).toBeNull();
       expect(host.textContent).not.toMatch(/Pick any entry|Click a topic/);
@@ -45,19 +45,19 @@ describe('CourseEmpty', () => {
   );
 
   it('should say that a day does not exist instead of staying blank', async () => {
-    const { host } = await open('/learning/units/1');
+    const { host } = await open('/learning/course/1');
 
-    expect(host.querySelector('h1')?.textContent).toBe('Unit not found.');
+    expect(host.querySelector('h1')?.textContent).toBe('Day not found');
     expect(host.querySelectorAll('.course-empty')).toHaveLength(1);
   });
 
-  it.each(['lexicon', 'trainer', 'units', 'units/1', 'roadmap'])(
-    'should not call the course empty while /learning/%s is still loading',
+  it.each(['', '/words', '/course', '/course/1', '/course/map'])(
+    'should not call the course empty while /learning%s is still loading',
     async (page) => {
       const pending = Object.fromEntries(Object.keys(EMPTY).map((file) => [file, NO_ANSWER_YET]));
       TestBed.resetTestingModule();
       TestBed.configureTestingModule({ providers: [provideRouter(routes), provideLearningData(pending)] });
-      const { fixture } = await RouterTestingHarness.create(`/learning/${page}`);
+      const { fixture } = await RouterTestingHarness.create(`/learning${page}`);
       fixture.detectChanges();
       const host = fixture.nativeElement as HTMLElement;
 
@@ -68,8 +68,8 @@ describe('CourseEmpty', () => {
   );
 
   it('should offer no search in an empty dictionary when a list is edited', async () => {
-    const { host, settle } = await open('/learning/trainer');
-    host.querySelector<HTMLElement>('.deck--create')?.click();
+    const { host, settle } = await open('/learning/words/lists');
+    host.querySelector<HTMLElement>('.playlists__create')?.click();
     await settle();
 
     expect(host.querySelector('app-playlist-editor .playlist-editor__delete')).not.toBeNull();
@@ -80,8 +80,9 @@ describe('CourseEmpty', () => {
     TestBed.inject(PlaylistsService).addList('Mine', [
       { term: 'Rucksack', article: 'der', plural: null, translation: 'backpack' }
     ]);
-    const { host, settle } = await open('/learning/trainer');
-    host.querySelector<HTMLElement>('.deck--editable')?.click();
+    const { host, settle } = await open('/learning');
+    expect(host.querySelector('.course-empty')).toBeNull();
+    host.querySelector<HTMLElement>('.today__start')?.click();
     await settle();
 
     expect(host.querySelector('.trainer__term')?.textContent).toContain('Rucksack');

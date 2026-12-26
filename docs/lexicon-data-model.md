@@ -1,6 +1,6 @@
 # Lexicon data model
 
-> **Status:** the content tables are built; users, playlists and progress on the server are a design · **Updated:** 2026-12-24
+> **Status:** the content tables are built; users, playlists and progress on the server are a design · **Updated:** 2026-12-25
 
 The types are in [`lexeme.model.ts`](../packages/shared/src/models/lexeme.model.ts), the schema in the migrations [`0001`](../apps/api/src/database/migrations/0001_units_and_exercises.ts), [`0002`](../apps/api/src/database/migrations/0002_lexicon.ts) and [`0003`](../apps/api/src/database/migrations/0003_admin.ts). Comments in the code refer to the section numbers below.
 
@@ -48,7 +48,7 @@ Today both live in the browser as one document (`PlaylistsDocument`). An own wor
 
 ## 4. Progress (design)
 
-`lexeme_progress (user_id, lexeme_id, mode, known_at, missed_count)` with the key `(user_id, lexeme_id, mode)`.
+`lexeme_progress (user_id, lexeme_id, mode, step, due)` with the key `(user_id, lexeme_id, mode)`. `step` and `due` mean the same as in the browser ([repetition by date](./architecture.md#repetition-by-date)). `due` is a `date` without a time, because the day of the learner counts and not the day of the server.
 
 Progress belongs to the learner, the word and the mode, not to the list in which the word appeared. A word learned on day 2 stays known in every playlist.
 

@@ -26,6 +26,28 @@ describe('ProfilePage', () => {
     expect(TestBed.inject(UserLevelService).level()).toBe('B1');
   });
 
+  it('should hold the settings that used to be in the menu', async () => {
+    const press = async (text: string): Promise<void> => {
+      [...host.querySelectorAll('button')].find((button) => button.textContent?.trim() === text)?.click();
+      await fixture.whenStable();
+    };
+
+    const theme = (): string | null => document.documentElement.getAttribute('data-theme');
+    const before = theme();
+    await press('Dark');
+    expect(theme()).not.toBe(before);
+    await press('Dark');
+    expect(theme()).toBe(before);
+
+    await press('Contrast');
+    expect(document.documentElement.getAttribute('data-contrast')).toBe('high');
+    await press('Contrast');
+    expect(document.documentElement.getAttribute('data-contrast')).toBeNull();
+
+    await press('DE');
+    expect(host.querySelector('h1')?.textContent).toBe('Profil');
+  });
+
   it('should have no WCAG 2.2 AA violations axe can see', async () => {
     expect(await axeViolations(host)).toEqual([]);
   });

@@ -1,4 +1,8 @@
-import { normalisePlural } from './words-trainer';
+import { TestBed } from '@angular/core/testing';
+
+import { provideLearningData } from '../../../../../testing/learning-data';
+import { WordsProgressService } from '../words-progress.service';
+import { normalisePlural, WordsTrainer } from './words-trainer';
 
 /**
  * The plural check has to accept what someone actually types on a keyboard
@@ -32,5 +36,34 @@ describe('normalisePlural', () => {
 
   it('does not treat an empty guess as a match for a missing plural', () => {
     expect(normalisePlural('')).toBe('');
+  });
+});
+
+describe('WordsTrainer in a page that names the words itself', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    vi.useRealTimers();
+    localStorage.clear();
+  });
+
+  it('should go on after the last card when the words come back overnight', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 1, 12) });
+    TestBed.configureTestingModule({ providers: [provideLearningData()] });
+    TestBed.inject(WordsProgressService).markKnown('gender', 'tram');
+    const fixture = TestBed.createComponent(WordsTrainer);
+    fixture.componentRef.setInput('wordIds', ['tram']);
+    fixture.componentRef.setInput('fixedMode', 'gender');
+    await fixture.whenStable();
+    const host = fixture.nativeElement as HTMLElement;
+    document.body.append(host);
+    host.querySelector<HTMLElement>('.trainer__done')?.focus();
+
+    vi.setSystemTime(new Date(2026, 11, 2, 12));
+    document.dispatchEvent(new Event('visibilitychange'));
+    await fixture.whenStable();
+    expect(host.querySelector('.trainer__term')?.textContent).toContain('Straßenbahn');
+    // The message that had the focus is gone.
+    expect(document.activeElement?.textContent?.trim()).toBe('der');
+    host.remove();
   });
 });

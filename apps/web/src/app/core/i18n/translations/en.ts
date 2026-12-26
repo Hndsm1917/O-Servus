@@ -13,13 +13,24 @@ export const en: Translations = {
     germanOnly: 'This page is in German only.'
   },
   aside: {
-    menu: 'Menu',
-    navLexicon: 'Lexicon',
-    navTrainer: 'Trainer',
-    navPlaylists: 'Playlists',
-    navUnits: 'Units',
-    navProfile: 'Profile',
-    navRoadmap: 'Roadmap'
+    today: 'Today',
+    words: 'Words',
+    course: 'Course',
+    profile: 'Profile'
+  },
+  today: {
+    title: 'Today',
+    loading: 'Loading…',
+    known: {
+      translation: 'Words you know:',
+      gender: 'Words whose gender you know:',
+      plural: 'Words whose plural you know:'
+    },
+    due: 'To repeat today:',
+    start: 'Start',
+    continue: 'Continue',
+    others: 'Choose something else',
+    doneToday: 'Done for today.'
   },
   themeToggle: {
     dark: 'Dark',
@@ -32,7 +43,8 @@ export const en: Translations = {
     title: 'Units',
     text: 'Thematic units by study day.',
     weekPrefix: 'Week',
-    dayPrefix: 'Day'
+    dayPrefix: 'Day',
+    loadError: 'The days of the course could not be loaded. Please try again later.'
   },
   unitPage: {
     backToUnits: 'Back to units',
@@ -46,7 +58,7 @@ export const en: Translations = {
     exercisesLoadError: 'Could not load the exercises. Please try again later.',
     exercisesComingSoon: 'Exercises for this day are coming soon.',
     unsupportedExercise: 'This exercise type is not supported yet.',
-    notFound: 'Unit not found.'
+    notFound: 'Day not found'
   },
   exercises: {
     check: 'Check',
@@ -71,13 +83,16 @@ export const en: Translations = {
   },
   profilePage: {
     title: 'Profile',
-    text: 'Draft: a section about the user will appear here later.',
+    text: 'Your level and how the site looks. Everything here stays in this browser.',
     levelHeading: 'Your level',
-    levelHint: 'Decides what the lexicon shows: this level and everything below it. The real level will come from placement once accounts exist — for now it is set here.'
+    levelHint: 'Decides what the lexicon shows: this level and everything below it. The real level will come from placement once accounts exist — for now it is set here.',
+    languageHeading: 'Language of the menus',
+    displayHeading: 'Display'
   },
   roadmapPage: {
     title: 'Roadmap',
-    text: 'The path from A1 to C1 based on ÖIF materials. Click a topic to see details.'
+    text: 'The path from A1 to C1 based on ÖIF materials. Click a topic to see details.',
+    loadError: 'The roadmap could not be loaded. Please try again later.'
   },
   roadmap: {
     goalLabel: 'Level goal',
@@ -94,7 +109,13 @@ export const en: Translations = {
     exercisesLabel: 'exercises'
   },
   trainerPage: {
-    title: 'Trainer'
+    title: 'Trainer',
+    leave: 'Back to Today',
+    gone: 'These words are not here any more.',
+    loadError: 'These words could not be loaded. Please try again later.',
+    noMistakes: 'No mistakes left in this mode.',
+    nothingDue: 'Nothing to repeat in this mode today.',
+    toWords: 'Go to the words'
   },
   playlistsPage: {
     title: 'Playlists',
@@ -177,6 +198,7 @@ export const en: Translations = {
     tabWords: 'Words',
     tabPhrases: 'Phrases',
     loading: 'Loading the lexicon…',
+    loadError: 'The lexicon could not be loaded. Please try again later. Your own word lists still work.',
     empty: 'Nothing here for this level yet.',
     austrian: 'Austrian',
     close: 'Close',
@@ -210,6 +232,16 @@ export const en: Translations = {
       expression: 'expression'
     }
   },
+  notFoundPage: {
+    title: 'Page not found',
+    text: 'There is no page at this address. It may be an old link or a typing mistake.',
+    toLearning: 'Go to learning',
+    toHome: 'Go to the start page'
+  },
+  saveStatus: {
+    title: 'Not everything is saved.',
+    text: 'The browser is full or stores nothing here. After a reload the latest changes are gone. Delete an old list to make room. Lists can also be saved as files.'
+  },
   courseEmpty: {
     title: 'We are rebuilding the course.',
     text: 'New words and lessons, explained in English, are on the way. Until then you can practise with your own words.',
@@ -236,8 +268,9 @@ export const en: Translations = {
     didNotKnow: "Didn't know",
     scoreLabel: 'Score: ',
     remainingLabel: ' · Left to review: ',
-    allDone: 'All words in this mode have been completed.',
-    resetProgress: 'Reset progress'
+    allDone: 'All done here for today.',
+    comesBack: { before: 'The next words come back', after: '.' },
+    resetProgress: 'Reset the progress of these words'
   },
   decks: {
     groupPlaylists: 'My playlists',
@@ -245,12 +278,14 @@ export const en: Translations = {
     groupLevels: 'By level',
     groupFilters: 'Special',
     filterTitles: {
+      due: 'Repeat',
       all: 'All words',
       nouns: 'Nouns',
       austrian: 'Austrian variants',
       hard: 'Hard ones'
     },
     filterSubtitles: {
+      due: 'learned words and mistakes',
       all: 'the whole dictionary',
       nouns: 'everything with a gender',
       austrian: 'used instead of standard German',
@@ -258,13 +293,10 @@ export const en: Translations = {
     },
     wordsLabel: { one: 'word', other: 'words' },
     knownLabel: 'known',
-    nothingForMode: 'Nothing to drill in this mode',
-    noPlaylists: 'No playlists yet — create your first.',
+    dueLabel: 'to repeat',
     createPlaylist: 'Create playlist',
-    createHint: 'your own words and translations',
     edit: 'Edit',
-    editAria: 'Edit playlist ',
-    changeDeck: 'Change deck'
+    editAria: 'Edit playlist '
   },
   playlistEditor: {
     title: 'Playlist',

@@ -100,6 +100,16 @@ describe('LexiconService', () => {
       expect(service.phrases().map((l) => l.id)).toEqual(['a2-phrase']);
     });
 
+    it('keeps the words it has when another language cannot be loaded', () => {
+      flush();
+      TestBed.inject(LocaleService).setLocale('de');
+      TestBed.tick();
+      http.expectOne((request) => request.url.includes('lexicon')).error(new ProgressEvent('error'));
+
+      expect(service.failed()).toBe(false);
+      expect(service.all().length).toBeGreaterThan(0);
+    });
+
     it('finds a lexeme by id, including locked ones', () => {
       flush();
 

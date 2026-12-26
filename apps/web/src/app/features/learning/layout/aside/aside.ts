@@ -1,51 +1,43 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-  viewChild
-} from '@angular/core';
-import type { ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { catchError, map, of } from 'rxjs';
 
-import { LanguageSwitcher } from '../../../../core/i18n/language-switcher/language-switcher';
 import { LocaleService } from '../../../../core/i18n/locale.service';
-import { ThemeService } from '../../../../core/theme/theme.service';
+import { UnitsService } from '../../units/units.service';
 
+/**
+ * The menu of the learning area: next to the page on a wide screen, a bar at
+ * the lower edge on a phone, where a thumb reaches it.
+ */
 @Component({
   selector: 'app-aside',
-  imports: [LanguageSwitcher, RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './aside.html',
   styleUrl: './aside.scss',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(keydown.escape)': 'dismissMenu()' }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class Aside {
-  private readonly menuButton = viewChild.required<ElementRef<HTMLElement>>('menuButton');
-
   protected readonly locale = inject(LocaleService);
-  protected readonly theme = inject(ThemeService);
 
-  /** Narrow screens only: on a wide one CSS shows the menu whatever this says. */
-  protected readonly menuOpen = signal(false);
+  /** A section without a single day would only lead to an apology. */
+  private readonly hasCourse = toSignal(
+    inject(UnitsService)
+      .getUnits()
+      .pipe(
+        map((units) => units.length > 0),
+        catchError(() => of(false))
+      ),
+    { initialValue: false }
+  );
 
   protected readonly links = computed(() => {
-    const t = this.locale.t();
+    const t = this.locale.t().aside;
     return [
-      { path: '/learning/lexicon', label: t.aside.navLexicon },
-      { path: '/learning/trainer', label: t.aside.navTrainer },
-      { path: '/learning/playlists', label: t.aside.navPlaylists },
-      { path: '/learning/units', label: t.aside.navUnits },
-      { path: '/learning/profile', label: t.aside.navProfile },
-      { path: '/learning/roadmap', label: t.aside.navRoadmap }
+      { path: '/learning', label: t.today, exact: true },
+      { path: '/learning/words', label: t.words, exact: false },
+      ...(this.hasCourse() ? [{ path: '/learning/course', label: t.course, exact: false }] : []),
+      { path: '/learning/profile', label: t.profile, exact: false }
     ];
   });
-
-  protected dismissMenu(): void {
-    if (!this.menuOpen()) return;
-
-    this.menuOpen.set(false);
-    this.menuButton().nativeElement.focus();
-  }
 }

@@ -20,13 +20,20 @@ export interface Translations {
     germanOnly: string;
   };
   aside: {
-    menu: string;
-    navLexicon: string;
-    navTrainer: string;
-    navPlaylists: string;
-    navUnits: string;
-    navProfile: string;
-    navRoadmap: string;
+    today: string;
+    words: string;
+    course: string;
+    profile: string;
+  };
+  today: {
+    title: string;
+    loading: string;
+    known: { translation: string; gender: string; plural: string };
+    due: string;
+    start: string;
+    continue: string;
+    others: string;
+    doneToday: string;
   };
   themeToggle: {
     dark: string;
@@ -40,6 +47,7 @@ export interface Translations {
     text: string;
     weekPrefix: string;
     dayPrefix: string;
+    loadError: string;
   };
   unitPage: {
     backToUnits: string;
@@ -81,10 +89,13 @@ export interface Translations {
     text: string;
     levelHeading: string;
     levelHint: string;
+    languageHeading: string;
+    displayHeading: string;
   };
   roadmapPage: {
     title: string;
     text: string;
+    loadError: string;
   };
   roadmap: {
     goalLabel: string;
@@ -102,6 +113,12 @@ export interface Translations {
   };
   trainerPage: {
     title: string;
+    leave: string;
+    gone: string;
+    loadError: string;
+    noMistakes: string;
+    nothingDue: string;
+    toWords: string;
   };
   playlistsPage: {
     title: string;
@@ -174,6 +191,7 @@ export interface Translations {
     tabWords: string;
     tabPhrases: string;
     loading: string;
+    loadError: string;
     empty: string;
     austrian: string;
     close: string;
@@ -207,6 +225,8 @@ export interface Translations {
       expression: string;
     };
   };
+  notFoundPage: { title: string; text: string; toLearning: string; toHome: string };
+  saveStatus: { title: string; text: string };
   /** In place of course content while there is none. */
   courseEmpty: {
     title: string;
@@ -235,6 +255,8 @@ export interface Translations {
     scoreLabel: string;
     remainingLabel: string;
     allDone: string;
+    /** Around "tomorrow" or "in 3 days". */
+    comesBack: { before: string; after: string };
     resetProgress: string;
   };
   decks: {
@@ -242,17 +264,14 @@ export interface Translations {
     groupDays: string;
     groupLevels: string;
     groupFilters: string;
-    filterTitles: { all: string; nouns: string; austrian: string; hard: string };
-    filterSubtitles: { all: string; nouns: string; austrian: string; hard: string };
+    filterTitles: { due: string; all: string; nouns: string; austrian: string; hard: string };
+    filterSubtitles: { due: string; all: string; nouns: string; austrian: string; hard: string };
     wordsLabel: PluralForms;
     knownLabel: string;
-    nothingForMode: string;
-    noPlaylists: string;
+    dueLabel: string;
     createPlaylist: string;
-    createHint: string;
     edit: string;
     editAria: string;
-    changeDeck: string;
   };
   playlistEditor: {
     title: string;

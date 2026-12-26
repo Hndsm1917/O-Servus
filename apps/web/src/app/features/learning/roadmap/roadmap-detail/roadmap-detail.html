@@ -43,7 +43,7 @@
         @for (day of progress().days; track day.day) {
           <li class="panel__row">
             <div>
-              <a class="link" [routerLink]="['/learning/units', day.day]">
+              <a class="link" [routerLink]="['/learning/course', day.day]">
                 {{ locale.t().unitsPage.dayPrefix }} {{ day.day }} ·
                 <span appContentLang>{{ day.title }}</span>
               </a>

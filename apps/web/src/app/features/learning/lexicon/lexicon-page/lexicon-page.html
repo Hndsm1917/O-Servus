@@ -1,4 +1,6 @@
 <section class="page">
+  <app-section-tabs section="words" />
+
   <header class="page__head">
     <h1 class="page__title">{{ locale.t().lexicon.title }}</h1>
     @if (!catalogEmpty()) {
@@ -8,6 +10,10 @@
 
   @if (catalogEmpty()) {
     <app-course-empty />
+  } @else if (failed()) {
+    <div class="notice notice--warning" role="alert">
+      <p class="notice__title">{{ locale.t().lexicon.loadError }}</p>
+    </div>
   } @else {
     <div class="lexicon__filters">
       <div class="lexicon__filter">
@@ -60,6 +66,13 @@
           }
         </div>
       </div>
+
+      @if (visible().length > 0) {
+        <a class="btn btn--primary btn--sm lexicon__train" [routerLink]="trainLink()">
+          {{ locale.t().playlistsPage.train }}:
+          {{ levelFilter() === 'all' ? locale.t().decks.filterTitles.all : levelFilter() }}
+        </a>
+      }
     </div>
 
     @if (!loaded()) {

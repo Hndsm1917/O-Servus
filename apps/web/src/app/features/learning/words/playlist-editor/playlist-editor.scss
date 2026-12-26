@@ -1,6 +1,13 @@
 @use '@o-servus/styles/mixins' as mixins;
 
 .playlist-editor {
+  // In view while somebody types in a row far below.
+  &__status:not(.save-status--empty) {
+    position: sticky;
+    z-index: 1;
+    top: 0.5em;
+  }
+
   &__section {
     display: flex;
     flex-direction: column;

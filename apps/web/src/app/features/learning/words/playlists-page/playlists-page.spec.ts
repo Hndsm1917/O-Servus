@@ -5,6 +5,7 @@ import type { OwnWord } from '@o-servus/shared';
 
 import { AXE_PAGE_TIMEOUT, axeViolations } from '../../../../../testing/axe';
 import { stubDialog } from '../../../../../testing/dialog';
+import { fillStorage } from '../../../../../testing/full-storage';
 import { provideLearningData } from '../../../../../testing/learning-data';
 import { PlaylistsService } from '../playlists.service';
 import { PlaylistsPage } from './playlists-page';
@@ -17,6 +18,8 @@ describe('PlaylistsPage', () => {
     host.querySelector<HTMLButtonElement>(selector)?.click();
     await fixture.whenStable();
   };
+
+  afterEach(() => vi.restoreAllMocks());
 
   beforeEach(async () => {
     localStorage.clear();
@@ -49,6 +52,57 @@ describe('PlaylistsPage', () => {
     await press('dialog button');
 
     expect(host.querySelector('.panel__text')?.textContent).toContain('1 word');
+  });
+
+  describe('when the browser has no room', () => {
+    it('should say in the editor that the word is not saved, until it is', async () => {
+      await press('.playlists__create');
+      await press('.playlist-editor__section-head button');
+      const status = host.querySelector('dialog [role="status"]');
+      expect(status?.textContent?.trim()).toBe('');
+
+      const { makeRoom } = fillStorage();
+      const term = host.querySelector<HTMLInputElement>('input.playlist-editor__cell')!;
+      term.value = 'Regal';
+      term.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      // The same element: a live region that arrives together with its text is not announced.
+      expect(host.querySelector('dialog [role="status"]')).toBe(status);
+      // Only that: on a phone the advice would cover the row that is being typed.
+      expect(status?.textContent?.trim()).toBe('Not everything is saved.');
+      expect(await axeViolations(host)).toEqual([]);
+      makeRoom();
+
+      term.value = 'Regal 7';
+      term.dispatchEvent(new Event('input'));
+      await fixture.whenStable();
+      expect(status?.textContent?.trim()).toBe('');
+      expect(localStorage.getItem('o-servus-playlists')).toContain('Regal 7');
+    }, AXE_PAGE_TIMEOUT);
+  });
+
+  it('should explain why words of the lexicon are not counted', async () => {
+    expect(host.querySelector('.notice--warning')).toBeNull();
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideLearningData({ 'data/lexicon.json': undefined })]
+    });
+    fixture = TestBed.createComponent(PlaylistsPage);
+    await fixture.whenStable();
+
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('.notice--warning')?.textContent).toContain('could not be loaded');
+  });
+
+  it('should lead straight to the training of a list, unless it is empty', async () => {
+    const lists = TestBed.inject(PlaylistsService);
+    const [full] = [lists.createPlaylist('Full'), lists.createPlaylist('Empty')];
+    lists.addExistingWord(full, 'tram');
+    await fixture.whenStable();
+
+    const links = [...host.querySelectorAll<HTMLAnchorElement>('.playlists a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([`/learning/train/playlist/${full}`]);
+    expect(links[0].getAttribute('aria-label')).toBe('Train: Full');
   });
 
   it('should show the article a word was saved with', async () => {

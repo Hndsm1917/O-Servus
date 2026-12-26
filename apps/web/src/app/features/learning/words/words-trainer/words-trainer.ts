@@ -7,12 +7,20 @@ import {
   inject,
   Injector,
   input,
+  model,
   signal,
   untracked,
   viewChild
 } from '@angular/core';
 import type { ElementRef } from '@angular/core';
-import { isEligible, isOwnWord, type TrainerMode, type Word, type WordGender } from '@o-servus/shared';
+import {
+  isEligible,
+  isOwnWord,
+  TRAINER_MODES,
+  type TrainerMode,
+  type Word,
+  type WordGender
+} from '@o-servus/shared';
 
 import { CONTENT_LANG } from '../../../../core/i18n/content-lang.directive';
 import { LocaleService } from '../../../../core/i18n/locale.service';
@@ -51,6 +59,8 @@ export class WordsTrainer {
 
   /** Takes focus when a state begins: its first control, or the closing message. */
   private readonly action = viewChild<ElementRef<HTMLElement>>('action');
+  /** The question, or the end of the session. */
+  private readonly card = viewChild<ElementRef<HTMLElement>>('card');
 
   protected readonly locale = inject(LocaleService);
 
@@ -58,14 +68,15 @@ export class WordsTrainer {
   readonly wordIds = input<string[] | null>(null);
   /** Lock the trainer to one mode and hide the mode switcher. */
   readonly fixedMode = input<TrainerMode | null>(null);
-  /** Mode chosen outside the trainer (on the deck picker). */
-  readonly initialMode = input<TrainerMode | null>(null);
+  /** Said instead of "no words fit this mode", where the page knows better. */
+  readonly emptyNote = input<string | null>(null);
+  /** The mode chosen with the switcher. Two-way: which words are hard depends on it. */
+  readonly selectedMode = model<TrainerMode>('translation');
 
-  protected readonly modes: TrainerMode[] = ['translation', 'gender', 'plural'];
+  protected readonly modes = TRAINER_MODES;
   protected readonly genders: WordGender[] = ['der', 'die', 'das'];
   protected readonly umlauts = ['ä', 'ö', 'ü', 'ß'];
 
-  private readonly selectedMode = signal<TrainerMode>('translation');
   protected readonly mode = computed(() => this.fixedMode() ?? this.selectedMode());
 
   protected readonly currentWord = signal<Word | null>(null);
@@ -93,31 +104,42 @@ export class WordsTrainer {
 
   protected readonly totalCount = computed(() => this.wordsForMode().length);
 
+  /** Everything to do today: words that are new, answered wrong, or to be repeated. */
   protected readonly availableWords = computed(() => {
-    const known = this.progress.known(this.mode())();
-    return this.wordsForMode().filter((word) => !known.has(word.id));
+    const resting = this.progress.resting(this.mode())();
+    return this.wordsForMode().filter((word) => !resting.has(word.id));
+  });
+  private readonly hasWork = computed(() => this.availableWords().length > 0);
+
+  /** "tomorrow", "in 3 days": when the first word of this deck comes back. */
+  protected readonly comesBack = computed(() => {
+    const days = this.progress.daysToNext(this.mode(), this.wordsForMode());
+    return days === null ? null : this.locale.inDays(days);
   });
 
   constructor() {
-    // A mode picked on the deck picker seeds the session; the switcher inside
-    // the trainer stays free to change it afterwards.
-    effect(() => {
-      const initial = this.initialMode();
-      if (initial) untracked(() => this.selectedMode.set(initial));
-    });
-
     // Re-pick whenever the word pool loads/narrows or the mode switches.
     // Marking a word known is a deliberate advance (next()/markSelf()), so
     // it's intentionally not tracked here — only data/mode changes are.
     // A list can change at any moment, in the drawer or in another tab. As long
     // as it still has this word, the card stays, and so does a half-typed answer.
+    // An answered card stays in any case: its result has to be read first.
     effect(() => {
       const words = this.wordsForMode();
       const mode = this.mode();
+      // After the last card: overnight, or in another tab, there is something to do again.
+      this.hasWork();
       untracked(() => {
         const shown = words.find((word) => word.id === this.currentWord()?.id);
-        if (shown && this.cardMode() === mode) this.currentWord.set(shown);
-        else this.pickNext();
+        const answered = this.lastAnswerCorrect() !== null;
+        if (this.cardMode() === mode && (shown || answered)) {
+          if (shown) this.currentWord.set(shown);
+          return;
+        }
+        // Overnight nobody pressed anything: the focus must not get lost with the old card.
+        const hadFocus = this.card()?.nativeElement.contains(document.activeElement);
+        this.pickNext();
+        if (hadFocus) this.focusAction();
       });
     });
   }
@@ -200,7 +222,7 @@ export class WordsTrainer {
   }
 
   protected resetProgress(): void {
-    this.progress.reset(this.mode());
+    this.progress.reset(this.mode(), this.wordsForMode().map(({ id }) => id));
     this.next();
   }
 

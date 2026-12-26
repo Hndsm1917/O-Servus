@@ -64,7 +64,7 @@ describe('RoadmapService', () => {
     expect(topics[1].progress.totalExercises).toBe(0);
   });
 
-  it('does not swallow other errors', () => {
+  it('says that other errors are a failure, and asks again when told to', () => {
     loadBase();
     http.expectOne('data/exercises/day-1.json').flush(EXERCISES);
     http
@@ -72,7 +72,21 @@ describe('RoadmapService', () => {
       .flush('', { status: 500, statusText: 'Err' });
     TestBed.tick();
 
-    // toSignal rethrows the stream error when the signal is read.
-    expect(() => service.loaded()).toThrow();
+    expect(service.failed()).toBe(true);
+    expect(service.loaded()).toBe(false);
+    expect(service.levels()).toEqual([]);
+
+    // What arrived is kept: only the map and the day that failed are asked for again.
+    service.retry();
+    // The old error says nothing about the new try.
+    expect(service.failed()).toBe(false);
+    expect(service.loaded()).toBe(false);
+    http.expectOne('data/roadmap.json').flush(ROADMAP);
+    http.expectOne('data/exercises/day-2.json').flush(EXERCISES);
+    expect(service.failed()).toBe(false);
+    expect(service.levels()).toHaveLength(1);
+
+    service.retry();
+    http.expectNone('data/roadmap.json');
   });
 });

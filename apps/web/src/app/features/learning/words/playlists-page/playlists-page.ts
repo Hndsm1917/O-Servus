@@ -12,6 +12,9 @@ import type { Playlist } from '@o-servus/shared';
 
 import { saveFile } from '../../../../core/files/save-file';
 import { LocaleService } from '../../../../core/i18n/locale.service';
+import { SectionTabs } from '../../layout/section-tabs/section-tabs';
+import { LexiconService } from '../../lexicon/lexicon.service';
+import { deckLink } from '../deck-link';
 import { PlaylistEditor } from '../playlist-editor/playlist-editor';
 import { type OwnWordDraft, PlaylistsService } from '../playlists.service';
 import { WordIndexService } from '../word-index.service';
@@ -42,7 +45,7 @@ interface Notice {
  */
 @Component({
   selector: 'app-playlists-page',
-  imports: [PlaylistEditor, RouterLink, WordListImport],
+  imports: [PlaylistEditor, RouterLink, SectionTabs, WordListImport],
   templateUrl: './playlists-page.html',
   styleUrl: './playlists-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,10 +54,14 @@ interface Notice {
 export class PlaylistsPage {
   private readonly playlists = inject(PlaylistsService);
   private readonly index = inject(WordIndexService);
+  private readonly lexicon = inject(LexiconService);
 
   private readonly pageTitle = viewChild.required<ElementRef<HTMLElement>>('pageTitle');
 
   protected readonly locale = inject(LocaleService);
+  protected readonly deckLink = deckLink;
+  /** Words of the lexicon in a list are not counted then. */
+  protected readonly lexiconFailed = this.lexicon.failed;
   protected readonly editingId = signal<string | null>(null);
   protected readonly loading = signal(false);
   /** What has just been done, at most one. A list, so that the same message again is announced again. */
@@ -67,6 +74,10 @@ export class PlaylistsPage {
       count: this.index.resolve(list.wordIds).length
     }))
   );
+
+  constructor() {
+    this.lexicon.retry();
+  }
 
   /**
    * A drawer that closes gives the focus back to the button that opened it. Enter
